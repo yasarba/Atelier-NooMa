@@ -1,0 +1,288 @@
+import type { ReactNode } from 'react'
+import { COLORS, ENDS, MATERIALS, PRESETS, PRODUCT_NAME, SEATS, byId } from '../data/sofa'
+import { sameModules } from '../lib/config'
+import { G, endWidth } from '../lib/geometry'
+import { useI18n } from '../lib/i18n'
+import { priceLines, totalPrice } from '../lib/pricing'
+import type { Config, EndId, Modules, Texture } from '../types'
+import { Link } from './Link'
+import { Thumb, type Highlight } from './SofaFront'
+
+export function Intro() {
+  const { t, pick } = useI18n()
+  const facts: [string, string][] = [
+    [t('feit.onderstel'), t('feit.onderstel.tekst')],
+    [t('feit.levering'), t('feit.levering.tekst')],
+    [t('feit.stof'), t('feit.stof.tekst')],
+  ]
+  return (
+    <section className="px-6 pb-10 pt-9 lg:px-10 lg:pt-12">
+      <p className="text-[14px] text-ink-soft">{t('intro.soort')}</p>
+      <h1 className="heading mt-1 text-[4.4rem] lg:text-[5.75rem]">{pick(PRODUCT_NAME)}</h1>
+      <p className="mt-5 max-w-[30ch] text-[1.2rem] leading-snug">{t('intro.lead')}</p>
+      <dl className="mt-8 border-t border-line text-[15px]">
+        {facts.map(([term, text]) => (
+          <div key={term} className="grid grid-cols-[7.5rem_1fr] gap-4 border-b border-line py-3">
+            <dt className="font-bold">{term}</dt>
+            <dd className="text-ink-soft">{text}</dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+  )
+}
+
+function Caption({ selected, title, meta, note }: { selected: boolean; title: string; meta?: string; note?: string }) {
+  return (
+    <span className={`mt-3 block border-t-2 pt-2.5 transition-colors ${selected ? 'border-accent' : 'border-line'}`}>
+      <span className={`block leading-tight ${selected ? 'font-bold text-ink' : 'text-ink'}`}>{title}</span>
+      {meta && <span className="mt-0.5 block text-[13.5px] leading-snug text-ink-soft">{meta}</span>}
+      {note && (
+        <span className={`mt-0.5 block text-[13.5px] tabular-nums ${selected ? 'text-accent' : 'text-ink-soft'}`}>{note}</span>
+      )}
+    </span>
+  )
+}
+
+export function Presets({ config, onPick }: { config: Config; onPick: (modules: Modules) => void }) {
+  const { t, pick, money } = useI18n()
+  return (
+    <section aria-labelledby="presets-title" className="border-t border-line px-6 py-9 lg:px-10">
+      <h2 id="presets-title" className="heading text-[2rem]">{t('presets.titel')}</h2>
+      <p className="mt-2 text-[15px] text-ink-soft">{t('presets.sub')}</p>
+      <div className="mt-6 grid grid-cols-3 gap-4 lg:gap-6">
+        {PRESETS.map((preset) => {
+          const active = sameModules(config, preset.modules)
+          const from = totalPrice({ ...config, ...preset.modules, material: 'basis' })
+          return (
+            <button key={preset.id} type="button" aria-pressed={active} onClick={() => onPick(preset.modules)}
+              className="choice text-left">
+              <span className="block aspect-[5/2] w-full">
+                <Thumb config={{ ...config, ...preset.modules }} />
+              </span>
+              <Caption selected={active} title={pick(preset.label)} note={t('presets.vanaf', { prijs: money(from) })} />
+            </button>
+          )
+        })}
+      </div>
+    </section>
+  )
+}
+
+function Step({ name, title, question, value, children }: {
+  name: string
+  title: string
+  question: string
+  value: string
+  children: ReactNode
+}) {
+  const id = `stap-${name}`
+  return (
+    <section className="border-t border-line px-6 py-9 lg:px-10">
+      <div className="flex items-baseline gap-3">
+        <h2 id={id} className="heading text-[2rem]">{title}</h2>
+        <span className="ml-auto text-right text-[15px] font-bold">{value}</span>
+      </div>
+      <p className="mt-2 text-[15px] text-ink-soft">{question}</p>
+      <div role="radiogroup" aria-labelledby={id} className="mt-6">
+        {children}
+      </div>
+    </section>
+  )
+}
+
+// real radio input so keyboard and screenreaders just work
+export function Choice({ name, checked, onSelect, children }: {
+  name: string
+  checked: boolean
+  onSelect: () => void
+  children: ReactNode
+}) {
+  return (
+    <label className="choice block cursor-pointer">
+      <input type="radio" name={name} checked={checked} onChange={onSelect} className="peer sr-only" />
+      <span className="block rounded-[2px] outline-offset-4 peer-focus-visible:outline-2 peer-focus-visible:outline-accent">
+        {children}
+      </span>
+    </label>
+  )
+}
+
+function DrawingChoice({ name, checked, onSelect, drawing, title, meta, note }: {
+  name: string
+  checked: boolean
+  onSelect: () => void
+  drawing: { config: Config; highlight: Highlight }
+  title: string
+  meta: string
+  note: string
+}) {
+  return (
+    <Choice name={name} checked={checked} onSelect={onSelect}>
+      <span className="block aspect-[5/2] w-full">
+        <Thumb config={drawing.config} highlight={drawing.highlight} />
+      </span>
+      <Caption selected={checked} title={title} meta={meta} note={note} />
+    </Choice>
+  )
+}
+
+export function Swatch({ hex, texture, className = '' }: { hex: string; texture: Texture; className?: string }) {
+  return (
+    <span className={`arch block overflow-hidden ${className}`}>
+      <svg viewBox="0 0 30 40" preserveAspectRatio="xMidYMid slice" className="block h-full w-full" aria-hidden="true">
+        <rect width="30" height="40" fill={hex} className="fabric-fill" />
+        <rect width="30" height="40" fill={`url(#tex-${texture})`} />
+        {texture === 'velvet' && <rect width="30" height="40" fill="url(#sheen)" />}
+        <rect width="30" height="40" fill="url(#swatch-light)" />
+      </svg>
+    </span>
+  )
+}
+
+export function Steps({ config, update }: { config: Config; update: (patch: Partial<Config>) => void }) {
+  const { t, pick, signed } = useI18n()
+  const total = totalPrice(config)
+  const material = byId(MATERIALS, config.material)
+  const color = byId(COLORS, config.color)
+
+  const note = (checked: boolean, patch: Partial<Config>) => {
+    if (checked) return t('optie.gekozen')
+    const diff = totalPrice({ ...config, ...patch }) - total
+    return diff === 0 ? t('optie.geenmeerprijs') : signed(diff)
+  }
+
+  const endMeta = (id: EndId) =>
+    id === 'open'
+      ? t('optie.open')
+      : id === 'arm'
+        ? t('optie.breed', { cm: endWidth(id) })
+        : t('optie.hoog', { cm: endWidth(id) })
+
+  const endStep = (side: 'left' | 'right') => {
+    const patch = (id: EndId): Partial<Config> => (side === 'left' ? { left: id } : { right: id })
+    return (
+      <Step name={side} title={t(side === 'left' ? 'stap.links' : 'stap.rechts')}
+        question={t(side === 'left' ? 'stap.links.vraag' : 'stap.rechts.vraag')} value={pick(byId(ENDS, config[side]).label)}>
+        <div className="grid grid-cols-3 gap-4 lg:gap-6">
+          {ENDS.map((end) => (
+            <DrawingChoice key={end.id} name={side} checked={config[side] === end.id}
+              onSelect={() => update(patch(end.id))}
+              drawing={{ config: { ...config, ...patch(end.id) }, highlight: side }}
+              title={pick(end.label)} meta={endMeta(end.id)} note={note(config[side] === end.id, patch(end.id))} />
+          ))}
+        </div>
+      </Step>
+    )
+  }
+
+  return (
+    <>
+      <Step name="zit" title={t('stap.zit')} question={t('stap.zit.vraag')} value={pick(byId(SEATS, config.seats).label)}>
+        <div className="grid grid-cols-2 gap-4 lg:gap-6">
+          {SEATS.map((seat) => (
+            <DrawingChoice key={seat.id} name="zit" checked={config.seats === seat.id}
+              onSelect={() => update({ seats: seat.id })}
+              drawing={{ config: { ...config, seats: seat.id }, highlight: 'seats' }}
+              title={pick(seat.label)} meta={t('optie.breed', { cm: seat.id * G.seatW })}
+              note={note(config.seats === seat.id, { seats: seat.id })} />
+          ))}
+        </div>
+      </Step>
+
+      {endStep('left')}
+      {endStep('right')}
+
+      <Step name="voetenbank" title={t('stap.voetenbank')} question={t('stap.voetenbank.vraag')}
+        value={config.stool ? t('optie.met') : t('optie.zonder')}>
+        <div className="grid grid-cols-2 gap-4 lg:gap-6">
+          {[false, true].map((on) => (
+            <DrawingChoice key={String(on)} name="voetenbank" checked={config.stool === on}
+              onSelect={() => update({ stool: on })}
+              drawing={{ config: { ...config, stool: on }, highlight: 'stool' }}
+              title={on ? t('optie.met') : t('optie.zonder')}
+              meta={on ? t('optie.voetenbank', { w: G.stool.w, d: G.stool.d }) : t('optie.geen')}
+              note={note(config.stool === on, { stool: on })} />
+          ))}
+        </div>
+      </Step>
+
+      <Step name="stof" title={t('stap.stof')} question={t('stap.stof.vraag')} value={pick(material.label)}>
+        <div className="grid grid-cols-4 gap-3 lg:gap-5">
+          {MATERIALS.map((m) => (
+            <Choice key={m.id} name="stof" checked={config.material === m.id} onSelect={() => update({ material: m.id })}>
+              <Swatch hex={color.hex} texture={m.texture} className="aspect-[3/4] w-full" />
+              <Caption selected={config.material === m.id} title={pick(m.label)} meta={pick(m.fabric)}
+                note={note(config.material === m.id, { material: m.id })} />
+            </Choice>
+          ))}
+        </div>
+      </Step>
+
+      <Step name="kleur" title={t('stap.kleur')} question={t('stap.kleur.vraag')} value={pick(color.label)}>
+        <div className="grid grid-cols-3 gap-x-2.5 gap-y-6 sm:grid-cols-6 lg:gap-x-4">
+          {COLORS.map((c) => (
+            <Choice key={c.id} name="kleur" checked={config.color === c.id} onSelect={() => update({ color: c.id })}>
+              <Swatch hex={c.hex} texture={material.texture} className="aspect-[3/4] w-full" />
+              <span className={`mt-2.5 block border-t-2 pt-2 text-[13px] leading-tight transition-colors ${config.color === c.id ? 'border-accent font-bold text-ink' : 'border-line text-ink-soft'}`}>
+                {pick(c.label)}
+              </span>
+            </Choice>
+          ))}
+        </div>
+      </Step>
+    </>
+  )
+}
+
+export function Breakdown({ config }: { config: Config }) {
+  const { t, pick, money } = useI18n()
+  const material = byId(MATERIALS, config.material)
+  const labels = {
+    base: t('regel.base'),
+    seats: t('regel.seats', { zit: pick(byId(SEATS, config.seats).label) }),
+    left: t('regel.left', { deel: pick(byId(ENDS, config.left).label) }),
+    right: t('regel.right', { deel: pick(byId(ENDS, config.right).label) }),
+    stool: t('regel.stool'),
+    fabric: t('regel.fabric', { stof: pick(material.label).toLowerCase(), pct: Math.round((material.factor - 1) * 100) }),
+  }
+  const trust: [string, string][] = [
+    [t('vertrouwen.levering'), 'kopen'],
+    [t('vertrouwen.retour'), 'kopen'],
+    [t('vertrouwen.garantie'), 'kopen'],
+    [t('vertrouwen.faq'), 'vragen'],
+  ]
+
+  return (
+    <section className="border-t border-line px-6 py-9 lg:px-10">
+      <details className="group" open>
+        <summary className="flex min-h-10 list-none items-center justify-between gap-4">
+          <span className="heading text-[2rem]">{t('prijs.opbouw')}</span>
+          <span aria-hidden="true" className="text-[1.5rem] leading-none text-ink-soft transition-transform group-open:rotate-45">+</span>
+        </summary>
+        <dl className="mt-4 text-[15px] tabular-nums">
+          {priceLines(config).map((line) => (
+            <div key={line.key} className="flex justify-between gap-4 border-b border-line py-2">
+              <dt className="text-ink-soft">{labels[line.key]}</dt>
+              <dd>{money(line.amount)}</dd>
+            </div>
+          ))}
+          <div className="flex justify-between gap-4 py-2.5 font-bold">
+            <dt>{t('prijs.totaal')}</dt>
+            <dd>{money(totalPrice(config))}</dd>
+          </div>
+        </dl>
+      </details>
+      <ul className="mt-6 flex flex-wrap gap-x-6 gap-y-2 text-[15px]">
+        {trust.map(([item, anchor]) => (
+          <li key={item}>
+            <Link to="home" anchor={anchor} className="link">{item}</Link>
+          </li>
+        ))}
+      </ul>
+      <p className="mt-4 text-[15px]">
+        <Link to="home" anchor="zakelijk" className="link">{t('zakelijk')}</Link>
+      </p>
+    </section>
+  )
+}
