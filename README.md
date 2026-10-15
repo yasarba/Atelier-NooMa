@@ -33,6 +33,7 @@ homepage op `/`, configurator op `/#kiezen`.
 | kleuren en fonts | `src/index.css` |
 | interieurs | `src/components/Rooms.tsx` |
 | homepage | `src/components/home/` |
+| foto's van de bank, kamer, opstellingen en stofstalen | `public/renders/`, op de site via `src/components/Render.tsx` |
 
 ## afspraken
 

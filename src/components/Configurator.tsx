@@ -1,10 +1,10 @@
-import type { ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 import { COLORS, ENDS, MATERIALS, PRESETS, PRODUCT_NAME, SEATS, byId } from '../data/sofa'
 import { sameModules } from '../lib/config'
 import { G, endWidth } from '../lib/geometry'
 import { useI18n } from '../lib/i18n'
 import { priceLines, totalPrice } from '../lib/pricing'
-import type { Config, EndId, Modules, Texture } from '../types'
+import type { Config, EndId, MaterialId, Modules } from '../types'
 import { Link } from './Link'
 import { Thumb, type Highlight } from './SofaFront'
 
@@ -127,15 +127,23 @@ function DrawingChoice({ name, checked, onSelect, drawing, title, meta, note }: 
   )
 }
 
-export function Swatch({ hex, texture, className = '' }: { hex: string; texture: Texture; className?: string }) {
+export function Swatch({ material, color, className = '' }: { material: MaterialId; color: string; className?: string }) {
+  const [drawn, setDrawn] = useState(false)
+  const hex = byId(COLORS, color).hex
+  const texture = byId(MATERIALS, material).texture
   return (
-    <span className={`arch block overflow-hidden ${className}`}>
-      <svg viewBox="0 0 30 40" preserveAspectRatio="xMidYMid slice" className="block h-full w-full" aria-hidden="true">
-        <rect width="30" height="40" fill={hex} className="fabric-fill" />
-        <rect width="30" height="40" fill={`url(#tex-${texture})`} />
-        {texture === 'velvet' && <rect width="30" height="40" fill="url(#sheen)" />}
-        <rect width="30" height="40" fill="url(#swatch-light)" />
-      </svg>
+    <span className={`arch block overflow-hidden ${className}`} style={{ background: hex }}>
+      {drawn ? (
+        <svg viewBox="0 0 30 40" preserveAspectRatio="xMidYMid slice" className="block h-full w-full" aria-hidden="true">
+          <rect width="30" height="40" fill={hex} className="fabric-fill" />
+          <rect width="30" height="40" fill={`url(#tex-${texture})`} />
+          {texture === 'velvet' && <rect width="30" height="40" fill="url(#sheen)" />}
+          <rect width="30" height="40" fill="url(#swatch-light)" />
+        </svg>
+      ) : (
+        <img src={`./renders/stalen/${material}/${color}.webp`} alt="" draggable={false} onError={() => setDrawn(true)}
+          className="block h-full w-full object-cover" />
+      )}
     </span>
   )
 }
@@ -211,7 +219,7 @@ export function Steps({ config, update }: { config: Config; update: (patch: Part
         <div className="grid grid-cols-4 gap-3 lg:gap-5">
           {MATERIALS.map((m) => (
             <Choice key={m.id} name="stof" checked={config.material === m.id} onSelect={() => update({ material: m.id })}>
-              <Swatch hex={color.hex} texture={m.texture} className="aspect-[3/4] w-full" />
+              <Swatch material={m.id} color={color.id} className="aspect-[3/4] w-full" />
               <Caption selected={config.material === m.id} title={pick(m.label)} meta={pick(m.fabric)}
                 note={note(config.material === m.id, { material: m.id })} />
             </Choice>
@@ -223,7 +231,7 @@ export function Steps({ config, update }: { config: Config; update: (patch: Part
         <div className="grid grid-cols-3 gap-x-2.5 gap-y-6 sm:grid-cols-6 lg:gap-x-4">
           {COLORS.map((c) => (
             <Choice key={c.id} name="kleur" checked={config.color === c.id} onSelect={() => update({ color: c.id })}>
-              <Swatch hex={c.hex} texture={material.texture} className="aspect-[3/4] w-full" />
+              <Swatch material={material.id} color={c.id} className="aspect-[3/4] w-full" />
               <span className={`mt-2.5 block border-t-2 pt-2 text-[13px] leading-tight transition-colors ${config.color === c.id ? 'border-accent font-bold text-ink' : 'border-line text-ink-soft'}`}>
                 {pick(c.label)}
               </span>

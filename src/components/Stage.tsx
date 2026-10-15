@@ -6,6 +6,7 @@ import { useI18n } from '../lib/i18n'
 import type { Config } from '../types'
 import { Mark } from './Brand'
 import { FrontDims, TopDims } from './Dimensions'
+import { RenderedSofa, useRender } from './Render'
 import { RoomBack, RoomFront } from './Rooms'
 import { SofaFront } from './SofaFront'
 import { SofaTop } from './SofaTop'
@@ -54,6 +55,7 @@ export function Stage({ config, room = DEFAULT_INTERIOR }: { config: Config; roo
   const vb = size.w > 0 && size.h > 0 ? fit(view, size.w, size.h, padding(view)) : null
   const k = vb ? 1 / vb.scale : 1
   const activeRoom = INTERIORS[interior].id
+  const photo = useRender(activeRoom)
   const material = byId(MATERIALS, config.material)
 
   const description = t('bank.beschrijving', {
@@ -113,12 +115,17 @@ export function Stage({ config, room = DEFAULT_INTERIOR }: { config: Config; roo
             )}
           </svg>
         )}
-        {view === 'room' && <div className="grain pointer-events-none absolute inset-0" aria-hidden="true" />}
+        {view === 'room' && INTERIORS.map((r) => (
+          <div key={r.id} className="absolute inset-0 transition-opacity duration-700" style={{ opacity: r.id === activeRoom ? 1 : 0 }}>
+            <RenderedSofa interior={r.id} config={config} frame={size} label={description} />
+          </div>
+        ))}
+        {view === 'room' && !photo && <div className="grain pointer-events-none absolute inset-0" aria-hidden="true" />}
         {view !== 'room' && <TitleBlock config={config} view={view} />}
       </div>
 
       <div className="flex h-14 shrink-0 items-center gap-3 border-t border-line bg-paper px-4 text-[14px] lg:px-8 lg:text-[15px]">
-        {view === 'room' ? (
+        {view === 'room' ? INTERIORS.length > 1 && (
           <div role="group" aria-label={t('podium.interieurs')} className="flex items-center gap-4 lg:gap-6">
             {INTERIORS.map((room, i) => (
               <button key={room.id} type="button" aria-pressed={i === interior}

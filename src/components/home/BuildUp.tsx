@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { COLORS, ENDS, MATERIALS, PRESETS, SEATS, byId } from '../../data/sofa'
+import { DEFAULT_INTERIOR } from '../../lib/config'
 import { useI18n, type Key } from '../../lib/i18n'
 import { priceLines, type LineKey } from '../../lib/pricing'
 import type { Config, MaterialId } from '../../types'
@@ -8,6 +9,7 @@ import { FrontDims } from '../Dimensions'
 import { FabricTones } from '../FabricDefs'
 import { Link } from '../Link'
 import { useTweened } from '../Price'
+import { RenderedSofa } from '../Render'
 import { SofaFront, type Highlight } from '../SofaFront'
 
 type Group = Exclude<Highlight, null>
@@ -141,7 +143,7 @@ function FabricPicker({ config, onMaterial, onColor }: {
       <div role="radiogroup" aria-label={t('stap.stof')} className="grid grid-cols-4 gap-3">
         {MATERIALS.map((m) => (
           <Choice key={m.id} name="bouw-stof" checked={config.material === m.id} onSelect={() => onMaterial(m.id)}>
-            <Swatch hex={color.hex} texture={m.texture} className="aspect-[3/4] w-full" />
+            <Swatch material={m.id} color={color.id} className="aspect-[3/4] w-full" />
             <span className={`mt-2 block border-t-2 pt-1.5 text-[13px] leading-tight transition-colors ${config.material === m.id ? 'border-accent font-bold text-ink' : 'border-line text-ink-soft'}`}>
               {pick(m.fabric)}
             </span>
@@ -152,7 +154,7 @@ function FabricPicker({ config, onMaterial, onColor }: {
         {COLORS.map((c) => (
           <Choice key={c.id} name="bouw-kleur" checked={config.color === c.id} onSelect={() => onColor(c.id)}>
             <span className={`block border-b-2 pb-1 transition-colors ${config.color === c.id ? 'border-accent' : 'border-transparent'}`}>
-              <Swatch hex={c.hex} texture={material.texture} className="h-10 w-8" />
+              <Swatch material={material.id} color={c.id} className="h-10 w-8" />
             </span>
             <span className="sr-only">{pick(c.label)}</span>
           </Choice>
@@ -226,6 +228,9 @@ function BuildStage({ step, config }: { step: number; config: Config }) {
           </g>
         </svg>
       )}
+      <div className="absolute inset-0" style={fade(fabric)} aria-hidden={!fabric}>
+        <RenderedSofa interior={DEFAULT_INTERIOR} config={config} frame={size} label={t('bouw.beeld', { stap: t(s.title).toLowerCase() })} />
+      </div>
       <div className="absolute right-5 top-5 text-right lg:right-8 lg:top-6" aria-hidden="true">
         <p className="text-[13px] text-ink-soft">{fabric ? t('prijs.totaal') : t('bouw.tot')}</p>
         <p className="mt-1 text-[1.7rem] font-extrabold leading-none tabular-nums">{money(shown)}</p>

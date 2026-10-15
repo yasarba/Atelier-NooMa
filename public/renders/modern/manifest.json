@@ -1,0 +1,2099 @@
+{
+ "size": [
+  2000,
+  1505
+ ],
+ "lagen": {
+  "basis/wijnrood/onderstel-2": [
+   513,
+   995,
+   736,
+   305
+  ],
+  "basis/wijnrood/zit-2": [
+   513,
+   949,
+   736,
+   264
+  ],
+  "basis/wijnrood/links-arm-2": [
+   438,
+   1029,
+   142,
+   263
+  ],
+  "basis/wijnrood/rechts-arm-2": [
+   1207,
+   1029,
+   117,
+   263
+  ],
+  "basis/wijnrood/links-head-2": [
+   399,
+   947,
+   182,
+   345
+  ],
+  "basis/wijnrood/rechts-head-2": [
+   1207,
+   947,
+   156,
+   345
+  ],
+  "basis/wijnrood/onderstel-3": [
+   333,
+   995,
+   1097,
+   305
+  ],
+  "basis/wijnrood/zit-3": [
+   333,
+   949,
+   1096,
+   264
+  ],
+  "basis/wijnrood/links-arm-3": [
+   258,
+   1029,
+   162,
+   263
+  ],
+  "basis/wijnrood/rechts-arm-3": [
+   1368,
+   1029,
+   136,
+   263
+  ],
+  "basis/wijnrood/links-head-3": [
+   219,
+   947,
+   201,
+   345
+  ],
+  "basis/wijnrood/rechts-head-3": [
+   1368,
+   947,
+   175,
+   345
+  ],
+  "basis/wijnrood/voetenbank": [
+   695,
+   1113,
+   343,
+   253
+  ],
+  "basis/oudroze/onderstel-2": [
+   513,
+   995,
+   736,
+   305
+  ],
+  "basis/oudroze/zit-2": [
+   513,
+   949,
+   736,
+   264
+  ],
+  "basis/oudroze/links-arm-2": [
+   438,
+   1029,
+   142,
+   263
+  ],
+  "basis/oudroze/rechts-arm-2": [
+   1207,
+   1029,
+   117,
+   263
+  ],
+  "basis/oudroze/links-head-2": [
+   399,
+   947,
+   182,
+   345
+  ],
+  "basis/oudroze/rechts-head-2": [
+   1207,
+   947,
+   156,
+   345
+  ],
+  "basis/oudroze/onderstel-3": [
+   333,
+   995,
+   1097,
+   305
+  ],
+  "basis/oudroze/zit-3": [
+   333,
+   949,
+   1096,
+   264
+  ],
+  "basis/oudroze/links-arm-3": [
+   258,
+   1029,
+   162,
+   263
+  ],
+  "basis/oudroze/rechts-arm-3": [
+   1368,
+   1029,
+   136,
+   263
+  ],
+  "basis/oudroze/links-head-3": [
+   219,
+   947,
+   201,
+   345
+  ],
+  "basis/oudroze/rechts-head-3": [
+   1368,
+   947,
+   175,
+   345
+  ],
+  "basis/oudroze/voetenbank": [
+   695,
+   1113,
+   343,
+   253
+  ],
+  "basis/koper/onderstel-2": [
+   513,
+   995,
+   736,
+   305
+  ],
+  "basis/koper/zit-2": [
+   513,
+   949,
+   736,
+   264
+  ],
+  "basis/koper/links-arm-2": [
+   438,
+   1029,
+   142,
+   263
+  ],
+  "basis/koper/rechts-arm-2": [
+   1207,
+   1029,
+   117,
+   263
+  ],
+  "basis/koper/links-head-2": [
+   399,
+   947,
+   182,
+   345
+  ],
+  "basis/koper/rechts-head-2": [
+   1207,
+   947,
+   156,
+   345
+  ],
+  "basis/koper/onderstel-3": [
+   333,
+   995,
+   1097,
+   305
+  ],
+  "basis/koper/zit-3": [
+   333,
+   949,
+   1096,
+   264
+  ],
+  "basis/koper/links-arm-3": [
+   258,
+   1029,
+   162,
+   263
+  ],
+  "basis/koper/rechts-arm-3": [
+   1368,
+   1029,
+   136,
+   263
+  ],
+  "basis/koper/links-head-3": [
+   219,
+   947,
+   201,
+   345
+  ],
+  "basis/koper/rechts-head-3": [
+   1368,
+   947,
+   175,
+   345
+  ],
+  "basis/koper/voetenbank": [
+   695,
+   1113,
+   343,
+   253
+  ],
+  "basis/ivoor/onderstel-2": [
+   513,
+   995,
+   736,
+   305
+  ],
+  "basis/ivoor/zit-2": [
+   513,
+   949,
+   736,
+   264
+  ],
+  "basis/ivoor/links-arm-2": [
+   438,
+   1029,
+   142,
+   263
+  ],
+  "basis/ivoor/rechts-arm-2": [
+   1207,
+   1029,
+   117,
+   263
+  ],
+  "basis/ivoor/links-head-2": [
+   399,
+   947,
+   182,
+   345
+  ],
+  "basis/ivoor/rechts-head-2": [
+   1207,
+   947,
+   156,
+   345
+  ],
+  "basis/ivoor/onderstel-3": [
+   333,
+   995,
+   1097,
+   305
+  ],
+  "basis/ivoor/zit-3": [
+   333,
+   949,
+   1096,
+   264
+  ],
+  "basis/ivoor/links-arm-3": [
+   258,
+   1029,
+   162,
+   263
+  ],
+  "basis/ivoor/rechts-arm-3": [
+   1368,
+   1029,
+   136,
+   263
+  ],
+  "basis/ivoor/links-head-3": [
+   219,
+   947,
+   201,
+   345
+  ],
+  "basis/ivoor/rechts-head-3": [
+   1368,
+   947,
+   175,
+   345
+  ],
+  "basis/ivoor/voetenbank": [
+   695,
+   1113,
+   343,
+   253
+  ],
+  "basis/ink/onderstel-2": [
+   513,
+   995,
+   736,
+   305
+  ],
+  "basis/ink/zit-2": [
+   513,
+   949,
+   736,
+   264
+  ],
+  "basis/ink/links-arm-2": [
+   438,
+   1029,
+   142,
+   263
+  ],
+  "basis/ink/rechts-arm-2": [
+   1207,
+   1029,
+   117,
+   263
+  ],
+  "basis/ink/links-head-2": [
+   399,
+   947,
+   182,
+   345
+  ],
+  "basis/ink/rechts-head-2": [
+   1207,
+   947,
+   156,
+   345
+  ],
+  "basis/ink/onderstel-3": [
+   333,
+   995,
+   1097,
+   305
+  ],
+  "basis/ink/zit-3": [
+   333,
+   949,
+   1096,
+   264
+  ],
+  "basis/ink/links-arm-3": [
+   258,
+   1029,
+   162,
+   263
+  ],
+  "basis/ink/rechts-arm-3": [
+   1368,
+   1029,
+   136,
+   263
+  ],
+  "basis/ink/links-head-3": [
+   219,
+   947,
+   201,
+   345
+  ],
+  "basis/ink/rechts-head-3": [
+   1368,
+   947,
+   175,
+   345
+  ],
+  "basis/ink/voetenbank": [
+   695,
+   1113,
+   343,
+   253
+  ],
+  "basis/mosgroen/onderstel-2": [
+   513,
+   995,
+   736,
+   305
+  ],
+  "basis/mosgroen/zit-2": [
+   513,
+   949,
+   736,
+   264
+  ],
+  "basis/mosgroen/links-arm-2": [
+   438,
+   1029,
+   142,
+   263
+  ],
+  "basis/mosgroen/rechts-arm-2": [
+   1207,
+   1029,
+   117,
+   263
+  ],
+  "basis/mosgroen/links-head-2": [
+   399,
+   947,
+   182,
+   345
+  ],
+  "basis/mosgroen/rechts-head-2": [
+   1207,
+   947,
+   156,
+   345
+  ],
+  "basis/mosgroen/onderstel-3": [
+   333,
+   995,
+   1097,
+   305
+  ],
+  "basis/mosgroen/zit-3": [
+   333,
+   949,
+   1096,
+   264
+  ],
+  "basis/mosgroen/links-arm-3": [
+   258,
+   1029,
+   162,
+   263
+  ],
+  "basis/mosgroen/rechts-arm-3": [
+   1368,
+   1029,
+   136,
+   263
+  ],
+  "basis/mosgroen/links-head-3": [
+   219,
+   947,
+   201,
+   345
+  ],
+  "basis/mosgroen/rechts-head-3": [
+   1368,
+   947,
+   175,
+   345
+  ],
+  "basis/mosgroen/voetenbank": [
+   695,
+   1113,
+   343,
+   253
+  ],
+  "comfort/wijnrood/onderstel-2": [
+   513,
+   995,
+   736,
+   305
+  ],
+  "comfort/wijnrood/zit-2": [
+   513,
+   949,
+   736,
+   264
+  ],
+  "comfort/wijnrood/links-arm-2": [
+   438,
+   1029,
+   142,
+   263
+  ],
+  "comfort/wijnrood/rechts-arm-2": [
+   1207,
+   1029,
+   117,
+   263
+  ],
+  "comfort/wijnrood/links-head-2": [
+   399,
+   947,
+   182,
+   345
+  ],
+  "comfort/wijnrood/rechts-head-2": [
+   1207,
+   947,
+   156,
+   345
+  ],
+  "comfort/wijnrood/onderstel-3": [
+   333,
+   995,
+   1097,
+   305
+  ],
+  "comfort/wijnrood/zit-3": [
+   333,
+   949,
+   1096,
+   264
+  ],
+  "comfort/wijnrood/links-arm-3": [
+   258,
+   1029,
+   162,
+   263
+  ],
+  "comfort/wijnrood/rechts-arm-3": [
+   1368,
+   1029,
+   136,
+   263
+  ],
+  "comfort/wijnrood/links-head-3": [
+   219,
+   947,
+   201,
+   345
+  ],
+  "comfort/wijnrood/rechts-head-3": [
+   1368,
+   947,
+   175,
+   345
+  ],
+  "comfort/wijnrood/voetenbank": [
+   695,
+   1113,
+   343,
+   253
+  ],
+  "comfort/oudroze/onderstel-2": [
+   513,
+   995,
+   736,
+   305
+  ],
+  "comfort/oudroze/zit-2": [
+   513,
+   949,
+   736,
+   264
+  ],
+  "comfort/oudroze/links-arm-2": [
+   438,
+   1029,
+   142,
+   263
+  ],
+  "comfort/oudroze/rechts-arm-2": [
+   1207,
+   1029,
+   117,
+   263
+  ],
+  "comfort/oudroze/links-head-2": [
+   399,
+   947,
+   182,
+   345
+  ],
+  "comfort/oudroze/rechts-head-2": [
+   1207,
+   947,
+   156,
+   345
+  ],
+  "comfort/oudroze/onderstel-3": [
+   333,
+   995,
+   1097,
+   305
+  ],
+  "comfort/oudroze/zit-3": [
+   333,
+   949,
+   1096,
+   264
+  ],
+  "comfort/oudroze/links-arm-3": [
+   258,
+   1029,
+   162,
+   263
+  ],
+  "comfort/oudroze/rechts-arm-3": [
+   1368,
+   1029,
+   136,
+   263
+  ],
+  "comfort/oudroze/links-head-3": [
+   219,
+   947,
+   201,
+   345
+  ],
+  "comfort/oudroze/rechts-head-3": [
+   1368,
+   947,
+   175,
+   345
+  ],
+  "comfort/oudroze/voetenbank": [
+   695,
+   1113,
+   343,
+   253
+  ],
+  "comfort/koper/onderstel-2": [
+   513,
+   995,
+   736,
+   305
+  ],
+  "comfort/koper/zit-2": [
+   513,
+   949,
+   736,
+   264
+  ],
+  "comfort/koper/links-arm-2": [
+   438,
+   1029,
+   142,
+   263
+  ],
+  "comfort/koper/rechts-arm-2": [
+   1207,
+   1029,
+   117,
+   263
+  ],
+  "comfort/koper/links-head-2": [
+   399,
+   947,
+   182,
+   345
+  ],
+  "comfort/koper/rechts-head-2": [
+   1207,
+   947,
+   156,
+   345
+  ],
+  "comfort/koper/onderstel-3": [
+   333,
+   995,
+   1097,
+   305
+  ],
+  "comfort/koper/zit-3": [
+   333,
+   949,
+   1096,
+   264
+  ],
+  "comfort/koper/links-arm-3": [
+   258,
+   1029,
+   162,
+   263
+  ],
+  "comfort/koper/rechts-arm-3": [
+   1368,
+   1029,
+   136,
+   263
+  ],
+  "comfort/koper/links-head-3": [
+   219,
+   947,
+   201,
+   345
+  ],
+  "comfort/koper/rechts-head-3": [
+   1368,
+   947,
+   175,
+   345
+  ],
+  "comfort/koper/voetenbank": [
+   695,
+   1113,
+   343,
+   253
+  ],
+  "comfort/ivoor/onderstel-2": [
+   513,
+   995,
+   736,
+   305
+  ],
+  "comfort/ivoor/zit-2": [
+   513,
+   949,
+   736,
+   264
+  ],
+  "comfort/ivoor/links-arm-2": [
+   438,
+   1029,
+   142,
+   263
+  ],
+  "comfort/ivoor/rechts-arm-2": [
+   1207,
+   1029,
+   117,
+   263
+  ],
+  "comfort/ivoor/links-head-2": [
+   399,
+   947,
+   182,
+   345
+  ],
+  "comfort/ivoor/rechts-head-2": [
+   1207,
+   947,
+   156,
+   345
+  ],
+  "comfort/ivoor/onderstel-3": [
+   333,
+   995,
+   1097,
+   305
+  ],
+  "comfort/ivoor/zit-3": [
+   333,
+   949,
+   1096,
+   264
+  ],
+  "comfort/ivoor/links-arm-3": [
+   258,
+   1029,
+   162,
+   263
+  ],
+  "comfort/ivoor/rechts-arm-3": [
+   1368,
+   1029,
+   136,
+   263
+  ],
+  "comfort/ivoor/links-head-3": [
+   219,
+   947,
+   201,
+   345
+  ],
+  "comfort/ivoor/rechts-head-3": [
+   1368,
+   947,
+   175,
+   345
+  ],
+  "comfort/ivoor/voetenbank": [
+   695,
+   1113,
+   343,
+   253
+  ],
+  "comfort/ink/onderstel-2": [
+   513,
+   995,
+   736,
+   305
+  ],
+  "comfort/ink/zit-2": [
+   513,
+   949,
+   736,
+   264
+  ],
+  "comfort/ink/links-arm-2": [
+   438,
+   1029,
+   142,
+   263
+  ],
+  "comfort/ink/rechts-arm-2": [
+   1207,
+   1029,
+   117,
+   263
+  ],
+  "comfort/ink/links-head-2": [
+   399,
+   947,
+   182,
+   345
+  ],
+  "comfort/ink/rechts-head-2": [
+   1207,
+   947,
+   156,
+   345
+  ],
+  "comfort/ink/onderstel-3": [
+   333,
+   995,
+   1097,
+   305
+  ],
+  "comfort/ink/zit-3": [
+   333,
+   949,
+   1096,
+   264
+  ],
+  "comfort/ink/links-arm-3": [
+   258,
+   1029,
+   162,
+   263
+  ],
+  "comfort/ink/rechts-arm-3": [
+   1368,
+   1029,
+   136,
+   263
+  ],
+  "comfort/ink/links-head-3": [
+   219,
+   947,
+   201,
+   345
+  ],
+  "comfort/ink/rechts-head-3": [
+   1368,
+   947,
+   175,
+   345
+  ],
+  "comfort/ink/voetenbank": [
+   695,
+   1113,
+   343,
+   253
+  ],
+  "comfort/mosgroen/onderstel-2": [
+   513,
+   995,
+   736,
+   305
+  ],
+  "comfort/mosgroen/zit-2": [
+   513,
+   949,
+   736,
+   264
+  ],
+  "comfort/mosgroen/links-arm-2": [
+   438,
+   1029,
+   142,
+   263
+  ],
+  "comfort/mosgroen/rechts-arm-2": [
+   1207,
+   1029,
+   117,
+   263
+  ],
+  "comfort/mosgroen/links-head-2": [
+   399,
+   947,
+   182,
+   345
+  ],
+  "comfort/mosgroen/rechts-head-2": [
+   1207,
+   947,
+   156,
+   345
+  ],
+  "comfort/mosgroen/onderstel-3": [
+   333,
+   995,
+   1097,
+   305
+  ],
+  "comfort/mosgroen/zit-3": [
+   333,
+   949,
+   1096,
+   264
+  ],
+  "comfort/mosgroen/links-arm-3": [
+   258,
+   1029,
+   162,
+   263
+  ],
+  "comfort/mosgroen/rechts-arm-3": [
+   1368,
+   1029,
+   136,
+   263
+  ],
+  "comfort/mosgroen/links-head-3": [
+   219,
+   947,
+   201,
+   345
+  ],
+  "comfort/mosgroen/rechts-head-3": [
+   1368,
+   947,
+   175,
+   345
+  ],
+  "comfort/mosgroen/voetenbank": [
+   695,
+   1113,
+   343,
+   253
+  ],
+  "luxe/wijnrood/onderstel-2": [
+   513,
+   995,
+   736,
+   305
+  ],
+  "luxe/wijnrood/zit-2": [
+   513,
+   949,
+   736,
+   264
+  ],
+  "luxe/wijnrood/links-arm-2": [
+   438,
+   1029,
+   142,
+   263
+  ],
+  "luxe/wijnrood/rechts-arm-2": [
+   1207,
+   1029,
+   117,
+   263
+  ],
+  "luxe/wijnrood/links-head-2": [
+   399,
+   947,
+   182,
+   345
+  ],
+  "luxe/wijnrood/rechts-head-2": [
+   1207,
+   947,
+   156,
+   345
+  ],
+  "luxe/wijnrood/onderstel-3": [
+   333,
+   995,
+   1097,
+   305
+  ],
+  "luxe/wijnrood/zit-3": [
+   333,
+   949,
+   1096,
+   264
+  ],
+  "luxe/wijnrood/links-arm-3": [
+   258,
+   1029,
+   162,
+   263
+  ],
+  "luxe/wijnrood/rechts-arm-3": [
+   1368,
+   1029,
+   136,
+   263
+  ],
+  "luxe/wijnrood/links-head-3": [
+   219,
+   947,
+   201,
+   345
+  ],
+  "luxe/wijnrood/rechts-head-3": [
+   1368,
+   947,
+   175,
+   345
+  ],
+  "luxe/wijnrood/voetenbank": [
+   695,
+   1113,
+   343,
+   253
+  ],
+  "luxe/oudroze/onderstel-2": [
+   513,
+   995,
+   736,
+   305
+  ],
+  "luxe/oudroze/zit-2": [
+   513,
+   949,
+   736,
+   264
+  ],
+  "luxe/oudroze/links-arm-2": [
+   438,
+   1029,
+   142,
+   263
+  ],
+  "luxe/oudroze/rechts-arm-2": [
+   1207,
+   1029,
+   117,
+   263
+  ],
+  "luxe/oudroze/links-head-2": [
+   399,
+   947,
+   182,
+   345
+  ],
+  "luxe/oudroze/rechts-head-2": [
+   1207,
+   947,
+   156,
+   345
+  ],
+  "luxe/oudroze/onderstel-3": [
+   333,
+   995,
+   1097,
+   305
+  ],
+  "luxe/oudroze/zit-3": [
+   333,
+   949,
+   1096,
+   264
+  ],
+  "luxe/oudroze/links-arm-3": [
+   258,
+   1029,
+   162,
+   263
+  ],
+  "luxe/oudroze/rechts-arm-3": [
+   1368,
+   1029,
+   136,
+   263
+  ],
+  "luxe/oudroze/links-head-3": [
+   219,
+   947,
+   201,
+   345
+  ],
+  "luxe/oudroze/rechts-head-3": [
+   1368,
+   947,
+   175,
+   345
+  ],
+  "luxe/oudroze/voetenbank": [
+   695,
+   1113,
+   343,
+   253
+  ],
+  "luxe/koper/onderstel-2": [
+   513,
+   995,
+   736,
+   305
+  ],
+  "luxe/koper/zit-2": [
+   513,
+   949,
+   736,
+   264
+  ],
+  "luxe/koper/links-arm-2": [
+   438,
+   1029,
+   142,
+   263
+  ],
+  "luxe/koper/rechts-arm-2": [
+   1207,
+   1029,
+   117,
+   263
+  ],
+  "luxe/koper/links-head-2": [
+   399,
+   947,
+   182,
+   345
+  ],
+  "luxe/koper/rechts-head-2": [
+   1207,
+   947,
+   156,
+   345
+  ],
+  "luxe/koper/onderstel-3": [
+   333,
+   995,
+   1097,
+   305
+  ],
+  "luxe/koper/zit-3": [
+   333,
+   949,
+   1096,
+   264
+  ],
+  "luxe/koper/links-arm-3": [
+   258,
+   1029,
+   162,
+   263
+  ],
+  "luxe/koper/rechts-arm-3": [
+   1368,
+   1029,
+   136,
+   263
+  ],
+  "luxe/koper/links-head-3": [
+   219,
+   947,
+   201,
+   345
+  ],
+  "luxe/koper/rechts-head-3": [
+   1368,
+   947,
+   175,
+   345
+  ],
+  "luxe/koper/voetenbank": [
+   695,
+   1113,
+   343,
+   253
+  ],
+  "luxe/ivoor/onderstel-2": [
+   513,
+   995,
+   736,
+   305
+  ],
+  "luxe/ivoor/zit-2": [
+   513,
+   949,
+   736,
+   264
+  ],
+  "luxe/ivoor/links-arm-2": [
+   438,
+   1029,
+   142,
+   263
+  ],
+  "luxe/ivoor/rechts-arm-2": [
+   1207,
+   1029,
+   117,
+   263
+  ],
+  "luxe/ivoor/links-head-2": [
+   399,
+   947,
+   182,
+   345
+  ],
+  "luxe/ivoor/rechts-head-2": [
+   1207,
+   947,
+   156,
+   345
+  ],
+  "luxe/ivoor/onderstel-3": [
+   333,
+   995,
+   1097,
+   305
+  ],
+  "luxe/ivoor/zit-3": [
+   333,
+   949,
+   1096,
+   264
+  ],
+  "luxe/ivoor/links-arm-3": [
+   258,
+   1029,
+   162,
+   263
+  ],
+  "luxe/ivoor/rechts-arm-3": [
+   1368,
+   1029,
+   136,
+   263
+  ],
+  "luxe/ivoor/links-head-3": [
+   219,
+   947,
+   201,
+   345
+  ],
+  "luxe/ivoor/rechts-head-3": [
+   1368,
+   947,
+   175,
+   345
+  ],
+  "luxe/ivoor/voetenbank": [
+   695,
+   1113,
+   343,
+   253
+  ],
+  "luxe/ink/onderstel-2": [
+   513,
+   995,
+   736,
+   305
+  ],
+  "luxe/ink/zit-2": [
+   513,
+   949,
+   736,
+   264
+  ],
+  "luxe/ink/links-arm-2": [
+   438,
+   1029,
+   142,
+   263
+  ],
+  "luxe/ink/rechts-arm-2": [
+   1207,
+   1029,
+   117,
+   263
+  ],
+  "luxe/ink/links-head-2": [
+   399,
+   947,
+   182,
+   345
+  ],
+  "luxe/ink/rechts-head-2": [
+   1207,
+   947,
+   156,
+   345
+  ],
+  "luxe/ink/onderstel-3": [
+   333,
+   995,
+   1097,
+   305
+  ],
+  "luxe/ink/zit-3": [
+   333,
+   949,
+   1096,
+   264
+  ],
+  "luxe/ink/links-arm-3": [
+   258,
+   1029,
+   162,
+   263
+  ],
+  "luxe/ink/rechts-arm-3": [
+   1368,
+   1029,
+   136,
+   263
+  ],
+  "luxe/ink/links-head-3": [
+   219,
+   947,
+   201,
+   345
+  ],
+  "luxe/ink/rechts-head-3": [
+   1368,
+   947,
+   175,
+   345
+  ],
+  "luxe/ink/voetenbank": [
+   695,
+   1113,
+   343,
+   253
+  ],
+  "luxe/mosgroen/onderstel-2": [
+   513,
+   995,
+   736,
+   305
+  ],
+  "luxe/mosgroen/zit-2": [
+   513,
+   949,
+   736,
+   264
+  ],
+  "luxe/mosgroen/links-arm-2": [
+   438,
+   1029,
+   142,
+   263
+  ],
+  "luxe/mosgroen/rechts-arm-2": [
+   1207,
+   1029,
+   117,
+   263
+  ],
+  "luxe/mosgroen/links-head-2": [
+   399,
+   947,
+   182,
+   345
+  ],
+  "luxe/mosgroen/rechts-head-2": [
+   1207,
+   947,
+   156,
+   345
+  ],
+  "luxe/mosgroen/onderstel-3": [
+   333,
+   995,
+   1097,
+   305
+  ],
+  "luxe/mosgroen/zit-3": [
+   333,
+   949,
+   1096,
+   264
+  ],
+  "luxe/mosgroen/links-arm-3": [
+   258,
+   1029,
+   162,
+   263
+  ],
+  "luxe/mosgroen/rechts-arm-3": [
+   1368,
+   1029,
+   136,
+   263
+  ],
+  "luxe/mosgroen/links-head-3": [
+   219,
+   947,
+   201,
+   345
+  ],
+  "luxe/mosgroen/rechts-head-3": [
+   1368,
+   947,
+   175,
+   345
+  ],
+  "luxe/mosgroen/voetenbank": [
+   695,
+   1113,
+   343,
+   253
+  ],
+  "exclusief/wijnrood/onderstel-2": [
+   513,
+   995,
+   736,
+   305
+  ],
+  "exclusief/wijnrood/zit-2": [
+   513,
+   949,
+   736,
+   264
+  ],
+  "exclusief/wijnrood/links-arm-2": [
+   438,
+   1029,
+   142,
+   263
+  ],
+  "exclusief/wijnrood/rechts-arm-2": [
+   1207,
+   1029,
+   117,
+   263
+  ],
+  "exclusief/wijnrood/links-head-2": [
+   399,
+   947,
+   182,
+   345
+  ],
+  "exclusief/wijnrood/rechts-head-2": [
+   1207,
+   947,
+   156,
+   345
+  ],
+  "exclusief/wijnrood/onderstel-3": [
+   333,
+   995,
+   1097,
+   305
+  ],
+  "exclusief/wijnrood/zit-3": [
+   333,
+   949,
+   1096,
+   264
+  ],
+  "exclusief/wijnrood/links-arm-3": [
+   258,
+   1029,
+   162,
+   263
+  ],
+  "exclusief/wijnrood/rechts-arm-3": [
+   1368,
+   1029,
+   136,
+   263
+  ],
+  "exclusief/wijnrood/links-head-3": [
+   219,
+   947,
+   201,
+   345
+  ],
+  "exclusief/wijnrood/rechts-head-3": [
+   1368,
+   947,
+   175,
+   345
+  ],
+  "exclusief/wijnrood/voetenbank": [
+   695,
+   1113,
+   343,
+   253
+  ],
+  "exclusief/oudroze/onderstel-2": [
+   513,
+   995,
+   736,
+   305
+  ],
+  "exclusief/oudroze/zit-2": [
+   513,
+   949,
+   736,
+   264
+  ],
+  "exclusief/oudroze/links-arm-2": [
+   438,
+   1029,
+   142,
+   263
+  ],
+  "exclusief/oudroze/rechts-arm-2": [
+   1207,
+   1029,
+   117,
+   263
+  ],
+  "exclusief/oudroze/links-head-2": [
+   399,
+   947,
+   182,
+   345
+  ],
+  "exclusief/oudroze/rechts-head-2": [
+   1207,
+   947,
+   156,
+   345
+  ],
+  "exclusief/oudroze/onderstel-3": [
+   333,
+   995,
+   1097,
+   305
+  ],
+  "exclusief/oudroze/zit-3": [
+   333,
+   949,
+   1096,
+   264
+  ],
+  "exclusief/oudroze/links-arm-3": [
+   258,
+   1029,
+   162,
+   263
+  ],
+  "exclusief/oudroze/rechts-arm-3": [
+   1368,
+   1029,
+   136,
+   263
+  ],
+  "exclusief/oudroze/links-head-3": [
+   219,
+   947,
+   201,
+   345
+  ],
+  "exclusief/oudroze/rechts-head-3": [
+   1368,
+   947,
+   175,
+   345
+  ],
+  "exclusief/oudroze/voetenbank": [
+   695,
+   1113,
+   343,
+   253
+  ],
+  "exclusief/koper/onderstel-2": [
+   513,
+   995,
+   736,
+   305
+  ],
+  "exclusief/koper/zit-2": [
+   513,
+   949,
+   736,
+   264
+  ],
+  "exclusief/koper/links-arm-2": [
+   438,
+   1029,
+   142,
+   263
+  ],
+  "exclusief/koper/rechts-arm-2": [
+   1207,
+   1029,
+   117,
+   263
+  ],
+  "exclusief/koper/links-head-2": [
+   399,
+   947,
+   182,
+   345
+  ],
+  "exclusief/koper/rechts-head-2": [
+   1207,
+   947,
+   156,
+   345
+  ],
+  "exclusief/koper/onderstel-3": [
+   333,
+   995,
+   1097,
+   305
+  ],
+  "exclusief/koper/zit-3": [
+   333,
+   949,
+   1096,
+   264
+  ],
+  "exclusief/koper/links-arm-3": [
+   258,
+   1029,
+   162,
+   263
+  ],
+  "exclusief/koper/rechts-arm-3": [
+   1368,
+   1029,
+   136,
+   263
+  ],
+  "exclusief/koper/links-head-3": [
+   219,
+   947,
+   201,
+   345
+  ],
+  "exclusief/koper/rechts-head-3": [
+   1368,
+   947,
+   175,
+   345
+  ],
+  "exclusief/koper/voetenbank": [
+   695,
+   1113,
+   343,
+   253
+  ],
+  "exclusief/ivoor/onderstel-2": [
+   513,
+   995,
+   736,
+   305
+  ],
+  "exclusief/ivoor/zit-2": [
+   513,
+   949,
+   736,
+   264
+  ],
+  "exclusief/ivoor/links-arm-2": [
+   438,
+   1029,
+   142,
+   263
+  ],
+  "exclusief/ivoor/rechts-arm-2": [
+   1207,
+   1029,
+   117,
+   263
+  ],
+  "exclusief/ivoor/links-head-2": [
+   399,
+   947,
+   182,
+   345
+  ],
+  "exclusief/ivoor/rechts-head-2": [
+   1207,
+   947,
+   156,
+   345
+  ],
+  "exclusief/ivoor/onderstel-3": [
+   333,
+   995,
+   1097,
+   305
+  ],
+  "exclusief/ivoor/zit-3": [
+   333,
+   949,
+   1096,
+   264
+  ],
+  "exclusief/ivoor/links-arm-3": [
+   258,
+   1029,
+   162,
+   263
+  ],
+  "exclusief/ivoor/rechts-arm-3": [
+   1368,
+   1029,
+   136,
+   263
+  ],
+  "exclusief/ivoor/links-head-3": [
+   219,
+   947,
+   201,
+   345
+  ],
+  "exclusief/ivoor/rechts-head-3": [
+   1368,
+   947,
+   175,
+   345
+  ],
+  "exclusief/ivoor/voetenbank": [
+   695,
+   1113,
+   343,
+   253
+  ],
+  "exclusief/ink/onderstel-2": [
+   513,
+   995,
+   736,
+   305
+  ],
+  "exclusief/ink/zit-2": [
+   513,
+   949,
+   736,
+   264
+  ],
+  "exclusief/ink/links-arm-2": [
+   438,
+   1029,
+   142,
+   263
+  ],
+  "exclusief/ink/rechts-arm-2": [
+   1207,
+   1029,
+   117,
+   263
+  ],
+  "exclusief/ink/links-head-2": [
+   399,
+   947,
+   182,
+   345
+  ],
+  "exclusief/ink/rechts-head-2": [
+   1207,
+   947,
+   156,
+   345
+  ],
+  "exclusief/ink/onderstel-3": [
+   333,
+   995,
+   1097,
+   305
+  ],
+  "exclusief/ink/zit-3": [
+   333,
+   949,
+   1096,
+   264
+  ],
+  "exclusief/ink/links-arm-3": [
+   258,
+   1029,
+   162,
+   263
+  ],
+  "exclusief/ink/rechts-arm-3": [
+   1368,
+   1029,
+   136,
+   263
+  ],
+  "exclusief/ink/links-head-3": [
+   219,
+   947,
+   201,
+   345
+  ],
+  "exclusief/ink/rechts-head-3": [
+   1368,
+   947,
+   175,
+   345
+  ],
+  "exclusief/ink/voetenbank": [
+   695,
+   1113,
+   343,
+   253
+  ],
+  "exclusief/mosgroen/onderstel-2": [
+   513,
+   995,
+   736,
+   305
+  ],
+  "exclusief/mosgroen/zit-2": [
+   513,
+   949,
+   736,
+   264
+  ],
+  "exclusief/mosgroen/links-arm-2": [
+   438,
+   1029,
+   142,
+   263
+  ],
+  "exclusief/mosgroen/rechts-arm-2": [
+   1207,
+   1029,
+   117,
+   263
+  ],
+  "exclusief/mosgroen/links-head-2": [
+   399,
+   947,
+   182,
+   345
+  ],
+  "exclusief/mosgroen/rechts-head-2": [
+   1207,
+   947,
+   156,
+   345
+  ],
+  "exclusief/mosgroen/onderstel-3": [
+   333,
+   995,
+   1097,
+   305
+  ],
+  "exclusief/mosgroen/zit-3": [
+   333,
+   949,
+   1096,
+   264
+  ],
+  "exclusief/mosgroen/links-arm-3": [
+   258,
+   1029,
+   162,
+   263
+  ],
+  "exclusief/mosgroen/rechts-arm-3": [
+   1368,
+   1029,
+   136,
+   263
+  ],
+  "exclusief/mosgroen/links-head-3": [
+   219,
+   947,
+   201,
+   345
+  ],
+  "exclusief/mosgroen/rechts-head-3": [
+   1368,
+   947,
+   175,
+   345
+  ],
+  "exclusief/mosgroen/voetenbank": [
+   695,
+   1113,
+   343,
+   253
+  ]
+ },
+ "schaduw": {
+  "2-arm-arm-0": [
+   346,
+   925,
+   1070,
+   429
+  ],
+  "2-arm-arm-1": [
+   346,
+   925,
+   1070,
+   495
+  ],
+  "2-arm-head-0": [
+   327,
+   923,
+   1108,
+   431
+  ],
+  "2-arm-head-1": [
+   327,
+   923,
+   1108,
+   497
+  ],
+  "2-arm-open-0": [
+   383,
+   925,
+   996,
+   429
+  ],
+  "2-arm-open-1": [
+   383,
+   925,
+   996,
+   495
+  ],
+  "2-head-arm-0": [
+   327,
+   923,
+   1108,
+   431
+  ],
+  "2-head-arm-1": [
+   327,
+   923,
+   1108,
+   497
+  ],
+  "2-head-head-0": [
+   307,
+   923,
+   1148,
+   431
+  ],
+  "2-head-head-1": [
+   307,
+   923,
+   1148,
+   497
+  ],
+  "2-head-open-0": [
+   364,
+   923,
+   1034,
+   431
+  ],
+  "2-head-open-1": [
+   364,
+   923,
+   1034,
+   497
+  ],
+  "2-open-arm-0": [
+   383,
+   925,
+   996,
+   429
+  ],
+  "2-open-arm-1": [
+   383,
+   925,
+   996,
+   495
+  ],
+  "2-open-head-0": [
+   364,
+   923,
+   1034,
+   431
+  ],
+  "2-open-head-1": [
+   364,
+   923,
+   1034,
+   497
+  ],
+  "2-open-open-0": [
+   421,
+   925,
+   920,
+   429
+  ],
+  "2-open-open-1": [
+   421,
+   925,
+   920,
+   495
+  ],
+  "3-arm-arm-0": [
+   166,
+   925,
+   1430,
+   429
+  ],
+  "3-arm-arm-1": [
+   166,
+   925,
+   1430,
+   495
+  ],
+  "3-arm-head-0": [
+   146,
+   923,
+   1470,
+   431
+  ],
+  "3-arm-head-1": [
+   146,
+   923,
+   1470,
+   497
+  ],
+  "3-arm-open-0": [
+   203,
+   925,
+   1356,
+   429
+  ],
+  "3-arm-open-1": [
+   203,
+   925,
+   1356,
+   495
+  ],
+  "3-head-arm-0": [
+   146,
+   923,
+   1469,
+   431
+  ],
+  "3-head-arm-1": [
+   146,
+   923,
+   1469,
+   497
+  ],
+  "3-head-head-0": [
+   127,
+   923,
+   1508,
+   431
+  ],
+  "3-head-head-1": [
+   127,
+   923,
+   1508,
+   497
+  ],
+  "3-head-open-0": [
+   184,
+   923,
+   1394,
+   431
+  ],
+  "3-head-open-1": [
+   184,
+   923,
+   1394,
+   497
+  ],
+  "3-open-arm-0": [
+   203,
+   925,
+   1356,
+   429
+  ],
+  "3-open-arm-1": [
+   203,
+   925,
+   1356,
+   495
+  ],
+  "3-open-head-0": [
+   184,
+   923,
+   1394,
+   431
+  ],
+  "3-open-head-1": [
+   184,
+   923,
+   1394,
+   497
+  ],
+  "3-open-open-0": [
+   241,
+   925,
+   1281,
+   429
+  ],
+  "3-open-open-1": [
+   241,
+   925,
+   1281,
+   495
+  ]
+ },
+ "bg": "bg.webp"
+}

@@ -1,4 +1,5 @@
-import { G, cushion, type Corners } from './geometry'
+import type { Config } from '../types'
+import { G, cushion, frame, type Corners } from './geometry'
 
 export type Side = 'l' | 'r'
 
@@ -19,7 +20,7 @@ export interface VolumeSpec {
   crest?: boolean // light on the top edge when u cant see the top
 }
 
-const BACK_BOTTOM = 46
+const box = (x: number, top: number, w: number, bottom: number): Box => ({ x, y: -top, w, h: top - bottom })
 
 export function seatVolumes(): VolumeSpec[] {
   const w = G.seatW
@@ -28,51 +29,61 @@ export function seatVolumes(): VolumeSpec[] {
       name: 'rugkussen',
       fill: 'back',
       crest: true,
-      d: cushion(1.5, -G.backTop, w - 3, G.backTop - BACK_BOTTOM, [16, 16, 4, 4], 0, 0.3),
-      box: { x: 1.5, y: -G.backTop, w: w - 3, h: G.backTop - BACK_BOTTOM },
+      d: cushion(0.5, -G.backTop, w - 1, G.backTop - G.backBottom, [10, 10, 3, 3], 0, 0.3),
+      box: box(0.5, G.backTop, w - 1, G.backBottom),
     },
     {
       name: 'zitkussen',
       fill: 'face',
-      surface: G.seatSurface - G.seatFront,
+      surface: 5,
       shadeTop: true,
-      d: cushion(0.6, -G.seatSurface, w - 1.2, G.seatSurface - G.plinthH, [9, 9, 7, 7]),
-      box: { x: 0.6, y: -G.seatSurface, w: w - 1.2, h: G.seatSurface - G.plinthH },
+      d: cushion(0.4, -G.seatTop, w - 0.8, G.seatTop - G.baseTop + 1, [9, 9, 5, 5], 0.4),
+      box: box(0.4, G.seatTop, w - 0.8, G.baseTop - 1),
+    },
+  ]
+}
+
+// the part that never changes, the cushions sit on it
+export function baseVolumes(): VolumeSpec[] {
+  return [
+    {
+      name: 'onderstel',
+      fill: 'face',
+      d: cushion(0, -G.baseTop, G.seatW, G.baseTop - G.legH, 3),
+      box: box(0, G.baseTop, G.seatW, G.legH),
     },
   ]
 }
 
 export function armVolumes(side: Side): VolumeSpec[] {
-  const r: Corners = side === 'l' ? [14, 9, 6, 7] : [9, 14, 7, 6]
+  const r: Corners = side === 'l' ? [7, 4, 3, 3] : [4, 7, 3, 3]
   return [
     {
       name: 'armleuning',
       fill: 'face',
-      surface: 7,
-      d: cushion(0, -G.armTop, G.armW, G.armTop - G.plinthH, r),
-      box: { x: 0, y: -G.armTop, w: G.armW, h: G.armTop - G.plinthH },
+      surface: 5,
+      d: cushion(0, -G.armTop, G.armW, G.armTop - G.legH, r),
+      box: box(0, G.armTop, G.armW, G.legH),
     },
   ]
 }
 
-const HEAD_LOW = 76
-
 function headOutline(side: Side) {
   const w = G.headW
   const top = -G.headTop
-  const low = -HEAD_LOW
-  const bottom = -G.plinthH
+  const low = -G.headLow
+  const bottom = -G.legH
   const k = 0.6
   const X = (x: number) => (side === 'l' ? x : w - x)
   return [
-    `M${X(0)},${bottom - 7}`,
-    `V${top + 14}`,
-    `C${X(0)},${top + 14 - 14 * k} ${X(14 - 14 * k)},${top} ${X(14)},${top}`,
-    `C${X(23)},${top} ${X(w)},${low - 9} ${X(w)},${low + 3}`,
-    `V${bottom - 6}`,
-    `C${X(w)},${bottom - 6 + 6 * k} ${X(w - 6 + 6 * k)},${bottom} ${X(w - 6)},${bottom}`,
-    `H${X(7)}`,
-    `C${X(7 - 7 * k)},${bottom} ${X(0)},${bottom - 7 + 7 * k} ${X(0)},${bottom - 7}`,
+    `M${X(0)},${bottom - 3}`,
+    `V${top + 8}`,
+    `C${X(0)},${top + 8 - 8 * k} ${X(8 - 8 * k)},${top} ${X(8)},${top}`,
+    `C${X(w * 0.55)},${top} ${X(w * 0.7)},${low} ${X(w)},${low + 4}`,
+    `V${bottom - 3}`,
+    `C${X(w)},${bottom - 3 + 3 * k} ${X(w - 3 + 3 * k)},${bottom} ${X(w - 3)},${bottom}`,
+    `H${X(3)}`,
+    `C${X(3 - 3 * k)},${bottom} ${X(0)},${bottom - 3 + 3 * k} ${X(0)},${bottom - 3}`,
     'Z',
   ].join('')
 }
@@ -85,7 +96,7 @@ export function headVolumes(side: Side): VolumeSpec[] {
       fill: 'face',
       crest: true,
       d: headOutline(side),
-      box: { x: 0, y: -G.headTop, w: G.headW, h: G.headTop - G.plinthH },
+      box: box(0, G.headTop, G.headW, G.legH),
     },
   ]
 }
@@ -94,13 +105,28 @@ export function stoolVolumes(): VolumeSpec[] {
   const { w, h } = G.stool
   return [
     {
+      name: 'voetenbank onderstel',
+      fill: 'face',
+      d: cushion(-w / 2, -G.baseTop - 1, w, G.baseTop + 1 - G.legH, 3),
+      box: box(-w / 2, G.baseTop + 1, w, G.legH),
+    },
+    {
       name: 'voetenbank',
       fill: 'face',
-      surface: 6,
-      d: cushion(-w / 2, -h, w, h - G.plinthH, [10, 10, 7, 7], 0, 0.3),
-      box: { x: -w / 2, y: -h, w, h: h - G.plinthH },
+      surface: 5,
+      shadeTop: true,
+      d: cushion(-w / 2 + 0.5, -h, w - 1, h - G.baseTop, [9, 9, 5, 5], 0.4),
+      box: box(-w / 2 + 0.5, h, w - 1, G.baseTop),
     },
   ]
 }
 
-export const STOOL_PLINTH = { x: -G.stool.w / 2 + 8, width: G.stool.w - 16 }
+export const LEG_W = 4.5
+
+// under the ends of the base, so they make sense before the arms are on
+export function legXs(c: Config) {
+  const f = frame(c)
+  return [f.seatsX + 4, f.rightX - 4]
+}
+
+export const STOOL_LEG_XS = [-G.stool.w / 2 + 5, G.stool.w / 2 - 5]

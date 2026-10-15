@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { PRESETS, type Preset } from '../../data/sofa'
 import { dimensions } from '../../lib/geometry'
 import { useI18n, type Key } from '../../lib/i18n'
@@ -39,15 +40,22 @@ function LayoutCard({ preset, delay }: { preset: Preset; delay: number }) {
   const ref = useReveal<HTMLAnchorElement>(0.15)
   const look = LOOK[preset.id]
   const config: Config = { ...preset.modules, material: 'basis', color: look.color }
+  const [drawn, setDrawn] = useState(false)
 
   return (
     <Link ref={ref} to="kiezen" config={config} className="reveal group block" style={{ transitionDelay: `${delay}ms` }}>
       <span className="arch block aspect-[4/5] overflow-hidden" style={{ background: look.wall }}>
-        <svg viewBox="-166 -308 332 415" className="block h-full w-full transition-transform duration-700 ease-out group-hover:scale-[1.04]"
-          aria-hidden="true" focusable="false">
-          <rect x={-400} y={0} width={800} height={300} fill={look.floor} />
-          <SofaFront config={config} mode="room" tone={`fab-${look.color}`} />
-        </svg>
+        {drawn ? (
+          <svg viewBox="-166 -308 332 415" className="block h-full w-full transition-transform duration-700 ease-out group-hover:scale-[1.04]"
+            aria-hidden="true" focusable="false">
+            <rect x={-400} y={0} width={800} height={300} fill={look.floor} />
+            <SofaFront config={config} mode="room" tone={`fab-${look.color}`} />
+          </svg>
+        ) : (
+          // the drawing stays as backup for the one-file build, it cant load images from disk
+          <img src={`./renders/opstellingen/${preset.id}.webp`} alt="" loading="lazy" onError={() => setDrawn(true)}
+            className="block h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]" />
+        )}
       </span>
       <span className="mt-5 flex items-baseline justify-between gap-4">
         <span className="heading text-[2.5rem]">{pick(preset.label)}</span>

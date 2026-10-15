@@ -10,16 +10,16 @@ function TopSeat() {
   const w = G.seatW
   return (
     <>
-      <Line d={cushion(1.5, -G.depth + 2, w - 3, G.backDepth - 2, [8, 8, 5, 5])} />
-      <Line d={cushion(0.6, -G.depth + G.backDepth + 1, w - 1.2, G.depth - G.backDepth - 1.5, [6, 6, 10, 10])} />
+      <Line d={cushion(0.5, -G.depth + 2, w - 1, G.backDepth - 2, [6, 6, 4, 4])} />
+      <Line d={cushion(0.4, -G.depth + G.backDepth + 1, w - 0.8, G.depth - G.backDepth - 1.5, [5, 5, 8, 8])} />
     </>
   )
 }
 
 function TopEnd({ side, head }: { side: 'l' | 'r'; head: boolean }) {
   const w = head ? G.headW : G.armW
-  const r: Corners = side === 'l' ? [12, 6, 6, 12] : [6, 12, 12, 6]
-  const ridge = side === 'l' ? 12 : w - 12
+  const r: Corners = side === 'l' ? [8, 4, 4, 8] : [4, 8, 8, 4]
+  const ridge = side === 'l' ? 10 : w - 10
   return (
     <>
       <Line d={cushion(0, -G.depth, w, G.depth, r)} />

@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
 import { COLORS, MATERIALS, byId } from '../data/sofa'
-import { configCode } from '../lib/config'
+import { DEFAULT_INTERIOR, configCode } from '../lib/config'
 import { dimensions } from '../lib/geometry'
 import { useI18n } from '../lib/i18n'
 import { totalPrice } from '../lib/pricing'
 import type { Config } from '../types'
+import { SofaCutout } from './Render'
 import { Thumb } from './SofaFront'
 
 export function useTweened(target: number, ms = 450) {
@@ -163,7 +164,7 @@ export function CartDialog({ open, onClose, config }: { open: boolean; onClose: 
         <h2 id="cart-title" className="heading mt-8 text-[2.6rem]">{t('mand.titel')}</h2>
         <div className="mt-6 flex items-center gap-5 border-y border-line py-4">
           <span className="block aspect-[5/2] w-36 shrink-0">
-            <Thumb config={config} />
+            <SofaCutout interior={DEFAULT_INTERIOR} config={config} aspect={5 / 2} fallback={<Thumb config={config} />} />
           </span>
           <div className="min-w-0 text-[15px] tabular-nums">
             <p className="font-bold">{s.line}</p>

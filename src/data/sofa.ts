@@ -107,8 +107,8 @@ export const PRESETS: Preset[] = [
   { id: 'lounge', label: { nl: 'Lounge', en: 'Lounge' }, modules: { seats: 3, left: 'head', right: 'arm', stool: true } },
 ]
 
+// klassiek comes back once it has renders too
 export const INTERIORS: Interior[] = [
-  { id: 'jaren70', label: { nl: 'Klassiek', en: 'Classic' } },
   { id: 'jaren2020', label: { nl: 'Modern', en: 'Modern' } },
 ]
 

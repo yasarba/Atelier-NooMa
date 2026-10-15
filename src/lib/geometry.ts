@@ -2,21 +2,22 @@ import type { Config, EndId } from '../types'
 
 // all in cm
 export const G = {
-  seatW: 80,
-  armW: 26,
+  seatW: 89,
+  armW: 18,
   headW: 28,
-  plinthH: 5,
-  plinthInset: 10,
-  // 3 seat heights: front edge, the one on the dimension line, where the back cushions stand
-  seatFront: 42,
-  seatTop: 44,
-  seatSurface: 49,
-  backTop: 82,
-  armTop: 64,
-  headTop: 88,
-  depth: 96,
-  backDepth: 24,
-  stool: { w: 72, d: 56, h: 42, gap: 24 },
+  legH: 3,
+  baseTop: 22,
+  // the seat height on the dimension line
+  seatTop: 47,
+  // back cushions go further down, behind the seat cushion
+  backBottom: 40,
+  backTop: 79,
+  armTop: 56,
+  headTop: 80,
+  headLow: 62,
+  depth: 90,
+  backDepth: 26,
+  stool: { w: 72, d: 56, h: 47, gap: 24 },
 } as const
 
 export const endWidth = (end: EndId) => (end === 'arm' ? G.armW : end === 'head' ? G.headW : 0)

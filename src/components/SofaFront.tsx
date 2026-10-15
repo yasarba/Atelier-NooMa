@@ -1,7 +1,7 @@
 import { useId, type ReactNode } from 'react'
 import { MATERIALS, byId } from '../data/sofa'
 import { G, cushion, frame } from '../lib/geometry'
-import { STOOL_PLINTH, armVolumes, headVolumes, seatVolumes, stoolVolumes, type Box, type Side, type VolumeSpec } from '../lib/parts'
+import { LEG_W, STOOL_LEG_XS, armVolumes, baseVolumes, headVolumes, legXs, seatVolumes, stoolVolumes, type Box, type Side, type VolumeSpec } from '../lib/parts'
 import type { Config } from '../types'
 
 export type Highlight = 'seats' | 'left' | 'right' | 'stool' | null
@@ -90,25 +90,30 @@ const Volumes = ({ specs, ...p }: PartProps & { specs: VolumeSpec[] }) => (
 )
 
 const Seat = (p: PartProps) => <Volumes {...p} specs={seatVolumes()} />
+const Base = (p: PartProps) => <Volumes {...p} specs={baseVolumes()} />
 const Arm = ({ side, ...p }: PartProps & { side: Side }) => <Volumes {...p} specs={armVolumes(side)} />
 const Head = ({ side, ...p }: PartProps & { side: Side }) => <Volumes {...p} specs={headVolumes(side)} />
 
 function Stool(p: PartProps) {
   return (
     <>
-      <Plinth ctx={p.ctx} {...STOOL_PLINTH} />
+      <Legs ctx={p.ctx} xs={STOOL_LEG_XS} />
       <Volumes {...p} specs={stoolVolumes()} />
     </>
   )
 }
 
-function Plinth({ ctx, x, width, className }: { ctx: Ctx; x: number; width: number; className?: string }) {
-  const geometry = { x, y: -G.plinthH, width, height: G.plinthH, style: { x, width } }
-  if (ctx.mode !== 'room') {
-    const cls = ['ln', ctx.mode === 'drawing' && 'ln-hatch', className].filter(Boolean).join(' ')
-    return <rect {...geometry} className={cls} vectorEffect="non-scaling-stroke" />
-  }
-  return <rect {...geometry} fill="url(#plinth)" className={className} />
+function Legs({ ctx, xs, className }: { ctx: Ctx; xs: number[]; className?: string }) {
+  return (
+    <>
+      {xs.map((x) => {
+        const geometry = { x: x - LEG_W / 2, y: -G.legH, width: LEG_W, height: G.legH, style: { x: x - LEG_W / 2 } }
+        return ctx.mode === 'room'
+          ? <rect key={x} {...geometry} fill="url(#plinth)" className={className} />
+          : <rect key={x} {...geometry} className={['ln', className].filter(Boolean).join(' ')} vectorEffect="non-scaling-stroke" />
+      })}
+    </>
+  )
 }
 
 interface Props {
@@ -145,8 +150,6 @@ export function SofaFront({ config, mode, highlight = null, animate = false, ton
     { key: 'headR', group: 'right', on: config.right === 'head' && shown('right'), x: f.rightX, dx: 18, node: (hl) => <Head side="r" ctx={ctx} hl={hl} /> },
   ]
 
-  const plinthX = f.x0 + G.plinthInset
-  const plinthW = f.width - 2 * G.plinthInset
   const ghost = (d: string) => <path d={d} className="ln-ghost" vectorEffect="non-scaling-stroke" />
 
   return (
@@ -163,11 +166,14 @@ export function SofaFront({ config, mode, highlight = null, animate = false, ton
         <line className="ln-floor" x1={f.x0 - 10} x2={f.x1 + 10} y1={0} y2={0} vectorEffect="non-scaling-stroke" />
       )}
 
-      <Plinth ctx={ctx} x={plinthX} width={plinthW} className={cls} />
-      {mode === 'room' && shown('seats') && (
-        // dark frame peeking through between the cushions
-        <rect x={0} y={-G.seatSurface + 2} width={100} height={G.seatSurface - 2 - G.plinthH} fill={`url(#${tone}-core)`}
-          className={cls} style={{ transform: `translate(${f.x0 + 9}px, 0px) scaleX(${(f.width - 18) / 100})` }} />
+      <Legs ctx={ctx} xs={legXs(config)} className={cls} />
+      {[0, 1, 2].map((i) =>
+        i >= config.seats && !animate ? null : (
+          <g key={`base${i}`} className={cls} aria-hidden={i >= config.seats}
+            style={{ transform: `translate(${f.seatsX + i * G.seatW}px, 0px)`, opacity: i < config.seats ? 1 : 0 }}>
+            <Base ctx={ctx} hl={false} />
+          </g>
+        ),
       )}
 
       {parts.map((p) =>
@@ -183,11 +189,11 @@ export function SofaFront({ config, mode, highlight = null, animate = false, ton
       )}
 
       {mode === 'thumb' && lit('left') && config.left === 'open' &&
-        ghost(cushion(f.seatsX - G.armW, -G.armTop, G.armW, G.armTop - G.plinthH, [14, 9, 6, 7]))}
+        ghost(cushion(f.seatsX - G.armW, -G.armTop, G.armW, G.armTop - G.legH, [7, 4, 3, 3]))}
       {mode === 'thumb' && lit('right') && config.right === 'open' &&
-        ghost(cushion(f.rightX, -G.armTop, G.armW, G.armTop - G.plinthH, [9, 14, 7, 6]))}
+        ghost(cushion(f.rightX, -G.armTop, G.armW, G.armTop - G.legH, [4, 7, 3, 3]))}
       {mode === 'thumb' && lit('stool') && !config.stool &&
-        ghost(cushion(-G.stool.w / 2, -G.stool.h, G.stool.w, G.stool.h - G.plinthH, 10))}
+        ghost(cushion(-G.stool.w / 2, -G.stool.h, G.stool.w, G.stool.h - G.legH, 6))}
 
       {mode === 'room' && (
         <ellipse cx={0} cy={stoolY + 1} rx={44} ry={5} fill="url(#floor-shadow)" className={cls}

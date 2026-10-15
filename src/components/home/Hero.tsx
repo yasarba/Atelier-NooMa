@@ -5,6 +5,7 @@ import { useI18n } from '../../lib/i18n'
 import { totalPrice } from '../../lib/pricing'
 import type { Config } from '../../types'
 import { Link } from '../Link'
+import { RenderedSofa, useRender } from '../Render'
 import { RoomBack, RoomFront } from '../Rooms'
 import { SofaFront } from '../SofaFront'
 
@@ -53,6 +54,7 @@ function HeroImage({ onRoom }: { onRoom: (room: string) => void }) {
   const [playing, setPlaying] = useState(() => !window.matchMedia('(prefers-reduced-motion: reduce)').matches)
   const [seen, setSeen] = useState(true)
   const room = INTERIORS[index]
+  const photo = useRender(room.id)
 
   useLayoutEffect(() => {
     const el = ref.current
@@ -109,30 +111,39 @@ function HeroImage({ onRoom }: { onRoom: (room: string) => void }) {
             <rect x={vb.x} y={vb.y} width={vb.w} height={vb.h} fill="url(#held-vignet)" pointerEvents="none" />
           </svg>
         )}
-        <div className="grain pointer-events-none absolute inset-0" aria-hidden="true" />
+        {INTERIORS.map((r) => (
+          <div key={r.id} className="absolute inset-0 transition-opacity duration-1000" style={{ opacity: r.id === room.id ? 1 : 0 }}>
+            <RenderedSofa interior={r.id} config={SOFA} frame={size} label={t('held.beeld', { kamer: pick(r.label).toLowerCase() })} />
+          </div>
+        ))}
+        {!photo && <div className="grain pointer-events-none absolute inset-0" aria-hidden="true" />}
       </div>
 
       <div className="flex h-14 shrink-0 items-center gap-5 border-b border-line bg-paper px-4 text-[14px] lg:gap-7 lg:border-b-0 lg:px-8 lg:text-[15px]">
-        <div role="group" aria-label={t('held.interieurs')} className="flex items-center gap-5 lg:gap-7">
-          {INTERIORS.map((r, i) => (
-            <button key={r.id} type="button" aria-pressed={i === index} onClick={() => setIndex(i)} className="era">
-              {pick(r.label)}
-              {i === index && (
-                <span aria-hidden="true" className="era-progress"
-                  style={{ animationDuration: `${DWELL}ms`, animationPlayState: playing && seen ? 'running' : 'paused' }}
-                  onAnimationEnd={() => setIndex((n) => (n + 1) % INTERIORS.length)} />
-              )}
+        {INTERIORS.length > 1 && (
+          <>
+            <div role="group" aria-label={t('held.interieurs')} className="flex items-center gap-5 lg:gap-7">
+              {INTERIORS.map((r, i) => (
+                <button key={r.id} type="button" aria-pressed={i === index} onClick={() => setIndex(i)} className="era">
+                  {pick(r.label)}
+                  {i === index && (
+                    <span aria-hidden="true" className="era-progress"
+                      style={{ animationDuration: `${DWELL}ms`, animationPlayState: playing && seen ? 'running' : 'paused' }}
+                      onAnimationEnd={() => setIndex((n) => (n + 1) % INTERIORS.length)} />
+                  )}
+                </button>
+              ))}
+            </div>
+            <button type="button" onClick={() => setPlaying((p) => !p)}
+              className="flex items-center gap-2 py-2 text-ink-soft transition-colors hover:text-ink">
+              <svg viewBox="0 0 10 10" className="h-2.5 w-2.5" aria-hidden="true">
+                <path fill="currentColor" d={playing ? 'M1.5 1h2.5v8H1.5zM6 1h2.5v8H6z' : 'M2 1l7 4-7 4z'} />
+              </svg>
+              {playing ? t('held.pauze') : t('held.speel')}
             </button>
-          ))}
-        </div>
-        <button type="button" onClick={() => setPlaying((p) => !p)}
-          className="flex items-center gap-2 py-2 text-ink-soft transition-colors hover:text-ink">
-          <svg viewBox="0 0 10 10" className="h-2.5 w-2.5" aria-hidden="true">
-            <path fill="currentColor" d={playing ? 'M1.5 1h2.5v8H1.5zM6 1h2.5v8H6z' : 'M2 1l7 4-7 4z'} />
-          </svg>
-          {playing ? t('held.pauze') : t('held.speel')}
-        </button>
-        <Link to="kiezen" config={SOFA} className="link ml-auto truncate text-ink-soft max-md:hidden">
+          </>
+        )}
+        <Link to="kiezen" config={SOFA} className={`link ml-auto truncate text-ink-soft ${INTERIORS.length > 1 ? 'max-md:hidden' : ''}`}>
           {caption} · <span className="font-bold text-ink tabular-nums">{money(totalPrice(SOFA))}</span>
         </Link>
       </div>
