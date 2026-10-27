@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
 
 const KEY = 'noomaa-wishlist'
+const LEGACY_SOFA_KEY = 'noomaa-favorieten-v1'
 
 interface Wishlist {
   ids: string[]
@@ -23,8 +24,11 @@ export function useWishlist() {
 export function WishlistProvider({ children }: { children: ReactNode }) {
   const [ids, setIds] = useState<string[]>(() => {
     try {
-      const parsed = JSON.parse(localStorage.getItem(KEY) || '[]')
-      return Array.isArray(parsed) ? parsed.filter((x): x is string => typeof x === 'string') : []
+      const parseIds = (key: string) => {
+        const parsed: unknown = JSON.parse(localStorage.getItem(key) || '[]')
+        return Array.isArray(parsed) ? parsed.filter((x): x is string => typeof x === 'string') : []
+      }
+      return [...new Set([...parseIds(KEY), ...parseIds(LEGACY_SOFA_KEY)])]
     } catch {
       return []
     }
@@ -33,6 +37,7 @@ export function WishlistProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     try {
       localStorage.setItem(KEY, JSON.stringify(ids))
+      localStorage.removeItem(LEGACY_SOFA_KEY)
     } catch {
       // private mode can block this, that's fine
     }

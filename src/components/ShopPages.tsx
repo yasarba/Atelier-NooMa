@@ -1,8 +1,9 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
 import { CATALOG, type CatalogSofa } from '../data/catalogus'
 import { COLORS, MATERIALS } from '../data/sofa'
 import { dimensions } from '../lib/geometry'
 import { useI18n } from '../lib/i18n'
+import { useWishlist } from '../lib/wishlist'
 import { totalPrice } from '../lib/pricing'
 import { configCode } from '../lib/config'
 import { deleteSavedDesign, readSavedDesigns, type SavedDesign } from '../lib/savedDesigns'
@@ -12,25 +13,15 @@ import { SofaCutout } from './Render'
 import { Thumb } from './SofaFront'
 import { Footer } from './home/Footer'
 
-const FAVORITES_KEY = 'noomaa-favorieten-v1'
 type SeatFilter = 'all' | '2' | '3'
 type MaterialFilter = 'all' | MaterialId
 type ColorFilter = 'all' | string
 type EndFilter = 'all' | EndId
 
-function readFavorites(): string[] {
-  try {
-    const stored = window.localStorage.getItem(FAVORITES_KEY)
-    const parsed: unknown = stored ? JSON.parse(stored) : []
-    return Array.isArray(parsed) && parsed.every((item) => typeof item === 'string') ? parsed : []
-  } catch {
-    return []
-  }
-}
-
 export function KopenPage({ onAdd }: { onAdd: (config: Config) => void }) {
-  const { lang, pick, money } = useI18n()
-  const [favorites, setFavorites] = useState<string[]>(readFavorites)
+  const { t, lang, pick, money } = useI18n()
+  const { ids: favorites, toggle: toggleWishlist } = useWishlist()
+  const [query, setQuery] = useState('')
   const [savedDesigns, setSavedDesigns] = useState<SavedDesign[]>(readSavedDesigns)
   const [seats, setSeats] = useState<SeatFilter>('all')
   const [material, setMaterial] = useState<MaterialFilter>('all')
@@ -39,7 +30,6 @@ export function KopenPage({ onAdd }: { onAdd: (config: Config) => void }) {
   const [maxWidth, setMaxWidth] = useState(350)
   const [endType, setEndType] = useState<EndFilter>('all')
   const [withStool, setWithStool] = useState(false)
-  const [savedOnly, setSavedOnly] = useState(false)
   const [savedDesignsOpen, setSavedDesignsOpen] = useState(false)
   const [filtersOpen, setFiltersOpen] = useState(false)
   const [compareIds, setCompareIds] = useState<string[]>([])
@@ -47,14 +37,15 @@ export function KopenPage({ onAdd }: { onAdd: (config: Config) => void }) {
   const [detailsId, setDetailsId] = useState<string | null>(null)
   const [sort, setSort] = useState<'recommended' | 'low' | 'high'>('recommended')
 
-  useEffect(() => {
-    try { window.localStorage.setItem(FAVORITES_KEY, JSON.stringify(favorites)) } catch { /* storage can be disabled */ }
-  }, [favorites])
-
   const visible = useMemo(() => {
+    const q = query.trim().toLocaleLowerCase()
     const filtered = CATALOG.filter((item) => {
       const price = totalPrice(item.config)
       const size = dimensions(item.config)
+      const fabric = MATERIALS.find((entry) => entry.id === item.config.material)!
+      const shade = COLORS.find((entry) => entry.id === item.config.color)!
+      const matchesSearch = !q || [item.name.nl, item.name.en, item.description.nl, item.description.en, fabric.label.nl, fabric.label.en, fabric.fabric.nl, fabric.fabric.en, shade.label.nl, shade.label.en]
+        .some((text) => text.toLocaleLowerCase().includes(q))
       return (seats === 'all' || item.config.seats === Number(seats))
         && (material === 'all' || item.config.material === material)
         && (color === 'all' || item.config.color === color)
@@ -62,23 +53,21 @@ export function KopenPage({ onAdd }: { onAdd: (config: Config) => void }) {
         && size.width <= maxWidth
         && (endType === 'all' || item.config.left === endType || item.config.right === endType)
         && (!withStool || item.config.stool)
-        && (!savedOnly || favorites.includes(item.id))
+        && matchesSearch
     })
     if (sort === 'low') return filtered.sort((a, b) => totalPrice(a.config) - totalPrice(b.config))
     if (sort === 'high') return filtered.sort((a, b) => totalPrice(b.config) - totalPrice(a.config))
     return filtered
-  }, [seats, material, color, maxPrice, maxWidth, endType, withStool, savedOnly, favorites, sort])
+  }, [seats, material, color, maxPrice, maxWidth, endType, withStool, favorites, sort, query])
 
   const compared = compareIds
     .map((id) => CATALOG.find((item) => item.id === id))
     .filter((item): item is CatalogSofa => Boolean(item))
 
-  const toggleFavorite = (id: string) => setFavorites((current) => current.includes(id)
-    ? current.filter((favorite) => favorite !== id)
-    : [...current, id])
+  const toggleFavorite = toggleWishlist
 
   const resetFilters = () => {
-    setSeats('all'); setMaterial('all'); setColor('all'); setMaxPrice(5000); setMaxWidth(350); setEndType('all'); setWithStool(false); setSavedOnly(false); setSort('recommended')
+    setSeats('all'); setMaterial('all'); setColor('all'); setMaxPrice(5000); setMaxWidth(350); setEndType('all'); setWithStool(false); setSort('recommended')
   }
 
   const toggleCompare = (id: string) => setCompareIds((current) => current.includes(id)
@@ -96,9 +85,6 @@ export function KopenPage({ onAdd }: { onAdd: (config: Config) => void }) {
               <button type="button" onClick={() => setFiltersOpen((open) => !open)} aria-expanded={filtersOpen} aria-controls="shop-filters" className="border border-line px-3.5 py-2 text-sm font-bold transition-colors hover:bg-surface">
                 {lang === 'en' ? 'Filters' : 'Filters'} <span aria-hidden="true" className="ml-1">{filtersOpen ? '−' : '+'}</span>
               </button>
-              <button type="button" onClick={() => setSavedOnly((value) => !value)} aria-pressed={savedOnly} className="border border-line px-3.5 py-2 text-sm font-bold transition-colors hover:bg-surface aria-pressed:border-accent aria-pressed:text-accent">
-                <span aria-hidden="true">♡</span> {lang === 'en' ? 'Wishlist' : 'Verlanglijst'} ({favorites.length})
-              </button>
               <button type="button" onClick={() => setSavedDesignsOpen((open) => !open)} aria-expanded={savedDesignsOpen} aria-controls="saved-designs" className="border border-line px-3.5 py-2 text-sm font-bold transition-colors hover:bg-surface">
                 {lang === 'en' ? 'My designs' : 'Mijn ontwerpen'} ({savedDesigns.length})
               </button>
@@ -107,6 +93,14 @@ export function KopenPage({ onAdd }: { onAdd: (config: Config) => void }) {
               </button>
             </div>
           </div>
+          <label className="mb-5 flex max-w-md items-center gap-3 border-b border-line transition-colors focus-within:border-ink">
+            <span className="sr-only">{t('accessoires.zoek')}</span>
+            <svg className="h-5 w-5 shrink-0 text-ink-soft" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="7" />
+              <line x1="21" y1="21" x2="16.65" y2="16.65" />
+            </svg>
+            <input type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder={t('accessoires.zoekPlaceholder')} className="w-full bg-transparent py-3 text-[1.05rem] outline-none placeholder:text-ink-soft" />
+          </label>
           {compareOpen && <ComparePanel items={compared} onClose={() => setCompareOpen(false)} onRemove={toggleCompare} />}
           {savedDesignsOpen && <section id="saved-designs" className="mb-8 border-b border-line pb-7" aria-labelledby="saved-designs-title">
             <h2 id="saved-designs-title" className="heading mb-5 text-3xl">{lang === 'en' ? 'Saved designs' : 'Bewaarde ontwerpen'}</h2>
@@ -152,7 +146,6 @@ export function KopenPage({ onAdd }: { onAdd: (config: Config) => void }) {
                 </select>
               </label>
               <label className="mt-2 flex items-center gap-3 text-sm"><input type="checkbox" checked={withStool} onChange={(e) => setWithStool(e.target.checked)} className="accent-[var(--accent)]" />{lang === 'en' ? 'With footstool' : 'Met voetenbank'}</label>
-              <label className="mt-2 flex items-center gap-3 text-sm"><input type="checkbox" checked={savedOnly} onChange={(e) => setSavedOnly(e.target.checked)} className="accent-[var(--accent)]" />{lang === 'en' ? 'Wishlist only' : 'Alleen verlanglijst'}</label>
             </aside>
 
             <div>
