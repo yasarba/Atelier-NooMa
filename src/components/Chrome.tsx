@@ -18,7 +18,7 @@ export function Header({ cartCount, lang, onLang, onBasket }: {
     { label: t('nav.kopen'), to: 'kopen' },
     { label: t('nav.huren'), to: 'huren' },
   ]
-  const current = page === 'home' ? 0 : page === 'kiezen' ? 1 : page === 'kopen' ? 2 : 3
+  const current = page === 'home' ? 0 : page === 'kiezen' ? 1 : page === 'kopen' ? 2 : page === 'huren' ? 3 : -1
 
   return (
     <header className="border-b border-line bg-paper">
