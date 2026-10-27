@@ -7,10 +7,11 @@ type Entry = string | { je: string; u: string }
 
 const nl = {
   'nav.home': 'Atelier NooMaa, naar de homepage',
-  'nav.label': 'Ontdekken, kiezen, kopen',
+  'nav.label': 'Ontdekken, kiezen, kopen en huren',
   'nav.ontdekken': 'Ontdekken',
   'nav.kiezen': 'Kiezen',
   'nav.kopen': 'Kopen',
+  'nav.huren': 'Huren',
   'nav.overons': 'Over ons',
   'nav.taal': 'Taal',
   'nav.mand': 'Mand',
@@ -221,10 +222,11 @@ export type Key = keyof typeof nl
 
 const en: Record<Key, string> = {
   'nav.home': 'Atelier NooMaa, to the homepage',
-  'nav.label': 'Discover, choose, buy',
+  'nav.label': 'Discover, choose, buy and rent',
   'nav.ontdekken': 'Discover',
   'nav.kiezen': 'Choose',
   'nav.kopen': 'Buy',
+  'nav.huren': 'Rent',
   'nav.overons': 'About us',
   'nav.taal': 'Language',
   'nav.mand': 'Basket',

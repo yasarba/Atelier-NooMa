@@ -22,10 +22,10 @@ export function Service() {
   ]
 
   return (
-    <section id="kopen" aria-labelledby="kopen-titel" className="border-t border-line px-6 py-16 lg:px-10 lg:py-24">
+    <section id="goed-geregeld" aria-labelledby="goed-geregeld-titel" className="border-t border-line px-6 py-16 lg:px-10 lg:py-24">
       <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.45fr)] lg:gap-16">
         <div ref={head} className="reveal">
-          <h2 id="kopen-titel" className="heading text-[clamp(2.7rem,4.6vw,4.8rem)]">{t('kopen.titel')}</h2>
+          <h2 id="goed-geregeld-titel" className="heading text-[clamp(2.7rem,4.6vw,4.8rem)]">{t('kopen.titel')}</h2>
           <p className="mt-4 max-w-[28ch] text-[1.15rem] leading-snug text-ink-soft">{t('kopen.sub')}</p>
         </div>
         <dl className="grid content-start gap-x-10 gap-y-9 sm:grid-cols-2">

@@ -15,9 +15,10 @@ export function Header({ cartCount, lang, onLang, onBasket }: {
   const steps: { label: string; to: Page; anchor?: string }[] = [
     { label: t('nav.ontdekken'), to: 'home' },
     { label: t('nav.kiezen'), to: 'kiezen' },
-    { label: t('nav.kopen'), to: 'home', anchor: 'kopen' },
+    { label: t('nav.kopen'), to: 'kopen' },
+    { label: t('nav.huren'), to: 'huren' },
   ]
-  const current = page === 'home' ? 0 : 1
+  const current = page === 'home' ? 0 : page === 'kiezen' ? 1 : page === 'kopen' ? 2 : 3
 
   return (
     <header className="border-b border-line bg-paper">
@@ -27,7 +28,7 @@ export function Header({ cartCount, lang, onLang, onBasket }: {
           <Wordmark className="h-8 max-md:hidden lg:h-9" />
         </Link>
         <nav aria-label={t('nav.label')} className="mx-auto">
-          <ol className="flex items-center gap-4 text-[14px] sm:gap-9 sm:text-[15px]">
+          <ol className="flex items-center gap-2 text-[12px] sm:gap-5 sm:text-[14px] lg:gap-8 lg:text-[15px]">
             {steps.map((step, i) => (
               <li key={step.label}>
                 <Link to={step.to} anchor={step.anchor} aria-current={i === current ? 'step' : undefined}

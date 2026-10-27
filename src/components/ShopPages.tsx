@@ -1,0 +1,250 @@
+import { useEffect, useMemo, useState } from 'react'
+import { CATALOG, type CatalogSofa } from '../data/catalogus'
+import { COLORS, MATERIALS } from '../data/sofa'
+import { dimensions } from '../lib/geometry'
+import { useI18n } from '../lib/i18n'
+import { totalPrice } from '../lib/pricing'
+import type { Config, MaterialId } from '../types'
+import { Link } from './Link'
+import { SofaCutout } from './Render'
+import { Thumb } from './SofaFront'
+import { Footer } from './home/Footer'
+
+const FAVORITES_KEY = 'noomaa-favorieten-v1'
+type SeatFilter = 'all' | '2' | '3'
+type MaterialFilter = 'all' | MaterialId
+type ColorFilter = 'all' | string
+
+function readFavorites(): string[] {
+  try {
+    const stored = window.localStorage.getItem(FAVORITES_KEY)
+    const parsed: unknown = stored ? JSON.parse(stored) : []
+    return Array.isArray(parsed) && parsed.every((item) => typeof item === 'string') ? parsed : []
+  } catch {
+    return []
+  }
+}
+
+export function KopenPage({ onAdd }: { onAdd: (config: Config) => void }) {
+  const { lang, pick, money } = useI18n()
+  const [favorites, setFavorites] = useState<string[]>(readFavorites)
+  const [seats, setSeats] = useState<SeatFilter>('all')
+  const [material, setMaterial] = useState<MaterialFilter>('all')
+  const [color, setColor] = useState<ColorFilter>('all')
+  const [maxPrice, setMaxPrice] = useState(5000)
+  const [withStool, setWithStool] = useState(false)
+  const [savedOnly, setSavedOnly] = useState(false)
+  const [sort, setSort] = useState<'recommended' | 'low' | 'high'>('recommended')
+
+  useEffect(() => {
+    try { window.localStorage.setItem(FAVORITES_KEY, JSON.stringify(favorites)) } catch { /* storage can be disabled */ }
+  }, [favorites])
+
+  const visible = useMemo(() => {
+    const filtered = CATALOG.filter((item) => {
+      const price = totalPrice(item.config)
+      return (seats === 'all' || item.config.seats === Number(seats))
+        && (material === 'all' || item.config.material === material)
+        && (color === 'all' || item.config.color === color)
+        && price <= maxPrice
+        && (!withStool || item.config.stool)
+        && (!savedOnly || favorites.includes(item.id))
+    })
+    if (sort === 'low') return filtered.sort((a, b) => totalPrice(a.config) - totalPrice(b.config))
+    if (sort === 'high') return filtered.sort((a, b) => totalPrice(b.config) - totalPrice(a.config))
+    return filtered
+  }, [seats, material, color, maxPrice, withStool, savedOnly, favorites, sort])
+
+  const toggleFavorite = (id: string) => setFavorites((current) => current.includes(id)
+    ? current.filter((favorite) => favorite !== id)
+    : [...current, id])
+
+  const resetFilters = () => {
+    setSeats('all'); setMaterial('all'); setColor('all'); setMaxPrice(5000); setWithStool(false); setSavedOnly(false); setSort('recommended')
+  }
+
+  return (
+    <>
+      <main>
+        <section className="bg-surface px-6 py-14 lg:px-10 lg:py-24" aria-labelledby="shop-title">
+          <p className="text-sm font-bold uppercase tracking-[0.16em] text-copper">{lang === 'en' ? 'The collection' : 'De collectie'}</p>
+          <div className="mt-5 grid gap-8 lg:grid-cols-[1.2fr_0.8fr] lg:items-end">
+            <div>
+              <h1 id="shop-title" className="heading max-w-[12ch] text-[clamp(3.5rem,8vw,7.5rem)]">{lang === 'en' ? 'Find your sofa.' : 'Vind uw bank.'}</h1>
+              <p className="mt-6 max-w-[43ch] text-lg leading-relaxed text-ink-soft">
+                {lang === 'en'
+                  ? 'Explore ready-made designs, compare fabrics and colours, then make every detail your own.'
+                  : 'Bekijk de ontwerpen, vergelijk stoffen en kleuren en pas daarna elk detail naar wens aan.'}
+              </p>
+            </div>
+            <div className="border-l-2 border-copper pl-5 text-[15px] leading-relaxed text-ink-soft lg:ml-auto lg:max-w-sm">
+              <p className="font-bold text-ink">{lang === 'en' ? 'Made to change with you' : 'Ontworpen om mee te veranderen'}</p>
+              <p className="mt-2">{lang === 'en' ? 'Choose a design as your starting point. You can still adjust the modules, upholstery and colour.' : 'Kies een ontwerp als beginpunt. Pas daarna de modules, stof en kleur nog aan.'}</p>
+            </div>
+          </div>
+        </section>
+
+        <section className="px-6 py-12 lg:px-10 lg:py-16" aria-label={lang === 'en' ? 'Sofa collection' : 'Bankencollectie'}>
+          <div className="grid gap-8 lg:grid-cols-[15rem_minmax(0,1fr)] lg:gap-12">
+            <aside aria-label={lang === 'en' ? 'Filters' : 'Filters'} className="self-start border-y border-line py-5 lg:sticky lg:top-24 lg:border-y-0 lg:border-r lg:py-0 lg:pr-7">
+              <div className="flex items-center justify-between gap-3">
+                <h2 className="heading text-3xl">{lang === 'en' ? 'Refine' : 'Verfijn'}</h2>
+                <button type="button" onClick={resetFilters} className="link text-sm">{lang === 'en' ? 'Reset' : 'Wis filters'}</button>
+              </div>
+              <label className="mt-6 block text-sm font-bold" htmlFor="filter-seats">{lang === 'en' ? 'Seats' : 'Zitplaatsen'}</label>
+              <select id="filter-seats" value={seats} onChange={(e) => setSeats(e.target.value as SeatFilter)} className="mt-2 w-full border border-line bg-paper px-3 py-2.5 text-sm">
+                <option value="all">{lang === 'en' ? 'All sizes' : 'Alle formaten'}</option><option value="2">{lang === 'en' ? '2 seats' : '2 zitplaatsen'}</option><option value="3">{lang === 'en' ? '3 seats' : '3 zitplaatsen'}</option>
+              </select>
+              <label className="mt-5 block text-sm font-bold" htmlFor="filter-fabric">{lang === 'en' ? 'Fabric' : 'Stof'}</label>
+              <select id="filter-fabric" value={material} onChange={(e) => setMaterial(e.target.value as MaterialFilter)} className="mt-2 w-full border border-line bg-paper px-3 py-2.5 text-sm">
+                <option value="all">{lang === 'en' ? 'All fabrics' : 'Alle stoffen'}</option>{MATERIALS.map((item) => <option key={item.id} value={item.id}>{pick(item.label)}</option>)}
+              </select>
+              <label className="mt-5 block text-sm font-bold" htmlFor="filter-color">{lang === 'en' ? 'Colour' : 'Kleur'}</label>
+              <select id="filter-color" value={color} onChange={(e) => setColor(e.target.value)} className="mt-2 w-full border border-line bg-paper px-3 py-2.5 text-sm">
+                <option value="all">{lang === 'en' ? 'All colours' : 'Alle kleuren'}</option>{COLORS.map((item) => <option key={item.id} value={item.id}>{pick(item.label)}</option>)}
+              </select>
+              <label className="mt-5 block text-sm font-bold" htmlFor="filter-price">{lang === 'en' ? 'Maximum price' : 'Maximale prijs'}</label>
+              <select id="filter-price" value={maxPrice} onChange={(e) => setMaxPrice(Number(e.target.value))} className="mt-2 w-full border border-line bg-paper px-3 py-2.5 text-sm">
+                <option value={5000}>{lang === 'en' ? 'No maximum' : 'Geen maximum'}</option><option value={2000}>{lang === 'en' ? 'Up to €2,000' : 'Tot € 2.000'}</option><option value={2750}>{lang === 'en' ? 'Up to €2,750' : 'Tot € 2.750'}</option><option value={3500}>{lang === 'en' ? 'Up to €3,500' : 'Tot € 3.500'}</option>
+              </select>
+              <label className="mt-5 flex items-center gap-3 text-sm"><input type="checkbox" checked={withStool} onChange={(e) => setWithStool(e.target.checked)} className="accent-[var(--accent)]" />{lang === 'en' ? 'With footstool' : 'Met voetenbank'}</label>
+              <button type="button" onClick={() => setSavedOnly((value) => !value)} aria-pressed={savedOnly}
+                className="mt-5 w-full border border-line px-3 py-2.5 text-left text-sm font-bold transition-colors hover:bg-surface aria-pressed:border-accent aria-pressed:text-accent">
+                <span aria-hidden="true">♡</span> {savedOnly ? (lang === 'en' ? 'Showing saved sofas' : 'Alleen bewaarde banken') : (lang === 'en' ? 'Show saved sofas' : 'Toon verlanglijst')} <span className="float-right">{favorites.length}</span>
+              </button>
+            </aside>
+
+            <div>
+              <div className="mb-6 flex flex-wrap items-center justify-between gap-4 border-b border-line pb-4">
+                <p className="text-sm text-ink-soft" aria-live="polite">{visible.length} {lang === 'en' ? (visible.length === 1 ? 'design' : 'designs') : (visible.length === 1 ? 'ontwerp' : 'ontwerpen')}</p>
+                <label className="flex items-center gap-2 text-sm" htmlFor="sort-sofas">{lang === 'en' ? 'Sort' : 'Sorteren'}
+                  <select id="sort-sofas" value={sort} onChange={(e) => setSort(e.target.value as typeof sort)} className="border border-line bg-paper px-2.5 py-2">
+                    <option value="recommended">{lang === 'en' ? 'Recommended' : 'Aanbevolen'}</option><option value="low">{lang === 'en' ? 'Price: low to high' : 'Prijs: laag naar hoog'}</option><option value="high">{lang === 'en' ? 'Price: high to low' : 'Prijs: hoog naar laag'}</option>
+                  </select>
+                </label>
+              </div>
+              {visible.length ? (
+                <ul className="grid gap-x-5 gap-y-10 sm:grid-cols-2 xl:grid-cols-3">
+                  {visible.map((sofa, i) => <li key={sofa.id}><ProductCard item={sofa} index={i} favorite={favorites.includes(sofa.id)} onFavorite={() => toggleFavorite(sofa.id)} onAdd={onAdd} /></li>)}
+                </ul>
+              ) : (
+                <div className="border border-line px-6 py-12 text-center">
+                  <p className="heading text-3xl">{lang === 'en' ? 'No sofas found' : 'Geen banken gevonden'}</p>
+                  <p className="mt-3 text-ink-soft">{lang === 'en' ? 'Try changing a filter or save a design for later.' : 'Pas een filter aan of bewaar een ontwerp voor later.'}</p>
+                  <button type="button" onClick={resetFilters} className="link mt-5">{lang === 'en' ? 'Clear filters' : 'Wis filters'}</button>
+                </div>
+              )}
+            </div>
+          </div>
+        </section>
+      </main>
+      <Footer />
+    </>
+  )
+}
+
+function ProductCard({ item, index, favorite, onFavorite, onAdd }: {
+  item: CatalogSofa
+  index: number
+  favorite: boolean
+  onFavorite: () => void
+  onAdd: (config: Config) => void
+}) {
+  const { lang, pick, money } = useI18n()
+  const dimensionsText = dimensions(item.config)
+  const label = pick(item.name)
+  return (
+    <article className="group">
+      <div className="relative overflow-hidden" style={{ backgroundColor: item.wall }}>
+        <Link to="kiezen" config={item.config} aria-label={`${lang === 'en' ? 'Customize' : 'Pas aan'} ${label}`} className="block aspect-[4/3] p-5 sm:p-7">
+          <SofaCutout interior="jaren2020" config={item.config} aspect={4 / 3} fallback={<Thumb config={item.config} />} />
+        </Link>
+        <button type="button" onClick={onFavorite} aria-pressed={favorite}
+          aria-label={favorite ? (lang === 'en' ? `Remove ${label} from wishlist` : `${label} van verlanglijst halen`) : (lang === 'en' ? `Save ${label} to wishlist` : `${label} op verlanglijst zetten`)}
+          className="absolute right-3 top-3 grid h-11 w-11 place-items-center rounded-full border border-ink/15 bg-paper/95 text-2xl leading-none transition-transform hover:scale-105 aria-pressed:text-accent">
+          <span aria-hidden="true">{favorite ? '♥' : '♡'}</span>
+        </button>
+        {index < 3 && <span className="absolute bottom-3 left-3 bg-paper/90 px-3 py-1 text-xs font-bold uppercase tracking-wide">{lang === 'en' ? 'Collection' : 'Collectie'}</span>}
+      </div>
+      <div className="mt-4 flex items-start justify-between gap-3">
+        <div>
+          <h3 className="heading text-[2rem]">{label}</h3>
+          <p className="mt-1.5 min-h-11 text-sm leading-relaxed text-ink-soft">{pick(item.description)}</p>
+        </div>
+        <p className="shrink-0 text-right text-[15px] font-extrabold tabular-nums">{money(totalPrice(item.config))}<span className="block text-xs font-normal text-ink-soft">{lang === 'en' ? 'indicative' : 'indicatie'}</span></p>
+      </div>
+      <p className="mt-2 text-xs text-ink-soft">{dimensionsText.width} × {dimensionsText.depth} cm · {pick(MATERIALS.find((material) => material.id === item.config.material)!.label)}</p>
+      <div className="mt-4 grid grid-cols-[1fr_auto] items-center gap-4">
+        <Link to="kiezen" config={item.config} className="link text-sm font-bold">{lang === 'en' ? 'Customize design' : 'Ontwerp aanpassen'} →</Link>
+        <button type="button" onClick={() => onAdd(item.config)} className="border border-ink px-4 py-2.5 text-sm font-bold transition-colors hover:bg-ink hover:text-paper">{lang === 'en' ? 'Choose' : 'Kies'}</button>
+      </div>
+    </article>
+  )
+}
+
+const rentalMoments = [
+  { nl: ['Tijdelijk thuis', 'Een comfortabele plek tijdens een verbouwing, verhuizing of tussen twee woonplekken in.'], en: ['A temporary home', 'A comfortable place during a renovation, move or transition between homes.'] },
+  { nl: ['Werk en ontvangst', 'Een warme zithoek voor een kantoor, studio, beurs of ontvangstruimte.'], en: ['Work and welcome', 'A welcoming seating area for an office, studio, event or reception.'] },
+  { nl: ['Projectinrichting', 'Een modulaire bank die past bij de ruimte en de looptijd van uw project.'], en: ['Project interiors', 'A modular sofa that fits your space and the duration of your project.'] },
+]
+
+export function HurenPage() {
+  const { lang, pick } = useI18n()
+  const featured = CATALOG.slice(2, 5)
+  return (
+    <>
+    <main>
+      <section className="relative overflow-hidden bg-ink px-6 py-16 text-paper lg:px-10 lg:py-28" aria-labelledby="rental-title">
+        <div className="absolute -right-16 -top-24 h-80 w-80 rounded-full border border-paper/15 lg:right-[8%] lg:top-8 lg:h-[34rem] lg:w-[34rem]" aria-hidden="true" />
+        <div className="relative max-w-3xl">
+          <p className="text-sm font-bold uppercase tracking-[0.16em] text-paper/70">{lang === 'en' ? 'Flexible use' : 'Flexibel gebruik'}</p>
+          <h1 id="rental-title" className="heading mt-5 max-w-[11ch] text-[clamp(3.6rem,8vw,7.5rem)] text-paper">{lang === 'en' ? 'A sofa for as long as you need it.' : 'Een bank zolang u hem nodig heeft.'}</h1>
+          <p className="mt-7 max-w-[43ch] text-lg leading-relaxed text-paper/80">{lang === 'en' ? 'Rent a modular NooMaa sofa for a home, workplace or project. Choose a design and tell us what you need; rental period, delivery and price are agreed in a personal quote.' : 'Huur een modulaire NooMaa bank voor thuis, op het werk of voor een project. Kies een ontwerp en vertel ons wat u nodig heeft; huurperiode, bezorging en prijs stemmen we af in een persoonlijk voorstel.'}</p>
+          <Link to="kopen" className="mt-8 inline-flex min-h-12 items-center gap-4 bg-paper px-5 font-bold text-ink transition-colors hover:bg-surface">{lang === 'en' ? 'Explore the sofas' : 'Bekijk de banken'} <span aria-hidden="true">→</span></Link>
+        </div>
+      </section>
+
+      <section className="px-6 py-16 lg:px-10 lg:py-24" aria-labelledby="rental-why">
+        <div className="grid gap-12 lg:grid-cols-[0.8fr_1.2fr] lg:gap-20">
+          <div>
+            <p className="text-sm font-bold uppercase tracking-[0.16em] text-copper">{lang === 'en' ? 'Made to adapt' : 'Gemaakt om aan te passen'}</p>
+            <h2 id="rental-why" className="heading mt-4 max-w-[11ch] text-[clamp(2.8rem,5vw,5rem)]">{lang === 'en' ? 'Good design, with room to move.' : 'Goed ontwerp, met ruimte om mee te bewegen.'}</h2>
+          </div>
+          <div className="grid gap-7 sm:grid-cols-3">
+            {rentalMoments.map((moment, index) => {
+              const [title, copy] = lang === 'en' ? moment.en : moment.nl
+              return <article key={title} className="border-t border-line pt-5"><span className="heading text-3xl text-copper">0{index + 1}</span><h3 className="mt-5 text-lg font-bold">{title}</h3><p className="mt-2 text-[15px] leading-relaxed text-ink-soft">{copy}</p></article>
+            })}
+          </div>
+        </div>
+      </section>
+
+      <section className="bg-surface px-6 py-16 lg:px-10 lg:py-24" aria-labelledby="rental-designs">
+        <div className="flex flex-wrap items-end justify-between gap-6">
+          <div><p className="text-sm font-bold uppercase tracking-[0.16em] text-copper">{lang === 'en' ? 'Start with a design' : 'Begin met een ontwerp'}</p><h2 id="rental-designs" className="heading mt-4 text-[clamp(2.8rem,5vw,5rem)]">{lang === 'en' ? 'A good place to start.' : 'Een goed begin.'}</h2></div>
+          <Link to="kopen" className="link font-bold">{lang === 'en' ? 'See all designs' : 'Bekijk alle ontwerpen'} →</Link>
+        </div>
+        <ul className="mt-10 grid gap-6 md:grid-cols-3">
+          {featured.map((sofa) => <li key={sofa.id} className="bg-paper">
+            <div className="p-5" style={{ backgroundColor: sofa.wall }}><div className="aspect-[4/3]"><SofaCutout interior="jaren2020" config={sofa.config} aspect={4 / 3} fallback={<Thumb config={sofa.config} />} /></div></div>
+            <div className="p-5"><h3 className="heading text-3xl">{pick(sofa.name)}</h3><p className="mt-2 text-sm text-ink-soft">{pick(sofa.description)}</p><Link to="kiezen" config={sofa.config} className="link mt-4 inline-block text-sm font-bold">{lang === 'en' ? 'View this design' : 'Bekijk dit ontwerp'} →</Link></div>
+          </li>)}
+        </ul>
+      </section>
+
+      <section className="px-6 py-16 lg:px-10 lg:py-24" aria-labelledby="rental-steps">
+        <div className="grid gap-10 lg:grid-cols-[0.8fr_1.2fr] lg:gap-20">
+          <div><p className="text-sm font-bold uppercase tracking-[0.16em] text-copper">{lang === 'en' ? 'How it works' : 'Zo werkt het'}</p><h2 id="rental-steps" className="heading mt-4 max-w-[10ch] text-[clamp(2.8rem,5vw,5rem)]">{lang === 'en' ? 'A clear plan, together.' : 'Samen een helder plan.'}</h2><p className="mt-5 max-w-[40ch] leading-relaxed text-ink-soft">{lang === 'en' ? 'Rental is arranged personally, so the right sofa, timing and practical details fit your situation.' : 'Verhuur regelen we persoonlijk, zodat de bank, looptijd en praktische afspraken bij uw situatie passen.'}</p></div>
+          <ol className="grid gap-0 sm:grid-cols-3">
+            {(lang === 'en' ? [['01', 'Choose', 'Pick a design and adapt it in the configurator.'], ['02', 'Discuss', 'Share your location, timing and expected rental period with our team.'], ['03', 'Plan', 'We confirm availability, delivery, collection and the rental quote together.']] : [['01', 'Kies', 'Kies een ontwerp en pas het aan in de configurator.'], ['02', 'Bespreek', 'Deel uw locatie, planning en gewenste huurperiode met ons team.'], ['03', 'Plan', 'We stemmen beschikbaarheid, bezorging, ophalen en het voorstel samen af.']]).map(([number, title, text]) => <li key={number} className="border-t border-line py-5 sm:px-5 first:sm:pl-0"><span className="heading text-3xl text-copper">{number}</span><h3 className="mt-4 text-lg font-bold">{title}</h3><p className="mt-2 text-sm leading-relaxed text-ink-soft">{text}</p></li>)}
+          </ol>
+        </div>
+      </section>
+      <section className="bg-ink px-6 py-12 text-paper lg:px-10" aria-label={lang === 'en' ? 'Rental enquiry' : 'Verhuur bespreken'}>
+        <div className="flex flex-wrap items-center justify-between gap-6"><div><h2 className="heading text-4xl text-paper">{lang === 'en' ? 'Looking for a sofa for your project?' : 'Een bank nodig voor uw project?'}</h2><p className="mt-3 text-paper/75">{lang === 'en' ? 'Tell us what you have in mind and we will work out the options with you.' : 'Vertel ons wat u zoekt, dan bekijken we samen de mogelijkheden.'}</p></div><Link to="kiezen" className="inline-flex min-h-12 items-center gap-4 border border-paper/60 px-5 font-bold text-paper hover:bg-paper hover:text-ink">{lang === 'en' ? 'Configure a sofa' : 'Stel een bank samen'} <span aria-hidden="true">→</span></Link></div>
+      </section>
+    </main>
+    <Footer />
+    </>
+  )
+}

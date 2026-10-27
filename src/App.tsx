@@ -4,6 +4,7 @@ import { Header, TopBar } from './components/Chrome'
 import { Breakdown, Intro, Presets, Steps } from './components/Configurator'
 import { FabricDefs } from './components/FabricDefs'
 import { Home } from './components/home/Home'
+import { HurenPage, KopenPage } from './components/ShopPages'
 import { CartDialog, MobileBar, Summary } from './components/Price'
 import { Stage } from './components/Stage'
 import { COLORS, PRODUCT_NAME, byId } from './data/sofa'
@@ -25,14 +26,18 @@ export default function App() {
 
   useEffect(() => {
     // choices live in the url so u can share a design as a link
-    const hash = page === 'kiezen' ? '#kiezen' : window.location.hash === '#kiezen' ? '' : window.location.hash
+    const hash = page === 'kiezen' ? '#kiezen' : page === 'kopen' ? '#kopen' : page === 'huren' ? '#huren'
+      : ['#kiezen', '#kopen', '#huren'].includes(window.location.hash) ? '' : window.location.hash
     try {
       window.history.replaceState(null, '', window.location.pathname + writeState(state, page === 'kiezen') + hash)
     } catch {
       // file:// can block this, thats fine
     }
     document.documentElement.lang = lang
-    document.title = page === 'kiezen' ? `${PRODUCT_NAME[lang]} · Atelier NooMaa` : 'Atelier NooMaa'
+    document.title = page === 'kiezen' ? `${PRODUCT_NAME[lang]} · Atelier NooMaa`
+      : page === 'kopen' ? (lang === 'en' ? 'Shop sofas · Atelier NooMaa' : 'Banken kopen · Atelier NooMaa')
+        : page === 'huren' ? (lang === 'en' ? 'Rent a sofa · Atelier NooMaa' : 'Bank huren · Atelier NooMaa')
+          : 'Atelier NooMaa'
   }, [state, page, lang])
 
   useEffect(() => {
@@ -46,7 +51,7 @@ export default function App() {
 
   const href = (to: Page, { anchor, config: patch }: GoOptions = {}) => {
     const next = patch ? { ...state, config: { ...state.config, ...patch } } : state
-    const hash = to === 'kiezen' ? '#kiezen' : anchor ? `#${anchor}` : ''
+    const hash = to === 'kiezen' ? '#kiezen' : to === 'kopen' ? '#kopen' : to === 'huren' ? '#huren' : anchor ? `#${anchor}` : ''
     return window.location.pathname + writeState(next, to === 'kiezen') + hash
   }
 
@@ -93,6 +98,10 @@ export default function App() {
           </div>
           {page === 'home' ? (
             <Home onRoom={setRoom} />
+          ) : page === 'kopen' ? (
+            <KopenPage onAdd={addToBasket} />
+          ) : page === 'huren' ? (
+            <HurenPage />
           ) : (
             <Shop config={config} room={room} onChange={(c) => set({ config: c })} onAdd={addToBasket} />
           )}

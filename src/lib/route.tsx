@@ -1,7 +1,7 @@
 import { createContext, useContext } from 'react'
 import type { Config } from '../types'
 
-export type Page = 'home' | 'kiezen'
+export type Page = 'home' | 'kiezen' | 'kopen' | 'huren'
 
 export interface GoOptions {
   anchor?: string
@@ -19,6 +19,8 @@ const CHOICES = ['zit', 'links', 'rechts', 'voetenbank', 'stof', 'kleur']
 // old share links have no #kiezen
 export function readPage({ hash, search }: { hash: string; search: string }): Page {
   if (hash === '#kiezen') return 'kiezen'
+  if (hash === '#kopen') return 'kopen'
+  if (hash === '#huren') return 'huren'
   const params = new URLSearchParams(search)
   return !hash && CHOICES.some((key) => params.has(key)) ? 'kiezen' : 'home'
 }

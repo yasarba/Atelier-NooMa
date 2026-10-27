@@ -16,6 +16,8 @@ export function Footer() {
       title: t('nav.ontdekken'),
       items: [
         { label: pick(PRODUCT_NAME), to: 'kiezen' },
+        { label: t('nav.kopen'), to: 'kopen' },
+        { label: t('nav.huren'), to: 'huren' },
         { label: t('voet.opstellingen'), to: 'home', anchor: 'opstellingen' },
         { label: t('voet.stoffen'), to: 'home', anchor: 'bouw' },
         { label: t('nav.overons'), to: 'home', anchor: 'over-ons' },
@@ -24,9 +26,9 @@ export function Footer() {
     {
       title: t('voet.service'),
       items: [
-        { label: t('vertrouwen.levering'), to: 'home', anchor: 'kopen' },
-        { label: t('vertrouwen.retour'), to: 'home', anchor: 'kopen' },
-        { label: t('vertrouwen.garantie'), to: 'home', anchor: 'kopen' },
+        { label: t('vertrouwen.levering'), to: 'home', anchor: 'goed-geregeld' },
+        { label: t('vertrouwen.retour'), to: 'home', anchor: 'goed-geregeld' },
+        { label: t('vertrouwen.garantie'), to: 'home', anchor: 'goed-geregeld' },
         { label: t('vertrouwen.faq'), to: 'home', anchor: 'vragen' },
         { label: t('voet.contact') },
       ],
