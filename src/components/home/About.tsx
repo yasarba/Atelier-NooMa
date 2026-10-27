@@ -6,7 +6,6 @@ import { useI18n } from '../../lib/i18n'
 import { useReveal } from '../../lib/useReveal'
 import type { Config } from '../../types'
 import { Mark } from '../Brand'
-import { TopDims } from '../Dimensions'
 import { Placeholder } from '../Link'
 import { SofaTop } from '../SofaTop'
 
@@ -30,7 +29,7 @@ export function About() {
         </div>
       </div>
       {/* watch the sheet, a fully clipped element never counts as visible */}
-      <div ref={sheet} className="relative min-h-[26rem] border-b border-line bg-paper lg:min-h-[40rem] lg:border-b-0">
+      <div ref={sheet} className="relative min-h-[26rem] bg-surface lg:min-h-[40rem]">
         <div className="wipe absolute inset-0">
           <PlanDrawing />
         </div>
@@ -68,17 +67,15 @@ function PlanDrawing() {
   return (
     <div ref={ref} className="absolute inset-0">
       {vb && (
-        <svg className="absolute inset-0 h-full w-full" viewBox={`${vb.x} ${vb.y} ${vb.w} ${vb.h}`} aria-hidden="true" focusable="false">
-          <rect x={vb.x} y={vb.y} width={vb.w} height={vb.h} fill="url(#grid-50)" />
+        <svg className="solid absolute inset-0 h-full w-full [--cut:var(--surface)]" viewBox={`${vb.x} ${vb.y} ${vb.w} ${vb.h}`} aria-hidden="true" focusable="false">
           <SofaTop config={LOUNGE} />
-          <TopDims config={LOUNGE} k={1 / scale} />
         </svg>
       )}
-      <div className="absolute bottom-6 right-6 hidden w-[17rem] border border-ink bg-paper text-[12.5px] leading-snug sm:block">
-        <div className="flex items-center gap-2 border-b border-ink px-3 py-2">
+      <div className="absolute bottom-6 right-6 hidden w-[17rem] bg-paper text-[12.5px] leading-snug sm:block">
+        <div className="flex items-center gap-2 bg-ink px-3 py-2 text-paper">
           <Mark className="h-5" />
           <span className="font-bold">Atelier NooMaa</span>
-          <span className="ml-auto text-ink-soft">{t('podium.blad')} 2/2</span>
+          <span className="ml-auto text-paper/75">{t('podium.blad')} 2/2</span>
         </div>
         <p className="px-3 pt-2 font-bold">{t('over.blad')}</p>
         <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-0.5 px-3 pb-2 pt-1 tabular-nums">

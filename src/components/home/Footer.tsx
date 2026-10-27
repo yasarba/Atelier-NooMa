@@ -56,9 +56,9 @@ export function Footer() {
           <h2 className="heading text-[2.3rem] text-paper">{t('voet.nieuws')}</h2>
           <p className="mt-2 text-[15px] text-paper/80">{t('voet.nieuws.tekst')}</p>
           {signedUp ? (
-            <p role="status" className="mt-7 border-b border-paper/40 pb-3">{t('voet.dank')}</p>
+            <p role="status" className="mt-6 bg-paper/10 px-4 py-3">{t('voet.dank')}</p>
           ) : (
-            <div className="mt-6 flex items-center gap-3 border-b border-paper/45 transition-colors focus-within:border-paper">
+            <div className="mt-6 flex items-center gap-3 bg-paper/10 pl-4 pr-3 transition-colors focus-within:bg-paper/15">
               <label className="min-w-0 flex-1">
                 <span className="sr-only">{t('voet.email')}</span>
                 <input type="email" required autoComplete="email" placeholder={t('voet.email')}

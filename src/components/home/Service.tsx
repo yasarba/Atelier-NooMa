@@ -22,15 +22,15 @@ export function Service() {
   ]
 
   return (
-    <section id="kopen" aria-labelledby="kopen-titel" className="border-t border-line px-6 py-16 lg:px-10 lg:py-24">
+    <section id="kopen" aria-labelledby="kopen-titel" className="px-6 py-16 lg:px-10 lg:py-24">
       <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.45fr)] lg:gap-16">
         <div ref={head} className="reveal">
           <h2 id="kopen-titel" className="heading text-[clamp(2.7rem,4.6vw,4.8rem)]">{t('kopen.titel')}</h2>
           <p className="mt-4 max-w-[28ch] text-[1.15rem] leading-snug text-ink-soft">{t('kopen.sub')}</p>
         </div>
-        <dl className="grid content-start gap-x-10 gap-y-9 sm:grid-cols-2">
+        <dl className="grid content-start gap-3 sm:grid-cols-2">
           {facts.map(([term, text]) => (
-            <div key={term} className="border-t border-ink pt-4">
+            <div key={term} className="bg-surface p-5">
               <dt className="text-[1.05rem] font-bold">{term}</dt>
               <dd className="mt-1.5 max-w-[30ch] text-ink-soft">{text}</dd>
             </div>
@@ -41,16 +41,16 @@ export function Service() {
       <section id="vragen" aria-labelledby="vragen-titel"
         className="mt-20 grid gap-8 lg:mt-28 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.45fr)] lg:gap-16">
         <h3 id="vragen-titel" className="heading text-[2.6rem] lg:text-[3rem]">{t('vertrouwen.faq')}</h3>
-        <div className="border-t border-line">
+        <div className="grid content-start gap-2">
           {QUESTIONS.map(([question, answer]) => (
-            <details key={question} className="group border-b border-line">
+            <details key={question} className="group bg-surface px-5">
               <summary className="flex min-h-14 list-none items-center justify-between gap-6 py-4 text-[1.08rem] font-bold">
                 {t(question)}
                 <span aria-hidden="true" className="text-[1.5rem] font-normal leading-none text-ink-soft transition-transform duration-300 group-open:rotate-45">
                   +
                 </span>
               </summary>
-              <p className="max-w-[58ch] pb-6 pr-10 text-ink-soft">{t(answer)}</p>
+              <p className="max-w-[58ch] pb-5 pr-10 text-ink-soft">{t(answer)}</p>
             </details>
           ))}
         </div>

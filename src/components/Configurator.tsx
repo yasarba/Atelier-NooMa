@@ -5,6 +5,7 @@ import { G, endWidth } from '../lib/geometry'
 import { useI18n } from '../lib/i18n'
 import { priceLines, totalPrice } from '../lib/pricing'
 import type { Config, EndId, MaterialId, Modules } from '../types'
+import { LOOK } from './home/Layouts'
 import { Link } from './Link'
 import { Thumb, type Highlight } from './SofaFront'
 
@@ -20,9 +21,9 @@ export function Intro() {
       <p className="text-[14px] text-ink-soft">{t('intro.soort')}</p>
       <h1 className="heading mt-1 text-[4.4rem] lg:text-[5.75rem]">{pick(PRODUCT_NAME)}</h1>
       <p className="mt-5 max-w-[30ch] text-[1.2rem] leading-snug">{t('intro.lead')}</p>
-      <dl className="mt-8 border-t border-line text-[15px]">
+      <dl className="mt-8 bg-surface px-4 py-2 text-[15px]">
         {facts.map(([term, text]) => (
-          <div key={term} className="grid grid-cols-[7.5rem_1fr] gap-4 border-b border-line py-3">
+          <div key={term} className="grid grid-cols-[7rem_1fr] gap-4 py-2">
             <dt className="font-bold">{term}</dt>
             <dd className="text-ink-soft">{text}</dd>
           </div>
@@ -34,8 +35,8 @@ export function Intro() {
 
 function Caption({ selected, title, meta, note }: { selected: boolean; title: string; meta?: string; note?: string }) {
   return (
-    <span className={`mt-3 block border-t-2 pt-2.5 transition-colors ${selected ? 'border-accent' : 'border-line'}`}>
-      <span className={`block leading-tight ${selected ? 'font-bold text-ink' : 'text-ink'}`}>{title}</span>
+    <span className="mt-3 block">
+      <span className={`block leading-tight text-ink ${selected ? 'font-bold' : ''}`}>{title}</span>
       {meta && <span className="mt-0.5 block text-[13.5px] leading-snug text-ink-soft">{meta}</span>}
       {note && (
         <span className={`mt-0.5 block text-[13.5px] tabular-nums ${selected ? 'text-accent' : 'text-ink-soft'}`}>{note}</span>
@@ -47,7 +48,7 @@ function Caption({ selected, title, meta, note }: { selected: boolean; title: st
 export function Presets({ config, onPick }: { config: Config; onPick: (modules: Modules) => void }) {
   const { t, pick, money } = useI18n()
   return (
-    <section aria-labelledby="presets-title" className="border-t border-line px-6 py-9 lg:px-10">
+    <section aria-labelledby="presets-title" className="px-6 py-9 lg:px-10">
       <h2 id="presets-title" className="heading text-[2rem]">{t('presets.titel')}</h2>
       <p className="mt-2 text-[15px] text-ink-soft">{t('presets.sub')}</p>
       <div className="mt-6 grid grid-cols-3 gap-4 lg:gap-6">
@@ -56,16 +57,32 @@ export function Presets({ config, onPick }: { config: Config; onPick: (modules: 
           const from = totalPrice({ ...config, ...preset.modules, material: 'basis' })
           return (
             <button key={preset.id} type="button" aria-pressed={active} onClick={() => onPick(preset.modules)}
-              className="choice text-left">
-              <span className="block aspect-[5/2] w-full">
-                <Thumb config={{ ...config, ...preset.modules }} />
-              </span>
+              className="choice group -m-2 p-2 text-left transition-colors aria-pressed:bg-chosen">
+              <PresetImage id={preset.id} config={{ ...config, ...preset.modules }} />
               <Caption selected={active} title={pick(preset.label)} note={t('presets.vanaf', { prijs: money(from) })} />
             </button>
           )
         })}
       </div>
     </section>
+  )
+}
+
+function PresetImage({ id, config }: { id: string; config: Config }) {
+  const [drawn, setDrawn] = useState(false)
+  if (drawn) {
+    return (
+      <span className="block aspect-[5/2] w-full">
+        <Thumb config={config} />
+      </span>
+    )
+  }
+  // same renders as the homepage cards, the one-file build cant load them so it falls back to the shape
+  return (
+    <span className="arch block aspect-[4/5] w-full overflow-hidden" style={{ background: LOOK[id].wall }}>
+      <img src={`./renders/opstellingen/${id}.webp`} alt="" loading="lazy" draggable={false} onError={() => setDrawn(true)}
+        className="block h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04]" />
+    </span>
   )
 }
 
@@ -78,7 +95,7 @@ function Step({ name, title, question, value, children }: {
 }) {
   const id = `stap-${name}`
   return (
-    <section className="border-t border-line px-6 py-9 lg:px-10">
+    <section className="px-6 py-9 lg:px-10">
       <div className="flex items-baseline gap-3">
         <h2 id={id} className="heading text-[2rem]">{title}</h2>
         <span className="ml-auto text-right text-[15px] font-bold">{value}</span>
@@ -101,7 +118,7 @@ export function Choice({ name, checked, onSelect, children }: {
   return (
     <label className="choice block cursor-pointer">
       <input type="radio" name={name} checked={checked} onChange={onSelect} className="peer sr-only" />
-      <span className="block rounded-[2px] outline-offset-4 peer-focus-visible:outline-2 peer-focus-visible:outline-accent">
+      <span className="-m-2 block p-2 outline-offset-2 transition-colors peer-checked:bg-chosen peer-checked:[--cut:var(--chosen)] peer-focus-visible:outline-2 peer-focus-visible:outline-accent">
         {children}
       </span>
     </label>
@@ -232,7 +249,7 @@ export function Steps({ config, update }: { config: Config; update: (patch: Part
           {COLORS.map((c) => (
             <Choice key={c.id} name="kleur" checked={config.color === c.id} onSelect={() => update({ color: c.id })}>
               <Swatch material={material.id} color={c.id} className="aspect-[3/4] w-full" />
-              <span className={`mt-2.5 block border-t-2 pt-2 text-[13px] leading-tight transition-colors ${config.color === c.id ? 'border-accent font-bold text-ink' : 'border-line text-ink-soft'}`}>
+              <span className={`mt-2.5 block text-[13px] leading-tight ${config.color === c.id ? 'font-bold text-ink' : 'text-ink-soft'}`}>
                 {pick(c.label)}
               </span>
             </Choice>
@@ -262,20 +279,20 @@ export function Breakdown({ config }: { config: Config }) {
   ]
 
   return (
-    <section className="border-t border-line px-6 py-9 lg:px-10">
+    <section className="px-6 py-9 lg:px-10">
       <details className="group" open>
         <summary className="flex min-h-10 list-none items-center justify-between gap-4">
           <span className="heading text-[2rem]">{t('prijs.opbouw')}</span>
           <span aria-hidden="true" className="text-[1.5rem] leading-none text-ink-soft transition-transform group-open:rotate-45">+</span>
         </summary>
-        <dl className="mt-4 text-[15px] tabular-nums">
+        <dl className="mt-4 bg-surface px-4 py-2 text-[15px] tabular-nums">
           {priceLines(config).map((line) => (
-            <div key={line.key} className="flex justify-between gap-4 border-b border-line py-2">
+            <div key={line.key} className="flex justify-between gap-4 py-1.5">
               <dt className="text-ink-soft">{labels[line.key]}</dt>
               <dd>{money(line.amount)}</dd>
             </div>
           ))}
-          <div className="flex justify-between gap-4 py-2.5 font-bold">
+          <div className="mt-1 flex justify-between gap-4 py-2 font-bold">
             <dt>{t('prijs.totaal')}</dt>
             <dd>{money(totalPrice(config))}</dd>
           </div>

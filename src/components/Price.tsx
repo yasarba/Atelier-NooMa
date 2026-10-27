@@ -107,7 +107,7 @@ export function Summary({ config, onAdd }: { config: Config; onAdd: () => void }
   const s = useSummary(config)
   return (
     <section aria-label={t('prijs.jouwbank')}
-      className="border-t border-line bg-paper px-6 pb-6 pt-4 lg:sticky lg:bottom-0 lg:z-10 lg:px-10">
+      className="bg-surface px-6 pb-6 pt-4 lg:sticky lg:bottom-0 lg:z-10 lg:px-10">
       <div className="mb-3 flex items-baseline justify-between gap-4 text-[14px]">
         <p className="min-w-0 tabular-nums">
           <span className="font-bold">{t('prijs.jouwbank')}</span>
@@ -124,7 +124,7 @@ export function Summary({ config, onAdd }: { config: Config; onAdd: () => void }
 
 export function MobileBar({ config, onAdd }: { config: Config; onAdd: () => void }) {
   return (
-    <div className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-paper p-3 lg:hidden">
+    <div className="fixed inset-x-0 bottom-0 z-30 bg-surface p-3 lg:hidden">
       <OrderButton config={config} onAdd={onAdd} />
     </div>
   )
@@ -153,20 +153,20 @@ export function CartDialog({ open, onClose, config }: { open: boolean; onClose: 
       aria-labelledby="cart-title"
       className="m-auto w-[min(36rem,calc(100vw-2rem))] bg-paper p-0 text-ink backdrop:bg-ink/55">
       <div className="p-6 sm:p-9">
-        <ol aria-label={t('mand.stappen')} className="grid grid-cols-4 gap-1.5 text-[12.5px]">
+        <ol aria-label={t('mand.stappen')} className="grid grid-cols-2 gap-1.5 text-[12.5px] sm:grid-cols-4">
           {steps.map((step, i) => (
             <li key={step} aria-current={i === 0 ? 'step' : undefined}
-              className={`border-t-2 pt-2 ${i === 0 ? 'border-accent font-bold text-ink' : 'border-line text-ink-soft'}`}>
+              className={`px-2.5 py-2 leading-tight ${i === 0 ? 'bg-accent font-bold text-on-accent' : 'bg-surface text-ink-soft'}`}>
               {step}
             </li>
           ))}
         </ol>
         <h2 id="cart-title" className="heading mt-8 text-[2.6rem]">{t('mand.titel')}</h2>
-        <div className="mt-6 flex items-center gap-5 border-y border-line py-4">
-          <span className="block aspect-[5/2] w-36 shrink-0">
+        <div className="mt-6 flex items-center gap-4 bg-surface p-4 sm:gap-5">
+          <span className="block aspect-[5/2] w-28 shrink-0 sm:w-36">
             <SofaCutout interior={DEFAULT_INTERIOR} config={config} aspect={5 / 2} fallback={<Thumb config={config} />} />
           </span>
-          <div className="min-w-0 text-[15px] tabular-nums">
+          <div className="min-w-0 text-[14px] tabular-nums sm:text-[15px]">
             <p className="font-bold">{s.line}</p>
             <p className="text-ink-soft">{s.size}</p>
           </div>
@@ -178,7 +178,7 @@ export function CartDialog({ open, onClose, config }: { open: boolean; onClose: 
           <span className="text-[1.6rem] font-extrabold tabular-nums">{money(totalPrice(config))}</span>
         </div>
         {tried && (
-          <p role="status" className="mt-5 border-l-2 border-copper pl-3 text-[15px]">{t('mand.prototype')}</p>
+          <p role="status" className="mt-5 bg-surface px-4 py-3 text-[15px]">{t('mand.prototype')}</p>
         )}
         <button type="button" onClick={() => setTried(true)} className="order mt-6">
           <span>{t('mand.afrekenen')}</span>

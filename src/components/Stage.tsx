@@ -124,9 +124,9 @@ export function Stage({ config, room = DEFAULT_INTERIOR }: { config: Config; roo
         {view !== 'room' && <TitleBlock config={config} view={view} />}
       </div>
 
-      <div className="flex h-14 shrink-0 items-center gap-3 border-t border-line bg-paper px-4 text-[14px] lg:px-8 lg:text-[15px]">
+      <div className="flex h-14 shrink-0 items-center gap-3 bg-paper px-4 text-[14px] lg:px-8 lg:text-[15px]">
         {view === 'room' ? INTERIORS.length > 1 && (
-          <div role="group" aria-label={t('podium.interieurs')} className="flex items-center gap-4 lg:gap-6">
+          <div role="group" aria-label={t('podium.interieurs')} className="flex items-center gap-1 lg:gap-2">
             {INTERIORS.map((room, i) => (
               <button key={room.id} type="button" aria-pressed={i === interior}
                 onClick={() => setInterior(i)} className="switch whitespace-nowrap">
@@ -138,7 +138,7 @@ export function Stage({ config, room = DEFAULT_INTERIOR }: { config: Config; roo
           <p className="text-ink-soft">{t('podium.maten')}</p>
         )}
 
-        <div role="group" aria-label={t('podium.weergave')} className="ml-auto flex items-center gap-4 lg:gap-6">
+        <div role="group" aria-label={t('podium.weergave')} className="ml-auto flex items-center gap-1 lg:gap-2">
           {views.map(([id, label, short]) => (
             <button key={id} type="button" aria-pressed={view === id} onClick={() => setView(id)} className="switch whitespace-nowrap">
               <span className="max-sm:hidden">{label}</span>
@@ -158,11 +158,11 @@ function TitleBlock({ config, view }: { config: Config; view: View }) {
   const today = new Date().toLocaleDateString(lang === 'nl' ? 'nl-NL' : 'en-GB')
 
   return (
-    <div className="absolute bottom-6 right-6 hidden w-[300px] border border-ink bg-paper text-[12.5px] leading-snug text-ink md:block">
-      <div className="flex items-center gap-2 border-b border-ink px-3 py-2">
+    <div className="absolute bottom-6 right-6 hidden w-[300px] bg-surface text-[12.5px] leading-snug text-ink md:block">
+      <div className="flex items-center gap-2 bg-ink px-3 py-2 text-paper">
         <Mark className="h-5" />
         <span className="font-bold">Atelier NooMaa</span>
-        <span className="ml-auto text-ink-soft">
+        <span className="ml-auto text-paper/75">
           {t('podium.blad')} {view === 'drawing' ? 1 : 2}/2
         </span>
       </div>

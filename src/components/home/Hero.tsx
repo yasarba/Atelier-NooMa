@@ -119,10 +119,10 @@ function HeroImage({ onRoom }: { onRoom: (room: string) => void }) {
         {!photo && <div className="grain pointer-events-none absolute inset-0" aria-hidden="true" />}
       </div>
 
-      <div className="flex h-14 shrink-0 items-center gap-5 border-b border-line bg-paper px-4 text-[14px] lg:gap-7 lg:border-b-0 lg:px-8 lg:text-[15px]">
+      <div className="flex h-14 shrink-0 items-center gap-3 bg-paper px-4 text-[14px] lg:gap-5 lg:px-8 lg:text-[15px]">
         {INTERIORS.length > 1 && (
           <>
-            <div role="group" aria-label={t('held.interieurs')} className="flex items-center gap-5 lg:gap-7">
+            <div role="group" aria-label={t('held.interieurs')} className="flex items-center gap-1 lg:gap-2">
               {INTERIORS.map((r, i) => (
                 <button key={r.id} type="button" aria-pressed={i === index} onClick={() => setIndex(i)} className="era">
                   {pick(r.label)}

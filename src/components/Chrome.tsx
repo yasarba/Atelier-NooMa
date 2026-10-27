@@ -20,18 +20,18 @@ export function Header({ cartCount, lang, onLang, onBasket }: {
   const current = page === 'home' ? 0 : 1
 
   return (
-    <header className="border-b border-line bg-paper">
+    <header className="bg-paper">
       <div className="flex h-16 items-center gap-3 px-4 lg:gap-6 lg:px-8">
         <Link to="home" aria-label={t('nav.home')} className="flex shrink-0 items-center gap-3 text-ink">
           <Mark className="h-8 lg:h-9" />
           <Wordmark className="h-8 max-md:hidden lg:h-9" />
         </Link>
         <nav aria-label={t('nav.label')} className="mx-auto">
-          <ol className="flex items-center gap-4 text-[14px] sm:gap-9 sm:text-[15px]">
+          <ol className="flex items-center gap-0.5 text-[14px] sm:gap-4 sm:text-[15px]">
             {steps.map((step, i) => (
               <li key={step.label}>
                 <Link to={step.to} anchor={step.anchor} aria-current={i === current ? 'step' : undefined}
-                  className="block border-b-2 border-transparent py-1.5 text-ink-soft hover:text-ink aria-[current=step]:border-accent aria-[current=step]:font-bold aria-[current=step]:text-ink">
+                  className="block px-1.5 py-1.5 text-ink-soft transition-colors hover:text-ink aria-[current=step]:bg-surface aria-[current=step]:font-bold aria-[current=step]:text-ink sm:px-3">
                   {step.label}
                 </Link>
               </li>
@@ -42,9 +42,9 @@ export function Header({ cartCount, lang, onLang, onBasket }: {
           <Link to="home" anchor="over-ons" className="link max-lg:hidden">
             {t('nav.overons')}
           </Link>
-          <div role="group" aria-label={t('nav.taal')} className="flex gap-2.5">
+          <div role="group" aria-label={t('nav.taal')} className="flex">
             {(['nl', 'en'] as const).map((id) => (
-              <button key={id} type="button" aria-pressed={lang === id} onClick={() => onLang(id)} className="switch">
+              <button key={id} type="button" aria-pressed={lang === id} onClick={() => onLang(id)} className="switch px-1.5 sm:px-2.5">
                 {id}
               </button>
             ))}

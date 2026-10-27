@@ -39,6 +39,7 @@
   --color-accent: var(--accent);
   --color-on-accent: var(--on-accent);
   --color-copper: var(--copper);
+  --color-chosen: var(--chosen);
 }
 
 :root {
@@ -47,6 +48,11 @@
   --inkt: #292622;
   --oudroze: #d8b6b0;
   --koper: #9a5d3b;
+}
+
+/* the block behind a chosen option, follows the accent of each house style */
+[data-huisstijl] {
+  --chosen: color-mix(in srgb, var(--accent) 13%, var(--paper));
 }
 
 /* wijnrood is the default */
@@ -188,52 +194,32 @@
     text-decoration-color: color-mix(in srgb, currentColor 45%, transparent);
   }
 
-  .switch {
+  .switch,
+  .era {
     position: relative;
-    padding: 0.55rem 0;
+    isolation: isolate;
+    padding: 0.4rem 0.6rem;
     color: var(--ink-soft);
-    transition: color 0.2s;
+    transition: color 0.2s, background-color 0.2s;
   }
 
   .switch:hover,
-  .switch[aria-pressed="true"] {
-    color: var(--ink);
-  }
-
-  .switch[aria-pressed="true"]::after {
-    content: "";
-    position: absolute;
-    inset: auto 0 0.2rem;
-    height: 2px;
-    background: var(--accent);
-  }
-
-  .era {
-    position: relative;
-    padding: 0.55rem 0;
-    color: var(--ink-soft);
-    transition: color 0.2s;
-  }
-
+  .switch[aria-pressed="true"],
   .era:hover,
   .era[aria-pressed="true"] {
     color: var(--ink);
   }
 
-  .era[aria-pressed="true"]::after {
-    content: "";
-    position: absolute;
-    inset: auto 0 0.2rem;
-    height: 2px;
-    background: var(--line);
+  .switch[aria-pressed="true"],
+  .era[aria-pressed="true"] {
+    background: var(--surface);
   }
 
   .era-progress {
     position: absolute;
-    inset: auto 0 0.2rem;
-    z-index: 1;
-    height: 2px;
-    background: var(--accent);
+    inset: 0;
+    z-index: -1;
+    background: color-mix(in srgb, var(--accent) 18%, var(--surface));
     transform-origin: left;
     animation-name: era-fill;
     animation-timing-function: linear;
@@ -280,41 +266,40 @@
   stroke-dasharray: 3 3;
 }
 
-.thumb .ln {
-  stroke: color-mix(in srgb, var(--ink) 34%, var(--paper));
-  stroke-width: 1px;
-  transition: stroke 0.25s;
-}
-
-.thumb .ln-hl {
-  fill: color-mix(in srgb, var(--accent) 14%, var(--paper));
-  stroke: var(--accent);
+/* solid shapes like the logo. the stroke is only the gap between parts, --cut is the colour behind */
+.thumb .ln,
+.solid .ln {
+  fill: color-mix(in srgb, var(--ink) 28%, var(--cut, var(--paper)));
+  stroke: var(--cut, var(--paper));
   stroke-width: 1.5px;
+  transition: fill 0.25s;
 }
 
-.thumb .ln-floor {
-  stroke: color-mix(in srgb, var(--ink) 22%, var(--paper));
+.thumb .ln-hl,
+.solid .ln-hl {
+  fill: var(--accent);
 }
 
-.choice:hover .thumb .ln:not(.ln-hl) {
-  stroke: color-mix(in srgb, var(--ink) 60%, var(--paper));
-}
-
-.ghost .ln {
-  fill: none;
-  stroke: var(--accent);
-  stroke-opacity: 0.5;
-  stroke-dasharray: 4 4;
-}
-
-.ghost .ln-detail {
+.thumb .ln-floor,
+.solid .ln-floor,
+.solid .ln-detail {
   display: none;
 }
 
-.build .ln-hl {
-  fill: color-mix(in srgb, var(--accent) 12%, var(--paper));
-  stroke: var(--accent);
-  stroke-width: 1.6px;
+.thumb .ln-ghost,
+.solid .ghost .ln {
+  fill: color-mix(in srgb, var(--accent) 16%, var(--cut, var(--paper)));
+  stroke: var(--cut, var(--paper));
+  stroke-dasharray: none;
+}
+
+/* what isnt built yet stays faint, so the part that is there stands out */
+.build .ghost .ln {
+  fill: color-mix(in srgb, var(--ink) 6%, var(--cut));
+}
+
+.choice:hover .thumb .ln:not(.ln-hl) {
+  fill: color-mix(in srgb, var(--ink) 42%, var(--paper));
 }
 
 .dim line {

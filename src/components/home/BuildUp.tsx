@@ -5,7 +5,6 @@ import { useI18n, type Key } from '../../lib/i18n'
 import { priceLines, type LineKey } from '../../lib/pricing'
 import type { Config, MaterialId } from '../../types'
 import { Choice, Swatch } from '../Configurator'
-import { FrontDims } from '../Dimensions'
 import { FabricTones } from '../FabricDefs'
 import { Link } from '../Link'
 import { useTweened } from '../Price'
@@ -56,7 +55,7 @@ export function BuildUp() {
   }, [])
 
   return (
-    <section id="bouw" aria-labelledby="bouw-titel" className="border-t border-line">
+    <section id="bouw" aria-labelledby="bouw-titel">
       <svg width="0" height="0" className="absolute" aria-hidden="true" focusable="false">
         <defs>
           <FabricTones id="fab-bouw" hex={byId(COLORS, color).hex} />
@@ -66,17 +65,20 @@ export function BuildUp() {
         {t('bouw.titel')}
       </h2>
       <div className="lg:grid lg:grid-cols-[minmax(0,1.35fr)_minmax(24rem,1fr)]">
-        <div className="sticky top-0 z-10 h-[46svh] border-y border-line bg-paper lg:top-16 lg:h-[calc(100svh-4rem)]">
+        <div className="sticky top-0 z-10 h-[46svh] bg-surface lg:top-16 lg:h-[calc(100svh-4rem)]">
           <BuildStage step={step} config={config} />
         </div>
         <ol>
           {STEPS.map((s, i) => (
             <li key={s.key} ref={(el) => { items.current[i] = el }} data-step={i}
               aria-current={i === step ? 'step' : undefined}
-              className="flex min-h-[68svh] flex-col justify-center px-6 py-14 lg:min-h-[82svh] lg:px-10">
-              <div className={`border-t-2 pt-6 transition-colors duration-500 ${i === step ? 'border-accent' : 'border-line'}`}>
-                <h3 className="heading text-[2.5rem] lg:text-[3rem]">{t(s.title)}</h3>
-                <p className="mt-3 max-w-[32ch] text-[1.15rem] leading-snug">{t(s.text)}</p>
+              className="flex min-h-[68svh] flex-col justify-center py-14 pr-6 lg:min-h-[82svh] lg:pr-10">
+              {/* the arch from the logo on its side: comes out of the left edge, round right after the title */}
+              <h3 className="heading self-start rounded-r-full bg-surface py-3 pl-6 pr-10 text-[2.5rem] lg:pl-10 lg:pr-14 lg:text-[3rem]">
+                {t(s.title)}
+              </h3>
+              <div className="pl-6 lg:pl-10">
+                <p className="mt-5 max-w-[32ch] text-[1.15rem] leading-snug">{t(s.text)}</p>
                 <StepPrice step={i} config={config} />
                 {s.key === 'stof' && (
                   <FabricPicker config={config} onMaterial={setMaterial} onColor={setColor} />
@@ -106,21 +108,21 @@ function StepPrice({ step, config }: { step: number; config: Config }) {
   const last = s.key === 'stof'
 
   return (
-    <dl className="mt-6 max-w-[26rem] text-[15px] tabular-nums">
+    <dl className="mt-6 max-w-[26rem] bg-surface px-4 py-2 text-[15px] tabular-nums">
       {lines.map((line) => (
-        <div key={line.key} className="flex justify-between gap-4 border-b border-line py-2">
+        <div key={line.key} className="flex justify-between gap-4 py-1.5">
           <dt className="text-ink-soft">{label[line.key]}</dt>
           <dd>{money(line.amount)}</dd>
         </div>
       ))}
       {last && lines.length === 0 && (
-        <div className="flex justify-between gap-4 border-b border-line py-2">
+        <div className="flex justify-between gap-4 py-1.5">
           <dt className="text-ink-soft">{t('stap.stof')} {pick(material.label).toLowerCase()}</dt>
           <dd>{t('optie.geenmeerprijs')}</dd>
         </div>
       )}
       {last && (
-        <div className="flex justify-between gap-4 py-2.5 font-bold">
+        <div className="mt-1 flex justify-between gap-4 py-2 font-bold">
           <dt>{t('prijs.totaal')}</dt>
           <dd>{money(priceSoFar(config, step))}</dd>
         </div>
@@ -144,7 +146,7 @@ function FabricPicker({ config, onMaterial, onColor }: {
         {MATERIALS.map((m) => (
           <Choice key={m.id} name="bouw-stof" checked={config.material === m.id} onSelect={() => onMaterial(m.id)}>
             <Swatch material={m.id} color={color.id} className="aspect-[3/4] w-full" />
-            <span className={`mt-2 block border-t-2 pt-1.5 text-[13px] leading-tight transition-colors ${config.material === m.id ? 'border-accent font-bold text-ink' : 'border-line text-ink-soft'}`}>
+            <span className={`mt-2 block text-[13px] leading-tight ${config.material === m.id ? 'font-bold text-ink' : 'text-ink-soft'}`}>
               {pick(m.fabric)}
             </span>
           </Choice>
@@ -153,9 +155,7 @@ function FabricPicker({ config, onMaterial, onColor }: {
       <div role="radiogroup" aria-label={t('stap.kleur')} className="mt-5 flex flex-wrap gap-2.5">
         {COLORS.map((c) => (
           <Choice key={c.id} name="bouw-kleur" checked={config.color === c.id} onSelect={() => onColor(c.id)}>
-            <span className={`block border-b-2 pb-1 transition-colors ${config.color === c.id ? 'border-accent' : 'border-transparent'}`}>
-              <Swatch material={material.id} color={c.id} className="h-10 w-8" />
-            </span>
+            <Swatch material={material.id} color={c.id} className="h-10 w-8" />
             <span className="sr-only">{pick(c.label)}</span>
           </Choice>
         ))}
@@ -206,22 +206,19 @@ function BuildStage({ step, config }: { step: number; config: Config }) {
   const fade = (on: boolean) => ({ opacity: on ? 1 : 0, transition: 'opacity 700ms ease' })
 
   return (
-    <div ref={ref} className="build relative h-full overflow-hidden">
+    <div ref={ref} className="build solid relative h-full overflow-hidden [--cut:var(--surface)]">
       {vb && (
         <svg className="absolute inset-0 h-full w-full" viewBox={`${vb.x} ${vb.y} ${vb.w} ${vb.h}`} role="img"
           aria-label={t('bouw.beeld', { stap: t(s.title).toLowerCase() })}>
-          <rect x={vb.x} y={vb.y} width={vb.w} height={vb.h} fill="url(#grid-50)" />
           <g style={fade(fabric)}>
             <rect x={vb.x} y={vb.y} width={vb.w} height={-vb.y} fill="#e8ddcf" />
             <rect x={vb.x} y={0} width={vb.w} height={vb.y + vb.h} fill="#d8c8b4" />
           </g>
           <g style={fade(!fabric)}>
-            <line className="ln-floor" x1={vb.x} x2={vb.x + vb.w} y1={0} y2={0} vectorEffect="non-scaling-stroke" />
             <g className="ghost">
               <SofaFront config={config} mode="drawing" />
             </g>
             <SofaFront config={config} mode="drawing" animate show={show} highlight={added} />
-            <FrontDims config={config} k={1 / scale} />
           </g>
           <g style={fade(fabric)}>
             <SofaFront config={config} mode="room" tone="fab-bouw" />
