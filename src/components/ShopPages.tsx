@@ -26,7 +26,7 @@ function readFavorites(): string[] {
 }
 
 export function KopenPage({ onAdd }: { onAdd: (config: Config) => void }) {
-  const { lang, pick, money } = useI18n()
+  const { lang, pick } = useI18n()
   const [favorites, setFavorites] = useState<string[]>(readFavorites)
   const [seats, setSeats] = useState<SeatFilter>('all')
   const [material, setMaterial] = useState<MaterialFilter>('all')

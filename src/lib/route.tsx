@@ -1,11 +1,12 @@
 import { createContext, useContext } from 'react'
 import type { Config } from '../types'
 
-export type Page = 'home' | 'kiezen' | 'kopen' | 'huren'
+export type Page = 'home' | 'kiezen' | 'kopen' | 'huren' | 'accessoires' | 'verlanglijst' | 'product'
 
 export interface GoOptions {
   anchor?: string
   config?: Partial<Config>
+  product?: string
 }
 
 export interface Nav {
@@ -21,8 +22,22 @@ export function readPage({ hash, search }: { hash: string; search: string }): Pa
   if (hash === '#kiezen') return 'kiezen'
   if (hash === '#kopen') return 'kopen'
   if (hash === '#huren') return 'huren'
+  if (hash === '#accessoires') return 'accessoires'
+  if (hash === '#verlanglijst') return 'verlanglijst'
+  if (hash.startsWith('#product/')) return 'product'
   const params = new URLSearchParams(search)
   return !hash && CHOICES.some((key) => params.has(key)) ? 'kiezen' : 'home'
+}
+
+export const productHash = (id: string) => `#product/${encodeURIComponent(id)}`
+
+export function readProduct({ hash }: { hash: string }): string | null {
+  if (!hash.startsWith('#product/')) return null
+  try {
+    return decodeURIComponent(hash.slice('#product/'.length))
+  } catch {
+    return null
+  }
 }
 
 export const NavContext = createContext<Nav>({ page: 'home', go: () => {}, href: () => '#' })
