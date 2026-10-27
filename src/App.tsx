@@ -1,22 +1,33 @@
 import { useEffect, useState } from 'react'
 import { flushSync } from 'react-dom'
+import { CartDialog } from './components/Basket'
+import { BusinessPage } from './components/Business'
+import { CatalogPage } from './components/Catalog'
+import { Checkout, type CheckoutDetails } from './components/Checkout'
 import { Header, TopBar } from './components/Chrome'
 import { Breakdown, Intro, Presets, Steps } from './components/Configurator'
 import { FabricDefs } from './components/FabricDefs'
+import { Footer } from './components/home/Footer'
 import { Home } from './components/home/Home'
-import { CartDialog, MobileBar, Summary } from './components/Price'
+import { Invoice, OrderStatus, Orders } from './components/OrderPages'
+import { MobileBar, Summary } from './components/Price'
+import { RentPage } from './components/Rent'
 import { Stage } from './components/Stage'
+import { SupportPage } from './components/Support'
 import { COLORS, PRODUCT_NAME, byId } from './data/sofa'
 import { DEFAULT_INTERIOR, readState, writeState, type PageState } from './lib/config'
-import { I18nContext, useI18n } from './lib/i18n'
+import { I18nContext, text, useI18n } from './lib/i18n'
 import { totalPrice } from './lib/pricing'
-import { NavContext, readPage, type GoOptions, type Page } from './lib/route'
+import { NavContext, pageHash, readOrder, readPage, type GoOptions, type Page } from './lib/route'
+import { HOLD_MS, newId, nextOrderId, rememberViewed, saveOrder, type BasketItem } from './lib/shop'
 import type { Config } from './types'
 
 export default function App() {
   const [state, setState] = useState<PageState>(() => readState(window.location.search))
   const [page, setPage] = useState<Page>(() => readPage(window.location))
-  const [basket, setBasket] = useState<Config[]>([])
+  const [order, setOrder] = useState(() => readOrder(window.location.hash))
+  const [basket, setBasket] = useState<BasketItem[]>([])
+  const [expired, setExpired] = useState(false)
   const [basketOpen, setBasketOpen] = useState(false)
   // so the configurator opens in the same room the homepage was showing
   const [room, setRoom] = useState(DEFAULT_INTERIOR)
@@ -25,33 +36,63 @@ export default function App() {
 
   useEffect(() => {
     // choices live in the url so u can share a design as a link
-    const hash = page === 'kiezen' ? '#kiezen' : window.location.hash === '#kiezen' ? '' : window.location.hash
+    const hash = page === 'home' ? (readPage({ hash: window.location.hash, search: '' }) === 'home' ? window.location.hash : '') : pageHash(page, order)
     try {
       window.history.replaceState(null, '', window.location.pathname + writeState(state, page === 'kiezen') + hash)
     } catch {
       // file:// can block this, thats fine
     }
     document.documentElement.lang = lang
-    document.title = page === 'kiezen' ? `${PRODUCT_NAME[lang]} · Atelier NooMaa` : 'Atelier NooMaa'
-  }, [state, page, lang])
+    const title: Partial<Record<Page, string>> = {
+      kiezen: PRODUCT_NAME[lang],
+      kopen: text(lang, address, 'shop.titel'),
+      huren: text(lang, address, 'nav.huren'),
+      service: text(lang, address, 'serv.titel'),
+      afrekenen: text(lang, address, 'mand.afrekenen'),
+      bestelling: text(lang, address, 'best.nummer', { nr: order ?? '' }),
+      bestellingen: text(lang, address, 'best.lijst'),
+      factuur: `${text(lang, address, 'best.factuur')} ${order ?? ''}`,
+      zakelijk: text(lang, address, 'balk.zakelijk'),
+    }
+    document.title = title[page] ? `${title[page]} · Atelier NooMaa` : 'Atelier NooMaa'
+  }, [state, page, order, lang, address])
 
   useEffect(() => {
     const onPop = () => {
       setPage(readPage(window.location))
+      setOrder(readOrder(window.location.hash))
       setState(readState(window.location.search))
     }
     window.addEventListener('popstate', onPop)
     return () => window.removeEventListener('popstate', onPop)
   }, [])
 
-  const href = (to: Page, { anchor, config: patch }: GoOptions = {}) => {
+  // laatst bekeken: whatever stays on screen in the configurator for a moment
+  useEffect(() => {
+    if (page !== 'kiezen') return
+    const timer = window.setTimeout(() => rememberViewed(config), 1500)
+    return () => window.clearTimeout(timer)
+  }, [page, config])
+
+  // the time we hold a sofa is real: when it runs out it leaves the basket
+  useEffect(() => {
+    if (!basket.length) return
+    const first = Math.min(...basket.map((item) => item.heldUntil))
+    const timer = window.setTimeout(() => {
+      setBasket((b) => b.filter((item) => item.heldUntil > Date.now()))
+      setExpired(true)
+    }, Math.max(0, first - Date.now()))
+    return () => window.clearTimeout(timer)
+  }, [basket])
+
+  const href = (to: Page, { anchor, config: patch, order: nr }: GoOptions = {}) => {
     const next = patch ? { ...state, config: { ...state.config, ...patch } } : state
-    const hash = to === 'kiezen' ? '#kiezen' : anchor ? `#${anchor}` : ''
+    const hash = to === 'home' ? (anchor ? `#${anchor}` : '') : pageHash(to, nr ?? order)
     return window.location.pathname + writeState(next, to === 'kiezen') + hash
   }
 
   const go = (to: Page, options: GoOptions = {}) => {
-    const { anchor, config: patch } = options
+    const { anchor, config: patch, order: nr } = options
     const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     const scroll = (smooth: boolean) => {
       const target = anchor ? document.getElementById(anchor) : null
@@ -63,11 +104,12 @@ export default function App() {
     } catch {
       // same file:// thing
     }
-    if (to === page && !patch) return scroll(true)
+    if (to === page && !patch && (!nr || nr === order)) return scroll(true)
 
     const update = () => {
       flushSync(() => {
         if (patch) setState((s) => ({ ...s, config: { ...s.config, ...patch } }))
+        if (nr) setOrder(nr)
         setPage(to)
       })
       scroll(false)
@@ -77,27 +119,50 @@ export default function App() {
   }
 
   const addToBasket = (c: Config) => {
-    setBasket((b) => [...b, c])
+    setBasket((b) => [...b, { id: newId(), config: c, heldUntil: Date.now() + HOLD_MS }])
+    setExpired(false)
     setBasketOpen(true)
   }
+
+  // no real payment in the prototype, the test payment ends here when you pick paid
+  const pay = (details: CheckoutDetails) => {
+    const id = nextOrderId()
+    saveOrder({ id, paidAt: Date.now(), items: basket.map((item) => item.config), ...details })
+    setBasket([])
+    setExpired(false)
+    go('bestelling', { order: id })
+  }
+
+  const shop = page === 'home' || page === 'kiezen'
 
   return (
     <I18nContext.Provider value={{ lang, address }}>
       <NavContext.Provider value={{ page, go, href }}>
         <div data-huisstijl={style} className="min-h-dvh bg-paper text-ink">
           <FabricDefs hex={byId(COLORS, config.color).hex} />
-          {page === 'home' && <TopBar />}
-          <div className="z-40 lg:sticky lg:top-0" style={{ viewTransitionName: 'kop' }}>
+          {(page === 'home' || page === 'zakelijk') && <TopBar />}
+          <div className="z-40 lg:sticky lg:top-0 print:hidden" style={{ viewTransitionName: 'kop' }}>
             <Header cartCount={basket.length} lang={lang} onLang={(l) => set({ lang: l })}
-              onBasket={() => (basket.length ? setBasketOpen(true) : go('kiezen'))} />
+              onBasket={() => (basket.length || expired ? setBasketOpen(true) : go('kiezen'))} />
           </div>
-          {page === 'home' ? (
-            <Home onRoom={setRoom} />
-          ) : (
-            <Shop config={config} room={room} onChange={(c) => set({ config: c })} onAdd={addToBasket} />
-          )}
-          <CartDialog open={basketOpen} onClose={() => setBasketOpen(false)}
-            config={basket.length ? basket[basket.length - 1] : config} />
+          {page === 'home' && <Home onRoom={setRoom} />}
+          {page === 'kiezen' && <Shop config={config} room={room} onChange={(c) => set({ config: c })} onAdd={addToBasket} />}
+          {page === 'kopen' && <CatalogPage onAdd={addToBasket} />}
+          {page === 'huren' && <RentPage config={config} />}
+          {page === 'service' && <SupportPage color={config.color} />}
+          {page === 'afrekenen' && <Checkout items={basket} expired={expired} onPaid={pay} onBasket={() => setBasketOpen(true)} />}
+          {page === 'bestelling' && <OrderStatus key={order} id={order} />}
+          {page === 'bestellingen' && <Orders />}
+          {page === 'factuur' && <Invoice key={order} id={order} />}
+          {page === 'zakelijk' && <BusinessPage />}
+          {!shop && page !== 'afrekenen' && <Footer />}
+          <CartDialog open={basketOpen} items={basket} expired={expired}
+            onClose={() => setBasketOpen(false)}
+            onRemove={(id) => setBasket((b) => b.filter((item) => item.id !== id))}
+            onCheckout={() => {
+              setBasketOpen(false)
+              go('afrekenen')
+            }} />
         </div>
       </NavContext.Provider>
     </I18nContext.Provider>

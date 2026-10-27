@@ -1,12 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
-import { COLORS, MATERIALS, byId } from '../data/sofa'
-import { DEFAULT_INTERIOR, configCode } from '../lib/config'
-import { dimensions } from '../lib/geometry'
 import { useI18n } from '../lib/i18n'
 import { totalPrice } from '../lib/pricing'
+import { useWishes } from '../lib/shop'
 import type { Config } from '../types'
-import { SofaCutout } from './Render'
-import { Thumb } from './SofaFront'
+import { WishButton, useDescribe } from './Basket'
 
 export function useTweened(target: number, ms = 450) {
   const [value, setValue] = useState(target)
@@ -72,15 +69,6 @@ function OrderButton({ config, onAdd }: { config: Config; onAdd: () => void }) {
   )
 }
 
-function useSummary(config: Config) {
-  const { pick } = useI18n()
-  const d = dimensions(config)
-  return {
-    line: `${configCode(config)} · ${pick(byId(MATERIALS, config.material).label)} · ${pick(byId(COLORS, config.color).label).toLowerCase()}`,
-    size: `${d.width} × ${d.depth} × ${d.height} cm`,
-  }
-}
-
 function ShareButton() {
   const { t } = useI18n()
   const [copied, setCopied] = useState(false)
@@ -104,7 +92,8 @@ function ShareButton() {
 
 export function Summary({ config, onAdd }: { config: Config; onAdd: () => void }) {
   const { t } = useI18n()
-  const s = useSummary(config)
+  const s = useDescribe()(config)
+  const wishes = useWishes()
   return (
     <section aria-label={t('prijs.jouwbank')}
       className="bg-surface px-6 pb-6 pt-4 lg:sticky lg:bottom-0 lg:z-10 lg:px-10">
@@ -114,7 +103,10 @@ export function Summary({ config, onAdd }: { config: Config; onAdd: () => void }
           <span className="text-ink-soft"> · {s.line}</span>
           <span className="block text-ink-soft">{s.size}</span>
         </p>
-        <ShareButton />
+        <span className="flex shrink-0 gap-4">
+          <WishButton saved={wishes.has(config)} onToggle={() => wishes.toggle(config)} />
+          <ShareButton />
+        </span>
       </div>
       <OrderButton config={config} onAdd={onAdd} />
       <p className="mt-2.5 text-[13px] text-ink-soft">{t('prijs.btw')} · {t('feit.levering.kort')}</p>
@@ -127,67 +119,5 @@ export function MobileBar({ config, onAdd }: { config: Config; onAdd: () => void
     <div className="fixed inset-x-0 bottom-0 z-30 bg-surface p-3 lg:hidden">
       <OrderButton config={config} onAdd={onAdd} />
     </div>
-  )
-}
-
-// only step 1 of checkout for now, the rest is planned for december
-export function CartDialog({ open, onClose, config }: { open: boolean; onClose: () => void; config: Config }) {
-  const { t, money } = useI18n()
-  const ref = useRef<HTMLDialogElement>(null)
-  const [tried, setTried] = useState(false)
-  const s = useSummary(config)
-  const steps = [t('mand.stap.mand'), t('mand.stap.gegevens'), t('mand.stap.betalen'), t('mand.stap.bevestiging')]
-
-  useEffect(() => {
-    const dialog = ref.current
-    if (!dialog) return
-    if (open && !dialog.open) {
-      setTried(false)
-      dialog.showModal()
-    }
-    if (!open && dialog.open) dialog.close()
-  }, [open])
-
-  return (
-    <dialog ref={ref} onClose={onClose} onClick={(e) => e.target === ref.current && onClose()}
-      aria-labelledby="cart-title"
-      className="m-auto w-[min(36rem,calc(100vw-2rem))] bg-paper p-0 text-ink backdrop:bg-ink/55">
-      <div className="p-6 sm:p-9">
-        <ol aria-label={t('mand.stappen')} className="grid grid-cols-2 gap-1.5 text-[12.5px] sm:grid-cols-4">
-          {steps.map((step, i) => (
-            <li key={step} aria-current={i === 0 ? 'step' : undefined}
-              className={`px-2.5 py-2 leading-tight ${i === 0 ? 'bg-accent font-bold text-on-accent' : 'bg-surface text-ink-soft'}`}>
-              {step}
-            </li>
-          ))}
-        </ol>
-        <h2 id="cart-title" className="heading mt-8 text-[2.6rem]">{t('mand.titel')}</h2>
-        <div className="mt-6 flex items-center gap-4 bg-surface p-4 sm:gap-5">
-          <span className="block aspect-[5/2] w-28 shrink-0 sm:w-36">
-            <SofaCutout interior={DEFAULT_INTERIOR} config={config} aspect={5 / 2} fallback={<Thumb config={config} />} />
-          </span>
-          <div className="min-w-0 text-[14px] tabular-nums sm:text-[15px]">
-            <p className="font-bold">{s.line}</p>
-            <p className="text-ink-soft">{s.size}</p>
-          </div>
-        </div>
-        <div className="mt-4 flex items-baseline justify-between">
-          <span className="text-ink-soft">
-            {t('prijs.totaal')} <span className="text-[13px]">{t('prijs.btw')}</span>
-          </span>
-          <span className="text-[1.6rem] font-extrabold tabular-nums">{money(totalPrice(config))}</span>
-        </div>
-        {tried && (
-          <p role="status" className="mt-5 bg-surface px-4 py-3 text-[15px]">{t('mand.prototype')}</p>
-        )}
-        <button type="button" onClick={() => setTried(true)} className="order mt-6">
-          <span>{t('mand.afrekenen')}</span>
-          <span className="arrow" aria-hidden="true">→</span>
-        </button>
-        <button type="button" onClick={onClose} className="link mt-4 block text-[15px]">
-          {t('mand.verder')}
-        </button>
-      </div>
-    </dialog>
   )
 }

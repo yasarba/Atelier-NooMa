@@ -14,6 +14,8 @@ export const LOOK: Record<string, { color: string; wall: string; floor: string; 
   lounge: { color: 'oudroze', wall: '#5e2c37', floor: '#4a222b', text: 'opst.lounge' },
 }
 
+export const pictured = (preset: Preset): Config => ({ ...preset.modules, material: 'basis', color: LOOK[preset.id].color })
+
 export function Layouts() {
   const { t } = useI18n()
   const head = useReveal<HTMLDivElement>()

@@ -1,11 +1,12 @@
 import { createContext, useContext } from 'react'
 import type { Config } from '../types'
 
-export type Page = 'home' | 'kiezen'
+export type Page = 'home' | 'kiezen' | 'kopen' | 'huren' | 'service' | 'afrekenen' | 'bestelling' | 'bestellingen' | 'factuur' | 'zakelijk'
 
 export interface GoOptions {
   anchor?: string
   config?: Partial<Config>
+  order?: string
 }
 
 export interface Nav {
@@ -15,12 +16,26 @@ export interface Nav {
 }
 
 const CHOICES = ['zit', 'links', 'rechts', 'voetenbank', 'stof', 'kleur']
+const PAGES: Page[] = ['kiezen', 'kopen', 'huren', 'service', 'afrekenen', 'bestelling', 'bestellingen', 'factuur', 'zakelijk']
+// these two carry the order number in the hash, #bestelling/NM-1042
+const WITH_ORDER: Page[] = ['bestelling', 'factuur']
 
 // old share links have no #kiezen
 export function readPage({ hash, search }: { hash: string; search: string }): Page {
-  if (hash === '#kiezen') return 'kiezen'
+  const page = PAGES.find((p) => hash === `#${p}` || hash.startsWith(`#${p}/`))
+  if (page) return page
   const params = new URLSearchParams(search)
   return !hash && CHOICES.some((key) => params.has(key)) ? 'kiezen' : 'home'
+}
+
+export function readOrder(hash: string) {
+  const match = /^#(?:bestelling|factuur)\/(.+)$/.exec(hash)
+  return match ? decodeURIComponent(match[1]) : null
+}
+
+export function pageHash(page: Page, order?: string | null) {
+  if (page === 'home') return ''
+  return WITH_ORDER.includes(page) ? `#${page}/${order ?? ''}` : `#${page}`
 }
 
 export const NavContext = createContext<Nav>({ page: 'home', go: () => {}, href: () => '#' })

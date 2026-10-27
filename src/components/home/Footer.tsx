@@ -16,7 +16,8 @@ export function Footer() {
       title: t('nav.ontdekken'),
       items: [
         { label: pick(PRODUCT_NAME), to: 'kiezen' },
-        { label: t('voet.opstellingen'), to: 'home', anchor: 'opstellingen' },
+        { label: t('voet.opstellingen'), to: 'kopen' },
+        { label: t('nav.huren'), to: 'huren' },
         { label: t('voet.stoffen'), to: 'home', anchor: 'bouw' },
         { label: t('nav.overons'), to: 'home', anchor: 'over-ons' },
       ],
@@ -24,20 +25,22 @@ export function Footer() {
     {
       title: t('voet.service'),
       items: [
-        { label: t('vertrouwen.levering'), to: 'home', anchor: 'kopen' },
-        { label: t('vertrouwen.retour'), to: 'home', anchor: 'kopen' },
-        { label: t('vertrouwen.garantie'), to: 'home', anchor: 'kopen' },
-        { label: t('vertrouwen.faq'), to: 'home', anchor: 'vragen' },
-        { label: t('voet.contact') },
+        { label: t('vertrouwen.levering'), to: 'home', anchor: 'goed-geregeld' },
+        { label: t('vertrouwen.retour'), to: 'home', anchor: 'goed-geregeld' },
+        { label: t('vertrouwen.garantie'), to: 'service', anchor: 'garantie' },
+        { label: t('serv.onderhoud.kort'), to: 'service', anchor: 'onderhoud' },
+        { label: t('vertrouwen.faq'), to: 'service', anchor: 'vragen' },
+        { label: t('best.lijst'), to: 'bestellingen' },
+        { label: t('voet.contact'), to: 'service', anchor: 'contact' },
       ],
     },
     {
       title: t('balk.zakelijk'),
       items: [
-        { label: t('voet.hotels'), to: 'home', anchor: 'zakelijk' },
-        { label: t('voet.kantoren'), to: 'home', anchor: 'zakelijk' },
-        { label: t('voet.zorg'), to: 'home', anchor: 'zakelijk' },
-        { label: t('voet.contact') },
+        { label: t('voet.hotels'), to: 'zakelijk' },
+        { label: t('voet.kantoren'), to: 'zakelijk' },
+        { label: t('voet.zorg'), to: 'zakelijk' },
+        { label: t('voet.contact'), to: 'zakelijk' },
       ],
     },
   ]
@@ -46,7 +49,7 @@ export function Footer() {
     to ? <Link to={to} anchor={anchor} className={className}>{label}</Link> : <Placeholder className={className}>{label}</Placeholder>
 
   return (
-    <footer className="on-dark bg-ink text-paper">
+    <footer className="on-dark bg-ink text-paper print:hidden">
       <div className="grid gap-12 px-6 pb-12 pt-16 sm:grid-cols-3 lg:grid-cols-[minmax(0,1.5fr)_repeat(3,minmax(0,1fr))] lg:gap-10 lg:px-10 lg:pt-20">
         <form className="max-w-[26rem] sm:col-span-3 lg:col-span-1"
           onSubmit={(e) => {

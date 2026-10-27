@@ -1,6 +1,6 @@
 import { useI18n, type Key } from '../../lib/i18n'
 import { useReveal } from '../../lib/useReveal'
-import { Placeholder } from '../Link'
+import { Link } from '../Link'
 
 const QUESTIONS: [Key, Key][] = [
   ['vraag.onderstel', 'antwoord.onderstel'],
@@ -22,10 +22,10 @@ export function Service() {
   ]
 
   return (
-    <section id="kopen" aria-labelledby="kopen-titel" className="px-6 py-16 lg:px-10 lg:py-24">
+    <section id="goed-geregeld" aria-labelledby="goed-geregeld-titel" className="px-6 py-16 lg:px-10 lg:py-24">
       <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.45fr)] lg:gap-16">
         <div ref={head} className="reveal">
-          <h2 id="kopen-titel" className="heading text-[clamp(2.7rem,4.6vw,4.8rem)]">{t('kopen.titel')}</h2>
+          <h2 id="goed-geregeld-titel" className="heading text-[clamp(2.7rem,4.6vw,4.8rem)]">{t('kopen.titel')}</h2>
           <p className="mt-4 max-w-[28ch] text-[1.15rem] leading-snug text-ink-soft">{t('kopen.sub')}</p>
         </div>
         <dl className="grid content-start gap-3 sm:grid-cols-2">
@@ -41,21 +41,28 @@ export function Service() {
       <section id="vragen" aria-labelledby="vragen-titel"
         className="mt-20 grid gap-8 lg:mt-28 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.45fr)] lg:gap-16">
         <h3 id="vragen-titel" className="heading text-[2.6rem] lg:text-[3rem]">{t('vertrouwen.faq')}</h3>
-        <div className="grid content-start gap-2">
-          {QUESTIONS.map(([question, answer]) => (
-            <details key={question} className="group bg-surface px-5">
-              <summary className="flex min-h-14 list-none items-center justify-between gap-6 py-4 text-[1.08rem] font-bold">
-                {t(question)}
-                <span aria-hidden="true" className="text-[1.5rem] font-normal leading-none text-ink-soft transition-transform duration-300 group-open:rotate-45">
-                  +
-                </span>
-              </summary>
-              <p className="max-w-[58ch] pb-5 pr-10 text-ink-soft">{t(answer)}</p>
-            </details>
-          ))}
-        </div>
+        <Faq />
       </section>
     </section>
+  )
+}
+
+export function Faq() {
+  const { t } = useI18n()
+  return (
+    <div className="grid content-start gap-2">
+      {QUESTIONS.map(([question, answer]) => (
+        <details key={question} className="group bg-surface px-5">
+          <summary className="flex min-h-14 list-none items-center justify-between gap-6 py-4 text-[1.08rem] font-bold">
+            {t(question)}
+            <span aria-hidden="true" className="text-[1.5rem] font-normal leading-none text-ink-soft transition-transform duration-300 group-open:rotate-45">
+              +
+            </span>
+          </summary>
+          <p className="max-w-[58ch] pb-5 pr-10 text-ink-soft">{t(answer)}</p>
+        </details>
+      ))}
+    </div>
   )
 }
 
@@ -68,7 +75,7 @@ export function Business() {
           <h2 id="zakelijk-titel" className="heading text-[clamp(2.3rem,3.6vw,3.6rem)]">{t('zakelijk.titel')}</h2>
           <p className="mt-3 max-w-[46ch] text-[1.1rem] leading-snug">{t('zakelijk.tekst')}</p>
         </div>
-        <Placeholder className="link shrink-0 self-start text-[1.05rem] font-bold lg:self-auto">{t('zakelijk.link')} →</Placeholder>
+        <Link to="zakelijk" className="link shrink-0 self-start text-[1.05rem] font-bold lg:self-auto">{t('zakelijk.link')} →</Link>
       </div>
     </section>
   )

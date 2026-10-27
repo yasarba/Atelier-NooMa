@@ -25,3 +25,5 @@ export function priceLines(c: Config): PriceLine[] {
 }
 
 export const totalPrice = (c: Config) => priceLines(c).reduce((sum, line) => sum + line.amount, 0)
+
+export const monthlyPrice = (c: Config, share: number) => Math.round(totalPrice(c) * share)

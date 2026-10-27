@@ -57,7 +57,7 @@ export function Presets({ config, onPick }: { config: Config; onPick: (modules: 
           const from = totalPrice({ ...config, ...preset.modules, material: 'basis' })
           return (
             <button key={preset.id} type="button" aria-pressed={active} onClick={() => onPick(preset.modules)}
-              className="choice group -m-2 p-2 text-left transition-colors aria-pressed:bg-chosen">
+              className="choice group -m-2 p-2 text-left aria-pressed:bg-chosen">
               <PresetImage id={preset.id} config={{ ...config, ...preset.modules }} />
               <Caption selected={active} title={pick(preset.label)} note={t('presets.vanaf', { prijs: money(from) })} />
             </button>
@@ -68,7 +68,7 @@ export function Presets({ config, onPick }: { config: Config; onPick: (modules: 
   )
 }
 
-function PresetImage({ id, config }: { id: string; config: Config }) {
+export function PresetImage({ id, config }: { id: string; config: Config }) {
   const [drawn, setDrawn] = useState(false)
   if (drawn) {
     return (
@@ -108,7 +108,8 @@ function Step({ name, title, question, value, children }: {
   )
 }
 
-// real radio input so keyboard and screenreaders just work
+// real radio input so keyboard and screenreaders just work.
+// no fade on the block, it lagged behind the bold text and flashed when u click fast
 export function Choice({ name, checked, onSelect, children }: {
   name: string
   checked: boolean
@@ -118,7 +119,7 @@ export function Choice({ name, checked, onSelect, children }: {
   return (
     <label className="choice block cursor-pointer">
       <input type="radio" name={name} checked={checked} onChange={onSelect} className="peer sr-only" />
-      <span className="-m-2 block p-2 outline-offset-2 transition-colors peer-checked:bg-chosen peer-checked:[--cut:var(--chosen)] peer-focus-visible:outline-2 peer-focus-visible:outline-accent">
+      <span className="-m-2 block p-2 outline-offset-2 peer-checked:bg-chosen peer-checked:[--cut:var(--chosen)] peer-focus-visible:outline-2 peer-focus-visible:outline-accent">
         {children}
       </span>
     </label>
@@ -306,7 +307,7 @@ export function Breakdown({ config }: { config: Config }) {
         ))}
       </ul>
       <p className="mt-4 text-[15px]">
-        <Link to="home" anchor="zakelijk" className="link">{t('zakelijk')}</Link>
+        <Link to="zakelijk" className="link">{t('zakelijk')}</Link>
       </p>
     </section>
   )
