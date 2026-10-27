@@ -1,6 +1,8 @@
 # atelier noomaa prototype
 
-klikbaar prototype van de homepage, de 2d configurator en het bestellen van bank nr. 1. ontwerp door team 7, de backend doet team 03 (digiminds).
+klikbaar prototype van de homepage, de 2d configurator en het bestellen van bank nr. 1. team 7 doet het ontwerp, de features zijn per onderdeel verdeeld tussen team 7 en team 03 (digiminds).
+
+de echte site wordt laravel, filament, mollie en mysql. de vormen in `src/lib/shop.ts` (mand, bestelling) liggen daar al dicht bij.
 
 privé houden, het logo en een deel van de teksten zijn van annemarie.
 
@@ -27,10 +29,12 @@ bestellen is nep: er wordt niet echt betaald, je kiest zelf of de testbetaling l
 
 | wat | waar |
 |---|---|
+| configurator | `src/components/Configurator.tsx`, `src/components/Stage.tsx` |
 | modules, prijzen, stoffen, kleuren, opstellingen, huurprijzen | `src/data/sofa.ts` |
 | maten van de bank (cm) | `src/lib/geometry.ts` |
-| hoe de bank getekend wordt | `src/components/SofaFront.tsx`, `src/components/FabricDefs.tsx` |
-| prijs | `src/lib/pricing.ts` |
+| hoe de bank getekend wordt | `src/lib/parts.ts`, `src/components/SofaFront.tsx`, `src/components/FabricDefs.tsx` |
+| prijs (alleen voor op het scherm, de backend rekent hem opnieuw uit) | `src/lib/pricing.ts` |
+| kop en menu | `src/components/Chrome.tsx` |
 | mand, afrekenen, testbetaling | `src/components/Basket.tsx`, `src/components/Checkout.tsx` |
 | bestelstatus, bestellingen, factuur, verlanglijst | `src/components/OrderPages.tsx`, `src/lib/shop.ts` |
 | alle opstellingen met filters | `src/components/Catalog.tsx` |
@@ -40,22 +44,24 @@ bestellen is nep: er wordt niet echt betaald, je kiest zelf of de testbetaling l
 | invulvelden en keuzeblokken | `src/components/Fields.tsx` |
 | alle teksten, nl en en, je en u | `src/lib/i18n.tsx` |
 | kleuren en fonts | `src/index.css` |
-| interieurs | `src/components/Rooms.tsx` |
+| getekende interieurs | `src/components/Rooms.tsx` |
 | homepage | `src/components/home/` |
-| foto's van de bank, kamer, opstellingen en stofstalen | `public/renders/`, op de site via `src/components/Render.tsx` |
+| renders van de bank, de kamer, de opstellingen en de stofstalen | `public/renders/`, op de site via `src/components/Render.tsx` |
 
 ## afspraken
 
 - comments alleen waar het helpt, een paar per file max. kort, kleine letters, in het engels
-- titels nooit in caps, controls onder het beeld, 1 duidelijke bestelknop
+- titels nooit in caps, geen stapnummers, controls onder het beeld, 1 duidelijke bestelknop
+- zo min mogelijk lijnen, geen randen naast tekst. wat gekozen is krijgt een vol vlak (`--chosen`), geen streepje of tekentje
+- alle tekst in `src/lib/i18n.tsx`, met je en u
 - elke animatie respecteert reduced motion
 
 ## foto's
 
-een echte foto kan een getekend interieur vervangen. zet hem in `src/assets` en geef het interieur in `src/data/sofa.ts` een `photo`:
+de kamer op de site is een render. waar geen renders zijn (de 1 file versie, of een kamer zonder renders) staat een getekend interieur, en dat kan een echte foto worden. zet hem in `src/assets` en geef het interieur in `src/data/sofa.ts` een `photo`:
 
 ```ts
-photo: { src: jaren70, aspect: 3 / 2, widthCm: 560, floorAt: 0.72 }
+photo: { src: kamer, aspect: 3 / 2, widthCm: 560, floorAt: 0.72 }
 ```
 
 `widthCm` is hoeveel cm muur er op de foto staat, `floorAt` is waar muur en vloer elkaar raken (deel van de hoogte, vanaf boven). recht van voren gefotografeerd, geen bank erop, lege plek midden tegen de muur. alleen echte foto's, eigen of van annemarie.
