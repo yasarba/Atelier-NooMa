@@ -1,7 +1,10 @@
 import { useI18n } from '../lib/i18n'
 import { useNav, type Page } from '../lib/route'
+import { useCart } from '../lib/cart'
+import { useWishlist } from '../lib/wishlist'
 import type { Lang } from '../types'
 import { Mark, Wordmark } from './Brand'
+import { HeartIcon } from './Heart'
 import { Link } from './Link'
 
 export function Header({ cartCount, lang, onLang, onBasket }: {
@@ -12,13 +15,16 @@ export function Header({ cartCount, lang, onLang, onBasket }: {
 }) {
   const { t } = useI18n()
   const { page } = useNav()
+  const { ids: wishlist } = useWishlist()
+  const { count: cartItems } = useCart()
   const steps: { label: string; to: Page; anchor?: string }[] = [
     { label: t('nav.ontdekken'), to: 'home' },
     { label: t('nav.kiezen'), to: 'kiezen' },
     { label: t('nav.kopen'), to: 'kopen' },
     { label: t('nav.huren'), to: 'huren' },
+    { label: t('nav.accessoires'), to: 'accessoires' },
   ]
-  const current = page === 'home' ? 0 : page === 'kiezen' ? 1 : page === 'kopen' ? 2 : page === 'huren' ? 3 : -1
+  const current = page === 'home' ? 0 : page === 'kiezen' ? 1 : page === 'kopen' ? 2 : page === 'huren' ? 3 : page === 'accessoires' ? 4 : -1
 
   return (
     <header className="border-b border-line bg-paper">
@@ -50,8 +56,13 @@ export function Header({ cartCount, lang, onLang, onBasket }: {
               </button>
             ))}
           </div>
+          <Link to="verlanglijst" aria-label={t('nav.verlanglijst')} className="flex items-center gap-1.5 font-bold">
+            <HeartIcon className="h-4 w-4" />
+            <span className="max-sm:hidden">{t('nav.verlanglijst')}</span>
+            <span className="tabular-nums">({wishlist.length})</span>
+          </Link>
           <button type="button" onClick={onBasket} className="font-bold">
-            {t('nav.mand')} <span className="tabular-nums">({cartCount})</span>
+            {t('nav.mand')} <span className="tabular-nums">({cartCount + cartItems})</span>
           </button>
         </div>
       </div>
