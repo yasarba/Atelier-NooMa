@@ -1,0 +1,10 @@
+<?php
+
+// Zet dit in routes/api.php (Laravel 11/12: eerst `php artisan install:api` als dat bestand nog niet bestaat)
+
+use App\Http\Controllers\BetalingController;
+use Illuminate\Support\Facades\Route;
+
+Route::post('/checkout', [BetalingController::class, 'checkout'])->middleware('throttle:10,1');
+Route::post('/mollie/webhook', [BetalingController::class, 'webhook']);
+Route::get('/orders/{publicId}', [BetalingController::class, 'status']);

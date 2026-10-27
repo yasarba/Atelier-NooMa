@@ -1,0 +1,5 @@
+# Zet dit in .env van de Laravel-app (NOOIT op GitHub). Gebruik eerst een test key.
+MOLLIE_KEY=test_PLAK_HIER_JE_MOLLIE_TEST_KEY
+FRONTEND_URL=http://localhost:5173
+# Lokaal leeg laten. Online: https://jouwdomein.nl/api/mollie/webhook
+MOLLIE_WEBHOOK_URL=
