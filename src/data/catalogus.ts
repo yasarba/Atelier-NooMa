@@ -56,4 +56,34 @@ export const CATALOG: CatalogSofa[] = [
     description: { nl: 'Een royale driezitter in bouclé, met open uiteinden.', en: 'A generous bouclé three-seater with open ends.' },
     config: { seats: 3, left: 'open', right: 'open', stool: true, material: 'luxe', color: 'koper' }, wall: '#e5d6c8',
   },
+  {
+    id: 'nora', name: { nl: 'Nora', en: 'Nora' },
+    description: { nl: 'Een compacte tweezitter met hoofdsteun en lichte wolmix.', en: 'A compact two-seater with a headrest and soft wool blend.' },
+    config: { seats: 2, left: 'head', right: 'open', stool: false, material: 'comfort', color: 'ivoor' }, wall: '#e9e1d3',
+  },
+  {
+    id: 'linde', name: { nl: 'Linde', en: 'Linde' },
+    description: { nl: 'Een zachte tweezitter met voetenbank in mosgroene bouclé.', en: 'A soft two-seater with a footstool in moss-green bouclé.' },
+    config: { seats: 2, left: 'open', right: 'arm', stool: true, material: 'luxe', color: 'mosgroen' }, wall: '#dfe0d0',
+  },
+  {
+    id: 'milo', name: { nl: 'Milo', en: 'Milo' },
+    description: { nl: 'Een uitgesproken tweezitter met twee verschillende uiteinden.', en: 'A distinctive two-seater with two different ends.' },
+    config: { seats: 2, left: 'head', right: 'arm', stool: false, material: 'basis', color: 'wijnrood' }, wall: '#e4cfc9',
+  },
+  {
+    id: 'mara', name: { nl: 'Mara', en: 'Mara' },
+    description: { nl: 'Een driezitter met één armleuning en een rijke bouclé stof.', en: 'A three-seater with one armrest and rich bouclé fabric.' },
+    config: { seats: 3, left: 'open', right: 'arm', stool: false, material: 'luxe', color: 'ivoor' }, wall: '#e9e1d3',
+  },
+  {
+    id: 'sora', name: { nl: 'Sora', en: 'Sora' },
+    description: { nl: 'Een royale driezitter met hoofdsteunen en losse voetenbank.', en: 'A generous three-seater with headrests and a separate footstool.' },
+    config: { seats: 3, left: 'head', right: 'head', stool: true, material: 'comfort', color: 'ink' }, wall: '#d9d2c6',
+  },
+  {
+    id: 'vale', name: { nl: 'Vale', en: 'Vale' },
+    description: { nl: 'Een driezitter met open zijde, uitgevoerd in koperkleurig velours.', en: 'A three-seater with an open end, finished in copper velvet.' },
+    config: { seats: 3, left: 'arm', right: 'open', stool: false, material: 'exclusief', color: 'koper' }, wall: '#eadbd2',
+  },
 ]

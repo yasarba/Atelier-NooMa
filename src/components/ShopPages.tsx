@@ -6,7 +6,7 @@ import { useI18n } from '../lib/i18n'
 import { totalPrice } from '../lib/pricing'
 import { configCode } from '../lib/config'
 import { deleteSavedDesign, readSavedDesigns, type SavedDesign } from '../lib/savedDesigns'
-import type { Config, MaterialId } from '../types'
+import type { Config, EndId, MaterialId } from '../types'
 import { Link } from './Link'
 import { SofaCutout } from './Render'
 import { Thumb } from './SofaFront'
@@ -16,6 +16,7 @@ const FAVORITES_KEY = 'noomaa-favorieten-v1'
 type SeatFilter = 'all' | '2' | '3'
 type MaterialFilter = 'all' | MaterialId
 type ColorFilter = 'all' | string
+type EndFilter = 'all' | EndId
 
 function readFavorites(): string[] {
   try {
@@ -35,10 +36,15 @@ export function KopenPage({ onAdd }: { onAdd: (config: Config) => void }) {
   const [material, setMaterial] = useState<MaterialFilter>('all')
   const [color, setColor] = useState<ColorFilter>('all')
   const [maxPrice, setMaxPrice] = useState(5000)
+  const [maxWidth, setMaxWidth] = useState(350)
+  const [endType, setEndType] = useState<EndFilter>('all')
   const [withStool, setWithStool] = useState(false)
   const [savedOnly, setSavedOnly] = useState(false)
   const [savedDesignsOpen, setSavedDesignsOpen] = useState(false)
   const [filtersOpen, setFiltersOpen] = useState(false)
+  const [compareIds, setCompareIds] = useState<string[]>([])
+  const [compareOpen, setCompareOpen] = useState(false)
+  const [detailsId, setDetailsId] = useState<string | null>(null)
   const [sort, setSort] = useState<'recommended' | 'low' | 'high'>('recommended')
 
   useEffect(() => {
@@ -48,25 +54,36 @@ export function KopenPage({ onAdd }: { onAdd: (config: Config) => void }) {
   const visible = useMemo(() => {
     const filtered = CATALOG.filter((item) => {
       const price = totalPrice(item.config)
+      const size = dimensions(item.config)
       return (seats === 'all' || item.config.seats === Number(seats))
         && (material === 'all' || item.config.material === material)
         && (color === 'all' || item.config.color === color)
         && price <= maxPrice
+        && size.width <= maxWidth
+        && (endType === 'all' || item.config.left === endType || item.config.right === endType)
         && (!withStool || item.config.stool)
         && (!savedOnly || favorites.includes(item.id))
     })
     if (sort === 'low') return filtered.sort((a, b) => totalPrice(a.config) - totalPrice(b.config))
     if (sort === 'high') return filtered.sort((a, b) => totalPrice(b.config) - totalPrice(a.config))
     return filtered
-  }, [seats, material, color, maxPrice, withStool, savedOnly, favorites, sort])
+  }, [seats, material, color, maxPrice, maxWidth, endType, withStool, savedOnly, favorites, sort])
+
+  const compared = compareIds
+    .map((id) => CATALOG.find((item) => item.id === id))
+    .filter((item): item is CatalogSofa => Boolean(item))
 
   const toggleFavorite = (id: string) => setFavorites((current) => current.includes(id)
     ? current.filter((favorite) => favorite !== id)
     : [...current, id])
 
   const resetFilters = () => {
-    setSeats('all'); setMaterial('all'); setColor('all'); setMaxPrice(5000); setWithStool(false); setSavedOnly(false); setSort('recommended')
+    setSeats('all'); setMaterial('all'); setColor('all'); setMaxPrice(5000); setMaxWidth(350); setEndType('all'); setWithStool(false); setSavedOnly(false); setSort('recommended')
   }
+
+  const toggleCompare = (id: string) => setCompareIds((current) => current.includes(id)
+    ? current.filter((itemId) => itemId !== id)
+    : current.length < 3 ? [...current, id] : current)
 
   return (
     <>
@@ -85,8 +102,12 @@ export function KopenPage({ onAdd }: { onAdd: (config: Config) => void }) {
               <button type="button" onClick={() => setSavedDesignsOpen((open) => !open)} aria-expanded={savedDesignsOpen} aria-controls="saved-designs" className="border border-line px-3.5 py-2 text-sm font-bold transition-colors hover:bg-surface">
                 {lang === 'en' ? 'My designs' : 'Mijn ontwerpen'} ({savedDesigns.length})
               </button>
+              <button type="button" onClick={() => setCompareOpen((open) => !open)} aria-expanded={compareOpen} aria-controls="sofa-comparison" disabled={!compared.length} className="border border-line px-3.5 py-2 text-sm font-bold transition-colors hover:bg-surface disabled:cursor-not-allowed disabled:opacity-45">
+                {lang === 'en' ? 'Compare' : 'Vergelijken'} ({compared.length})
+              </button>
             </div>
           </div>
+          {compareOpen && <ComparePanel items={compared} onClose={() => setCompareOpen(false)} onRemove={toggleCompare} />}
           {savedDesignsOpen && <section id="saved-designs" className="mb-8 border-b border-line pb-7" aria-labelledby="saved-designs-title">
             <h2 id="saved-designs-title" className="heading mb-5 text-3xl">{lang === 'en' ? 'Saved designs' : 'Bewaarde ontwerpen'}</h2>
             {savedDesigns.length ? <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
@@ -95,28 +116,43 @@ export function KopenPage({ onAdd }: { onAdd: (config: Config) => void }) {
             </ul> : <p className="text-sm text-ink-soft">{lang === 'en' ? 'Save a design in the configurator and it will appear here.' : 'Bewaar een ontwerp in de configurator; u vindt het hier terug.'}</p>}
           </section>}
           <div className="block">
-            <aside id="shop-filters" aria-label={lang === 'en' ? 'Filters' : 'Filters'} className={`${filtersOpen ? 'mb-8 grid gap-x-5 gap-y-4 border-b border-line bg-surface/60 p-4 sm:grid-cols-2 sm:p-5 lg:grid-cols-4' : 'hidden'}`}>
-              <div className="flex items-center justify-between gap-3">
+            <aside id="shop-filters" aria-label={lang === 'en' ? 'Filters' : 'Filters'} className={`${filtersOpen ? 'mb-8 grid gap-x-5 gap-y-5 border-b border-line bg-surface/60 p-4 sm:grid-cols-2 sm:p-5 lg:grid-cols-4' : 'hidden'}`}>
+              <div className="flex items-center justify-between gap-3 sm:col-span-2 lg:col-span-4">
                 <h2 className="heading text-3xl">{lang === 'en' ? 'Refine' : 'Verfijn'}</h2>
                 <button type="button" onClick={resetFilters} className="link text-sm">{lang === 'en' ? 'Reset' : 'Wis filters'}</button>
               </div>
-              <label className="mt-6 block text-sm font-bold" htmlFor="filter-seats">{lang === 'en' ? 'Seats' : 'Zitplaatsen'}</label>
-              <select id="filter-seats" value={seats} onChange={(e) => setSeats(e.target.value as SeatFilter)} className="mt-2 w-full border border-line bg-paper px-3 py-2.5 text-sm">
-                <option value="all">{lang === 'en' ? 'All sizes' : 'Alle formaten'}</option><option value="2">{lang === 'en' ? '2 seats' : '2 zitplaatsen'}</option><option value="3">{lang === 'en' ? '3 seats' : '3 zitplaatsen'}</option>
-              </select>
-              <label className="mt-5 block text-sm font-bold" htmlFor="filter-fabric">{lang === 'en' ? 'Fabric' : 'Stof'}</label>
-              <select id="filter-fabric" value={material} onChange={(e) => setMaterial(e.target.value as MaterialFilter)} className="mt-2 w-full border border-line bg-paper px-3 py-2.5 text-sm">
-                <option value="all">{lang === 'en' ? 'All fabrics' : 'Alle stoffen'}</option>{MATERIALS.map((item) => <option key={item.id} value={item.id}>{pick(item.label)}</option>)}
-              </select>
-              <label className="mt-5 block text-sm font-bold" htmlFor="filter-color">{lang === 'en' ? 'Colour' : 'Kleur'}</label>
-              <select id="filter-color" value={color} onChange={(e) => setColor(e.target.value)} className="mt-2 w-full border border-line bg-paper px-3 py-2.5 text-sm">
-                <option value="all">{lang === 'en' ? 'All colours' : 'Alle kleuren'}</option>{COLORS.map((item) => <option key={item.id} value={item.id}>{pick(item.label)}</option>)}
-              </select>
-              <label className="mt-5 block text-sm font-bold" htmlFor="filter-price">{lang === 'en' ? 'Maximum price' : 'Maximale prijs'}</label>
-              <select id="filter-price" value={maxPrice} onChange={(e) => setMaxPrice(Number(e.target.value))} className="mt-2 w-full border border-line bg-paper px-3 py-2.5 text-sm">
-                <option value={5000}>{lang === 'en' ? 'No maximum' : 'Geen maximum'}</option><option value={2000}>{lang === 'en' ? 'Up to €2,000' : 'Tot € 2.000'}</option><option value={2750}>{lang === 'en' ? 'Up to €2,750' : 'Tot € 2.750'}</option><option value={3500}>{lang === 'en' ? 'Up to €3,500' : 'Tot € 3.500'}</option>
-              </select>
-              <label className="mt-5 flex items-center gap-3 text-sm"><input type="checkbox" checked={withStool} onChange={(e) => setWithStool(e.target.checked)} className="accent-[var(--accent)]" />{lang === 'en' ? 'With footstool' : 'Met voetenbank'}</label>
+              <label className="block text-sm font-bold" htmlFor="filter-seats">{lang === 'en' ? 'Seats' : 'Zitplaatsen'}
+                <select id="filter-seats" value={seats} onChange={(e) => setSeats(e.target.value as SeatFilter)} className="mt-2 w-full border border-line bg-paper px-3 py-2.5 font-normal">
+                  <option value="all">{lang === 'en' ? 'All sizes' : 'Alle formaten'}</option><option value="2">{lang === 'en' ? '2 seats' : '2 zitplaatsen'}</option><option value="3">{lang === 'en' ? '3 seats' : '3 zitplaatsen'}</option>
+                </select>
+              </label>
+              <label className="block text-sm font-bold" htmlFor="filter-fabric">{lang === 'en' ? 'Fabric' : 'Stof'}
+                <select id="filter-fabric" value={material} onChange={(e) => setMaterial(e.target.value as MaterialFilter)} className="mt-2 w-full border border-line bg-paper px-3 py-2.5 font-normal">
+                  <option value="all">{lang === 'en' ? 'All fabrics' : 'Alle stoffen'}</option>{MATERIALS.map((item) => <option key={item.id} value={item.id}>{pick(item.label)}</option>)}
+                </select>
+              </label>
+              <label className="block text-sm font-bold" htmlFor="filter-color">{lang === 'en' ? 'Colour' : 'Kleur'}
+                <select id="filter-color" value={color} onChange={(e) => setColor(e.target.value)} className="mt-2 w-full border border-line bg-paper px-3 py-2.5 font-normal">
+                  <option value="all">{lang === 'en' ? 'All colours' : 'Alle kleuren'}</option>{COLORS.map((item) => <option key={item.id} value={item.id}>{pick(item.label)}</option>)}
+                </select>
+              </label>
+              <label className="block text-sm font-bold" htmlFor="filter-price">{lang === 'en' ? 'Maximum price' : 'Maximale prijs'}
+                <select id="filter-price" value={maxPrice} onChange={(e) => setMaxPrice(Number(e.target.value))} className="mt-2 w-full border border-line bg-paper px-3 py-2.5 font-normal">
+                  <option value={5000}>{lang === 'en' ? 'No maximum' : 'Geen maximum'}</option><option value={2000}>{lang === 'en' ? 'Up to €2,000' : 'Tot € 2.000'}</option><option value={2750}>{lang === 'en' ? 'Up to €2,750' : 'Tot € 2.750'}</option><option value={3500}>{lang === 'en' ? 'Up to €3,500' : 'Tot € 3.500'}</option>
+                </select>
+              </label>
+              <label className="block text-sm font-bold" htmlFor="filter-width">{lang === 'en' ? 'Maximum width' : 'Maximale breedte'}
+                <select id="filter-width" value={maxWidth} onChange={(e) => setMaxWidth(Number(e.target.value))} className="mt-2 w-full border border-line bg-paper px-3 py-2.5 font-normal">
+                  <option value={350}>{lang === 'en' ? 'Any width' : 'Alle breedtes'}</option><option value={300}>{lang === 'en' ? 'Up to 300 cm' : 'Tot 300 cm'}</option><option value={250}>{lang === 'en' ? 'Up to 250 cm' : 'Tot 250 cm'}</option><option value={220}>{lang === 'en' ? 'Up to 220 cm' : 'Tot 220 cm'}</option>
+                </select>
+              </label>
+              <label className="block text-sm font-bold" htmlFor="filter-ends">{lang === 'en' ? 'End style' : 'Uiteinden'}
+                <select id="filter-ends" value={endType} onChange={(e) => setEndType(e.target.value as EndFilter)} className="mt-2 w-full border border-line bg-paper px-3 py-2.5 font-normal">
+                  <option value="all">{lang === 'en' ? 'Any style' : 'Alle uitvoeringen'}</option><option value="open">{lang === 'en' ? 'Open end' : 'Open uiteinde'}</option><option value="arm">{lang === 'en' ? 'Armrest' : 'Armleuning'}</option><option value="head">{lang === 'en' ? 'Headrest' : 'Hoofdsteun'}</option>
+                </select>
+              </label>
+              <label className="mt-2 flex items-center gap-3 text-sm"><input type="checkbox" checked={withStool} onChange={(e) => setWithStool(e.target.checked)} className="accent-[var(--accent)]" />{lang === 'en' ? 'With footstool' : 'Met voetenbank'}</label>
+              <label className="mt-2 flex items-center gap-3 text-sm"><input type="checkbox" checked={savedOnly} onChange={(e) => setSavedOnly(e.target.checked)} className="accent-[var(--accent)]" />{lang === 'en' ? 'Wishlist only' : 'Alleen verlanglijst'}</label>
             </aside>
 
             <div>
@@ -129,7 +165,7 @@ export function KopenPage({ onAdd }: { onAdd: (config: Config) => void }) {
               </div>
               {visible.length ? (
                 <ul className="grid gap-x-5 gap-y-10 sm:grid-cols-2 xl:grid-cols-3 xl:gap-x-7 xl:gap-y-14">
-                  {visible.map((sofa) => <li key={sofa.id}><ProductCard item={sofa} favorite={favorites.includes(sofa.id)} onFavorite={() => toggleFavorite(sofa.id)} onAdd={onAdd} /></li>)}
+                  {visible.map((sofa) => <li key={sofa.id}><ProductCard item={sofa} favorite={favorites.includes(sofa.id)} comparing={compareIds.includes(sofa.id)} compareDisabled={compareIds.length >= 3 && !compareIds.includes(sofa.id)} detailsOpen={detailsId === sofa.id} onToggleDetails={() => setDetailsId((id) => id === sofa.id ? null : sofa.id)} onCompare={() => toggleCompare(sofa.id)} onFavorite={() => toggleFavorite(sofa.id)} onAdd={onAdd} /></li>)}
                 </ul>
               ) : (
                 <div className="border border-line px-6 py-12 text-center">
@@ -169,9 +205,14 @@ function SavedDesignCard({ design, lang, money, onDelete }: {
   )
 }
 
-function ProductCard({ item, favorite, onFavorite, onAdd }: {
+function ProductCard({ item, favorite, comparing, compareDisabled, detailsOpen, onToggleDetails, onCompare, onFavorite, onAdd }: {
   item: CatalogSofa
   favorite: boolean
+  comparing: boolean
+  compareDisabled: boolean
+  detailsOpen: boolean
+  onToggleDetails: () => void
+  onCompare: () => void
   onFavorite: () => void
   onAdd: (config: Config) => void
 }) {
@@ -199,12 +240,63 @@ function ProductCard({ item, favorite, onFavorite, onAdd }: {
         <span>{dimensionsText.width} × {dimensionsText.depth} cm · {pick(MATERIALS.find((material) => material.id === item.config.material)!.label)}</span>
         <span>{lang === 'en' ? 'indicative price' : 'richtprijs'}</span>
       </div>
-      <div className="mt-4 flex items-center justify-between gap-4 border-t border-line pt-3">
+      <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-3">
+        <button type="button" onClick={onToggleDetails} aria-expanded={detailsOpen} aria-controls={`product-details-${item.id}`} className="link text-sm font-bold">{detailsOpen ? (lang === 'en' ? 'Hide details' : 'Details sluiten') : (lang === 'en' ? 'View details' : 'Bekijk details')}</button>
+        <button type="button" onClick={onCompare} disabled={compareDisabled} aria-pressed={comparing} className="text-sm font-bold text-ink-soft transition-colors hover:text-ink disabled:cursor-not-allowed disabled:opacity-40">{comparing ? (lang === 'en' ? 'Remove compare' : 'Uit vergelijking') : (lang === 'en' ? 'Compare' : 'Vergelijk')}</button>
+      </div>
+      {detailsOpen && <div id={`product-details-${item.id}`} className="mt-3 border-t border-line pt-3">
+        <h4 className="text-sm font-bold">{lang === 'en' ? 'Design details' : 'Details van dit ontwerp'}</h4>
+        <dl className="mt-2 grid grid-cols-2 gap-x-3 gap-y-2 text-xs leading-relaxed">
+          <dt className="text-ink-soft">{lang === 'en' ? 'Configuration' : 'Opstelling'}</dt><dd>{configCode(item.config)}</dd>
+          <dt className="text-ink-soft">{lang === 'en' ? 'Dimensions (w × d × h)' : 'Afmetingen (b × d × h)'}</dt><dd>{dimensionsText.width} × {dimensionsText.depth} × {dimensionsText.height} cm</dd>
+          <dt className="text-ink-soft">{lang === 'en' ? 'Fabric' : 'Stof'}</dt><dd>{pick(MATERIALS.find((material) => material.id === item.config.material)!.label)} · {pick(MATERIALS.find((material) => material.id === item.config.material)!.fabric)}</dd>
+          <dt className="text-ink-soft">{lang === 'en' ? 'Colour' : 'Kleur'}</dt><dd>{pick(COLORS.find((entry) => entry.id === item.config.color)!.label)}</dd>
+          <dt className="text-ink-soft">{lang === 'en' ? 'Footstool' : 'Voetenbank'}</dt><dd>{item.config.stool ? (lang === 'en' ? 'Included' : 'Inbegrepen') : (lang === 'en' ? 'Not included' : 'Niet inbegrepen')}</dd>
+        </dl>
+      </div>}
+      <div className="mt-3 flex items-center justify-between gap-4">
         <Link to="kiezen" config={item.config} className="link text-sm font-bold">{lang === 'en' ? 'Customize' : 'Aanpassen'} →</Link>
         <button type="button" onClick={() => onAdd(item.config)} className="text-sm font-bold">{lang === 'en' ? 'Choose sofa' : 'Kies deze bank'} <span aria-hidden="true">→</span></button>
       </div>
     </article>
   )
+}
+
+function ComparePanel({ items, onClose, onRemove }: {
+  items: CatalogSofa[]
+  onClose: () => void
+  onRemove: (id: string) => void
+}) {
+  const { lang, pick, money } = useI18n()
+  const rows: { label: string; value: (item: CatalogSofa) => string }[] = [
+    { label: lang === 'en' ? 'Indicative price' : 'Richtprijs', value: (item) => money(totalPrice(item.config)) },
+    { label: lang === 'en' ? 'Seats' : 'Zitplaatsen', value: (item) => String(item.config.seats) },
+    { label: lang === 'en' ? 'Dimensions (w × d × h)' : 'Afmetingen (b × d × h)', value: (item) => { const d = dimensions(item.config); return `${d.width} × ${d.depth} × ${d.height} cm` } },
+    { label: lang === 'en' ? 'Fabric' : 'Stof', value: (item) => pick(MATERIALS.find((entry) => entry.id === item.config.material)!.label) },
+    { label: lang === 'en' ? 'Colour' : 'Kleur', value: (item) => pick(COLORS.find((entry) => entry.id === item.config.color)!.label) },
+    { label: lang === 'en' ? 'Ends' : 'Uiteinden', value: (item) => `${endName(item.config.left, lang)} / ${endName(item.config.right, lang)}` },
+    { label: lang === 'en' ? 'Footstool' : 'Voetenbank', value: (item) => item.config.stool ? (lang === 'en' ? 'Yes' : 'Ja') : (lang === 'en' ? 'No' : 'Nee') },
+  ]
+  return (
+    <section id="sofa-comparison" className="mb-8 border border-line bg-surface/60 p-4 sm:p-5" aria-labelledby="sofa-comparison-title">
+      <div className="mb-4 flex items-center justify-between gap-4">
+        <div><h2 id="sofa-comparison-title" className="heading text-3xl">{lang === 'en' ? 'Compare designs' : 'Vergelijk ontwerpen'}</h2><p className="mt-1 text-sm text-ink-soft">{lang === 'en' ? 'Compare up to three sofas side by side.' : 'Vergelijk maximaal drie banken naast elkaar.'}</p></div>
+        <button type="button" onClick={onClose} className="link text-sm">{lang === 'en' ? 'Close' : 'Sluiten'} ×</button>
+      </div>
+      {items.length ? <div className="overflow-x-auto">
+        <table className="min-w-full border-collapse text-left text-sm">
+          <thead><tr className="border-b border-line"><th scope="col" className="min-w-36 px-3 py-3 font-bold">{lang === 'en' ? 'Feature' : 'Eigenschap'}</th>{items.map((item) => <th scope="col" key={item.id} className="min-w-44 px-3 py-3 align-top"><div className="flex items-start justify-between gap-3"><span className="heading text-2xl">{pick(item.name)}</span><button type="button" onClick={() => onRemove(item.id)} aria-label={`${lang === 'en' ? 'Remove' : 'Verwijder'} ${pick(item.name)}`} className="text-ink-soft hover:text-ink">×</button></div><Link to="kiezen" config={item.config} className="link mt-2 inline-block text-xs font-bold">{lang === 'en' ? 'Customize' : 'Aanpassen'} →</Link></th>)}</tr></thead>
+          <tbody>{rows.map((row) => <tr key={row.label} className="border-b border-line last:border-0"><th scope="row" className="px-3 py-3 font-medium text-ink-soft">{row.label}</th>{items.map((item) => <td key={item.id} className="px-3 py-3">{row.value(item)}</td>)}</tr>)}</tbody>
+        </table>
+      </div> : <p className="text-sm text-ink-soft">{lang === 'en' ? 'Choose designs with the Compare button on a product card.' : 'Kies banken met de knop Vergelijk op een productkaart.'}</p>}
+    </section>
+  )
+}
+
+function endName(end: EndId, lang: 'nl' | 'en') {
+  if (end === 'arm') return lang === 'en' ? 'Armrest' : 'Armleuning'
+  if (end === 'head') return lang === 'en' ? 'Headrest' : 'Hoofdsteun'
+  return lang === 'en' ? 'Open' : 'Open'
 }
 
 const rentalMoments = [
