@@ -5,6 +5,7 @@ import { Breakdown, Intro, Presets, Steps } from './components/Configurator'
 import { FabricDefs } from './components/FabricDefs'
 import { Home } from './components/home/Home'
 import { HurenPage, KopenPage } from './components/ShopPages'
+import { MaintenancePage, SupportPage } from './components/ServicePages'
 import { Accessories } from './components/accessories/Accessories'
 import { Verlanglijst } from './components/accessories/Verlanglijst'
 import { ProductPage } from './components/accessories/ProductPage'
@@ -20,7 +21,7 @@ import { CartProvider } from './lib/cart'
 import { RecentsProvider } from './lib/recents'
 import type { Config } from './types'
 
-const PAGE_HASH: Record<Page, string> = { home: '', kiezen: '#kiezen', kopen: '#kopen', huren: '#huren', accessoires: '#accessoires', verlanglijst: '#verlanglijst', product: '' }
+const PAGE_HASH: Record<Page, string> = { home: '', kiezen: '#kiezen', kopen: '#kopen', huren: '#huren', accessoires: '#accessoires', verlanglijst: '#verlanglijst', product: '', onderhoud: '#onderhoud', support: '#support' }
 
 export default function App() {
   const [state, setState] = useState<PageState>(() => readState(window.location.search))
@@ -37,7 +38,7 @@ export default function App() {
     // choices live in the url so u can share a design as a link
     const hash =
       page === 'home'
-        ? ['#kiezen', '#kopen', '#huren', '#accessoires', '#verlanglijst'].includes(window.location.hash) || window.location.hash.startsWith('#product/')
+        ? ['#kiezen', '#kopen', '#huren', '#accessoires', '#verlanglijst', '#onderhoud', '#support'].includes(window.location.hash) || window.location.hash.startsWith('#product/')
           ? ''
           : window.location.hash
         : page === 'product'
@@ -57,6 +58,8 @@ export default function App() {
       accessoires: 'Accessoires · Atelier NooMaa',
       verlanglijst: 'Verlanglijst · Atelier NooMaa',
       product: 'Product · Atelier NooMaa',
+      onderhoud: lang === 'en' ? 'Sofa maintenance · Atelier NooMaa' : 'Bankonderhoud · Atelier NooMaa',
+      support: lang === 'en' ? 'Customer support · Atelier NooMaa' : 'Klantenservice · Atelier NooMaa',
     }
     document.title = titles[page]
   }, [state, page, lang, productId])
@@ -134,6 +137,10 @@ export default function App() {
                   <Verlanglijst />
                 ) : page === 'product' ? (
                   <ProductPage id={productId ?? ''} />
+                ) : page === 'onderhoud' ? (
+                  <MaintenancePage />
+                ) : page === 'support' ? (
+                  <SupportPage />
                 ) : (
                   <Shop config={config} room={room} onChange={(c) => set({ config: c })} onAdd={addToBasket} />
                 )}

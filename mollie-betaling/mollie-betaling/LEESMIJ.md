@@ -9,6 +9,9 @@
 | `app/Http/Controllers/BetalingController.php` | Laravel: `app/Http/Controllers/` |
 | `config/prijzen.php` | Laravel: `config/` |
 | `database/migrations/2026_10_27_000000_create_orders_table.php` | Laravel: `database/migrations/` |
+| `app/Models/ServiceRequest.php` | Laravel: `app/Models/` |
+| `app/Http/Controllers/ServiceRequestController.php` | Laravel: `app/Http/Controllers/` |
+| `database/migrations/2026_10_27_000001_create_service_requests_table.php` | Laravel: `database/migrations/` |
 | `routes_api_toevoegen.txt` | kopieer de regels in `routes/api.php` |
 | `services_toevoegen.txt` | kopieer het stuk in `config/services.php` |
 | `env_toevoegen.txt` | kopieer in je `.env` (nooit naar GitHub) |
@@ -35,6 +38,10 @@ In de `.env` van de webshop: `VITE_API_URL=http://localhost:8000`
 4. De klant betaalt bij Mollie (iDEAL, kaart, enz. zoals aangezet in je Mollie-dashboard).
 5. Mollie roept `/api/mollie/webhook` aan. Laravel vraagt de echte status op bij Mollie en zet de bestelling op `paid`, `failed`, `canceled` of `expired`.
 6. De klant komt terug op de webshop met `?order=<id>`. De webshop kan de status ophalen met `orderStatus(id)`.
+
+## Onderhoud en klantenservice
+
+Kopieer de `ServiceRequest`-bestanden naar hun Laravel-locaties en voeg de twee regels voor `/api/service/...` uit `routes_api_toevoegen.txt` toe aan `routes/api.php`. Voer daarna `php artisan migrate` uit. Onderhoudsaanvragen en supportberichten worden gevalideerd en in `service_requests` opgeslagen. De routes zijn beperkt tot vijf aanvragen per minuut per IP-adres.
 
 ## Let op
 

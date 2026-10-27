@@ -4,6 +4,7 @@ import { DEFAULT_INTERIOR, configCode } from '../lib/config'
 import { dimensions } from '../lib/geometry'
 import { useI18n } from '../lib/i18n'
 import { totalPrice } from '../lib/pricing'
+import { readSavedDesigns, saveDesign } from '../lib/savedDesigns'
 import type { Config } from '../types'
 import { SofaCutout } from './Render'
 import { Thumb } from './SofaFront'
@@ -102,6 +103,30 @@ function ShareButton() {
   )
 }
 
+function SaveDesignButton({ config }: { config: Config }) {
+  const { lang } = useI18n()
+  const signature = JSON.stringify(config)
+  const [savedSignature, setSavedSignature] = useState('')
+
+  useEffect(() => {
+    const alreadySaved = readSavedDesigns().some((design) => JSON.stringify(design.config) === signature)
+    setSavedSignature(alreadySaved ? signature : '')
+  }, [signature])
+
+  const save = () => {
+    saveDesign(config)
+    setSavedSignature(signature)
+  }
+
+  return (
+    <button type="button" onClick={save} aria-pressed={savedSignature === signature} className="link shrink-0 text-sm">
+      {savedSignature === signature
+        ? (lang === 'en' ? 'Design saved' : 'Ontwerp bewaard')
+        : (lang === 'en' ? 'Save design' : 'Bewaar ontwerp')}
+    </button>
+  )
+}
+
 export function Summary({ config, onAdd }: { config: Config; onAdd: () => void }) {
   const { t } = useI18n()
   const s = useSummary(config)
@@ -114,7 +139,10 @@ export function Summary({ config, onAdd }: { config: Config; onAdd: () => void }
           <span className="text-ink-soft"> · {s.line}</span>
           <span className="block text-ink-soft">{s.size}</span>
         </p>
-        <ShareButton />
+        <div className="flex shrink-0 items-center gap-3">
+          <SaveDesignButton config={config} />
+          <ShareButton />
+        </div>
       </div>
       <OrderButton config={config} onAdd={onAdd} />
       <p className="mt-2.5 text-[13px] text-ink-soft">{t('prijs.btw')} · {t('feit.levering.kort')}</p>

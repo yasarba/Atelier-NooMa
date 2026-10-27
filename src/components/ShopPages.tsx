@@ -4,6 +4,8 @@ import { COLORS, MATERIALS } from '../data/sofa'
 import { dimensions } from '../lib/geometry'
 import { useI18n } from '../lib/i18n'
 import { totalPrice } from '../lib/pricing'
+import { configCode } from '../lib/config'
+import { deleteSavedDesign, readSavedDesigns, type SavedDesign } from '../lib/savedDesigns'
 import type { Config, MaterialId } from '../types'
 import { Link } from './Link'
 import { SofaCutout } from './Render'
@@ -26,14 +28,17 @@ function readFavorites(): string[] {
 }
 
 export function KopenPage({ onAdd }: { onAdd: (config: Config) => void }) {
-  const { lang, pick } = useI18n()
+  const { lang, pick, money } = useI18n()
   const [favorites, setFavorites] = useState<string[]>(readFavorites)
+  const [savedDesigns, setSavedDesigns] = useState<SavedDesign[]>(readSavedDesigns)
   const [seats, setSeats] = useState<SeatFilter>('all')
   const [material, setMaterial] = useState<MaterialFilter>('all')
   const [color, setColor] = useState<ColorFilter>('all')
   const [maxPrice, setMaxPrice] = useState(5000)
   const [withStool, setWithStool] = useState(false)
   const [savedOnly, setSavedOnly] = useState(false)
+  const [savedDesignsOpen, setSavedDesignsOpen] = useState(false)
+  const [filtersOpen, setFiltersOpen] = useState(false)
   const [sort, setSort] = useState<'recommended' | 'low' | 'high'>('recommended')
 
   useEffect(() => {
@@ -66,27 +71,31 @@ export function KopenPage({ onAdd }: { onAdd: (config: Config) => void }) {
   return (
     <>
       <main>
-        <section className="bg-surface px-6 py-14 lg:px-10 lg:py-24" aria-labelledby="shop-title">
-          <p className="text-sm font-bold uppercase tracking-[0.16em] text-copper">{lang === 'en' ? 'The collection' : 'De collectie'}</p>
-          <div className="mt-5 grid gap-8 lg:grid-cols-[1.2fr_0.8fr] lg:items-end">
-            <div>
-              <h1 id="shop-title" className="heading max-w-[12ch] text-[clamp(3.5rem,8vw,7.5rem)]">{lang === 'en' ? 'Find your sofa.' : 'Vind uw bank.'}</h1>
-              <p className="mt-6 max-w-[43ch] text-lg leading-relaxed text-ink-soft">
-                {lang === 'en'
-                  ? 'Explore ready-made designs, compare fabrics and colours, then make every detail your own.'
-                  : 'Bekijk de ontwerpen, vergelijk stoffen en kleuren en pas daarna elk detail naar wens aan.'}
-              </p>
-            </div>
-            <div className="border-l-2 border-copper pl-5 text-[15px] leading-relaxed text-ink-soft lg:ml-auto lg:max-w-sm">
-              <p className="font-bold text-ink">{lang === 'en' ? 'Made to change with you' : 'Ontworpen om mee te veranderen'}</p>
-              <p className="mt-2">{lang === 'en' ? 'Choose a design as your starting point. You can still adjust the modules, upholstery and colour.' : 'Kies een ontwerp als beginpunt. Pas daarna de modules, stof en kleur nog aan.'}</p>
+        <section className="px-6 pb-14 pt-5 lg:px-8 lg:pb-20 lg:pt-6" aria-label={lang === 'en' ? 'Sofa collection' : 'Bankencollectie'}>
+          <h1 className="sr-only">{lang === 'en' ? 'Find your sofa' : 'Vind uw bank'}</h1>
+          <div className="mb-5 flex flex-wrap items-center justify-between gap-4 border-b border-line pb-4">
+            <p className="text-sm text-ink-soft" aria-live="polite">{visible.length} {lang === 'en' ? (visible.length === 1 ? 'design' : 'designs') : (visible.length === 1 ? 'ontwerp' : 'ontwerpen')}</p>
+            <div className="flex flex-wrap items-center gap-3">
+              <button type="button" onClick={() => setFiltersOpen((open) => !open)} aria-expanded={filtersOpen} aria-controls="shop-filters" className="border border-line px-3.5 py-2 text-sm font-bold transition-colors hover:bg-surface">
+                {lang === 'en' ? 'Filters' : 'Filters'} <span aria-hidden="true" className="ml-1">{filtersOpen ? '−' : '+'}</span>
+              </button>
+              <button type="button" onClick={() => setSavedOnly((value) => !value)} aria-pressed={savedOnly} className="border border-line px-3.5 py-2 text-sm font-bold transition-colors hover:bg-surface aria-pressed:border-accent aria-pressed:text-accent">
+                <span aria-hidden="true">♡</span> {lang === 'en' ? 'Wishlist' : 'Verlanglijst'} ({favorites.length})
+              </button>
+              <button type="button" onClick={() => setSavedDesignsOpen((open) => !open)} aria-expanded={savedDesignsOpen} aria-controls="saved-designs" className="border border-line px-3.5 py-2 text-sm font-bold transition-colors hover:bg-surface">
+                {lang === 'en' ? 'My designs' : 'Mijn ontwerpen'} ({savedDesigns.length})
+              </button>
             </div>
           </div>
-        </section>
-
-        <section className="px-6 py-12 lg:px-10 lg:py-16" aria-label={lang === 'en' ? 'Sofa collection' : 'Bankencollectie'}>
-          <div className="grid gap-8 lg:grid-cols-[15rem_minmax(0,1fr)] lg:gap-12">
-            <aside aria-label={lang === 'en' ? 'Filters' : 'Filters'} className="self-start border-y border-line py-5 lg:sticky lg:top-24 lg:border-y-0 lg:border-r lg:py-0 lg:pr-7">
+          {savedDesignsOpen && <section id="saved-designs" className="mb-8 border-b border-line pb-7" aria-labelledby="saved-designs-title">
+            <h2 id="saved-designs-title" className="heading mb-5 text-3xl">{lang === 'en' ? 'Saved designs' : 'Bewaarde ontwerpen'}</h2>
+            {savedDesigns.length ? <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+              {savedDesigns.map((design) => <SavedDesignCard key={design.id} design={design} lang={lang} money={money}
+                onDelete={() => { deleteSavedDesign(design.id); setSavedDesigns(readSavedDesigns()) }} />)}
+            </ul> : <p className="text-sm text-ink-soft">{lang === 'en' ? 'Save a design in the configurator and it will appear here.' : 'Bewaar een ontwerp in de configurator; u vindt het hier terug.'}</p>}
+          </section>}
+          <div className="block">
+            <aside id="shop-filters" aria-label={lang === 'en' ? 'Filters' : 'Filters'} className={`${filtersOpen ? 'mb-8 grid gap-x-5 gap-y-4 border-b border-line bg-surface/60 p-4 sm:grid-cols-2 sm:p-5 lg:grid-cols-4' : 'hidden'}`}>
               <div className="flex items-center justify-between gap-3">
                 <h2 className="heading text-3xl">{lang === 'en' ? 'Refine' : 'Verfijn'}</h2>
                 <button type="button" onClick={resetFilters} className="link text-sm">{lang === 'en' ? 'Reset' : 'Wis filters'}</button>
@@ -108,15 +117,10 @@ export function KopenPage({ onAdd }: { onAdd: (config: Config) => void }) {
                 <option value={5000}>{lang === 'en' ? 'No maximum' : 'Geen maximum'}</option><option value={2000}>{lang === 'en' ? 'Up to €2,000' : 'Tot € 2.000'}</option><option value={2750}>{lang === 'en' ? 'Up to €2,750' : 'Tot € 2.750'}</option><option value={3500}>{lang === 'en' ? 'Up to €3,500' : 'Tot € 3.500'}</option>
               </select>
               <label className="mt-5 flex items-center gap-3 text-sm"><input type="checkbox" checked={withStool} onChange={(e) => setWithStool(e.target.checked)} className="accent-[var(--accent)]" />{lang === 'en' ? 'With footstool' : 'Met voetenbank'}</label>
-              <button type="button" onClick={() => setSavedOnly((value) => !value)} aria-pressed={savedOnly}
-                className="mt-5 w-full border border-line px-3 py-2.5 text-left text-sm font-bold transition-colors hover:bg-surface aria-pressed:border-accent aria-pressed:text-accent">
-                <span aria-hidden="true">♡</span> {savedOnly ? (lang === 'en' ? 'Showing saved sofas' : 'Alleen bewaarde banken') : (lang === 'en' ? 'Show saved sofas' : 'Toon verlanglijst')} <span className="float-right">{favorites.length}</span>
-              </button>
             </aside>
 
             <div>
-              <div className="mb-6 flex flex-wrap items-center justify-between gap-4 border-b border-line pb-4">
-                <p className="text-sm text-ink-soft" aria-live="polite">{visible.length} {lang === 'en' ? (visible.length === 1 ? 'design' : 'designs') : (visible.length === 1 ? 'ontwerp' : 'ontwerpen')}</p>
+              <div className="mb-5 flex justify-end">
                 <label className="flex items-center gap-2 text-sm" htmlFor="sort-sofas">{lang === 'en' ? 'Sort' : 'Sorteren'}
                   <select id="sort-sofas" value={sort} onChange={(e) => setSort(e.target.value as typeof sort)} className="border border-line bg-paper px-2.5 py-2">
                     <option value="recommended">{lang === 'en' ? 'Recommended' : 'Aanbevolen'}</option><option value="low">{lang === 'en' ? 'Price: low to high' : 'Prijs: laag naar hoog'}</option><option value="high">{lang === 'en' ? 'Price: high to low' : 'Prijs: hoog naar laag'}</option>
@@ -124,8 +128,8 @@ export function KopenPage({ onAdd }: { onAdd: (config: Config) => void }) {
                 </label>
               </div>
               {visible.length ? (
-                <ul className="grid gap-x-5 gap-y-10 sm:grid-cols-2 xl:grid-cols-3">
-                  {visible.map((sofa, i) => <li key={sofa.id}><ProductCard item={sofa} index={i} favorite={favorites.includes(sofa.id)} onFavorite={() => toggleFavorite(sofa.id)} onAdd={onAdd} /></li>)}
+                <ul className="grid gap-x-5 gap-y-10 sm:grid-cols-2 xl:grid-cols-3 xl:gap-x-7 xl:gap-y-14">
+                  {visible.map((sofa) => <li key={sofa.id}><ProductCard item={sofa} favorite={favorites.includes(sofa.id)} onFavorite={() => toggleFavorite(sofa.id)} onAdd={onAdd} /></li>)}
                 </ul>
               ) : (
                 <div className="border border-line px-6 py-12 text-center">
@@ -143,9 +147,30 @@ export function KopenPage({ onAdd }: { onAdd: (config: Config) => void }) {
   )
 }
 
-function ProductCard({ item, index, favorite, onFavorite, onAdd }: {
+function SavedDesignCard({ design, lang, money, onDelete }: {
+  design: SavedDesign
+  lang: 'nl' | 'en'
+  money: (amount: number) => string
+  onDelete: () => void
+}) {
+  const date = new Date(design.createdAt).toLocaleDateString(lang === 'en' ? 'en-GB' : 'nl-NL')
+  return (
+    <li className="grid grid-cols-[7rem_1fr] gap-4 border border-line p-3">
+      <div className="flex aspect-[4/3] items-center bg-surface p-2"><SofaCutout interior="jaren2020" config={design.config} aspect={4 / 3} fallback={<Thumb config={design.config} />} /></div>
+      <div className="min-w-0 py-1">
+        <h3 className="font-bold">{lang === 'en' ? 'Sofa no. 1' : 'Bank nr. 1'} · {configCode(design.config)}</h3>
+        <p className="mt-1 text-sm text-ink-soft">{date} · {money(totalPrice(design.config))}</p>
+        <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
+          <Link to="kiezen" config={design.config} className="link font-bold">{lang === 'en' ? 'Continue designing' : 'Verder ontwerpen'} →</Link>
+          <button type="button" onClick={onDelete} className="link text-ink-soft">{lang === 'en' ? 'Remove' : 'Verwijderen'}</button>
+        </div>
+      </div>
+    </li>
+  )
+}
+
+function ProductCard({ item, favorite, onFavorite, onAdd }: {
   item: CatalogSofa
-  index: number
   favorite: boolean
   onFavorite: () => void
   onAdd: (config: Config) => void
@@ -155,28 +180,28 @@ function ProductCard({ item, index, favorite, onFavorite, onAdd }: {
   const label = pick(item.name)
   return (
     <article className="group">
-      <div className="relative overflow-hidden" style={{ backgroundColor: item.wall }}>
-        <Link to="kiezen" config={item.config} aria-label={`${lang === 'en' ? 'Customize' : 'Pas aan'} ${label}`} className="block aspect-[4/3] p-5 sm:p-7">
-          <SofaCutout interior="jaren2020" config={item.config} aspect={4 / 3} fallback={<Thumb config={item.config} />} />
+      <div className="relative">
+        <Link to="kiezen" config={item.config} aria-label={`${lang === 'en' ? 'Customize' : 'Pas aan'} ${label}`} className="arch block aspect-[4/5] overflow-hidden px-5 pb-8 pt-12 sm:px-7 sm:pt-16" style={{ backgroundColor: item.wall }}>
+          <SofaCutout interior="jaren2020" config={item.config} aspect={4 / 5} fallback={<Thumb config={item.config} />} />
         </Link>
         <button type="button" onClick={onFavorite} aria-pressed={favorite}
           aria-label={favorite ? (lang === 'en' ? `Remove ${label} from wishlist` : `${label} van verlanglijst halen`) : (lang === 'en' ? `Save ${label} to wishlist` : `${label} op verlanglijst zetten`)}
-          className="absolute right-3 top-3 grid h-11 w-11 place-items-center rounded-full border border-ink/15 bg-paper/95 text-2xl leading-none transition-transform hover:scale-105 aria-pressed:text-accent">
+          className="absolute right-4 top-4 grid h-11 w-11 place-items-center rounded-full bg-paper/90 text-2xl leading-none transition-transform hover:scale-105 aria-pressed:text-accent sm:right-5 sm:top-5">
           <span aria-hidden="true">{favorite ? '♥' : '♡'}</span>
         </button>
-        {index < 3 && <span className="absolute bottom-3 left-3 bg-paper/90 px-3 py-1 text-xs font-bold uppercase tracking-wide">{lang === 'en' ? 'Collection' : 'Collectie'}</span>}
       </div>
-      <div className="mt-4 flex items-start justify-between gap-3">
-        <div>
-          <h3 className="heading text-[2rem]">{label}</h3>
-          <p className="mt-1.5 min-h-11 text-sm leading-relaxed text-ink-soft">{pick(item.description)}</p>
-        </div>
-        <p className="shrink-0 text-right text-[15px] font-extrabold tabular-nums">{money(totalPrice(item.config))}<span className="block text-xs font-normal text-ink-soft">{lang === 'en' ? 'indicative' : 'indicatie'}</span></p>
+      <div className="mt-3 flex items-baseline justify-between gap-3">
+        <h3 className="heading text-[2rem] sm:text-[2.25rem]">{label}</h3>
+        <p className="shrink-0 text-right text-[15px] font-extrabold tabular-nums">{money(totalPrice(item.config))}</p>
       </div>
-      <p className="mt-2 text-xs text-ink-soft">{dimensionsText.width} × {dimensionsText.depth} cm · {pick(MATERIALS.find((material) => material.id === item.config.material)!.label)}</p>
-      <div className="mt-4 grid grid-cols-[1fr_auto] items-center gap-4">
-        <Link to="kiezen" config={item.config} className="link text-sm font-bold">{lang === 'en' ? 'Customize design' : 'Ontwerp aanpassen'} →</Link>
-        <button type="button" onClick={() => onAdd(item.config)} className="border border-ink px-4 py-2.5 text-sm font-bold transition-colors hover:bg-ink hover:text-paper">{lang === 'en' ? 'Choose' : 'Kies'}</button>
+      <p className="mt-1 text-sm leading-relaxed text-ink-soft">{pick(item.description)}</p>
+      <div className="mt-2 flex items-center justify-between gap-3 text-xs text-ink-soft">
+        <span>{dimensionsText.width} × {dimensionsText.depth} cm · {pick(MATERIALS.find((material) => material.id === item.config.material)!.label)}</span>
+        <span>{lang === 'en' ? 'indicative price' : 'richtprijs'}</span>
+      </div>
+      <div className="mt-4 flex items-center justify-between gap-4 border-t border-line pt-3">
+        <Link to="kiezen" config={item.config} className="link text-sm font-bold">{lang === 'en' ? 'Customize' : 'Aanpassen'} →</Link>
+        <button type="button" onClick={() => onAdd(item.config)} className="text-sm font-bold">{lang === 'en' ? 'Choose sofa' : 'Kies deze bank'} <span aria-hidden="true">→</span></button>
       </div>
     </article>
   )

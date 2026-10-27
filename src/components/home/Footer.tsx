@@ -30,7 +30,8 @@ export function Footer() {
         { label: t('vertrouwen.retour'), to: 'home', anchor: 'goed-geregeld' },
         { label: t('vertrouwen.garantie'), to: 'home', anchor: 'goed-geregeld' },
         { label: t('vertrouwen.faq'), to: 'home', anchor: 'vragen' },
-        { label: t('voet.contact') },
+        { label: t('nav.onderhoud'), to: 'onderhoud' },
+        { label: t('nav.support'), to: 'support' },
       ],
     },
     {
