@@ -18,11 +18,14 @@ type MaterialFilter = 'all' | MaterialId
 type ColorFilter = 'all' | string
 type EndFilter = 'all' | EndId
 
+// Kopenpagina
+// Gemaakt door: DigiMinds (Thierry C)
 export function KopenPage({ onAdd }: { onAdd: (config: Config) => void }) {
   const { t, lang, pick, money } = useI18n()
   const { ids: favorites, toggle: toggleWishlist } = useWishlist()
+
+  // Zoek- en filterkeuzes
   const [query, setQuery] = useState('')
-  const [savedDesigns, setSavedDesigns] = useState<SavedDesign[]>(readSavedDesigns)
   const [seats, setSeats] = useState<SeatFilter>('all')
   const [material, setMaterial] = useState<MaterialFilter>('all')
   const [color, setColor] = useState<ColorFilter>('all')
@@ -30,13 +33,17 @@ export function KopenPage({ onAdd }: { onAdd: (config: Config) => void }) {
   const [maxWidth, setMaxWidth] = useState(350)
   const [endType, setEndType] = useState<EndFilter>('all')
   const [withStool, setWithStool] = useState(false)
+  const [sort, setSort] = useState<'recommended' | 'low' | 'high'>('recommended')
+
+  // Opgeslagen ontwerpen en open panelen
+  const [savedDesigns, setSavedDesigns] = useState<SavedDesign[]>(readSavedDesigns)
   const [savedDesignsOpen, setSavedDesignsOpen] = useState(false)
   const [filtersOpen, setFiltersOpen] = useState(false)
   const [compareIds, setCompareIds] = useState<string[]>([])
   const [compareOpen, setCompareOpen] = useState(false)
   const [detailsId, setDetailsId] = useState<string | null>(null)
-  const [sort, setSort] = useState<'recommended' | 'low' | 'high'>('recommended')
 
+  // Pas zoeken, filters en sorteren toe op de catalogus
   const visible = useMemo(() => {
     const q = query.trim().toLocaleLowerCase()
     const filtered = CATALOG.filter((item) => {
@@ -44,8 +51,14 @@ export function KopenPage({ onAdd }: { onAdd: (config: Config) => void }) {
       const size = dimensions(item.config)
       const fabric = MATERIALS.find((entry) => entry.id === item.config.material)!
       const shade = COLORS.find((entry) => entry.id === item.config.color)!
-      const matchesSearch = !q || [item.name.nl, item.name.en, item.description.nl, item.description.en, fabric.label.nl, fabric.label.en, fabric.fabric.nl, fabric.fabric.en, shade.label.nl, shade.label.en]
-        .some((text) => text.toLocaleLowerCase().includes(q))
+      const searchableText = [
+        item.name.nl, item.name.en,
+        item.description.nl, item.description.en,
+        fabric.label.nl, fabric.label.en,
+        fabric.fabric.nl, fabric.fabric.en,
+        shade.label.nl, shade.label.en,
+      ]
+      const matchesSearch = !q || searchableText.some((text) => text.toLocaleLowerCase().includes(q))
       return (seats === 'all' || item.config.seats === Number(seats))
         && (material === 'all' || item.config.material === material)
         && (color === 'all' || item.config.color === color)
@@ -58,21 +71,30 @@ export function KopenPage({ onAdd }: { onAdd: (config: Config) => void }) {
     if (sort === 'low') return filtered.sort((a, b) => totalPrice(a.config) - totalPrice(b.config))
     if (sort === 'high') return filtered.sort((a, b) => totalPrice(b.config) - totalPrice(a.config))
     return filtered
-  }, [seats, material, color, maxPrice, maxWidth, endType, withStool, favorites, sort, query])
+  }, [seats, material, color, maxPrice, maxWidth, endType, withStool, sort, query])
 
+  // Houd banken in de gekozen vergelijkvolgorde
   const compared = compareIds
     .map((id) => CATALOG.find((item) => item.id === id))
     .filter((item): item is CatalogSofa => Boolean(item))
 
-  const toggleFavorite = toggleWishlist
-
   const resetFilters = () => {
-    setSeats('all'); setMaterial('all'); setColor('all'); setMaxPrice(5000); setMaxWidth(350); setEndType('all'); setWithStool(false); setSort('recommended')
+    setSeats('all')
+    setMaterial('all')
+    setColor('all')
+    setMaxPrice(5000)
+    setMaxWidth(350)
+    setEndType('all')
+    setWithStool(false)
+    setSort('recommended')
   }
 
-  const toggleCompare = (id: string) => setCompareIds((current) => current.includes(id)
-    ? current.filter((itemId) => itemId !== id)
-    : current.length < 3 ? [...current, id] : current)
+  const toggleCompare = (id: string) => {
+    setCompareIds((current) => {
+      if (current.includes(id)) return current.filter((itemId) => itemId !== id)
+      return current.length < 3 ? [...current, id] : current
+    })
+  }
 
   return (
     <>
@@ -158,7 +180,21 @@ export function KopenPage({ onAdd }: { onAdd: (config: Config) => void }) {
               </div>
               {visible.length ? (
                 <ul className="grid gap-x-5 gap-y-10 sm:grid-cols-2 xl:grid-cols-3 xl:gap-x-7 xl:gap-y-14">
-                  {visible.map((sofa) => <li key={sofa.id}><ProductCard item={sofa} favorite={favorites.includes(sofa.id)} comparing={compareIds.includes(sofa.id)} compareDisabled={compareIds.length >= 3 && !compareIds.includes(sofa.id)} detailsOpen={detailsId === sofa.id} onToggleDetails={() => setDetailsId((id) => id === sofa.id ? null : sofa.id)} onCompare={() => toggleCompare(sofa.id)} onFavorite={() => toggleFavorite(sofa.id)} onAdd={onAdd} /></li>)}
+                  {visible.map((sofa) => (
+                    <li key={sofa.id}>
+                      <ProductCard
+                        item={sofa}
+                        favorite={favorites.includes(sofa.id)}
+                        comparing={compareIds.includes(sofa.id)}
+                        compareDisabled={compareIds.length >= 3 && !compareIds.includes(sofa.id)}
+                        detailsOpen={detailsId === sofa.id}
+                        onToggleDetails={() => setDetailsId((id) => id === sofa.id ? null : sofa.id)}
+                        onCompare={() => toggleCompare(sofa.id)}
+                        onFavorite={() => toggleWishlist(sofa.id)}
+                        onAdd={onAdd}
+                      />
+                    </li>
+                  ))}
                 </ul>
               ) : (
                 <div className="border border-line px-6 py-12 text-center">
@@ -176,6 +212,7 @@ export function KopenPage({ onAdd }: { onAdd: (config: Config) => void }) {
   )
 }
 
+// Een eerder opgeslagen bankontwerp
 function SavedDesignCard({ design, lang, money, onDelete }: {
   design: SavedDesign
   lang: 'nl' | 'en'
@@ -198,6 +235,7 @@ function SavedDesignCard({ design, lang, money, onDelete }: {
   )
 }
 
+// Bankkaart met verlanglijst, details en vergelijken
 function ProductCard({ item, favorite, comparing, compareDisabled, detailsOpen, onToggleDetails, onCompare, onFavorite, onAdd }: {
   item: CatalogSofa
   favorite: boolean
@@ -255,6 +293,7 @@ function ProductCard({ item, favorite, comparing, compareDisabled, detailsOpen, 
   )
 }
 
+// Vergelijk maximaal drie banken naast elkaar
 function ComparePanel({ items, onClose, onRemove }: {
   items: CatalogSofa[]
   onClose: () => void
@@ -292,12 +331,15 @@ function endName(end: EndId, lang: 'nl' | 'en') {
   return lang === 'en' ? 'Open' : 'Open'
 }
 
+// Voorbeelden waarbij een bank huren handig kan zijn
 const rentalMoments = [
   { nl: ['Tijdelijk thuis', 'Een comfortabele plek tijdens een verbouwing, verhuizing of tussen twee woonplekken in.'], en: ['A temporary home', 'A comfortable place during a renovation, move or transition between homes.'] },
   { nl: ['Werk en ontvangst', 'Een warme zithoek voor een kantoor, studio, beurs of ontvangstruimte.'], en: ['Work and welcome', 'A welcoming seating area for an office, studio, event or reception.'] },
   { nl: ['Projectinrichting', 'Een modulaire bank die past bij de ruimte en de looptijd van uw project.'], en: ['Project interiors', 'A modular sofa that fits your space and the duration of your project.'] },
 ]
 
+// Verhuurpagina
+// Gemaakt door: DigiMinds (Thierry C)
 export function HurenPage() {
   const { lang, pick } = useI18n()
   const featured = CATALOG.slice(2, 5)

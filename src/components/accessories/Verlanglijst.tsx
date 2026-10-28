@@ -13,6 +13,7 @@ import { Thumb } from '../SofaFront'
 export function Verlanglijst() {
   const { t, lang, pick, money } = useI18n()
   const { ids, toggle, clear } = useWishlist()
+  // Verdeel de bewaarde producten in banken en accessoires.
   const head = useReveal<HTMLDivElement>()
   const items = accessories.filter((p) => ids.includes(p.id))
   const sofas = CATALOG.filter((sofa) => ids.includes(sofa.id))
@@ -26,6 +27,7 @@ export function Verlanglijst() {
           <p className="mt-5 max-w-[42ch] text-[1.15rem] leading-snug text-ink-soft">{t('verlanglijst.intro')}</p>
         </div>
 
+        {/* Toestand voor een lege lijst */}
         {items.length === 0 && sofas.length === 0 ? (
           <div className="mt-12 max-w-[30rem]">
             <p className="text-[1.1rem] font-bold">{t('verlanglijst.leeg')}</p>
@@ -37,6 +39,7 @@ export function Verlanglijst() {
           </div>
         ) : (
           <>
+            {/* Bewaarde banken */}
             {sofas.length > 0 && <section className="mt-10" aria-labelledby="wishlist-sofas-title">
               <h2 id="wishlist-sofas-title" className="heading mb-4 text-3xl">{lang === 'en' ? 'Sofas' : 'Banken'}</h2>
               <ul className="divide-y divide-line border-y border-line">
@@ -55,6 +58,7 @@ export function Verlanglijst() {
                 })}
               </ul>
             </section>}
+            {/* Bewaarde accessoires */}
             {items.length > 0 && <section className="mt-10" aria-labelledby="wishlist-accessories-title">
               <h2 id="wishlist-accessories-title" className="heading mb-4 text-3xl">{lang === 'en' ? 'Accessories' : 'Accessoires'}</h2>
               <ul className="divide-y divide-line border-y border-line">

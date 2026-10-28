@@ -61,6 +61,7 @@ function MaintenanceForm() {
   )
 }
 
+// Gemaakt door: DigiMinds (Thierry C)
 export function MaintenancePage() {
   const { lang } = useI18n()
   const steps = lang === 'en'
@@ -140,6 +141,7 @@ const supportFaq = {
   ],
 }
 
+// Gemaakt door: DigiMinds (Thierry C)
 export function SupportPage() {
   const { lang } = useI18n()
   const faqs = supportFaq[lang]

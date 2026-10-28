@@ -22,6 +22,7 @@ export function useWishlist() {
 }
 
 export function WishlistProvider({ children }: { children: ReactNode }) {
+  // Neem oude bankfavorieten eenmalig mee in de gedeelde lijst.
   const [ids, setIds] = useState<string[]>(() => {
     try {
       const parseIds = (key: string) => {
@@ -34,6 +35,7 @@ export function WishlistProvider({ children }: { children: ReactNode }) {
     }
   })
 
+  // Bewaar wijzigingen en verwijder daarna de oude opslagkey.
   useEffect(() => {
     try {
       localStorage.setItem(KEY, JSON.stringify(ids))

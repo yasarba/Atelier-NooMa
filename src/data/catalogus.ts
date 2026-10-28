@@ -8,8 +8,8 @@ export interface CatalogSofa {
   wall: string
 }
 
-// Samenstellingen in de catalogus. Prijzen komen uit pricing.ts en worden bij afrekenen
-// opnieuw op de server berekend op basis van deze keuzes.
+// Banken voor de kopenpagina.
+// De server berekent de definitieve prijs opnieuw bij het afrekenen.
 export const CATALOG: CatalogSofa[] = [
   {
     id: 'compact', name: { nl: 'Compact', en: 'Compact' },
@@ -56,6 +56,7 @@ export const CATALOG: CatalogSofa[] = [
     description: { nl: 'Een royale driezitter in bouclé, met open uiteinden.', en: 'A generous bouclé three-seater with open ends.' },
     config: { seats: 3, left: 'open', right: 'open', stool: true, material: 'luxe', color: 'koper' }, wall: '#e5d6c8',
   },
+  // Extra ontwerpen
   {
     id: 'nora', name: { nl: 'Nora', en: 'Nora' },
     description: { nl: 'Een compacte tweezitter met hoofdsteun en lichte wolmix.', en: 'A compact two-seater with a headrest and soft wool blend.' },
