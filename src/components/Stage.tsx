@@ -76,9 +76,8 @@ export function Stage({ config, room = DEFAULT_INTERIOR }: { config: Config; roo
 
   return (
     <div className="flex h-full flex-col">
-      {/* same view-transition-name as the hero */}
-      <div ref={ref} className={`stage relative isolate min-h-0 flex-1 overflow-hidden ${view === 'room' ? 'bg-ink' : 'bg-paper'}`}
-        style={{ viewTransitionName: 'podium' }}>
+      {/* data-podium: morphs into the hero on page change, see sharePodium in App */}
+      <div ref={ref} data-podium className={`stage relative isolate min-h-0 flex-1 overflow-hidden ${view === 'room' ? 'bg-ink' : 'bg-paper'}`}>
         {vb && (
           <svg key={view} className="view-in absolute inset-0 h-full w-full" viewBox={`${vb.x} ${vb.y} ${vb.w} ${vb.h}`}
             role="img" aria-label={description}>

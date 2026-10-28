@@ -114,8 +114,13 @@ export default function App() {
       })
       scroll(false)
     }
-    if (to !== page && !calm && 'startViewTransition' in document) document.startViewTransition(update)
-    else update()
+    if (to !== page && !calm && 'startViewTransition' in document) {
+      sharePodium()
+      document.startViewTransition(() => {
+        update()
+        sharePodium()
+      })
+    } else update()
   }
 
   const addToBasket = (c: Config) => {
@@ -167,6 +172,16 @@ export default function App() {
       </NavContext.Provider>
     </I18nContext.Provider>
   )
+}
+
+// hero and stage morph into each other, but only when the image is mostly on screen.
+// scrolled past the hero it came flying in from above
+function sharePodium() {
+  const el = document.querySelector<HTMLElement>('[data-podium]')
+  if (!el) return
+  const r = el.getBoundingClientRect()
+  const visible = Math.min(r.bottom, window.innerHeight) - Math.max(r.top, 0)
+  el.style.viewTransitionName = visible > r.height / 2 ? 'podium' : ''
 }
 
 function Shop({ config, room, onChange, onAdd }: {

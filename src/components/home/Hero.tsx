@@ -94,8 +94,7 @@ function HeroImage({ onRoom }: { onRoom: (room: string) => void }) {
 
   return (
     <>
-      <div ref={ref} className="relative isolate h-[56svh] min-h-80 overflow-hidden bg-ink lg:h-auto lg:flex-1"
-        style={{ viewTransitionName: 'podium' }}>
+      <div ref={ref} data-podium className="relative isolate h-[56svh] min-h-80 overflow-hidden bg-ink lg:h-auto lg:flex-1">
         {vb && (
           <svg className="absolute inset-0 h-full w-full" viewBox={`${vb.x} ${vb.y} ${vb.w} ${vb.h}`} role="img"
             aria-label={t('held.beeld', { kamer: pick(room.label).toLowerCase() })}>
