@@ -20,7 +20,7 @@ export function Intro() {
     <section className="px-6 pb-10 pt-9 lg:px-10 lg:pt-12">
       <p className="text-[14px] text-ink-soft">{t('intro.soort')}</p>
       <h1 className="heading mt-1 text-[4.4rem] lg:text-[5.75rem]">{pick(PRODUCT_NAME)}</h1>
-      <p className="mt-5 max-w-[30ch] text-[1.2rem] leading-snug">{t('intro.lead')}</p>
+      <p className="mt-5 max-w-[60ch] text-[1.2rem] leading-snug">{t('intro.lead')}</p>
       <dl className="mt-8 bg-surface px-4 py-2 text-[15px]">
         {facts.map(([term, text]) => (
           <div key={term} className="grid grid-cols-[7rem_1fr] gap-4 py-2">

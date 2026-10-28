@@ -1,11 +1,13 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { COLORS, ENDS, MATERIALS, SEATS, byId } from '../data/sofa'
 import { DEFAULT_INTERIOR, configCode } from '../lib/config'
 import { dimensions } from '../lib/geometry'
 import { useI18n } from '../lib/i18n'
+import { useNav } from '../lib/route'
 import { totalPrice, type LineKey } from '../lib/pricing'
 import type { BasketItem } from '../lib/shop'
 import type { Config } from '../types'
+import { CrossIcon } from './Icon'
 import { Link } from './Link'
 import { SofaCutout } from './Render'
 import { Thumb } from './SofaFront'
@@ -96,9 +98,11 @@ export function CartDialog({ open, items, expired, onClose, onRemove, onCheckout
   onCheckout: () => void
 }) {
   const { t, money, time } = useI18n()
+  const { page } = useNav()
   const describe = useDescribe()
   const ref = useRef<HTMLDialogElement>(null)
   const checkoutRef = useRef<HTMLButtonElement>(null)
+  const [folding, setFolding] = useState(false)
   const total = items.reduce((sum, item) => sum + totalPrice(item.config), 0)
   const held = items.length ? Math.min(...items.map((item) => item.heldUntil)) : 0
 
@@ -110,13 +114,33 @@ export function CartDialog({ open, items, expired, onClose, onRemove, onCheckout
       // showModal focuses the first button otherwise, which is remove. react never writes autofocus
       checkoutRef.current?.focus()
     }
-    if (!open && dialog.open) dialog.close()
+    // opened again while it was folding shut
+    if (open) setFolding(false)
+    // fold it shut first like the menu, onAnimationEnd closes it
+    if (!open && dialog.open) {
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) dialog.close()
+      else setFolding(true)
+    }
   }, [open])
 
+  // to checkout or another page: gone before the page transition takes its picture of the new page
+  useLayoutEffect(() => {
+    ref.current?.close()
+  }, [page])
+
   return (
-    <dialog ref={ref} onClose={onClose} onClick={(e) => e.target === ref.current && onClose()}
-      aria-labelledby="cart-title"
-      className="m-auto max-h-[calc(100dvh-2rem)] w-[min(36rem,calc(100vw-2rem))] bg-paper p-0 text-ink backdrop:bg-ink/55">
+    <dialog ref={ref} aria-labelledby="cart-title"
+      onClose={() => {
+        setFolding(false)
+        onClose()
+      }}
+      onCancel={(e) => {
+        e.preventDefault()
+        onClose()
+      }}
+      onClick={(e) => e.target === ref.current && onClose()}
+      onAnimationEnd={(e) => e.target === ref.current && e.animationName === 'fold' && ref.current.close()}
+      className={`m-auto max-h-[calc(100dvh-2rem)] w-[min(36rem,calc(100vw-2rem))] bg-paper p-0 text-ink backdrop:bg-ink/55 ${folding ? 'fold' : 'unfold'}`}>
       <div className="p-6 sm:p-9">
         <StepBar at={0} />
         {expired && <p role="status" className="mt-6 bg-chosen px-4 py-3 text-[15px]">{t('mand.verlopen')}</p>}
@@ -137,13 +161,12 @@ export function CartDialog({ open, items, expired, onClose, onRemove, onCheckout
                     <div className="min-w-0 flex-1 text-[14px] tabular-nums sm:text-[15px]">
                       <p className="font-bold">{s.line}</p>
                       <p className="text-ink-soft">{s.size}</p>
-                      <p className="mt-1 flex flex-wrap items-baseline justify-between gap-x-3">
-                        <span>{money(totalPrice(item.config))}</span>
-                        <button type="button" onClick={() => onRemove(item.id)} className="link text-[14px] text-ink-soft">
-                          {t('mand.weg')}
-                        </button>
-                      </p>
+                      <p className="mt-1">{money(totalPrice(item.config))}</p>
                     </div>
+                    <button type="button" onClick={() => onRemove(item.id)} aria-label={`${t('mand.weg')}: ${s.line}`}
+                      className="-my-2 -mr-2 grid size-11 shrink-0 place-items-center self-start text-ink-soft transition-colors hover:bg-paper hover:text-ink">
+                      <CrossIcon />
+                    </button>
                   </li>
                 )
               })}
@@ -166,7 +189,7 @@ export function CartDialog({ open, items, expired, onClose, onRemove, onCheckout
             </button>
           </>
         ) : (
-          <Link to="kiezen" onClick={onClose} className="order mt-6">
+          <Link to="kiezen" onClick={() => page === 'kiezen' && onClose()} className="order mt-6">
             <span>{t('held.cta')}</span>
             <span className="arrow" aria-hidden="true">→</span>
           </Link>

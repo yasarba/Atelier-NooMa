@@ -24,6 +24,16 @@ export function MenuIcon({ cross = false, turn = false }: { cross?: boolean; tur
   )
 }
 
+// remove: the close cross from the menu, standing still. not a bin, an arch over a block would look like the bag
+export function CrossIcon() {
+  return (
+    <Icon>
+      <path d={BAR} transform="rotate(45 12 12)" />
+      <path d={BAR} transform="rotate(-45 12 12)" />
+    </Icon>
+  )
+}
+
 // with something in it the bag fills up and says how many
 export function BagIcon({ count = 0, bump = false }: { count?: number; bump?: boolean }) {
   return (

@@ -120,10 +120,12 @@ export default function App() {
       scroll(false)
     }
     if (to !== page && !calm && 'startViewTransition' in document) {
-      sharePodium()
+      // leaving from the open menu or basket: no morph, see sharePodium
+      const covered = !!document.querySelector('dialog[open]')
+      sharePodium(covered)
       const transition = document.startViewTransition(() => {
         update()
-        sharePodium()
+        sharePodium(covered)
       })
       trackTransition(transition.finished)
     } else update()
@@ -171,10 +173,8 @@ export default function App() {
           <CartDialog open={basketOpen} items={basket} expired={expired}
             onClose={() => setBasketOpen(false)}
             onRemove={(id) => setBasket((b) => b.filter((item) => item.id !== id))}
-            onCheckout={() => {
-              setBasketOpen(false)
-              go('afrekenen')
-            }} />
+            // to checkout the basket closes itself inside the page transition, already there it just folds shut
+            onCheckout={() => (page === 'afrekenen' ? setBasketOpen(false) : go('afrekenen'))} />
         </div>
       </NavContext.Provider>
     </I18nContext.Provider>
@@ -182,13 +182,14 @@ export default function App() {
 }
 
 // hero and stage morph into each other, but only when the image is mostly on screen.
-// scrolled past the hero it came flying in from above
-function sharePodium() {
+// scrolled past the hero it came flying in from above.
+// covered: a dialog is open. a named image gets drawn above the dialog during the transition, so then the whole screen just fades
+function sharePodium(covered: boolean) {
   const el = document.querySelector<HTMLElement>('[data-podium]')
   if (!el) return
   const r = el.getBoundingClientRect()
   const visible = Math.min(r.bottom, window.innerHeight) - Math.max(r.top, 0)
-  el.style.viewTransitionName = visible > r.height / 2 ? 'podium' : ''
+  el.style.viewTransitionName = !covered && visible > r.height / 2 ? 'podium' : ''
 }
 
 function Shop({ config, room, onChange, onAdd }: {

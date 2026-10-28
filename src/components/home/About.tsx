@@ -24,7 +24,7 @@ export function About() {
           <h2 id="over-titel" className="heading mt-3 max-w-[12ch] text-[clamp(2.9rem,5vw,5.4rem)] text-on-accent">
             {t('over.titel')}
           </h2>
-          <p className="mt-7 max-w-[36ch] text-[1.15rem] leading-relaxed">{t('over.tekst')}</p>
+          <p className="mt-7 max-w-[52ch] text-[1.15rem] leading-relaxed">{t('over.tekst')}</p>
           <Placeholder className="link link-light mt-9 inline-block text-[15px] font-bold">{t('over.link')} →</Placeholder>
         </div>
       </div>

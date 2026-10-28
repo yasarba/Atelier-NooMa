@@ -50,7 +50,7 @@ export function SupportPage({ color }: { color: string }) {
   return (
     <main className="px-6 pb-24 pt-10 lg:px-10 lg:pt-14">
       <h1 className="heading text-[2.8rem] lg:text-[4rem]">{t('serv.titel')}</h1>
-      <p className="mt-4 max-w-[36ch] text-[1.2rem] leading-snug">{t('serv.lead')}</p>
+      <p className="mt-4 max-w-[60ch] text-[1.2rem] leading-snug">{t('serv.lead')}</p>
 
       <section id="levering" aria-labelledby="levering-titel" className="mt-16">
         <h2 id="levering-titel" className="heading text-[2.4rem]">{t('kopen.titel')}</h2>
@@ -58,7 +58,7 @@ export function SupportPage({ color }: { color: string }) {
           {facts.map(([term, text]) => (
             <div key={term} className="bg-surface p-5">
               <dt className="text-[1.05rem] font-bold">{term}</dt>
-              <dd className="mt-1.5 max-w-[30ch] text-ink-soft">{text}</dd>
+              <dd className="mt-1.5 text-ink-soft">{text}</dd>
             </div>
           ))}
         </dl>
@@ -85,7 +85,7 @@ export function SupportPage({ color }: { color: string }) {
       <div className="mt-3 grid gap-3 lg:grid-cols-2">
         <section id="garantie" aria-labelledby="garantie-titel" className="bg-surface p-6">
           <h2 id="garantie-titel" className="heading text-[2rem]">{t('vertrouwen.garantie')}</h2>
-          <p className="mt-2 max-w-[44ch]">{t('serv.garantie.tekst')}</p>
+          <p className="mt-2 max-w-[60ch]">{t('serv.garantie.tekst')}</p>
           <button type="button" onClick={() => ask('garantie')} className="link mt-4">{t('serv.garantie.link')}</button>
         </section>
         <section aria-labelledby="handleidingen-titel" className="bg-surface p-6">

@@ -23,7 +23,7 @@ export function Layouts() {
     <section id="opstellingen" aria-labelledby="opst-titel" className="py-16 lg:py-24">
       <div ref={head} className="reveal px-6 lg:px-10">
         <h2 id="opst-titel" className="heading text-[clamp(2.7rem,4.6vw,4.8rem)]">{t('presets.titel')}</h2>
-        <p className="mt-4 max-w-[38ch] text-[1.15rem] leading-snug text-ink-soft">{t('opst.sub')}</p>
+        <p className="mt-4 max-w-[60ch] text-[1.15rem] leading-snug text-ink-soft">{t('opst.sub')}</p>
       </div>
       <ul className="mt-10 flex snap-x snap-mandatory gap-5 overflow-x-auto px-6 pb-4 lg:mt-14 lg:grid lg:grid-cols-3 lg:gap-8 lg:overflow-visible lg:px-10 lg:pb-0">
         {PRESETS.map((preset) => (

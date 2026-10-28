@@ -33,18 +33,30 @@ export function BuildUp() {
   const config: Config = { ...LOUNGE, material, color }
 
   useEffect(() => {
-    // lower on phones, the drawing covers the top half
-    const wide = window.matchMedia('(min-width: 1024px)').matches
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (entry.isIntersecting) setStep(Number((entry.target as HTMLElement).dataset.step))
-        }
-      },
-      { rootMargin: wide ? '-45% 0px -45% 0px' : '-64% 0px -26% 0px' },
-    )
-    for (const el of items.current) if (el) observer.observe(el)
-    return () => observer.disconnect()
+    // checked on scroll, not an observer: its band could touch two steps and fast scrolling left the drawing on the old one
+    const wide = window.matchMedia('(min-width: 1024px)')
+    let frame = 0
+    const update = () => {
+      frame = 0
+      // lower on phones, the drawing covers the top half
+      const line = window.innerHeight * (wide.matches ? 0.5 : 0.69)
+      const i = items.current.findIndex((el) => {
+        const r = el?.getBoundingClientRect()
+        return r && r.top <= line && r.bottom > line
+      })
+      if (i >= 0) setStep(i)
+    }
+    const onScroll = () => {
+      if (!frame) frame = requestAnimationFrame(update)
+    }
+    update()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    window.addEventListener('resize', onScroll)
+    return () => {
+      cancelAnimationFrame(frame)
+      window.removeEventListener('scroll', onScroll)
+      window.removeEventListener('resize', onScroll)
+    }
   }, [])
 
   return (
@@ -63,7 +75,7 @@ export function BuildUp() {
         </div>
         <ol>
           {STEPS.map((s, i) => (
-            <li key={s.key} ref={(el) => { items.current[i] = el }} data-step={i}
+            <li key={s.key} ref={(el) => { items.current[i] = el }}
               aria-current={i === step ? 'step' : undefined}
               className="flex min-h-[68svh] flex-col justify-center py-14 pr-6 lg:min-h-[82svh] lg:pr-10">
               {/* the arch from the logo on its side: comes out of the left edge, round right after the title */}
@@ -71,7 +83,7 @@ export function BuildUp() {
                 {t(s.title)}
               </h3>
               <div className="pl-6 lg:pl-10">
-                <p className="mt-5 max-w-[32ch] text-[1.15rem] leading-snug">{t(s.text)}</p>
+                <p className="mt-5 max-w-[60ch] text-[1.15rem] leading-snug">{t(s.text)}</p>
                 {s.key === 'stof' && (
                   <FabricPicker config={config} onMaterial={setMaterial} onColor={setColor} />
                 )}

@@ -112,21 +112,20 @@ export function Header({ cartCount, lang, onLang, onBasket }: {
         </div>
       </div>
       <Menu open={menu} top={menuTop} cartCount={cartCount} lang={lang} onLang={onLang} onBasket={onBasket}
-        onClose={() => {
-          setMenu(false)
-          setClosed((n) => n + 1)
-        }} />
+        onShut={() => setClosed((n) => n + 1)} onClose={() => setMenu(false)} />
     </header>
   )
 }
 
-function Menu({ open, top, cartCount, lang, onLang, onBasket, onClose }: {
+// onShut: when it starts closing, so the cross under it is already turning back into bars when the fold uncovers it
+function Menu({ open, top, cartCount, lang, onLang, onBasket, onShut, onClose }: {
   open: boolean
   top: number
   cartCount: number
   lang: Lang
   onLang: (lang: Lang) => void
   onBasket: () => void
+  onShut: () => void
   onClose: () => void
 }) {
   const { t, pick } = useI18n()
@@ -150,8 +149,9 @@ function Menu({ open, top, cartCount, lang, onLang, onBasket, onClose }: {
   // fold it back up first, the dialog closes when thats done (onAnimationEnd)
   const close = () => {
     if (!ref.current?.open) return
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) ref.current.close()
-    else setFolding(true)
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return ref.current.close()
+    setFolding(true)
+    onShut()
   }
   // another page closes it in the layout effect below, so the page transition fades from the menu to the new page
   const leave = (to: Page) => () => to === page && close()
@@ -178,6 +178,7 @@ function Menu({ open, top, cartCount, lang, onLang, onBasket, onClose }: {
   return (
     <dialog ref={ref} aria-label={t('nav.menu')}
       onClose={() => {
+        if (!folding) onShut()
         setFolding(false)
         onClose()
       }}
@@ -188,7 +189,9 @@ function Menu({ open, top, cartCount, lang, onLang, onBasket, onClose }: {
       onClick={(e) => e.target === ref.current && close()}
       style={{ top, height: `calc(100dvh - ${top}px)` }}
       className="m-0 max-h-none w-full max-w-none bg-transparent p-0 text-ink backdrop:bg-transparent">
-      <div className="flex h-full flex-col">
+      {/* the top bar folds along, it lies right over the header so the icons dont jump */}
+      <div onAnimationEnd={(e) => e.animationName === 'fold' && ref.current?.close()}
+        className={`flex h-full flex-col ${folding ? 'fold' : 'unfold'}`}>
         <div className="flex h-16 shrink-0 items-center bg-paper px-4 lg:px-8">
           <Link to="home" onClick={leave('home')} aria-label={t('nav.home')} className="text-ink">
             <Mark className="h-9 lg:h-10" />
@@ -204,8 +207,7 @@ function Menu({ open, top, cartCount, lang, onLang, onBasket, onClose }: {
             </button>
           </div>
         </div>
-        <div onAnimationEnd={(e) => e.animationName === 'menu-up' && ref.current?.close()}
-          className={`${folding ? 'menu-up' : 'menu-drop'} grid flex-1 overflow-y-auto overscroll-contain bg-paper px-4 pb-8 pt-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.75fr)] lg:gap-16 lg:px-8 lg:pt-6`}>
+        <div className="grid flex-1 overflow-y-auto overscroll-contain bg-paper px-4 pb-8 pt-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.75fr)] lg:gap-16 lg:px-8 lg:pt-6">
           <nav aria-label={t('nav.label')} className="flex flex-col">
             <ul className="grid justify-items-start">
               {big.map((item, i) => (
