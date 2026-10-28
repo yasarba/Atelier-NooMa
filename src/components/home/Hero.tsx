@@ -1,12 +1,14 @@
-import { Fragment, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { INTERIORS } from '../../data/sofa'
 import { DEFAULT_INTERIOR } from '../../lib/config'
 import { useI18n } from '../../lib/i18n'
-import { pageTransition, readPage } from '../../lib/route'
+import { readPage } from '../../lib/route'
+import { useArrived } from '../../lib/useArrived'
 import type { Config } from '../../types'
 import { Mark } from '../Brand'
 import { Link } from '../Link'
 import { RenderedSofa, useRender, useRenderLoaded } from '../Render'
+import { Rise } from '../Rise'
 import { RoomBack, RoomFront } from '../Rooms'
 import { SofaFront } from '../SofaFront'
 
@@ -26,38 +28,13 @@ function fit(width: number, height: number) {
 // only when the site opens on the homepage, not when u come back to it later
 let splashLeft = readPage(window.location) === 'home'
 
-// wait for melodrama and the room, otherwise the title swaps font halfway through coming in.
-// back from another page those are there already, then it waits for the page transition to finish
-function useReady() {
-  const room = useRenderLoaded(DEFAULT_INTERIOR, SOFA)
-  const [fonts, setFonts] = useState(() => document.fonts.check('500 1em Melodrama'))
-  const [settled, setSettled] = useState(false)
-  const [late, setLate] = useState(false)
-
-  useEffect(() => {
-    let live = true
-    pageTransition().finally(() => live && setSettled(true))
-    document.fonts.load('500 1em Melodrama').finally(() => live && setFonts(true))
-    // slow connection, show it anyway
-    const timer = window.setTimeout(() => setLate(true), 2500)
-    return () => {
-      live = false
-      window.clearTimeout(timer)
-    }
-  }, [])
-
-  return settled && ((room && fonts) || late)
-}
-
 export function Hero({ onRoom }: { onRoom: (room: string) => void }) {
   const { t } = useI18n()
-  const ready = useReady()
+  const ready = useArrived(useRenderLoaded(DEFAULT_INTERIOR, SOFA))
   const [splash, setSplash] = useState(() => splashLeft && !ready)
   const [firstVisit] = useState(splash)
   const [waited, setWaited] = useState(!splash)
   const open = ready && waited
-  const title = t('held.titel')
-  let n = 0
 
   useEffect(() => {
     splashLeft = false
@@ -74,25 +51,9 @@ export function Hero({ onRoom }: { onRoom: (room: string) => void }) {
       {/* phone: title on the wall above the sofa. desktop: one line on the rug under it */}
       <div className="pointer-events-none absolute inset-0 flex flex-col justify-between px-6 pb-6 pt-24 lg:flex-row lg:items-end lg:gap-10 lg:px-10 lg:pb-8">
         <h1 id="held-titel" className="heading text-[clamp(3.2rem,13vw,4.4rem)] lg:whitespace-nowrap lg:text-[min(6.2vw,8rem)] lg:leading-[0.9]">
-          <span className="sr-only">{title.replace('\n', ' ')}</span>
-          {/* each word slides up out of its own line, see .held-word */}
-          <span aria-hidden="true">
-            {title.split('\n').map((line, i) => (
-              <Fragment key={i}>
-                {i > 0 && <><br className="lg:hidden" /> </>}
-                {line.split(' ').map((word, j) => (
-                  <Fragment key={j}>
-                    {j > 0 && ' '}
-                    <span className="held-mask">
-                      <span className="held-word" style={{ animationDelay: `${150 + n++ * 90}ms` }}>{word}</span>
-                    </span>
-                  </Fragment>
-                ))}
-              </Fragment>
-            ))}
-          </span>
+          <Rise text={t('held.titel')} brClass="lg:hidden" />
         </h1>
-        <Link to="kiezen" config={SOFA} className="order held-cta pointer-events-auto sm:max-w-[23rem] lg:mb-2 lg:w-auto lg:shrink-0 lg:gap-10">
+        <Link to="kiezen" config={SOFA} className="order rise-next pointer-events-auto sm:max-w-[23rem] lg:mb-2 lg:w-auto lg:shrink-0 lg:gap-10">
           <span>{t('held.cta')}</span>
           <span className="arrow" aria-hidden="true">→</span>
         </Link>

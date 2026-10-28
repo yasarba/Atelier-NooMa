@@ -19,7 +19,7 @@ export function Footer() {
         { label: t('voet.opstellingen'), to: 'kopen' },
         { label: t('nav.huren'), to: 'huren' },
         { label: t('voet.stoffen'), to: 'home', anchor: 'bouw' },
-        { label: t('nav.overons'), to: 'home', anchor: 'over-ons' },
+        { label: t('nav.overons'), to: 'verhaal' },
       ],
     },
     {

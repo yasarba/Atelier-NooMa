@@ -80,19 +80,20 @@ export function FrontDims({ config, k }: { config: Config; k: number }) {
   )
 }
 
-export function TopDims({ config, k }: { config: Config; k: number }) {
+// brief = only width and depth, for the plan on the homepage
+export function TopDims({ config, k, brief = false }: { config: Config; k: number; brief?: boolean }) {
   const f = frame(config)
   const xs = chain(config)
   const { w, d, gap } = G.stool
 
   return (
     <g>
-      {xs.slice(1).map((x, i) => (
+      {!brief && xs.slice(1).map((x, i) => (
         <DimH key={x} a={xs[i]} b={x} at={-G.depth - 16} from={-G.depth} label={String(Math.round(x - xs[i]))} k={k} />
       ))}
-      <DimH a={f.x0} b={f.x1} at={-G.depth - 36} from={-G.depth} label={String(f.width)} k={k} />
+      <DimH a={f.x0} b={f.x1} at={-G.depth - (brief ? 22 : 36)} from={-G.depth} label={String(f.width)} k={k} />
       <DimV a={0} b={-G.depth} at={f.x1 + 18} from={f.x1} label={String(G.depth)} k={k} />
-      {config.stool && (
+      {config.stool && !brief && (
         <>
           <DimH a={-w / 2} b={w / 2} at={gap + d + 16} from={gap + d} label={String(w)} k={k} />
           <DimV a={gap + d} b={gap} at={w / 2 + 16} from={w / 2} label={String(d)} k={k} />

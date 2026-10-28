@@ -6,7 +6,8 @@ import { useI18n } from '../../lib/i18n'
 import { useReveal } from '../../lib/useReveal'
 import type { Config } from '../../types'
 import { Mark } from '../Brand'
-import { Placeholder } from '../Link'
+import { TopDims } from '../Dimensions'
+import { Link } from '../Link'
 import { SofaTop } from '../SofaTop'
 
 const LOUNGE: Config = { ...byId(PRESETS, 'lounge').modules, material: 'basis', color: 'ink' }
@@ -25,7 +26,7 @@ export function About() {
             {t('over.titel')}
           </h2>
           <p className="mt-7 max-w-[52ch] text-[1.15rem] leading-relaxed">{t('over.tekst')}</p>
-          <Placeholder className="link link-light mt-9 inline-block text-[15px] font-bold">{t('over.link')} →</Placeholder>
+          <Link to="verhaal" className="link link-light mt-9 inline-block text-[15px] font-bold">{t('over.link')} →</Link>
         </div>
       </div>
       {/* watch the sheet, a fully clipped element never counts as visible */}
@@ -69,6 +70,7 @@ function PlanDrawing() {
       {vb && (
         <svg className="solid absolute inset-0 h-full w-full [--cut:var(--surface)]" viewBox={`${vb.x} ${vb.y} ${vb.w} ${vb.h}`} aria-hidden="true" focusable="false">
           <SofaTop config={LOUNGE} />
+          <TopDims config={LOUNGE} k={1 / scale} brief />
         </svg>
       )}
       <div className="absolute bottom-6 right-6 hidden w-[17rem] bg-paper text-[12.5px] leading-snug sm:block">

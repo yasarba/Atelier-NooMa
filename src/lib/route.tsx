@@ -1,7 +1,7 @@
 import { createContext, useContext } from 'react'
 import type { Config } from '../types'
 
-export type Page = 'home' | 'kiezen' | 'kopen' | 'huren' | 'service' | 'afrekenen' | 'bestelling' | 'bestellingen' | 'factuur' | 'zakelijk'
+export type Page = 'home' | 'kiezen' | 'kopen' | 'huren' | 'service' | 'afrekenen' | 'bestelling' | 'bestellingen' | 'factuur' | 'zakelijk' | 'verhaal'
 
 export interface GoOptions {
   anchor?: string
@@ -16,7 +16,7 @@ export interface Nav {
 }
 
 const CHOICES = ['zit', 'links', 'rechts', 'voetenbank', 'stof', 'kleur']
-const PAGES: Page[] = ['kiezen', 'kopen', 'huren', 'service', 'afrekenen', 'bestelling', 'bestellingen', 'factuur', 'zakelijk']
+const PAGES: Page[] = ['kiezen', 'kopen', 'huren', 'service', 'afrekenen', 'bestelling', 'bestellingen', 'factuur', 'zakelijk', 'verhaal']
 // these two carry the order number in the hash, #bestelling/NM-1042
 const WITH_ORDER: Page[] = ['bestelling', 'factuur']
 

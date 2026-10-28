@@ -237,6 +237,15 @@ const nl = {
   'over.blad': 'Bank nr. 1, opstelling Lounge',
   'over.ontwerp': 'Ontwerp',
 
+  'verhaal.titel': 'Ons verhaal',
+  'verhaal.lead': 'Atelier NooMaa is een merk van QIQOO, interieurbureau in Rotterdam.',
+  'verhaal.beeld': '{naam} in een woonkamer',
+  'verhaal.rol': 'Interieurontwerper, oprichter van QIQOO',
+  'verhaal.annemarie':
+    'Sinds 2018 richt ze met QIQOO woningen, kantoren en hotels in, van het eerste advies tot de oplevering. Daarvoor haalde ze twintig jaar lang parels en halfedelstenen uit Azië en verkocht ze die op beurzen.',
+  'verhaal.citaat': 'Gewoon doen wat je afspreekt en kwaliteit leveren.',
+  'werk.titel': 'Werk van QIQOO',
+
   'kopen.titel': 'Goed geregeld.',
   'kopen.levering': 'Binnen 2 werkdagen in Nederland, als alles op voorraad is. Daarbuiten iets langer.',
   'kopen.betalen': 'Betalen',
@@ -584,6 +593,15 @@ const en: Record<Key, string> = {
   'over.link': 'Read our story',
   'over.blad': 'Sofa no. 1, Lounge layout',
   'over.ontwerp': 'Design',
+
+  'verhaal.titel': 'Our story',
+  'verhaal.lead': 'Atelier NooMaa is a brand by QIQOO, an interior studio in Rotterdam.',
+  'verhaal.beeld': '{naam} in a living room',
+  'verhaal.rol': 'Interior designer, founder of QIQOO',
+  'verhaal.annemarie':
+    'Since 2018 her studio QIQOO has furnished homes, offices and hotels, from the first advice to the handover. Before that she spent twenty years bringing pearls and semi-precious stones over from Asia and selling them at trade fairs.',
+  'verhaal.citaat': 'Just do what you agreed, and deliver quality.',
+  'werk.titel': 'Work by QIQOO',
 
   'kopen.titel': 'All taken care of.',
   'kopen.levering': 'Within 2 working days in the Netherlands, when everything is in stock. A little longer elsewhere.',

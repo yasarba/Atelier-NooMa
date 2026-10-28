@@ -13,6 +13,7 @@ import { Invoice, OrderStatus, Orders } from './components/OrderPages'
 import { MobileBar, Summary } from './components/Price'
 import { RentPage } from './components/Rent'
 import { Stage } from './components/Stage'
+import { StoryPage } from './components/Story'
 import { SupportPage } from './components/Support'
 import { COLORS, PRODUCT_NAME, byId } from './data/sofa'
 import { accentFrom } from './lib/color'
@@ -58,6 +59,7 @@ export default function App() {
       bestellingen: text(lang, address, 'best.lijst'),
       factuur: `${text(lang, address, 'best.factuur')} ${order ?? ''}`,
       zakelijk: text(lang, address, 'balk.zakelijk'),
+      verhaal: text(lang, address, 'verhaal.titel'),
     }
     document.title = title[page] ? `${title[page]} · Atelier NooMaa` : 'Atelier NooMaa'
   }, [state, page, order, lang, address])
@@ -147,20 +149,25 @@ export default function App() {
   }
 
   const shop = page === 'home' || page === 'kiezen'
-  // in the configurator the accent takes the colour of the sofa u are making
-  const accent = page === 'kiezen' && NEUTRAAL_STYLES.includes(style)
+  // in the configurator the accent takes the colour of the sofa u are making.
+  // only there, the header and the basket (a dialog, still inherits from here) keep the house style
+  const accent = NEUTRAAL_STYLES.includes(style)
     ? ({ '--accent': accentFrom(byId(COLORS, config.color).hex, NEUTRAAL) } as CSSProperties)
     : undefined
 
   return (
     <I18nContext.Provider value={{ lang, address }}>
       <NavContext.Provider value={{ page, go, href }}>
-        <div data-huisstijl={style} style={accent} className="min-h-dvh bg-paper text-ink">
+        <div data-huisstijl={style} className="min-h-dvh bg-paper text-ink">
           <FabricDefs hex={byId(COLORS, config.color).hex} />
           <Header cartCount={basket.length} lang={lang} onLang={(l) => set({ lang: l })}
             onBasket={() => (basket.length || expired ? setBasketOpen(true) : go('kiezen'))} />
           {page === 'home' && <Home onRoom={setRoom} />}
-          {page === 'kiezen' && <Shop config={config} room={room} onChange={(c) => set({ config: c })} onAdd={addToBasket} />}
+          {page === 'kiezen' && (
+            <div style={accent} className="contents">
+              <Shop config={config} room={room} onChange={(c) => set({ config: c })} onAdd={addToBasket} />
+            </div>
+          )}
           {page === 'kopen' && <CatalogPage onAdd={addToBasket} />}
           {page === 'huren' && <RentPage config={config} />}
           {page === 'service' && <SupportPage color={config.color} />}
@@ -169,6 +176,7 @@ export default function App() {
           {page === 'bestellingen' && <Orders />}
           {page === 'factuur' && <Invoice key={order} id={order} />}
           {page === 'zakelijk' && <BusinessPage />}
+          {page === 'verhaal' && <StoryPage />}
           {!shop && page !== 'afrekenen' && <Footer />}
           <CartDialog open={basketOpen} items={basket} expired={expired}
             onClose={() => setBasketOpen(false)}

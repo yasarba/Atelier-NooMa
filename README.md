@@ -13,7 +13,7 @@ npm install
 npm run dev
 ```
 
-homepage op `/`, configurator op `/#kiezen`, alle opstellingen op `/#kopen`, huren op `/#huren`, klantenservice op `/#service`, bestellingen op `/#bestellingen`, zakelijk op `/#zakelijk`.
+homepage op `/`, configurator op `/#kiezen`, alle opstellingen op `/#kopen`, huren op `/#huren`, klantenservice op `/#service`, bestellingen op `/#bestellingen`, zakelijk op `/#zakelijk`, ons verhaal op `/#verhaal`.
 
 bestellen is nep: er wordt niet echt betaald, je kiest zelf of de testbetaling lukt. de formulieren (zakelijk, huren, klantenservice) versturen ook nog niks. bestellingen, laatst bekeken en de verlanglijst staan alleen in je browser (localStorage), tot de backend er is.
 
@@ -42,6 +42,7 @@ bestellen is nep: er wordt niet echt betaald, je kiest zelf of de testbetaling l
 | huren | `src/components/Rent.tsx` |
 | klantenservice: onderhoud, garantie, vragen, contact | `src/components/Support.tsx` |
 | zakelijk, offerte aanvragen | `src/components/Business.tsx` |
+| ons verhaal (over ons) | `src/components/Story.tsx` |
 | invulvelden en keuzeblokken | `src/components/Fields.tsx` |
 | alle teksten, nl en en, je en u | `src/lib/i18n.tsx` |
 | kleuren en fonts | `src/index.css` |

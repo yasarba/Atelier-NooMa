@@ -1,6 +1,5 @@
-import { useEffect, useLayoutEffect, useRef, useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { PRESETS, byId } from '../data/sofa'
-import { DEFAULT_INTERIOR } from '../lib/config'
 import { dimensions } from '../lib/geometry'
 import { useI18n, type Key } from '../lib/i18n'
 import { isoDay } from '../lib/shop'
@@ -8,8 +7,7 @@ import type { Config } from '../types'
 import { PresetImage } from './Configurator'
 import { Area, Field, Option } from './Fields'
 import { pictured } from './home/Layouts'
-import { RenderedSofa, useRender } from './Render'
-import { Thumb } from './SofaFront'
+import { RoomArch } from './Render'
 
 type Use = 'kopen' | 'huren' | 'onbekend'
 
@@ -167,7 +165,7 @@ export function BusinessPage() {
       <div className="bg-surface px-6 py-10 lg:px-10 lg:py-14">
         <div className="lg:sticky lg:top-28 lg:max-w-[28rem]">
           <div className="max-w-[24rem]">
-            <RoomArch />
+            <RoomArch config={LOUNGE} label={t('over.blad')} className="aspect-square" />
           </div>
           <dl className="mt-8 grid gap-2 text-[15px]">
             {facts.map(([term, text]) => (
@@ -180,33 +178,5 @@ export function BusinessPage() {
         </div>
       </div>
     </main>
-  )
-}
-
-// the real room in an arch, the one-file build cant load renders so it gets the drawn sofa
-function RoomArch() {
-  const { t } = useI18n()
-  const ref = useRef<HTMLSpanElement>(null)
-  const [size, setSize] = useState({ w: 0, h: 0 })
-  const m = useRender(DEFAULT_INTERIOR)
-
-  useLayoutEffect(() => {
-    const el = ref.current
-    if (!el) return
-    const observer = new ResizeObserver(([entry]) => setSize({ w: entry.contentRect.width, h: entry.contentRect.height }))
-    observer.observe(el)
-    return () => observer.disconnect()
-  }, [])
-
-  return (
-    <span ref={ref} className="arch relative block aspect-square overflow-hidden bg-paper">
-      {m === null ? (
-        <span className="absolute inset-x-[9%] bottom-[20%] h-[30%]">
-          <Thumb config={LOUNGE} />
-        </span>
-      ) : (
-        size.w > 0 && <RenderedSofa interior={DEFAULT_INTERIOR} config={LOUNGE} frame={size} label={t('over.blad')} />
-      )}
-    </span>
   )
 }

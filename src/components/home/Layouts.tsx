@@ -47,7 +47,7 @@ function LayoutCard({ preset }: { preset: Preset }) {
     <Link to="kiezen" config={config} className="group block">
       <span className="arch block aspect-[4/5] overflow-hidden" style={{ background: look.wall }}>
         {drawn ? (
-          <svg viewBox="-166 -308 332 415" className="block h-full w-full transition-transform duration-700 ease-out group-hover:scale-[1.04]"
+          <svg viewBox="-188 -335 376 470" className="block h-full w-full transition-transform duration-700 ease-out group-hover:scale-[1.04]"
             aria-hidden="true" focusable="false">
             <rect x={-400} y={0} width={800} height={300} fill={look.floor} />
             <SofaFront config={config} mode="room" tone={`fab-${look.color}`} />

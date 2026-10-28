@@ -372,7 +372,7 @@
   font-weight: 700;
   font-variant-numeric: tabular-nums;
   paint-order: stroke;
-  stroke: var(--paper);
+  stroke: var(--cut, var(--paper));
   stroke-linejoin: round;
 }
 
@@ -601,8 +601,9 @@ dialog.fold::backdrop {
   animation: part-in 450ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
 }
 
-/* hero title: words wait under their line until data-klaar (Hero.tsx) */
-.held-mask {
+/* titles: words wait under their line until a parent gets data-klaar or data-shown (Rise.tsx).
+   rise-next is what comes after the title, the hero button or the text under a heading */
+.rise-mask {
   display: inline-block;
   overflow: hidden;
   vertical-align: top;
@@ -611,35 +612,35 @@ dialog.fold::backdrop {
   margin: -0.14em -0.05em -0.16em;
 }
 
-.held-word {
+.rise-word {
   display: inline-block;
   translate: 0 135%;
 }
 
-.held-cta {
+.rise-next {
   opacity: 0;
   translate: 0 0.75rem;
 }
 
-/* animations not transitions: these also play when the hero mounts already klaar, coming back from another page */
-[data-klaar] .held-word {
+/* animations not transitions: these also play when the page mounts already klaar, coming back from another page */
+:is([data-klaar], [data-shown]) .rise-word {
   translate: none;
-  animation: held-word 1.1s cubic-bezier(0.2, 0.75, 0.15, 1) both;
+  animation: rise-word 1.1s cubic-bezier(0.2, 0.75, 0.15, 1) both;
 }
 
-[data-klaar] .held-cta {
+:is([data-klaar], [data-shown]) .rise-next {
   opacity: 1;
   translate: none;
-  animation: held-cta 0.8s cubic-bezier(0.2, 0.75, 0.15, 1) 0.65s both;
+  animation: rise-next 0.8s cubic-bezier(0.2, 0.75, 0.15, 1) 0.65s both;
 }
 
-@keyframes held-word {
+@keyframes rise-word {
   from {
     translate: 0 135%;
   }
 }
 
-@keyframes held-cta {
+@keyframes rise-next {
   from {
     opacity: 0;
     translate: 0 0.75rem;
@@ -746,11 +747,11 @@ dialog.fold::backdrop {
     transition: none;
   }
 
-  .held-word,
-  .held-cta,
+  .rise-word,
+  .rise-next,
   .held-foto,
-  [data-klaar] .held-word,
-  [data-klaar] .held-cta {
+  :is([data-klaar], [data-shown]) .rise-word,
+  :is([data-klaar], [data-shown]) .rise-next {
     opacity: 1;
     translate: none;
     scale: none;

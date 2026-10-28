@@ -1,5 +1,7 @@
-import { useEffect, useState, type ReactNode } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
+import { DEFAULT_INTERIOR } from '../lib/config'
 import type { Config } from '../types'
+import { Thumb } from './SofaFront'
 
 type Box = [number, number, number, number]
 
@@ -174,5 +176,32 @@ export function SofaCutout({ interior, config, aspect, fallback }: { interior: s
         ))}
       </div>
     </div>
+  )
+}
+
+// the room in an arch, the one-file build cant load renders so it gets the drawn sofa
+export function RoomArch({ config, label, className = '' }: { config: Config; label: string; className?: string }) {
+  const ref = useRef<HTMLSpanElement>(null)
+  const [size, setSize] = useState({ w: 0, h: 0 })
+  const m = useRender(DEFAULT_INTERIOR)
+
+  useLayoutEffect(() => {
+    const el = ref.current
+    if (!el) return
+    const observer = new ResizeObserver(([entry]) => setSize({ w: entry.contentRect.width, h: entry.contentRect.height }))
+    observer.observe(el)
+    return () => observer.disconnect()
+  }, [])
+
+  return (
+    <span ref={ref} className={`arch relative block overflow-hidden ${m === null ? 'bg-paper' : 'bg-wall'} ${className}`}>
+      {m === null ? (
+        <span className="absolute inset-x-[9%] bottom-[20%] h-[30%]">
+          <Thumb config={config} />
+        </span>
+      ) : (
+        size.w > 0 && <RenderedSofa interior={DEFAULT_INTERIOR} config={config} frame={size} label={label} />
+      )}
+    </span>
   )
 }

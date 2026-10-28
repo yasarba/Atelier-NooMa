@@ -137,7 +137,7 @@ function Menu({ open, top, cartCount, lang, onLang, onBasket, onShut, onClose }:
     { label: pick(PRODUCT_NAME), to: 'kiezen' },
     { label: t('voet.opstellingen'), to: 'kopen' },
     { label: t('nav.huren'), to: 'huren' },
-    { label: t('nav.overons'), to: 'home', anchor: 'over-ons' },
+    { label: t('nav.overons'), to: 'verhaal' },
   ]
   const small: Item[] = [
     { label: t('serv.titel'), to: 'service' },
