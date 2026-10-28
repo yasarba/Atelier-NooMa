@@ -16,9 +16,9 @@ const nl = {
   'nav.support': 'Klantenservice',
   'nav.overons': 'Over ons',
   'nav.taal': 'Taal',
-  'nav.mand': 'Mand',
   'nav.accessoires': 'Accessoires',
   'nav.verlanglijst': 'Verlanglijst',
+  'nav.mand': 'Winkelmand',
 
   'intro.soort': 'Modulaire bank',
   'intro.lead': {
@@ -272,9 +272,9 @@ const en: Record<Key, string> = {
   'nav.support': 'Customer support',
   'nav.overons': 'About us',
   'nav.taal': 'Language',
-  'nav.mand': 'Basket',
   'nav.accessoires': 'Accessories',
   'nav.verlanglijst': 'Wishlist',
+  'nav.mand': 'Basket',
 
   'intro.soort': 'Modular sofa',
   'intro.lead': 'One fixed base. On it, you build the sofa that suits you.',
@@ -370,7 +370,7 @@ const en: Record<Key, string> = {
   'balk.zakelijk': 'Business',
 
   'held.soort': 'New · Sofa no. 1',
-  'held.titel': 'One sofa,\nevery interior.',
+  'held.titel': 'One sofa,nevery interior.',
   'held.lead': 'One fixed base, with a lifetime guarantee. On it, you build the sofa that suits you.',
   'held.cta': 'Build your sofa',
   'held.opstellingen': 'Or start from a layout',

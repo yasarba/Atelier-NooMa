@@ -6,6 +6,7 @@ import type { Lang } from '../types'
 import { Mark, Wordmark } from './Brand'
 import { HeartIcon } from './Heart'
 import { Link } from './Link'
+import { CartIcon } from './Cart'
 
 export function Header({ cartCount, lang, onLang, onBasket }: {
   cartCount: number
@@ -61,9 +62,12 @@ export function Header({ cartCount, lang, onLang, onBasket }: {
             <span className="max-sm:hidden">{t('nav.verlanglijst')}</span>
             <span className="tabular-nums">({wishlist.length})</span>
           </Link>
-          <button type="button" onClick={onBasket} className="font-bold">
-            {t('nav.mand')} <span className="tabular-nums">({cartCount + cartItems})</span>
+          
+          <button type="button" onClick={onBasket} className="font-bold flex items-center gap-1.5">
+            <CartIcon className="h-4 w-4" />
+             <span className="tabular-nums">({cartCount + cartItems})</span>
           </button>
+ 
         </div>
       </div>
     </header>
