@@ -212,6 +212,12 @@
     background: color-mix(in srgb, var(--accent) 86%, black);
   }
 
+  /* the ring outside a solid button looked like a second border, so here it sits inside */
+  .order:focus-visible {
+    outline-color: var(--on-accent);
+    outline-offset: -6px;
+  }
+
   .order .arrow {
     transition: transform 0.25s;
   }
