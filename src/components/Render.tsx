@@ -14,6 +14,9 @@ interface Manifest {
 const RENDERED: Record<string, string> = { jaren2020: 'modern' }
 
 const cache = new Map<string, Promise<Manifest | null>>()
+// the ones that came back, so coming back to a page has the render on its first frame
+const done = new Map<string, Manifest | null>()
+const loadedPhotos = new Set<string>()
 
 function load(room: string) {
   if (!cache.has(room)) {
@@ -21,6 +24,10 @@ function load(room: string) {
     const m = fetch(`./renders/${room}/manifest.json`)
       .then((r) => (r.ok ? (r.json() as Promise<Manifest>) : null))
       .catch(() => null)
+      .then((manifest) => {
+        done.set(room, manifest)
+        return manifest
+      })
     cache.set(room, m)
   }
   return cache.get(room)!
@@ -29,7 +36,8 @@ function load(room: string) {
 // undefined while loading, null when this interior has no renders
 export function useRender(interior: string) {
   const room = RENDERED[interior]
-  const [state, setState] = useState<{ room: string; m: Manifest | null } | null>(null)
+  const [state, setState] = useState<{ room: string; m: Manifest | null } | null>(() =>
+    room && done.has(room) ? { room, m: done.get(room) ?? null } : null)
   useEffect(() => {
     if (!room) return
     let live = true
@@ -40,6 +48,27 @@ export function useRender(interior: string) {
   }, [room])
   if (!room) return null
   return state?.room === room ? state.m : undefined
+}
+
+// true once the room and every piece of this sofa are loaded, or right away when the interior is drawn
+export function useRenderLoaded(interior: string, config: Config) {
+  const m = useRender(interior)
+  const srcs = m ? files(interior, m, config) : []
+  const key = srcs.join(' ')
+  const [, setLoaded] = useState('')
+  useEffect(() => {
+    const todo = key ? key.split(' ').filter((src) => !loadedPhotos.has(src)) : []
+    let left = todo.length
+    for (const src of todo) {
+      const img = new Image()
+      img.onload = img.onerror = () => {
+        loadedPhotos.add(src)
+        if (--left === 0) setLoaded(key)
+      }
+      img.src = src
+    }
+  }, [key])
+  return m === null || (m !== undefined && srcs.every((src) => loadedPhotos.has(src)))
 }
 
 function Layer({ src, box, size, className = '' }: { src: string; box: Box; size: [number, number]; className?: string }) {
@@ -70,6 +99,26 @@ function layers(config: Config) {
   ].filter((p): p is string => Boolean(p))
 }
 
+// every image of this sofa in this room, back to front
+function pieces(interior: string, m: Manifest, config: Config) {
+  const dir = `./renders/${RENDERED[interior]}`
+  const fabric = `${config.material}/${config.color}`
+  const shadow = `${config.seats}-${config.left}-${config.right}-${config.stool ? 1 : 0}`
+  return {
+    bg: `${dir}/${m.bg}`,
+    shadow: m.schaduw[shadow] ? { src: `${dir}/schaduw/${shadow}.webp`, box: m.schaduw[shadow] } : null,
+    parts: layers(config).flatMap((p) => {
+      const box = m.lagen[`${fabric}/${p}`]
+      return box ? [{ key: p, src: `${dir}/${fabric}/${p}.webp`, box }] : []
+    }),
+  }
+}
+
+function files(interior: string, m: Manifest, config: Config) {
+  const { bg, shadow, parts } = pieces(interior, m, config)
+  return [bg, ...(shadow ? [shadow.src] : []), ...parts.map((p) => p.src)]
+}
+
 // where the sofa sits in the render, as a fraction of the image
 const FOCUS: [number, number] = [0.44, 0.7]
 
@@ -82,10 +131,8 @@ export function RenderedSofa({ interior, config, frame, label, focus = FOCUS }: 
 }) {
   const m = useRender(interior)
   if (!m) return null
-  const dir = `./renders/${RENDERED[interior]}`
   const [W, H] = m.size
-  const n = config.seats
-  const fabric = `${config.material}/${config.color}`
+  const { bg, shadow, parts } = pieces(interior, m, config)
 
   // cover the frame, with the sofa as close to the middle as the image allows
   const scale = Math.max(frame.w / W, frame.h / H)
@@ -94,17 +141,11 @@ export function RenderedSofa({ interior, config, frame, label, focus = FOCUS }: 
   const left = Math.min(0, Math.max(frame.w - w, frame.w / 2 - focus[0] * w))
   const top = Math.min(0, Math.max(frame.h - h, frame.h / 2 - focus[1] * h))
 
-  const parts = layers(config)
-  const shadow = `${n}-${config.left}-${config.right}-${config.stool ? 1 : 0}`
-
   return (
     <div className="render" role="img" aria-label={label} style={{ left, top, width: w, height: h }}>
-      <img src={`${dir}/${m.bg}`} alt="" draggable={false} className="inset-0 w-full" />
-      {m.schaduw[shadow] && <Layer src={`${dir}/schaduw/${shadow}.webp`} box={m.schaduw[shadow]} size={m.size} className="patch" />}
-      {parts.map((p) => {
-        const box = m.lagen[`${fabric}/${p}`]
-        return box && <Layer key={p} src={`${dir}/${fabric}/${p}.webp`} box={box} size={m.size} className="part-in" />
-      })}
+      <img src={bg} alt="" draggable={false} className="inset-0 w-full" />
+      {shadow && <Layer src={shadow.src} box={shadow.box} size={m.size} className="patch" />}
+      {parts.map((p) => <Layer key={p.key} src={p.src} box={p.box} size={m.size} className="part-in" />)}
     </div>
   )
 }
@@ -112,7 +153,9 @@ export function RenderedSofa({ interior, config, frame, label, focus = FOCUS }: 
 // just the sofa, no room around it, fitted into a frame with this aspect
 export function SofaCutout({ interior, config, aspect, fallback }: { interior: string; config: Config; aspect: number; fallback: ReactNode }) {
   const m = useRender(interior)
-  if (!m) return <>{fallback}</>
+  // the drawing only when there are no renders, not while they load
+  if (m === null) return <>{fallback}</>
+  if (!m) return null
   const dir = `./renders/${RENDERED[interior]}`
   const fabric = `${config.material}/${config.color}`
   const parts = layers(config).filter((p) => m.lagen[`${fabric}/${p}`])

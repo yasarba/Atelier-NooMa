@@ -98,13 +98,18 @@ export function CartDialog({ open, items, expired, onClose, onRemove, onCheckout
   const { t, money, time } = useI18n()
   const describe = useDescribe()
   const ref = useRef<HTMLDialogElement>(null)
+  const checkoutRef = useRef<HTMLButtonElement>(null)
   const total = items.reduce((sum, item) => sum + totalPrice(item.config), 0)
   const held = items.length ? Math.min(...items.map((item) => item.heldUntil)) : 0
 
   useEffect(() => {
     const dialog = ref.current
     if (!dialog) return
-    if (open && !dialog.open) dialog.showModal()
+    if (open && !dialog.open) {
+      dialog.showModal()
+      // showModal focuses the first button otherwise, which is remove. react never writes autofocus
+      checkoutRef.current?.focus()
+    }
     if (!open && dialog.open) dialog.close()
   }, [open])
 
@@ -152,8 +157,7 @@ export function CartDialog({ open, items, expired, onClose, onRemove, onCheckout
               </span>
               <span className="text-[1.6rem] font-extrabold tabular-nums">{money(total)}</span>
             </div>
-            {/* showModal focuses the first button otherwise, which is remove */}
-            <button type="button" onClick={onCheckout} autoFocus className="order mt-6">
+            <button ref={checkoutRef} type="button" onClick={onCheckout} className="order mt-6">
               <span>{t('mand.afrekenen')}</span>
               <span className="arrow" aria-hidden="true">→</span>
             </button>

@@ -25,8 +25,8 @@ export function Footer() {
     {
       title: t('voet.service'),
       items: [
-        { label: t('vertrouwen.levering'), to: 'home', anchor: 'goed-geregeld' },
-        { label: t('vertrouwen.retour'), to: 'home', anchor: 'goed-geregeld' },
+        { label: t('vertrouwen.levering'), to: 'service', anchor: 'levering' },
+        { label: t('vertrouwen.retour'), to: 'service', anchor: 'levering' },
         { label: t('vertrouwen.garantie'), to: 'service', anchor: 'garantie' },
         { label: t('serv.onderhoud.kort'), to: 'service', anchor: 'onderhoud' },
         { label: t('vertrouwen.faq'), to: 'service', anchor: 'vragen' },

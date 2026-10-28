@@ -21,7 +21,7 @@ bestellen is nep: er wordt niet echt betaald, je kiest zelf of de testbetaling l
 
 ## url opties
 
-- `?huisstijl=koper` of `?huisstijl=rustig` (standaard wijnrood)
+- `?huisstijl=` met `roest`, `blauw`, `olijf`, `wijnrood`, `koper` of `rustig` (standaard neutraal: zwarte titels en een zwart accent, in de configurator volgt het accent de kleur van de bank. roest, blauw en olijf zijn neutraal met een gekleurd accent)
 - `?aanspreek=je` (standaard u, zo wil annemarie het)
 - `?taal=en`
 
@@ -35,6 +35,7 @@ bestellen is nep: er wordt niet echt betaald, je kiest zelf of de testbetaling l
 | hoe de bank getekend wordt | `src/lib/parts.ts`, `src/components/SofaFront.tsx`, `src/components/FabricDefs.tsx` |
 | prijs (alleen voor op het scherm, de backend rekent hem opnieuw uit) | `src/lib/pricing.ts` |
 | kop en menu | `src/components/Chrome.tsx` |
+| icons | `src/components/Icon.tsx` |
 | mand, afrekenen, testbetaling | `src/components/Basket.tsx`, `src/components/Checkout.tsx` |
 | bestelstatus, bestellingen, factuur, verlanglijst | `src/components/OrderPages.tsx`, `src/lib/shop.ts` |
 | alle opstellingen met filters | `src/components/Catalog.tsx` |

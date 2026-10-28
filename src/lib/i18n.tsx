@@ -7,10 +7,8 @@ type Entry = string | { je: string; u: string }
 
 const nl = {
   'nav.home': 'Atelier NooMaa, naar de homepage',
-  'nav.label': 'Ontdekken, kiezen, kopen',
+  'nav.label': 'Hoofdmenu',
   'nav.ontdekken': 'Ontdekken',
-  'nav.kiezen': 'Kiezen',
-  'nav.kopen': 'Kopen',
   'nav.overons': 'Over ons',
   'nav.taal': 'Taal',
   'nav.mand': 'Mand',
@@ -196,23 +194,13 @@ const nl = {
   'fact.terug': 'Terug naar de bestelling',
 
   // homepage
-  'balk.belofte': 'Levering binnen 2 werkdagen · Levenslange garantie op het onderstel',
-  'balk.kort': 'Levering binnen 2 werkdagen',
-  'balk.particulier': 'Particulier',
   'balk.zakelijk': 'Zakelijk',
 
-  'held.soort': 'Nieuw · Bank nr. 1',
   'held.titel': 'Eén bank,\nelk interieur.',
-  'held.lead': {
-    je: 'Eén vast onderstel, met levenslange garantie. Daarop bouw je de bank die bij jou past.',
-    u: 'Eén vast onderstel, met levenslange garantie. Daarop bouwt u de bank die bij u past.',
-  },
   'held.cta': { je: 'Stel je bank samen', u: 'Stel uw bank samen' },
-  'held.opstellingen': 'Of begin met een opstelling',
   'held.interieurs': 'Interieur',
   'held.pauze': 'Pauzeer',
   'held.speel': 'Afspelen',
-  'held.foto': 'Op de foto: {opstelling}, {stof} in {kleur}',
   'held.beeld': 'Bank nr. 1 in een {kamer} interieur. Het interieur verandert langzaam, de bank blijft staan.',
 
   'bouw.titel': { je: 'Je bouwt hem op vanaf het onderstel.', u: 'U bouwt hem op vanaf het onderstel.' },
@@ -232,7 +220,6 @@ const nl = {
   'bouw.voetenbank.tekst': 'Los erbij, midden voor de bank. Nu of later.',
   'bouw.stof': 'De stof',
   'bouw.stof.tekst': 'Vier stoffen, zes kleuren. Elke kleur kan in elke stof.',
-  'bouw.tot': 'Tot nu toe',
   'bouw.verder': 'Verder in de configurator',
   'bouw.beeld': 'Tekening van Bank nr. 1 in opbouw. Nu: {stap}.',
 
@@ -251,15 +238,10 @@ const nl = {
   'over.ontwerp': 'Ontwerp',
 
   'kopen.titel': 'Goed geregeld.',
-  'kopen.sub': {
-    je: 'Van je eerste klik tot de bank in je kamer staat.',
-    u: 'Van uw eerste klik tot de bank in uw kamer staat.',
-  },
   'kopen.levering': 'Binnen 2 werkdagen in Nederland, als alles op voorraad is. Daarbuiten iets langer.',
   'kopen.betalen': 'Betalen',
   'kopen.betalen.tekst': 'Veilig met iDEAL of creditcard.',
   'kopen.retour': '14 dagen bedenktijd na levering.',
-  'kopen.garantie': 'Levenslang op het onderstel.',
 
   'vraag.onderstel': 'Wat is het onderstel precies?',
   'antwoord.onderstel':
@@ -280,11 +262,6 @@ const nl = {
   'antwoord.zakelijk': 'Daarvoor is er ons zakelijke kanaal, los van de webshop. Neem daar contact met ons op.',
 
   'zakelijk.titel': 'Voor hotels, kantoren, zorg en horeca',
-  'zakelijk.tekst': {
-    je: 'Richt je een hele ruimte in? Bestel via ons zakelijke kanaal, los van de webshop.',
-    u: 'Richt u een hele ruimte in? Bestel via ons zakelijke kanaal, los van de webshop.',
-  },
-  'zakelijk.link': 'Naar zakelijk',
 
   'zak.lead': {
     je: 'Richt je een hele ruimte in? Vertel ons wat je zoekt, dan maken we een offerte op maat.',
@@ -396,10 +373,8 @@ export type Key = keyof typeof nl
 
 const en: Record<Key, string> = {
   'nav.home': 'Atelier NooMaa, to the homepage',
-  'nav.label': 'Discover, choose, buy',
+  'nav.label': 'Main menu',
   'nav.ontdekken': 'Discover',
-  'nav.kiezen': 'Choose',
-  'nav.kopen': 'Buy',
   'nav.overons': 'About us',
   'nav.taal': 'Language',
   'nav.mand': 'Basket',
@@ -573,20 +548,13 @@ const en: Record<Key, string> = {
   'fact.terug': 'Back to the order',
 
   // homepage
-  'balk.belofte': 'Delivered within 2 working days · Lifetime guarantee on the base',
-  'balk.kort': 'Delivered within 2 working days',
-  'balk.particulier': 'Private',
   'balk.zakelijk': 'Business',
 
-  'held.soort': 'New · Sofa no. 1',
   'held.titel': 'One sofa,\nevery interior.',
-  'held.lead': 'One fixed base, with a lifetime guarantee. On it, you build the sofa that suits you.',
   'held.cta': 'Build your sofa',
-  'held.opstellingen': 'Or start from a layout',
   'held.interieurs': 'Interior',
   'held.pauze': 'Pause',
   'held.speel': 'Play',
-  'held.foto': 'Pictured: {opstelling}, {stof} in {kleur}',
   'held.beeld': 'Sofa no. 1 in a {kamer} interior. The room slowly changes, the sofa stays.',
 
   'bouw.titel': 'You build it up from the base.',
@@ -600,7 +568,6 @@ const en: Record<Key, string> = {
   'bouw.voetenbank.tekst': 'A loose extra, in the middle in front of the sofa. Now or later.',
   'bouw.stof': 'The fabric',
   'bouw.stof.tekst': 'Four fabrics, six colours. Every colour comes in every fabric.',
-  'bouw.tot': 'So far',
   'bouw.verder': 'Continue in the configurator',
   'bouw.beeld': 'Drawing of Sofa no. 1 being built up. Now: {stap}.',
 
@@ -619,12 +586,10 @@ const en: Record<Key, string> = {
   'over.ontwerp': 'Design',
 
   'kopen.titel': 'All taken care of.',
-  'kopen.sub': 'From your first click until the sofa is in your room.',
   'kopen.levering': 'Within 2 working days in the Netherlands, when everything is in stock. A little longer elsewhere.',
   'kopen.betalen': 'Payment',
   'kopen.betalen.tekst': 'Safely with iDEAL or credit card.',
   'kopen.retour': '14 days to change your mind after delivery.',
-  'kopen.garantie': 'Lifetime, on the base.',
 
   'vraag.onderstel': 'What exactly is the base?',
   'antwoord.onderstel':
@@ -641,8 +606,6 @@ const en: Record<Key, string> = {
   'antwoord.zakelijk': 'For that we have our business channel, separate from the shop. Get in touch with us there.',
 
   'zakelijk.titel': 'For hotels, offices, care and hospitality',
-  'zakelijk.tekst': 'Furnishing a whole space? Order through our business channel, separate from the shop.',
-  'zakelijk.link': 'Go to business',
 
   'zak.lead': "Furnishing a whole space? Tell us what you need and we'll put together a quote.",
   'zak.bedrijf': 'Company name',

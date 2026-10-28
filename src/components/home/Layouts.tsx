@@ -2,7 +2,6 @@ import { useState } from 'react'
 import { PRESETS, type Preset } from '../../data/sofa'
 import { dimensions } from '../../lib/geometry'
 import { useI18n, type Key } from '../../lib/i18n'
-import { totalPrice } from '../../lib/pricing'
 import { useReveal } from '../../lib/useReveal'
 import type { Config } from '../../types'
 import { Link } from '../Link'
@@ -27,9 +26,9 @@ export function Layouts() {
         <p className="mt-4 max-w-[38ch] text-[1.15rem] leading-snug text-ink-soft">{t('opst.sub')}</p>
       </div>
       <ul className="mt-10 flex snap-x snap-mandatory gap-5 overflow-x-auto px-6 pb-4 lg:mt-14 lg:grid lg:grid-cols-3 lg:gap-8 lg:overflow-visible lg:px-10 lg:pb-0">
-        {PRESETS.map((preset, i) => (
+        {PRESETS.map((preset) => (
           <li key={preset.id} className="w-[78vw] max-w-[24rem] shrink-0 snap-start scroll-ml-6 lg:w-auto lg:max-w-none">
-            <LayoutCard preset={preset} delay={i * 120} />
+            <LayoutCard preset={preset} />
           </li>
         ))}
       </ul>
@@ -37,15 +36,15 @@ export function Layouts() {
   )
 }
 
-function LayoutCard({ preset, delay }: { preset: Preset; delay: number }) {
-  const { t, pick, money } = useI18n()
-  const ref = useReveal<HTMLAnchorElement>(0.15)
+// no reveal on the cards, on a phone the next one has to peek in from the right
+function LayoutCard({ preset }: { preset: Preset }) {
+  const { t, pick } = useI18n()
   const look = LOOK[preset.id]
   const config: Config = { ...preset.modules, material: 'basis', color: look.color }
   const [drawn, setDrawn] = useState(false)
 
   return (
-    <Link ref={ref} to="kiezen" config={config} className="reveal group block" style={{ transitionDelay: `${delay}ms` }}>
+    <Link to="kiezen" config={config} className="group block">
       <span className="arch block aspect-[4/5] overflow-hidden" style={{ background: look.wall }}>
         {drawn ? (
           <svg viewBox="-166 -308 332 415" className="block h-full w-full transition-transform duration-700 ease-out group-hover:scale-[1.04]"
@@ -59,10 +58,7 @@ function LayoutCard({ preset, delay }: { preset: Preset; delay: number }) {
             className="block h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]" />
         )}
       </span>
-      <span className="mt-5 flex items-baseline justify-between gap-4">
-        <span className="heading text-[2.5rem]">{pick(preset.label)}</span>
-        <span className="font-bold tabular-nums">{t('presets.vanaf', { prijs: money(totalPrice(config)) })}</span>
-      </span>
+      <span className="heading mt-5 block text-[2.5rem]">{pick(preset.label)}</span>
       <span className="mt-1.5 block text-[15px] text-ink-soft">
         {t(look.text)} · {t('opst.breed', { cm: dimensions(config).width })}
       </span>

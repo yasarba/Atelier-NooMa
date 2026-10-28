@@ -38,6 +38,13 @@ export function pageHash(page: Page, order?: string | null) {
   return WITH_ORDER.includes(page) ? `#${page}/${order ?? ''}` : `#${page}`
 }
 
+// the page transition thats running, a page that animates itself in waits for it (the hero title)
+let transition: Promise<unknown> = Promise.resolve()
+export const pageTransition = () => transition
+export function trackTransition(done: Promise<unknown>) {
+  transition = done
+}
+
 export const NavContext = createContext<Nav>({ page: 'home', go: () => {}, href: () => '#' })
 
 export const useNav = () => useContext(NavContext)

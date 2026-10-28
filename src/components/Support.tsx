@@ -3,7 +3,6 @@ import { MATERIALS } from '../data/sofa'
 import { useI18n, type Key } from '../lib/i18n'
 import { Swatch } from './Configurator'
 import { Area, Field, Option } from './Fields'
-import { Faq } from './home/Service'
 import { Placeholder } from './Link'
 
 type Topic = 'vraag' | 'onderhoud' | 'garantie'
@@ -14,13 +13,27 @@ const TOPICS: [Topic, Key][] = [
   ['garantie', 'vertrouwen.garantie'],
 ]
 
-// one page for care, guarantee, the questions and contact. the fabric swatches follow the chosen colour
+const QUESTIONS: [Key, Key][] = [
+  ['vraag.onderstel', 'antwoord.onderstel'],
+  ['vraag.later', 'antwoord.later'],
+  ['vraag.levering', 'antwoord.levering'],
+  ['vraag.retour', 'antwoord.retour'],
+  ['vraag.betalen', 'antwoord.betalen'],
+  ['vraag.zakelijk', 'antwoord.zakelijk'],
+]
+
+// one page for delivery, care, guarantee, the questions and contact. the fabric swatches follow the chosen colour
 export function SupportPage({ color }: { color: string }) {
   const { t, pick } = useI18n()
   const [topic, setTopic] = useState<Topic>('vraag')
   const [email, setEmail] = useState('')
   const [sent, setSent] = useState(false)
   const contact = useRef<HTMLElement>(null)
+  const facts: [string, string][] = [
+    [t('vertrouwen.levering'), t('kopen.levering')],
+    [t('kopen.betalen'), t('kopen.betalen.tekst')],
+    [t('vertrouwen.retour'), t('kopen.retour')],
+  ]
 
   const ask = (about: Topic) => {
     setTopic(about)
@@ -38,6 +51,18 @@ export function SupportPage({ color }: { color: string }) {
     <main className="px-6 pb-24 pt-10 lg:px-10 lg:pt-14">
       <h1 className="heading text-[2.8rem] lg:text-[4rem]">{t('serv.titel')}</h1>
       <p className="mt-4 max-w-[36ch] text-[1.2rem] leading-snug">{t('serv.lead')}</p>
+
+      <section id="levering" aria-labelledby="levering-titel" className="mt-16">
+        <h2 id="levering-titel" className="heading text-[2.4rem]">{t('kopen.titel')}</h2>
+        <dl className="mt-6 grid gap-3 sm:grid-cols-3">
+          {facts.map(([term, text]) => (
+            <div key={term} className="bg-surface p-5">
+              <dt className="text-[1.05rem] font-bold">{term}</dt>
+              <dd className="mt-1.5 max-w-[30ch] text-ink-soft">{text}</dd>
+            </div>
+          ))}
+        </dl>
+      </section>
 
       <section id="onderhoud" aria-labelledby="onderhoud-titel" className="mt-16">
         <div className="flex flex-wrap items-baseline justify-between gap-x-8 gap-y-2">
@@ -76,7 +101,19 @@ export function SupportPage({ color }: { color: string }) {
       <section id="vragen" aria-labelledby="vragen-titel"
         className="mt-20 grid gap-8 lg:mt-28 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.45fr)] lg:gap-16">
         <h2 id="vragen-titel" className="heading text-[2.6rem] lg:text-[3rem]">{t('vertrouwen.faq')}</h2>
-        <Faq />
+        <div className="grid content-start gap-2">
+          {QUESTIONS.map(([question, answer]) => (
+            <details key={question} className="group bg-surface px-5">
+              <summary className="flex min-h-14 list-none items-center justify-between gap-6 py-4 text-[1.08rem] font-bold">
+                {t(question)}
+                <span aria-hidden="true" className="text-[1.5rem] font-normal leading-none text-ink-soft transition-transform duration-300 group-open:rotate-45">
+                  +
+                </span>
+              </summary>
+              <p className="max-w-[58ch] pb-5 pr-10 text-ink-soft">{t(answer)}</p>
+            </details>
+          ))}
+        </div>
       </section>
 
       <section id="contact" ref={contact} aria-labelledby="contact-titel"

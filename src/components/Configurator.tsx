@@ -273,9 +273,9 @@ export function Breakdown({ config }: { config: Config }) {
     fabric: t('regel.fabric', { stof: pick(material.label).toLowerCase(), pct: Math.round((material.factor - 1) * 100) }),
   }
   const trust: [string, string][] = [
-    [t('vertrouwen.levering'), 'kopen'],
-    [t('vertrouwen.retour'), 'kopen'],
-    [t('vertrouwen.garantie'), 'kopen'],
+    [t('vertrouwen.levering'), 'levering'],
+    [t('vertrouwen.retour'), 'levering'],
+    [t('vertrouwen.garantie'), 'garantie'],
     [t('vertrouwen.faq'), 'vragen'],
   ]
 
@@ -302,7 +302,7 @@ export function Breakdown({ config }: { config: Config }) {
       <ul className="mt-6 flex flex-wrap gap-x-6 gap-y-2 text-[15px]">
         {trust.map(([item, anchor]) => (
           <li key={item}>
-            <Link to="home" anchor={anchor} className="link">{item}</Link>
+            <Link to="service" anchor={anchor} className="link">{item}</Link>
           </li>
         ))}
       </ul>

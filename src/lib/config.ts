@@ -1,9 +1,9 @@
 import { COLORS, MATERIALS } from '../data/sofa'
 import type { Config, EndId, Lang, Modules } from '../types'
 
-export type HouseStyle = 'wijnrood' | 'rustig' | 'koper'
+export type HouseStyle = 'neutraal' | 'roest' | 'blauw' | 'olijf' | 'wijnrood' | 'rustig' | 'koper'
 
-const STYLES: HouseStyle[] = ['wijnrood', 'rustig', 'koper']
+const STYLES: HouseStyle[] = ['neutraal', 'roest', 'blauw', 'olijf', 'wijnrood', 'rustig', 'koper']
 export type Address = 'je' | 'u'
 
 export const DEFAULT_CONFIG: Config = {
@@ -48,7 +48,7 @@ export function readState(search: string): PageState {
       material: MATERIALS.find((m) => m.id === p.get('stof'))?.id ?? d.material,
       color: COLORS.find((c) => c.id === p.get('kleur'))?.id ?? d.color,
     },
-    style: STYLES.find((s) => s === p.get('huisstijl')) ?? 'wijnrood',
+    style: STYLES.find((s) => s === p.get('huisstijl')) ?? 'neutraal',
     lang: p.get('taal') === 'en' ? 'en' : 'nl',
     // annemarie wants u until the customer says je is fine
     address: p.get('aanspreek') === 'je' ? 'je' : 'u',
@@ -68,7 +68,7 @@ export function writeState({ config: c, style, lang, address }: PageState, withC
         }
       : {},
   )
-  if (style !== 'wijnrood') p.set('huisstijl', style)
+  if (style !== 'neutraal') p.set('huisstijl', style)
   if (lang !== 'nl') p.set('taal', lang)
   if (address !== 'u') p.set('aanspreek', address)
   const query = p.toString()

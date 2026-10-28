@@ -77,8 +77,9 @@ export function Stage({ config, room = DEFAULT_INTERIOR }: { config: Config; roo
   return (
     <div className="flex h-full flex-col">
       {/* data-podium: morphs into the hero on page change, see sharePodium in App */}
-      <div ref={ref} data-podium className={`stage relative isolate min-h-0 flex-1 overflow-hidden ${view === 'room' ? 'bg-ink' : 'bg-paper'}`}>
-        {vb && (
+      <div ref={ref} data-podium className={`stage relative isolate min-h-0 flex-1 overflow-hidden ${view === 'room' ? 'bg-wall' : 'bg-paper'}`}>
+        {/* the drawn room only when there are no renders (one-file build), not while they load */}
+        {vb && (view !== 'room' || photo === null) && (
           <svg key={view} className="view-in absolute inset-0 h-full w-full" viewBox={`${vb.x} ${vb.y} ${vb.w} ${vb.h}`}
             role="img" aria-label={description}>
             {view === 'room' && (
@@ -119,7 +120,7 @@ export function Stage({ config, room = DEFAULT_INTERIOR }: { config: Config; roo
             <RenderedSofa interior={r.id} config={config} frame={size} label={description} />
           </div>
         ))}
-        {view === 'room' && !photo && <div className="grain pointer-events-none absolute inset-0" aria-hidden="true" />}
+        {view === 'room' && photo === null && <div className="grain pointer-events-none absolute inset-0" aria-hidden="true" />}
         {view !== 'room' && <TitleBlock config={config} view={view} />}
       </div>
 

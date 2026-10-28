@@ -1,23 +1,13 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { PRODUCT_NAME } from '../data/sofa'
 import { useI18n } from '../lib/i18n'
 import { useNav, type Page } from '../lib/route'
 import type { Lang } from '../types'
-import { Mark, Wordmark } from './Brand'
+import { Mark } from './Brand'
+import { BagIcon, MenuIcon } from './Icon'
 import { Link } from './Link'
 
 type Item = { label: string; to: Page; anchor?: string }
-
-function useSteps() {
-  const { t } = useI18n()
-  const { page } = useNav()
-  const steps: Item[] = [
-    { label: t('nav.ontdekken'), to: 'home' },
-    { label: t('nav.kiezen'), to: 'kiezen' },
-    { label: t('nav.kopen'), to: 'kopen' },
-  ]
-  const current = page === 'home' ? 0 : page === 'kiezen' ? 1 : ['zakelijk', 'huren', 'service'].includes(page) ? -1 : 2
-  return { steps, current }
-}
 
 function Languages({ lang, onLang }: { lang: Lang; onLang: (lang: Lang) => void }) {
   const { t } = useI18n()
@@ -32,6 +22,56 @@ function Languages({ lang, onLang }: { lang: Lang; onLang: (lang: Lang) => void 
   )
 }
 
+const iconButton = 'grid size-11 place-items-center transition-colors hover:bg-surface'
+
+function BasketButton({ count, bump = false, onClick }: { count: number; bump?: boolean; onClick: () => void }) {
+  const { t } = useI18n()
+  return (
+    <button type="button" onClick={onClick} aria-label={`${t('nav.mand')} (${count})`} className={iconButton}>
+      <BagIcon key={count} count={count} bump={bump} />
+    </button>
+  )
+}
+
+// on a phone the header slides away when u scroll down and comes back when u scroll up (index.css)
+function useScrollAway() {
+  const [away, setAway] = useState(false)
+
+  useEffect(() => {
+    let last = window.scrollY
+    const onScroll = () => {
+      const y = window.scrollY
+      // tiny moves and the ios bounce at the bottom dont count
+      if (Math.abs(y - last) < 10 || y > document.documentElement.scrollHeight - window.innerHeight) return
+      setAway(y > last && y > 120)
+      last = y
+    }
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => window.removeEventListener('scroll', onScroll)
+  }, [])
+
+  return [away, setAway] as const
+}
+
+// on the homepage the header lies on the photo until u scroll past it
+function useOnPhoto(home: boolean) {
+  const [onPhoto, setOnPhoto] = useState(true)
+
+  useEffect(() => {
+    if (!home) return
+    const update = () => setOnPhoto(window.scrollY < window.innerHeight - 64)
+    update()
+    window.addEventListener('scroll', update, { passive: true })
+    window.addEventListener('resize', update)
+    return () => {
+      window.removeEventListener('scroll', update)
+      window.removeEventListener('resize', update)
+    }
+  }, [home])
+
+  return home && onPhoto
+}
+
 export function Header({ cartCount, lang, onLang, onBasket }: {
   cartCount: number
   lang: Lang
@@ -39,158 +79,167 @@ export function Header({ cartCount, lang, onLang, onBasket }: {
   onBasket: () => void
 }) {
   const { t } = useI18n()
-  const { steps, current } = useSteps()
+  const { page } = useNav()
+  const onPhoto = useOnPhoto(page === 'home')
   const [menu, setMenu] = useState(false)
+  const [menuTop, setMenuTop] = useState(0)
+  const [closed, setClosed] = useState(0)
+  const [away, setAway] = useScrollAway()
+  const ref = useRef<HTMLElement>(null)
+
+  // show the bag filling up, also when u added from far down the page
+  useEffect(() => setAway(false), [cartCount, setAway])
+
+  const openMenu = () => {
+    // the menu starts where the header is, so the icons dont move
+    setMenuTop(Math.max(0, ref.current?.getBoundingClientRect().top ?? 0))
+    setMenu(true)
+  }
 
   return (
-    <header className="bg-paper">
-      <div className="flex h-16 items-center gap-3 px-4 lg:gap-6 lg:px-8">
-        <Link to="home" aria-label={t('nav.home')} className="flex shrink-0 items-center gap-3 text-ink">
-          <Mark className="h-8 lg:h-9" />
-          <Wordmark className="h-8 max-md:hidden lg:h-9" />
+    <header ref={ref} data-weg={away || undefined} style={{ viewTransitionName: 'kop' }}
+      className={`kop sticky top-0 z-40 transition-colors duration-300 print:hidden ${onPhoto ? 'bg-transparent' : 'bg-paper'}`}>
+      <div className="flex h-16 items-center px-4 lg:px-8">
+        <Link to="home" aria-label={t('nav.home')} className="text-ink">
+          <Mark className="h-9 lg:h-10" />
         </Link>
-        <nav aria-label={t('nav.label')} className="mx-auto max-sm:hidden">
-          <ol className="flex items-center gap-0.5 text-[14px] sm:gap-4 sm:text-[15px]">
-            {steps.map((step, i) => (
-              <li key={step.label}>
-                <Link to={step.to} anchor={step.anchor} aria-current={i === current ? 'step' : undefined}
-                  className="block px-1.5 py-1.5 text-ink-soft transition-colors hover:text-ink aria-[current=step]:bg-surface aria-[current=step]:font-bold aria-[current=step]:text-ink sm:px-3">
-                  {step.label}
-                </Link>
-              </li>
-            ))}
-          </ol>
-        </nav>
-        <div className="flex shrink-0 items-center gap-3 text-[14px] max-sm:ml-auto sm:gap-6 sm:text-[15px]">
-          <Link to="huren" className="link max-lg:hidden">
-            {t('nav.huren')}
-          </Link>
-          <Link to="bestellingen" className="link max-lg:hidden">
-            {t('nav.bestellingen')}
-          </Link>
-          <Link to="home" anchor="over-ons" className="link max-lg:hidden">
-            {t('nav.overons')}
-          </Link>
-          <div className="max-sm:hidden">
-            <Languages lang={lang} onLang={onLang} />
-          </div>
-          <button type="button" onClick={onBasket} className="py-2.5 font-bold">
-            {t('nav.mand')} <span className="tabular-nums">({cartCount})</span>
-          </button>
-          <button type="button" aria-haspopup="dialog" onClick={() => setMenu(true)} className="-mr-1.5 px-1.5 py-2.5 font-bold lg:hidden">
-            {t('nav.menu')}
+        {/* on desktop the right edge of the render is a dark doorway, the block keeps the icons readable */}
+        <div className={`-mr-2.5 ml-auto flex transition-colors duration-300 ${onPhoto ? 'lg:bg-paper' : ''}`}>
+          <BasketButton count={cartCount} bump onClick={onBasket} />
+          <button type="button" aria-haspopup="dialog" aria-label={t('nav.menu')} onClick={openMenu} className={iconButton}>
+            <MenuIcon key={closed} turn={closed > 0} />
           </button>
         </div>
       </div>
-      <Menu open={menu} onClose={() => setMenu(false)} lang={lang} onLang={onLang} />
+      <Menu open={menu} top={menuTop} cartCount={cartCount} lang={lang} onLang={onLang} onBasket={onBasket}
+        onClose={() => {
+          setMenu(false)
+          setClosed((n) => n + 1)
+        }} />
     </header>
   )
 }
 
-// below lg the links dont fit, on a phone the steps and nl/en dont either
-function Menu({ open, onClose, lang, onLang }: {
+function Menu({ open, top, cartCount, lang, onLang, onBasket, onClose }: {
   open: boolean
-  onClose: () => void
+  top: number
+  cartCount: number
   lang: Lang
   onLang: (lang: Lang) => void
+  onBasket: () => void
+  onClose: () => void
 }) {
-  const { t } = useI18n()
+  const { t, pick } = useI18n()
   const { page } = useNav()
-  const { steps, current } = useSteps()
   const ref = useRef<HTMLDialogElement>(null)
-  const links: Item[] = [
+  const closeRef = useRef<HTMLButtonElement>(null)
+  const [photo, setPhoto] = useState(true)
+  const big: Item[] = [
+    { label: pick(PRODUCT_NAME), to: 'kiezen' },
+    { label: t('voet.opstellingen'), to: 'kopen' },
     { label: t('nav.huren'), to: 'huren' },
+    { label: t('nav.overons'), to: 'home', anchor: 'over-ons' },
+  ]
+  const small: Item[] = [
     { label: t('serv.titel'), to: 'service' },
     { label: t('nav.bestellingen'), to: 'bestellingen' },
-    { label: t('nav.overons'), to: 'home', anchor: 'over-ons' },
     { label: t('balk.zakelijk'), to: 'zakelijk' },
   ]
-  // close it right away, otherwise the page transition takes a picture of the open menu
-  const close = () => ref.current?.close()
+  const [folding, setFolding] = useState(false)
+
+  // fold it back up first, the dialog closes when thats done (onAnimationEnd)
+  const close = () => {
+    if (!ref.current?.open) return
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) ref.current.close()
+    else setFolding(true)
+  }
+  // another page closes it in the layout effect below, so the page transition fades from the menu to the new page
+  const leave = (to: Page) => () => to === page && close()
 
   useEffect(() => {
     const dialog = ref.current
     if (!dialog) return
-    if (open && !dialog.open) dialog.showModal()
+    if (open && !dialog.open) {
+      dialog.showModal()
+      // react never writes the autofocus attribute, so showModal would pick the logo
+      closeRef.current?.focus()
+    }
     if (!open && dialog.open) dialog.close()
   }, [open])
 
-  // the back button can change the page while its open
-  useEffect(() => {
+  // also the back button. layout effect so its gone before the page transition takes its picture of the new page
+  useLayoutEffect(() => {
     ref.current?.close()
   }, [page])
 
-  // the dialog is hidden from lg up, left open it would block the whole page
-  useEffect(() => {
-    const wide = window.matchMedia('(min-width: 64rem)')
-    const onWide = () => wide.matches && ref.current?.close()
-    wide.addEventListener('change', onWide)
-    return () => wide.removeEventListener('change', onWide)
-  }, [])
+  const delay = (i: number) => ({ animationDelay: `${120 + i * 40}ms` })
+  const current = (item: Item) => (page === item.to && !item.anchor ? 'page' : undefined)
 
   return (
-    <dialog ref={ref} onClose={onClose} aria-label={t('nav.menu')}
-      className="view-in m-0 h-dvh max-h-none w-full max-w-none overflow-y-auto overscroll-contain bg-paper p-0 text-ink lg:hidden">
-      <div className="flex h-16 items-center gap-3 px-4">
-        <Link to="home" onClick={close} aria-label={t('nav.home')} className="flex shrink-0 items-center gap-3 text-ink">
-          <Mark className="h-8" />
-          <Wordmark className="h-8 max-md:hidden" />
-        </Link>
-        <button type="button" onClick={close} autoFocus className="-mr-1.5 ml-auto px-1.5 py-2.5 text-[14px] font-bold sm:text-[15px]">
-          {t('nav.sluiten')}
-        </button>
-      </div>
-      <nav aria-label={t('nav.label')} className="px-4 pb-12 pt-6">
-        <ol className="grid justify-items-start gap-1">
-          {steps.map((step, i) => (
-            <li key={step.label}>
-              <Link to={step.to} onClick={close} aria-current={i === current ? 'step' : undefined}
-                className="heading block px-3 pb-2.5 pt-3 text-[3.2rem] aria-[current=step]:bg-surface">
-                {step.label}
-              </Link>
-            </li>
-          ))}
-        </ol>
-        <ul className="mt-8 grid justify-items-start gap-1 text-[1.15rem]">
-          {links.map((item) => (
-            <li key={item.label}>
-              <Link to={item.to} anchor={item.anchor} onClick={close} aria-current={page === item.to && !item.anchor ? 'page' : undefined}
-                className="block px-3 py-2.5 aria-[current=page]:bg-surface aria-[current=page]:font-bold">
-                {item.label}
-              </Link>
-            </li>
-          ))}
-        </ul>
-        <div className="mt-8 px-1.5 text-[15px]">
-          <Languages lang={lang} onLang={onLang} />
+    <dialog ref={ref} aria-label={t('nav.menu')}
+      onClose={() => {
+        setFolding(false)
+        onClose()
+      }}
+      onCancel={(e) => {
+        e.preventDefault()
+        close()
+      }}
+      onClick={(e) => e.target === ref.current && close()}
+      style={{ top, height: `calc(100dvh - ${top}px)` }}
+      className="m-0 max-h-none w-full max-w-none bg-transparent p-0 text-ink backdrop:bg-transparent">
+      <div className="flex h-full flex-col">
+        <div className="flex h-16 shrink-0 items-center bg-paper px-4 lg:px-8">
+          <Link to="home" onClick={leave('home')} aria-label={t('nav.home')} className="text-ink">
+            <Mark className="h-9 lg:h-10" />
+          </Link>
+          <div className="-mr-2.5 ml-auto flex">
+            {/* straight shut, folding it while the basket opens would pull focus out of the basket */}
+            <BasketButton count={cartCount} onClick={() => {
+              ref.current?.close()
+              onBasket()
+            }} />
+            <button ref={closeRef} type="button" onClick={close} aria-label={t('nav.sluiten')} className={iconButton}>
+              <MenuIcon cross turn />
+            </button>
+          </div>
         </div>
-      </nav>
-    </dialog>
-  )
-}
-
-export function TopBar() {
-  const { t } = useI18n()
-  const business = useNav().page === 'zakelijk'
-  const here = (label: string) => <span aria-current="page" className="font-bold">{label}</span>
-  return (
-    <div className="on-dark bg-ink text-[12.5px] text-paper sm:text-[13px]">
-      <div className="grid h-9 grid-cols-[1fr_auto_1fr] items-center gap-4 px-4 lg:px-8">
-        <span />
-        <p className="truncate text-center">
-          <span className="sm:hidden">{t('balk.kort')}</span>
-          <span className="max-sm:hidden">{t('balk.belofte')}</span>
-        </p>
-        <p className="flex justify-end gap-2 max-md:hidden">
-          {business
-            ? <Link to="home" className="underline-offset-4 hover:underline">{t('balk.particulier')}</Link>
-            : here(t('balk.particulier'))}
-          <span aria-hidden="true">/</span>
-          {business
-            ? here(t('balk.zakelijk'))
-            : <Link to="zakelijk" className="underline-offset-4 hover:underline">{t('balk.zakelijk')}</Link>}
-        </p>
+        <div onAnimationEnd={(e) => e.animationName === 'menu-up' && ref.current?.close()}
+          className={`${folding ? 'menu-up' : 'menu-drop'} grid flex-1 overflow-y-auto overscroll-contain bg-paper px-4 pb-8 pt-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.75fr)] lg:gap-16 lg:px-8 lg:pt-6`}>
+          <nav aria-label={t('nav.label')} className="flex flex-col">
+            <ul className="grid justify-items-start">
+              {big.map((item, i) => (
+                <li key={item.label} className="menu-item" style={delay(i)}>
+                  <Link to={item.to} anchor={item.anchor} onClick={leave(item.to)} aria-current={current(item)}
+                    className="heading block px-3 pb-3 pt-3.5 text-[clamp(3rem,13vw,4rem)] transition-colors hover:bg-surface aria-[current=page]:bg-surface lg:text-[clamp(4rem,6.4vw,6.5rem)]">
+                    {item.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+            <ul className="mt-8 grid justify-items-start gap-1 text-[1.15rem] lg:mt-auto">
+              {small.map((item, i) => (
+                <li key={item.label} className="menu-item" style={delay(big.length + i)}>
+                  <Link to={item.to} onClick={leave(item.to)} aria-current={current(item)}
+                    className="block px-3 py-2 aria-[current=page]:bg-surface aria-[current=page]:font-bold">
+                    {item.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+            <div className="menu-item mt-6 px-1.5 text-[15px]" style={delay(big.length + small.length)}>
+              <Languages lang={lang} onLang={onLang} />
+            </div>
+          </nav>
+          {/* cant load from file:// in the one-file build, then theres just no picture */}
+          {photo && (
+            <div className="menu-item arch overflow-hidden bg-accent max-lg:hidden" style={delay(2)}>
+              <img src="./renders/opstellingen/compact.webp" alt="" onError={() => setPhoto(false)}
+                className="h-full w-full object-cover" />
+            </div>
+          )}
+        </div>
       </div>
-    </div>
+    </dialog>
   )
 }

@@ -40,6 +40,7 @@
   --color-on-accent: var(--on-accent);
   --color-copper: var(--copper);
   --color-chosen: var(--chosen);
+  --color-wall: var(--wall);
 }
 
 :root {
@@ -48,6 +49,25 @@
   --inkt: #292622;
   --oudroze: #d8b6b0;
   --koper: #9a5d3b;
+  --kop: 4rem;
+  /* the wall of the rendered room, shown while the render loads */
+  --wall: #c4b9ad;
+}
+
+/* sticky things under the header use --kop, so they move up when it slides away */
+@media (width < 64rem) {
+  .kop {
+    transition: translate 300ms cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  /* focus-visible not focus-within, the menu button gets focus back after u tap the menu shut */
+  .kop[data-weg]:not(:has(:focus-visible)) {
+    translate: 0 -100%;
+  }
+
+  :root:has(.kop[data-weg]):not(:has(.kop :focus-visible)) {
+    --kop: 0px;
+  }
 }
 
 /* the block behind a chosen option, follows the accent of each house style */
@@ -55,7 +75,36 @@
   --chosen: color-mix(in srgb, var(--accent) 13%, var(--paper));
 }
 
-/* wijnrood is the default */
+/* neutraal is the default (28 oct): black titles and a black accent so any product photo fits.
+   in the configurator the accent follows the chosen fabric (App.tsx) */
+[data-huisstijl="neutraal"],
+[data-huisstijl="roest"],
+[data-huisstijl="blauw"],
+[data-huisstijl="olijf"] {
+  --paper: #f4f0ea;
+  --surface: #e9e3da;
+  --ink: #1f1c19;
+  --ink-soft: #5e5750;
+  --line: rgb(31 28 25 / 0.14);
+  --accent: var(--ink);
+  --on-accent: var(--paper);
+  --copper: var(--accent);
+  --heading: var(--ink);
+}
+
+/* same base, other accent, to show annemarie */
+[data-huisstijl="roest"] {
+  --accent: #8c4a2b;
+}
+
+[data-huisstijl="blauw"] {
+  --accent: #2b3a57;
+}
+
+[data-huisstijl="olijf"] {
+  --accent: #4b5234;
+}
+
 [data-huisstijl="wijnrood"] {
   --paper: var(--ivoor);
   --surface: #efe8de;
@@ -118,7 +167,7 @@
   }
 
   main [id] {
-    scroll-margin-top: 1rem;
+    scroll-margin-top: calc(var(--kop) + 1rem);
   }
 
   @media (min-width: 1024px) {
@@ -364,6 +413,111 @@
   }
 }
 
+/* menu and close are the same two bars, .turn plays the change from the other one */
+.bars path {
+  transform-origin: center;
+}
+
+.bars path:first-child {
+  transform: translateY(-3px);
+}
+
+.bars path:last-child {
+  transform: translateY(3px);
+}
+
+.bars.cross path:first-child {
+  transform: rotate(45deg);
+}
+
+.bars.cross path:last-child {
+  transform: rotate(-45deg);
+}
+
+.bars.turn path:first-child {
+  animation: bar-top 440ms cubic-bezier(0.6, 0, 0.3, 1) both;
+}
+
+.bars.turn path:last-child {
+  animation: bar-bottom 440ms cubic-bezier(0.6, 0, 0.3, 1) both;
+}
+
+.bars.turn:not(.cross) path {
+  animation-direction: reverse;
+}
+
+@keyframes bar-top {
+  from {
+    transform: translateY(-3px);
+  }
+  45% {
+    transform: none;
+  }
+  to {
+    transform: rotate(45deg);
+  }
+}
+
+@keyframes bar-bottom {
+  from {
+    transform: translateY(3px);
+  }
+  45% {
+    transform: none;
+  }
+  to {
+    transform: rotate(-45deg);
+  }
+}
+
+.bump {
+  animation: bump 520ms cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+
+@keyframes bump {
+  from {
+    transform: scale(0.78);
+  }
+}
+
+/* the menu unrolls from under the header */
+.menu-drop {
+  animation: menu-drop 460ms cubic-bezier(0.6, 0, 0.2, 1);
+}
+
+@keyframes menu-drop {
+  from {
+    clip-path: inset(0 0 100% 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+
+.menu-up {
+  animation: menu-up 380ms cubic-bezier(0.6, 0, 0.4, 1) forwards;
+}
+
+@keyframes menu-up {
+  from {
+    clip-path: inset(0);
+  }
+  to {
+    clip-path: inset(0 0 100% 0);
+  }
+}
+
+.menu-item {
+  animation: menu-item 560ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+@keyframes menu-item {
+  from {
+    opacity: 0;
+    transform: translateY(-0.6rem);
+  }
+}
+
 .delta {
   animation: delta 1900ms ease forwards;
 }
@@ -414,6 +568,82 @@
 
 .render .part-in {
   animation: part-in 450ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+/* hero title: words wait under their line until data-klaar (Hero.tsx) */
+.held-mask {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: top;
+  /* room for the accent on the e and the comma, the margins take it back out of the layout */
+  padding: 0.14em 0.05em 0.16em;
+  margin: -0.14em -0.05em -0.16em;
+}
+
+.held-word {
+  display: inline-block;
+  translate: 0 135%;
+}
+
+.held-cta {
+  opacity: 0;
+  translate: 0 0.75rem;
+}
+
+/* animations not transitions: these also play when the hero mounts already klaar, coming back from another page */
+[data-klaar] .held-word {
+  translate: none;
+  animation: held-word 1.1s cubic-bezier(0.2, 0.75, 0.15, 1) both;
+}
+
+[data-klaar] .held-cta {
+  opacity: 1;
+  translate: none;
+  animation: held-cta 0.8s cubic-bezier(0.2, 0.75, 0.15, 1) 0.65s both;
+}
+
+@keyframes held-word {
+  from {
+    translate: 0 135%;
+  }
+}
+
+@keyframes held-cta {
+  from {
+    opacity: 0;
+    translate: 0 0.75rem;
+  }
+}
+
+/* the room settles while the splash lifts */
+.held-foto {
+  scale: 1.06;
+  transition: scale 1.8s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+[data-klaar] .held-foto {
+  scale: none;
+}
+
+/* only fades, so these stay under reduced motion too */
+.splash-mark {
+  animation: splash-mark 1s cubic-bezier(0.4, 0, 0.2, 1) 100ms both;
+}
+
+@keyframes splash-mark {
+  from {
+    opacity: 0;
+  }
+}
+
+.splash-weg {
+  animation: splash-weg 900ms cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+
+@keyframes splash-weg {
+  to {
+    opacity: 0;
+  }
 }
 
 @keyframes part-in {
@@ -471,7 +701,28 @@
 
   .light-drift,
   .view-in,
-  .render .part-in {
+  .render .part-in,
+  .bars.turn path:first-child,
+  .bars.turn path:last-child,
+  .bump,
+  .menu-drop,
+  .menu-item {
+    animation: none;
+  }
+
+  .kop {
+    transition: none;
+  }
+
+  .held-word,
+  .held-cta,
+  .held-foto,
+  [data-klaar] .held-word,
+  [data-klaar] .held-cta {
+    opacity: 1;
+    translate: none;
+    scale: none;
+    transition: none;
     animation: none;
   }
 

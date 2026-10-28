@@ -1,10 +1,10 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type CSSProperties } from 'react'
 import { flushSync } from 'react-dom'
 import { CartDialog } from './components/Basket'
 import { BusinessPage } from './components/Business'
 import { CatalogPage } from './components/Catalog'
 import { Checkout, type CheckoutDetails } from './components/Checkout'
-import { Header, TopBar } from './components/Chrome'
+import { Header } from './components/Chrome'
 import { Breakdown, Intro, Presets, Steps } from './components/Configurator'
 import { FabricDefs } from './components/FabricDefs'
 import { Footer } from './components/home/Footer'
@@ -15,12 +15,17 @@ import { RentPage } from './components/Rent'
 import { Stage } from './components/Stage'
 import { SupportPage } from './components/Support'
 import { COLORS, PRODUCT_NAME, byId } from './data/sofa'
-import { DEFAULT_INTERIOR, readState, writeState, type PageState } from './lib/config'
+import { accentFrom } from './lib/color'
+import { DEFAULT_INTERIOR, readState, writeState, type HouseStyle, type PageState } from './lib/config'
 import { I18nContext, text, useI18n } from './lib/i18n'
 import { totalPrice } from './lib/pricing'
-import { NavContext, pageHash, readOrder, readPage, type GoOptions, type Page } from './lib/route'
+import { NavContext, pageHash, readOrder, readPage, trackTransition, type GoOptions, type Page } from './lib/route'
 import { HOLD_MS, newId, nextOrderId, rememberViewed, saveOrder, type BasketItem } from './lib/shop'
 import type { Config } from './types'
+
+// neutraal in index.css, the other three are the same with another accent
+const NEUTRAAL = { paper: '#f4f0ea', surface: '#e9e3da', ink: '#1f1c19' }
+const NEUTRAAL_STYLES: HouseStyle[] = ['neutraal', 'roest', 'blauw', 'olijf']
 
 export default function App() {
   const [state, setState] = useState<PageState>(() => readState(window.location.search))
@@ -116,10 +121,11 @@ export default function App() {
     }
     if (to !== page && !calm && 'startViewTransition' in document) {
       sharePodium()
-      document.startViewTransition(() => {
+      const transition = document.startViewTransition(() => {
         update()
         sharePodium()
       })
+      trackTransition(transition.finished)
     } else update()
   }
 
@@ -139,17 +145,18 @@ export default function App() {
   }
 
   const shop = page === 'home' || page === 'kiezen'
+  // in the configurator the accent takes the colour of the sofa u are making
+  const accent = page === 'kiezen' && NEUTRAAL_STYLES.includes(style)
+    ? ({ '--accent': accentFrom(byId(COLORS, config.color).hex, NEUTRAAL) } as CSSProperties)
+    : undefined
 
   return (
     <I18nContext.Provider value={{ lang, address }}>
       <NavContext.Provider value={{ page, go, href }}>
-        <div data-huisstijl={style} className="min-h-dvh bg-paper text-ink">
+        <div data-huisstijl={style} style={accent} className="min-h-dvh bg-paper text-ink">
           <FabricDefs hex={byId(COLORS, config.color).hex} />
-          {(page === 'home' || page === 'zakelijk') && <TopBar />}
-          <div className="z-40 lg:sticky lg:top-0 print:hidden" style={{ viewTransitionName: 'kop' }}>
-            <Header cartCount={basket.length} lang={lang} onLang={(l) => set({ lang: l })}
-              onBasket={() => (basket.length || expired ? setBasketOpen(true) : go('kiezen'))} />
-          </div>
+          <Header cartCount={basket.length} lang={lang} onLang={(l) => set({ lang: l })}
+            onBasket={() => (basket.length || expired ? setBasketOpen(true) : go('kiezen'))} />
           {page === 'home' && <Home onRoom={setRoom} />}
           {page === 'kiezen' && <Shop config={config} room={room} onChange={(c) => set({ config: c })} onAdd={addToBasket} />}
           {page === 'kopen' && <CatalogPage onAdd={addToBasket} />}
@@ -197,7 +204,7 @@ function Shop({ config, room, onChange, onAdd }: {
   return (
     <>
       <main className="lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(26rem,32rem)]">
-        <div className="sticky top-0 z-20 h-[46svh] min-h-72 lg:top-16 lg:h-[calc(100svh-4rem)]">
+        <div className="sticky top-(--kop) z-20 h-[46svh] min-h-72 transition-[top] duration-300 motion-reduce:transition-none lg:h-[calc(100svh-4rem)]">
           <Stage config={config} room={room} />
         </div>
         <div className="pb-24 lg:pb-0">
