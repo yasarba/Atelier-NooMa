@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import voorbeeld from '../../assets/voorbeeld.png'
 import { toneHex, type Accessory } from '../../data/products'
 import { useCart } from '../../lib/cart'
 import { useI18n } from '../../lib/i18n'
@@ -24,23 +25,38 @@ export function ProductCard({ product, delay = 0 }: { product: Accessory; delay?
   }
 
   return (
-    <article ref={ref} className="reveal relative" style={{ transitionDelay: `${delay}ms` }}>
-      <Link to="product" product={product.id} className="group block">
-        <span className="arch relative block aspect-[4/5] overflow-hidden" style={{ background: toneHex(product.tone) }}>
-          <span className="grain pointer-events-none absolute inset-0" aria-hidden="true" />
-          {product.nieuw && (
-            <span className="absolute left-3 top-3 rounded-full bg-paper px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider text-accent shadow-sm">
-              {t('accessoires.nieuw')}
-            </span>
-          )}
-        </span>
-        <span className="mt-5 flex items-baseline justify-between gap-4">
-          <span className="min-w-0">
-            <span className="heading block text-[1.5rem]">{pick(product.name)}</span>
-            <span className="mt-1 block text-[14px] leading-snug text-ink-soft">{pick(product.description)}</span>
+    <article ref={ref} className="reveal group relative" style={{ transitionDelay: `${delay}ms` }}>
+      <div className="relative">
+        <Link to="product" product={product.id} className="block" aria-label={pick(product.name)}>
+          <span className="arch relative block aspect-[5/5] overflow-hidden" style={{ background: toneHex(product.tone) }}>
+            <img src={voorbeeld} alt="" loading="lazy" draggable={false}
+              className="absolute inset-0 h-full w-full object-cover" />
+            <span className="grain pointer-events-none absolute inset-1" aria-hidden="true" />
+            {product.nieuw && (
+              <span className="absolute left-3 top-3 rounded-full bg-paper px-1.5 py-1 text-[11px] font-bold uppercase tracking-wider text-accent shadow-sm">
+                {t('accessoires.nieuw')}
+              </span>
+            )}
           </span>
-          <span className="shrink-0 font-bold tabular-nums">{money(product.price)}</span>
+        </Link>
+
+        <button
+          type="button"
+          onClick={addToCart}
+          className={`absolute inset-x-3 bottom-3 z-10 translate-y-1 border py-2 text-[14px] font-bold shadow-sm opacity-0 transition-all duration-200 group-hover:translate-y-0 group-hover:opacity-100 focus-visible:translate-y-0 focus-visible:opacity-100 ${
+            added || inCart ? 'border-accent bg-accent text-on-accent' : 'border-ink bg-paper text-ink'
+          }`}
+        >
+          {added ? `✓ ${t('accessoires.toegevoegd')}` : inCart ? `✓ ${t('accessoires.inMand')}` : t('accessoires.koop')}
+        </button>
+      </div>
+
+      <Link to="product" product={product.id} className="mt-3 flex items-baseline justify-between gap-3">
+        <span className="min-w-0">
+          <span className="heading block text-[1.5rem]">{pick(product.name)}</span>
+          <span className="mt-1 block text-[12px] leading-snug text-ink-soft">{pick(product.description)}</span>
         </span>
+        <span className="shrink-0 font-bold tabular-nums">{money(product.price)}</span>
       </Link>
 
       <button
@@ -53,16 +69,6 @@ export function ProductCard({ product, delay = 0 }: { product: Accessory; delay?
         }`}
       >
         <HeartIcon filled={wished} className="h-5 w-5" />
-      </button>
-
-      <button
-        type="button"
-        onClick={addToCart}
-        className={`mt-4 w-full border py-2.5 text-[14px] font-bold transition ${
-          added || inCart ? 'border-accent bg-accent text-on-accent' : 'border-ink text-ink hover:bg-ink hover:text-paper'
-        }`}
-      >
-        {added ? `✓ ${t('accessoires.toegevoegd')}` : `${inCart ? '' : '+ '}${t('accessoires.inMand')}`}
       </button>
     </article>
   )

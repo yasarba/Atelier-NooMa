@@ -107,7 +107,7 @@ export function Accessories() {
         {visible.length === 0 ? (
           <p className="py-16 text-ink-soft">{t('accessoires.leeg')}</p>
         ) : (
-          <ul className="mt-10 grid grid-cols-2 gap-x-5 gap-y-12 sm:grid-cols-3 lg:grid-cols-4 lg:gap-x-8">
+          <ul className="mt-10 grid grid-cols-3 gap-x-6 gap-y-12 sm:grid-cols-3 lg:grid-cols-6 lg:gap-x-8">
             {visible.map((p, i) => (
               <li key={p.id}>
                 <ProductCard product={p} delay={(i % 4) * 60} />
