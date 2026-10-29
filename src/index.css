@@ -166,6 +166,11 @@
     display: none;
   }
 
+  /* search has its own clear button */
+  input[type='search']::-webkit-search-cancel-button {
+    appearance: none;
+  }
+
   main [id] {
     scroll-margin-top: calc(var(--kop) + 1rem);
   }

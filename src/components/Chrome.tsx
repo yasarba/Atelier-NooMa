@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from 'react'
 import { PRODUCT_NAME } from '../data/sofa'
 import { useI18n } from '../lib/i18n'
 import { useNav, type Page } from '../lib/route'
@@ -8,6 +8,7 @@ import { Mark } from './Brand'
 import { BagIcon, HeartIcon, MenuIcon, SearchIcon } from './Icon'
 import { Link } from './Link'
 import { MenuArch } from './MenuArch'
+import { SearchPanel } from './Search'
 
 type Item = { label: string; to: Page; anchor?: string }
 
@@ -35,15 +36,20 @@ function BasketButton({ count, bump = false, onClick }: { count: number; bump?: 
   )
 }
 
-function PageButtons({ bump = false, onLeave }: { bump?: boolean; onLeave?: (to: Page) => () => void }) {
+function PageButtons({ bump = false, searching = false, onLeave, onSearch }: {
+  bump?: boolean
+  searching?: boolean
+  onLeave?: (to: Page) => () => void
+  onSearch: () => void
+}) {
   const { t } = useI18n()
   const { wishes } = useWishes()
   return (
     <>
-      {/* no search yet, the filters on kopen for now */}
-      <Link to="kopen" onClick={onLeave?.('kopen')} aria-label={t('nav.zoeken')} className={iconButton}>
+      <button type="button" aria-haspopup="dialog" aria-expanded={searching} onClick={onSearch} aria-label={t('nav.zoeken')}
+        className={`${iconButton} ${searching ? 'bg-surface' : ''}`}>
         <SearchIcon />
-      </Link>
+      </button>
       <Link to="verlanglijst" onClick={onLeave?.('verlanglijst')} className={iconButton}
         aria-label={wishes.length ? t('wens.link', { n: wishes.length }) : t('wens.titel')}>
         <HeartIcon key={wishes.length} count={wishes.length} bump={bump} />
@@ -101,19 +107,22 @@ export function Header({ cartCount, lang, onLang, onBasket }: {
   const { page } = useNav()
   const onPhoto = useOnPhoto(page === 'home')
   const [menu, setMenu] = useState(false)
-  const [menuTop, setMenuTop] = useState(0)
+  const [search, setSearch] = useState(false)
+  const [top, setTop] = useState(0)
   const [closed, setClosed] = useState(0)
   const [away, setAway] = useScrollAway()
   const ref = useRef<HTMLElement>(null)
+  const input = useRef<HTMLInputElement>(null)
 
   // show the bag filling up, also when u added from far down the page
   useEffect(() => setAway(false), [cartCount, setAway])
 
-  const openMenu = () => {
-    // the menu starts where the header is, so the icons dont move
-    setMenuTop(Math.max(0, ref.current?.getBoundingClientRect().top ?? 0))
-    setMenu(true)
+  // it starts where the header is, so the icons dont move. search from the menu goes over it on the same spot
+  const show = (open: (on: boolean) => void) => () => {
+    if (!menu) setTop(Math.max(0, ref.current?.getBoundingClientRect().top ?? 0))
+    open(true)
   }
+  const shut = () => setClosed((n) => n + 1)
 
   return (
     <header ref={ref} data-weg={away || undefined} style={{ viewTransitionName: 'kop' }}
@@ -124,35 +133,126 @@ export function Header({ cartCount, lang, onLang, onBasket }: {
         </Link>
         {/* on desktop the right edge of the render is a dark doorway, the block keeps the icons readable */}
         <div className={`-mr-2.5 ml-auto flex transition-colors duration-300 ${onPhoto ? 'lg:bg-paper' : ''}`}>
-          <PageButtons bump />
+          <PageButtons bump onSearch={show(setSearch)} />
           <BasketButton count={cartCount} bump onClick={onBasket} />
-          <button type="button" aria-haspopup="dialog" aria-label={t('nav.menu')} onClick={openMenu} className={iconButton}>
+          <button type="button" aria-haspopup="dialog" aria-label={t('nav.menu')} onClick={show(setMenu)} className={iconButton}>
             <MenuIcon key={closed} turn={closed > 0} />
           </button>
         </div>
       </div>
-      <Menu open={menu} top={menuTop} cartCount={cartCount} lang={lang} onLang={onLang} onBasket={onBasket}
-        onShut={() => setClosed((n) => n + 1)} onClose={() => setMenu(false)} />
+      <Sheet open={menu} top={top} label={t('nav.menu')} cartCount={cartCount} onBasket={onBasket}
+        onSearch={show(setSearch)} onShut={shut} onClose={() => setMenu(false)}>
+        {(leave) => <MenuLinks open={menu} lang={lang} onLang={onLang} leave={leave} />}
+      </Sheet>
+      {/* over the menu the cross is already there, turning it from bars again would blink */}
+      <Sheet open={search} top={top} label={t('nav.zoeken')} cartCount={cartCount} onBasket={onBasket} searching turn={!menu}
+        focus={input} onShut={shut} onClose={() => setSearch(false)}>
+        {(leave) => (
+          <div className="relative flex-1 overflow-y-auto overscroll-contain bg-paper px-4 lg:px-8">
+            <SearchPanel input={input} onLeave={leave} />
+          </div>
+        )}
+      </Sheet>
     </header>
   )
 }
 
+// the menu and search, full screen. it unrolls from the header and the top bar lies right over it, so the icons dont jump.
 // onShut: when it starts closing, so the cross under it is already turning back into bars when the fold uncovers it
-function Menu({ open, top, cartCount, lang, onLang, onBasket, onShut, onClose }: {
+function Sheet({ open, top, label, cartCount, onBasket, searching = false, onSearch, turn = true, focus, onShut, onClose, children }: {
   open: boolean
   top: number
+  label: string
   cartCount: number
-  lang: Lang
-  onLang: (lang: Lang) => void
   onBasket: () => void
+  searching?: boolean
+  onSearch?: () => void
+  turn?: boolean
+  focus?: RefObject<HTMLElement | null>
   onShut: () => void
   onClose: () => void
+  children: (leave: (to: Page) => () => void) => ReactNode
+}) {
+  const { t } = useI18n()
+  const { page } = useNav()
+  const ref = useRef<HTMLDialogElement>(null)
+  const closeRef = useRef<HTMLButtonElement>(null)
+  const [folding, setFolding] = useState(false)
+
+  // fold it back up first, the dialog closes when thats done (onAnimationEnd)
+  const close = () => {
+    if (!ref.current?.open) return
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return ref.current.close()
+    setFolding(true)
+    onShut()
+  }
+  // another page closes it in the layout effect below, so the page transition fades from it to the new page
+  const leave = (to: Page) => () => to === page && close()
+
+  useEffect(() => {
+    const dialog = ref.current
+    if (!dialog) return
+    if (open && !dialog.open) {
+      dialog.showModal()
+      // react never writes the autofocus attribute, so showModal would pick the logo
+      const first = focus?.current ?? closeRef.current
+      first?.focus()
+    }
+    if (!open && dialog.open) dialog.close()
+  }, [open, focus])
+
+  // also the back button. layout effect so its gone before the page transition takes its picture of the new page
+  useLayoutEffect(() => {
+    ref.current?.close()
+  }, [page])
+
+  return (
+    <dialog ref={ref} aria-label={label}
+      onClose={() => {
+        if (!folding) onShut()
+        setFolding(false)
+        onClose()
+      }}
+      onCancel={(e) => {
+        e.preventDefault()
+        close()
+      }}
+      onClick={(e) => e.target === ref.current && close()}
+      style={{ top, height: `calc(100dvh - ${top}px)` }}
+      className="m-0 max-h-none w-full max-w-none bg-transparent p-0 text-ink backdrop:bg-transparent">
+      <div onAnimationEnd={(e) => e.animationName === 'fold' && ref.current?.close()}
+        className={`flex h-full flex-col ${folding ? 'fold' : 'unfold'}`}>
+        <div className="flex h-16 shrink-0 items-center bg-paper px-4 lg:px-8">
+          <Link to="home" onClick={leave('home')} aria-label={t('nav.home')} className="text-ink">
+            <Mark className="h-9 lg:h-10" />
+          </Link>
+          <div className="-mr-2.5 ml-auto flex">
+            <PageButtons onLeave={leave} searching={searching} onSearch={onSearch ?? close} />
+            {/* straight shut, folding it while the basket opens would pull focus out of the basket */}
+            <BasketButton count={cartCount} onClick={() => {
+              ref.current?.close()
+              onBasket()
+            }} />
+            <button ref={closeRef} type="button" onClick={close} aria-label={t('nav.sluiten')} className={iconButton}>
+              <MenuIcon cross turn={turn} />
+            </button>
+          </div>
+        </div>
+        {children(leave)}
+      </div>
+    </dialog>
+  )
+}
+
+function MenuLinks({ open, lang, onLang, leave }: {
+  open: boolean
+  lang: Lang
+  onLang: (lang: Lang) => void
+  leave: (to: Page) => () => void
 }) {
   const { t, pick } = useI18n()
   const { page } = useNav()
   const { wishes } = useWishes()
-  const ref = useRef<HTMLDialogElement>(null)
-  const closeRef = useRef<HTMLButtonElement>(null)
   const [photo, setPhoto] = useState(true)
   const [hover, setHover] = useState<Page | null>(null)
   const big: Item[] = [
@@ -168,106 +268,49 @@ function Menu({ open, top, cartCount, lang, onLang, onBasket, onShut, onClose }:
     { label: wishes.length ? t('wens.link', { n: wishes.length }) : t('wens.titel'), to: 'verlanglijst' },
     { label: t('balk.zakelijk'), to: 'zakelijk' },
   ]
-  const [folding, setFolding] = useState(false)
 
-  // fold it back up first, the dialog closes when thats done (onAnimationEnd)
-  const close = () => {
-    if (!ref.current?.open) return
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return ref.current.close()
-    setFolding(true)
-    onShut()
-  }
-  // another page closes it in the layout effect below, so the page transition fades from the menu to the new page
-  const leave = (to: Page) => () => to === page && close()
-
+  // opens on the photo of the page u are on
   useEffect(() => {
-    const dialog = ref.current
-    if (!dialog) return
-    if (open && !dialog.open) {
-      dialog.showModal()
-      // react never writes the autofocus attribute, so showModal would pick the logo
-      closeRef.current?.focus()
-    }
-    if (!open && dialog.open) dialog.close()
+    if (!open) setHover(null)
   }, [open])
-
-  // also the back button. layout effect so its gone before the page transition takes its picture of the new page
-  useLayoutEffect(() => {
-    ref.current?.close()
-  }, [page])
 
   const delay = (i: number) => ({ animationDelay: `${120 + i * 40}ms` })
   const current = (item: Item) => (page === item.to && !item.anchor ? 'page' : undefined)
 
   return (
-    <dialog ref={ref} aria-label={t('nav.menu')}
-      onClose={() => {
-        if (!folding) onShut()
-        setFolding(false)
-        setHover(null)
-        onClose()
-      }}
-      onCancel={(e) => {
-        e.preventDefault()
-        close()
-      }}
-      onClick={(e) => e.target === ref.current && close()}
-      style={{ top, height: `calc(100dvh - ${top}px)` }}
-      className="m-0 max-h-none w-full max-w-none bg-transparent p-0 text-ink backdrop:bg-transparent">
-      {/* the top bar folds along, it lies right over the header so the icons dont jump */}
-      <div onAnimationEnd={(e) => e.animationName === 'fold' && ref.current?.close()}
-        className={`flex h-full flex-col ${folding ? 'fold' : 'unfold'}`}>
-        <div className="flex h-16 shrink-0 items-center bg-paper px-4 lg:px-8">
-          <Link to="home" onClick={leave('home')} aria-label={t('nav.home')} className="text-ink">
-            <Mark className="h-9 lg:h-10" />
-          </Link>
-          <div className="-mr-2.5 ml-auto flex">
-            <PageButtons onLeave={leave} />
-            {/* straight shut, folding it while the basket opens would pull focus out of the basket */}
-            <BasketButton count={cartCount} onClick={() => {
-              ref.current?.close()
-              onBasket()
-            }} />
-            <button ref={closeRef} type="button" onClick={close} aria-label={t('nav.sluiten')} className={iconButton}>
-              <MenuIcon cross turn />
-            </button>
-          </div>
+    <div className="grid flex-1 overflow-y-auto overscroll-contain bg-paper px-4 pb-8 pt-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.75fr)] lg:gap-16 lg:px-8 lg:pt-6">
+      <nav aria-label={t('nav.label')} className="flex flex-col">
+        <ul className="grid justify-items-start">
+          {big.map((item, i) => (
+            <li key={item.label} className="menu-item" style={delay(i)}>
+              <Link to={item.to} anchor={item.anchor} onClick={leave(item.to)} aria-current={current(item)}
+                onPointerEnter={() => setHover(item.to)} onFocus={() => setHover(item.to)}
+                className="heading block px-3 pb-3 pt-3.5 text-[clamp(3rem,13vw,4rem)] transition-colors hover:bg-surface aria-[current=page]:bg-surface lg:text-[clamp(4rem,6.4vw,6.5rem)]">
+                {item.label}
+              </Link>
+            </li>
+          ))}
+        </ul>
+        <ul className="mt-auto grid justify-items-start gap-1 pt-8 text-[1.15rem]">
+          {small.map((item, i) => (
+            <li key={item.label} className="menu-item" style={delay(big.length + i)}>
+              <Link to={item.to} onClick={leave(item.to)} aria-current={current(item)}
+                className="block px-3 py-2 aria-[current=page]:bg-surface aria-[current=page]:font-bold">
+                {item.label}
+              </Link>
+            </li>
+          ))}
+        </ul>
+        <div className="menu-item mt-6 px-1.5 text-[15px]" style={delay(big.length + small.length)}>
+          <Languages lang={lang} onLang={onLang} />
         </div>
-        <div className="grid flex-1 overflow-y-auto overscroll-contain bg-paper px-4 pb-8 pt-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.75fr)] lg:gap-16 lg:px-8 lg:pt-6">
-          <nav aria-label={t('nav.label')} className="flex flex-col">
-            <ul className="grid justify-items-start">
-              {big.map((item, i) => (
-                <li key={item.label} className="menu-item" style={delay(i)}>
-                  <Link to={item.to} anchor={item.anchor} onClick={leave(item.to)} aria-current={current(item)}
-                    onPointerEnter={() => setHover(item.to)} onFocus={() => setHover(item.to)}
-                    className="heading block px-3 pb-3 pt-3.5 text-[clamp(3rem,13vw,4rem)] transition-colors hover:bg-surface aria-[current=page]:bg-surface lg:text-[clamp(4rem,6.4vw,6.5rem)]">
-                    {item.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-            <ul className="mt-auto grid justify-items-start gap-1 pt-8 text-[1.15rem]">
-              {small.map((item, i) => (
-                <li key={item.label} className="menu-item" style={delay(big.length + i)}>
-                  <Link to={item.to} onClick={leave(item.to)} aria-current={current(item)}
-                    className="block px-3 py-2 aria-[current=page]:bg-surface aria-[current=page]:font-bold">
-                    {item.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-            <div className="menu-item mt-6 px-1.5 text-[15px]" style={delay(big.length + small.length)}>
-              <Languages lang={lang} onLang={onLang} />
-            </div>
-          </nav>
-          {/* cant load from file:// in the one-file build, then theres just no picture */}
-          {photo && (
-            <div className="menu-item arch relative isolate overflow-hidden bg-accent max-lg:hidden" style={delay(2)}>
-              <MenuArch page={hover ?? page} open={open} onFail={() => setPhoto(false)} />
-            </div>
-          )}
+      </nav>
+      {/* cant load from file:// in the one-file build, then theres just no picture */}
+      {photo && (
+        <div className="menu-item arch relative isolate overflow-hidden bg-accent max-lg:hidden" style={delay(2)}>
+          <MenuArch page={hover ?? page} open={open} onFail={() => setPhoto(false)} />
         </div>
-      </div>
-    </dialog>
+      )}
+    </div>
   )
 }

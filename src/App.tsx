@@ -113,6 +113,8 @@ export default function App() {
     const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     const scroll = (smooth: boolean) => {
       const target = anchor ? document.getElementById(anchor) : null
+      // a question from search opens too
+      if (target instanceof HTMLDetailsElement) target.open = true
       if (target) target.scrollIntoView({ behavior: smooth && !calm ? 'smooth' : 'auto' })
       else window.scrollTo({ top: 0 })
     }

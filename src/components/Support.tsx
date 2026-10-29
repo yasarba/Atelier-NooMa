@@ -13,7 +13,7 @@ const TOPICS: [Topic, Key][] = [
   ['garantie', 'vertrouwen.garantie'],
 ]
 
-const QUESTIONS: [Key, Key][] = [
+export const QUESTIONS: [Key, Key][] = [
   ['vraag.onderstel', 'antwoord.onderstel'],
   ['vraag.later', 'antwoord.later'],
   ['vraag.levering', 'antwoord.levering'],
@@ -103,7 +103,7 @@ export function SupportPage({ color }: { color: string }) {
         <h2 id="vragen-titel" className="heading text-[2.6rem] lg:text-[3rem]">{t('vertrouwen.faq')}</h2>
         <div className="grid content-start gap-2">
           {QUESTIONS.map(([question, answer]) => (
-            <details key={question} className="group bg-surface px-5">
+            <details key={question} id={question.replace('.', '-')} className="group bg-surface px-5">
               <summary className="flex min-h-14 list-none items-center justify-between gap-6 py-4 text-[1.08rem] font-bold">
                 {t(question)}
                 <span aria-hidden="true" className="text-[1.5rem] font-normal leading-none text-ink-soft transition-transform duration-300 group-open:rotate-45">

@@ -13,7 +13,7 @@ import { PriceChange, useTweened } from './Price'
 import { Rise } from './Rise'
 
 // the colours on the overview, so not every card is the same
-const LOOK: Record<ItemId, { material: MaterialId; color: string }> = {
+export const LOOK: Record<ItemId, { material: MaterialId; color: string }> = {
   armleuning: { material: 'basis', color: 'ink' },
   hoofdsteun: { material: 'comfort', color: 'koper' },
   zitdeel: { material: 'luxe', color: 'oudroze' },
@@ -22,7 +22,7 @@ const LOOK: Record<ItemId, { material: MaterialId; color: string }> = {
   stalen: { material: 'basis', color: 'ivoor' },
 }
 
-const lineFor = (id: ItemId, material: MaterialId, color: string, seats: Config['seats']): Loose => {
+export const lineFor = (id: ItemId, material: MaterialId, color: string, seats: Config['seats']): Loose => {
   const item = byId(ITEMS, id)
   return { item: id, ...(item.fabric ? { material, color } : {}), ...(id === 'zitdeel' ? { seats } : {}) }
 }

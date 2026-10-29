@@ -35,6 +35,7 @@ bestellen is nep: er wordt niet echt betaald, je kiest zelf of de testbetaling l
 | hoe de bank getekend wordt | `src/lib/parts.ts`, `src/components/SofaFront.tsx`, `src/components/FabricDefs.tsx` |
 | prijs (alleen voor op het scherm, de backend rekent hem opnieuw uit) | `src/lib/pricing.ts` |
 | kop en menu | `src/components/Chrome.tsx` |
+| zoeken (vergrootglas in de kop) | `src/components/Search.tsx`, `src/lib/search.ts`. in de echte site doet laravel scout dit op de server |
 | icons | `src/components/Icon.tsx` |
 | mand, afrekenen, testbetaling | `src/components/Basket.tsx`, `src/components/Checkout.tsx` |
 | bestelstatus, bestellingen, factuur, verlanglijst | `src/components/OrderPages.tsx`, `src/lib/shop.ts` |
