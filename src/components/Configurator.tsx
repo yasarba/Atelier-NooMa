@@ -272,8 +272,7 @@ export function Breakdown({ config }: { config: Config }) {
     fabric: t('regel.fabric', { stof: pick(material.label).toLowerCase(), pct: Math.round((material.factor - 1) * 100) }),
   }
   const trust: [string, string][] = [
-    [t('vertrouwen.levering'), 'levering'],
-    [t('vertrouwen.retour'), 'levering'],
+    [t('voet.levering'), 'levering'],
     [t('vertrouwen.garantie'), 'garantie'],
     [t('vertrouwen.faq'), 'vragen'],
   ]

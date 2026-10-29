@@ -200,7 +200,7 @@ export function SearchPanel({ input, onLeave }: { input: RefObject<HTMLInputElem
               typing.current++
               change(e.target.value)
             }} placeholder={t('zoek.vraag')}
-            className="heading min-w-0 flex-1 bg-transparent py-4 text-[clamp(2rem,6vw,3.4rem)] leading-tight outline-none placeholder:text-ink-soft" />
+            className="heading min-w-0 flex-1 bg-transparent py-4 text-[clamp(1.5rem,6vw,3.4rem)] leading-tight outline-none placeholder:text-ink-soft" />
           {query && (
             <button type="button" onClick={clear} aria-label={t('zoek.wis')} className="grid size-11 shrink-0 place-items-center hover:bg-paper">
               <CrossIcon />

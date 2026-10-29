@@ -1,5 +1,6 @@
 import { COLORS, MATERIALS } from '../data/sofa'
 import type { Config, EndId, Lang, Modules } from '../types'
+import { loadRecent } from './shop'
 
 export type HouseStyle = 'neutraal' | 'roest' | 'blauw' | 'olijf' | 'wijnrood' | 'rustig' | 'koper'
 
@@ -36,9 +37,19 @@ export interface PageState {
 const endFromParam = (value: string | null, fallback: EndId) =>
   (Object.keys(END_PARAM) as EndId[]).find((id) => END_PARAM[id] === value) ?? fallback
 
+// the last design on screen, if we still sell all of it
+function lastViewed(): Config | undefined {
+  const c = loadRecent()[0]
+  const ends = Object.keys(END_PARAM)
+  const known = c && (c.seats === 2 || c.seats === 3) && ends.includes(c.left) && ends.includes(c.right)
+    && typeof c.stool === 'boolean' && MATERIALS.some((m) => m.id === c.material) && COLORS.some((x) => x.id === c.color)
+  return known ? c : undefined
+}
+
 export function readState(search: string): PageState {
   const p = new URLSearchParams(search)
-  const d = DEFAULT_CONFIG
+  // a link without a design opens the one they had
+  const d = lastViewed() ?? DEFAULT_CONFIG
   return {
     config: {
       seats: p.get('zit') === '3' ? 3 : p.get('zit') === '2' ? 2 : d.seats,
