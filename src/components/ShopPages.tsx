@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { CATALOG, type CatalogSofa } from '../data/catalogus'
 import { COLORS, MATERIALS } from '../data/sofa'
 import { dimensions } from '../lib/geometry'
@@ -358,11 +358,11 @@ function endName(end: EndId, lang: 'nl' | 'en') {
   return lang === 'en' ? 'Open' : 'Open'
 }
 
-// Voorbeelden waarbij een bank huren handig kan zijn
+// Voorbeelden van zakelijke verhuur
 const rentalMoments = [
-  { nl: ['Tijdelijk thuis', 'Een comfortabele plek tijdens een verbouwing, verhuizing of tussen twee woonplekken in.'], en: ['A temporary home', 'A comfortable place during a renovation, move or transition between homes.'] },
-  { nl: ['Werk en ontvangst', 'Een warme zithoek voor een kantoor, studio, beurs of ontvangstruimte.'], en: ['Work and welcome', 'A welcoming seating area for an office, studio, event or reception.'] },
-  { nl: ['Projectinrichting', 'Een modulaire bank die past bij de ruimte en de looptijd van uw project.'], en: ['Project interiors', 'A modular sofa that fits your space and the duration of your project.'] },
+  { nl: ['Hotels', 'Een comfortabele zithoek voor de lobby, suites en andere plekken waar gasten tot rust komen.'], en: ['Hotels', 'Comfortable seating for the lobby, suites and places where guests can unwind.'] },
+  { nl: ['Horeca', 'Een uitnodigende plek voor gasten in restaurants, cafés en lounges.'], en: ['Hospitality', 'Welcoming seating for guests in restaurants, cafés and lounges.'] },
+  { nl: ['Bedrijven', 'Een passende ontvangst- of loungeplek voor kantoren, studio’s en zakelijke projecten.'], en: ['Businesses', 'A considered reception or lounge area for offices, studios and business projects.'] },
 ]
 
 // Verhuurpagina
@@ -370,24 +370,65 @@ const rentalMoments = [
 export function HurenPage() {
   const { lang, pick } = useI18n()
   const featured = CATALOG.slice(2, 5)
+  const [currentSlide, setCurrentSlide] = useState(0)
+  const [isCarouselPaused, setIsCarouselPaused] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches)
+  const activeSofa = featured[currentSlide]
+
+  useEffect(() => {
+    if (isCarouselPaused || featured.length < 2) return
+    const timer = window.setInterval(() => {
+      setCurrentSlide((current) => (current + 1) % featured.length)
+    }, 5000)
+    return () => window.clearInterval(timer)
+  }, [isCarouselPaused, featured.length])
+
   return (
     <>
     <main>
-      <section className="relative overflow-hidden bg-ink px-6 py-16 text-paper lg:px-10 lg:py-28" aria-labelledby="rental-title">
+      <section className="relative overflow-hidden bg-ink px-6 py-14 text-paper lg:px-10 lg:py-20" aria-labelledby="rental-title">
         <div className="absolute -right-16 -top-24 h-80 w-80 rounded-full border border-paper/15 lg:right-[8%] lg:top-8 lg:h-[34rem] lg:w-[34rem]" aria-hidden="true" />
-        <div className="relative max-w-3xl">
-          <p className="text-sm font-bold uppercase tracking-[0.16em] text-paper/70">{lang === 'en' ? 'Flexible use' : 'Flexibel gebruik'}</p>
-          <h1 id="rental-title" className="heading mt-5 max-w-[11ch] text-[clamp(3.6rem,8vw,7.5rem)] text-paper">{lang === 'en' ? 'A sofa for as long as you need it.' : 'Een bank zolang u hem nodig heeft.'}</h1>
-          <p className="mt-7 max-w-[43ch] text-lg leading-relaxed text-paper/80">{lang === 'en' ? 'Rent a modular NooMaa sofa for a home, workplace or project. Choose a design and tell us what you need; rental period, delivery and price are agreed in a personal quote.' : 'Huur een modulaire NooMaa bank voor thuis, op het werk of voor een project. Kies een ontwerp en vertel ons wat u nodig heeft; huurperiode, bezorging en prijs stemmen we af in een persoonlijk voorstel.'}</p>
-          <Link to="kopen" className="mt-8 inline-flex min-h-12 items-center gap-4 bg-paper px-5 font-bold text-ink transition-colors hover:bg-surface">{lang === 'en' ? 'Explore the sofas' : 'Bekijk de banken'} <span aria-hidden="true">→</span></Link>
+        <div className="relative mx-auto grid max-w-7xl items-center gap-10 lg:grid-cols-[1.05fr_0.95fr] lg:gap-16">
+          <div className="max-w-3xl">
+            <p className="text-sm font-bold uppercase tracking-[0.16em] text-paper/70">{lang === 'en' ? 'Business rental · Hotels · Hospitality' : 'Zakelijke verhuur · Hotels · Horeca'}</p>
+            <h1 id="rental-title" className="heading mt-5 max-w-[10ch] text-[clamp(3.6rem,8vw,7rem)] text-paper">{lang === 'en' ? 'Comfort for your guests.' : 'Comfort voor uw gasten.'}</h1>
+            <p className="mt-7 max-w-[43ch] text-lg leading-relaxed text-paper/80">{lang === 'en' ? 'We rent our modular sofas exclusively to businesses, including hotels, restaurants and cafés. Tell us about your space, quantity and timing; we will put together a personal proposal.' : 'Wij verhuren onze modulaire banken uitsluitend aan zakelijke klanten, zoals hotels, restaurants en cafés. Vertel ons over uw ruimte, het aantal banken en uw planning; dan maken we een persoonlijk voorstel.'}</p>
+            <p className="mt-6 inline-flex border border-paper/25 px-4 py-2 text-sm font-bold text-paper">{lang === 'en' ? 'For business customers only' : 'Verhuur uitsluitend voor zakelijke klanten'}</p>
+            <div className="mt-8 flex flex-wrap gap-3">
+              <Link to="kopen" className="inline-flex min-h-12 items-center gap-4 bg-paper px-5 font-bold text-ink transition-colors hover:bg-surface">{lang === 'en' ? 'Explore sofa designs' : 'Bekijk bankontwerpen'} <span aria-hidden="true">→</span></Link>
+              <Link to="support" anchor="support-contact" className="inline-flex min-h-12 items-center gap-3 border border-paper/55 px-5 font-bold text-paper transition-colors hover:bg-paper/10">{lang === 'en' ? 'Discuss your project' : 'Bespreek uw project'} <span aria-hidden="true">↗</span></Link>
+            </div>
+          </div>
+          <div className="relative mx-auto w-full max-w-lg lg:max-w-none" role="region" aria-roledescription="carousel" aria-label={lang === 'en' ? 'Sofa designs for business rental' : 'Bankontwerpen voor zakelijke verhuur'}>
+            <div className="arch relative aspect-[4/3] overflow-hidden">
+              <div className="flex h-full transition-transform duration-700 ease-in-out motion-reduce:transition-none" style={{ width: featured.length * 100 + '%', transform: 'translateX(-' + (currentSlide * 100 / featured.length) + '%)' }}>
+                {featured.map((sofa) => (
+                  <div key={sofa.id} className="h-full shrink-0 p-5 sm:p-8" style={{ width: 100 / featured.length + '%', backgroundColor: sofa.wall }}>
+                    <SofaCutout interior="jaren2020" config={sofa.config} aspect={4 / 3} fallback={<Thumb config={sofa.config} />} />
+                  </div>
+                ))}
+              </div>
+            </div>
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-4 text-sm text-paper/75">
+              <span>{pick(activeSofa.name)} · {lang === 'en' ? 'Made for shared spaces' : 'Voor gedeelde ruimtes'}</span>
+              <div className="flex items-center gap-2" role="group" aria-label={lang === 'en' ? 'Carousel controls' : 'Bediening van de carrousel'}>
+                <button type="button" onClick={() => setCurrentSlide((current) => (current + featured.length - 1) % featured.length)} aria-label={lang === 'en' ? 'Previous sofa' : 'Vorige bank'} className="grid h-9 w-9 place-items-center border border-paper/35 text-lg transition-colors hover:bg-paper/10">‹</button>
+                {featured.map((sofa, index) => (
+                  <button key={sofa.id} type="button" onClick={() => setCurrentSlide(index)} aria-label={lang === 'en' ? 'Show sofa design' : 'Toon bankontwerp'} aria-current={currentSlide === index ? 'true' : undefined} className={currentSlide === index ? 'h-2.5 w-6 rounded-full bg-paper' : 'h-2.5 w-2.5 rounded-full bg-paper/45 transition-all hover:bg-paper/75'} />
+                ))}
+                <button type="button" onClick={() => setCurrentSlide((current) => (current + 1) % featured.length)} aria-label={lang === 'en' ? 'Next sofa' : 'Volgende bank'} className="grid h-9 w-9 place-items-center border border-paper/35 text-lg transition-colors hover:bg-paper/10">›</button>
+                <button type="button" onClick={() => setIsCarouselPaused((paused) => !paused)} aria-label={isCarouselPaused ? (lang === 'en' ? 'Play slideshow' : 'Diavoorstelling afspelen') : (lang === 'en' ? 'Pause slideshow' : 'Diavoorstelling pauzeren')} className="grid h-9 w-9 place-items-center border border-paper/35 text-xs transition-colors hover:bg-paper/10">{isCarouselPaused ? '▶' : 'Ⅱ'}</button>
+              </div>
+            </div>
+            <span className="sr-only" aria-live="off">{(lang === 'en' ? 'Design ' : 'Ontwerp ') + (currentSlide + 1) + (lang === 'en' ? ' of ' : ' van ') + featured.length + ': ' + pick(activeSofa.name)}</span>
+          </div>
         </div>
       </section>
 
       <section className="px-6 py-16 lg:px-10 lg:py-24" aria-labelledby="rental-why">
         <div className="grid gap-12 lg:grid-cols-[0.8fr_1.2fr] lg:gap-20">
           <div>
-            <p className="text-sm font-bold uppercase tracking-[0.16em] text-copper">{lang === 'en' ? 'Made to adapt' : 'Gemaakt om aan te passen'}</p>
-            <h2 id="rental-why" className="heading mt-4 max-w-[11ch] text-[clamp(2.8rem,5vw,5rem)]">{lang === 'en' ? 'Good design, with room to move.' : 'Goed ontwerp, met ruimte om mee te bewegen.'}</h2>
+            <p className="text-sm font-bold uppercase tracking-[0.16em] text-copper">{lang === 'en' ? 'For professional spaces' : 'Voor zakelijke ruimtes'}</p>
+            <h2 id="rental-why" className="heading mt-4 max-w-[11ch] text-[clamp(2.8rem,5vw,5rem)]">{lang === 'en' ? 'A warm welcome, made to last.' : 'Een warm welkom, op maat van uw zaak.'}</h2>
           </div>
           <div className="grid gap-7 sm:grid-cols-3">
             {rentalMoments.map((moment, index) => {
@@ -400,7 +441,7 @@ export function HurenPage() {
 
       <section className="bg-surface px-6 py-16 lg:px-10 lg:py-24" aria-labelledby="rental-designs">
         <div className="flex flex-wrap items-end justify-between gap-6">
-          <div><p className="text-sm font-bold uppercase tracking-[0.16em] text-copper">{lang === 'en' ? 'Start with a design' : 'Begin met een ontwerp'}</p><h2 id="rental-designs" className="heading mt-4 text-[clamp(2.8rem,5vw,5rem)]">{lang === 'en' ? 'A good place to start.' : 'Een goed begin.'}</h2></div>
+          <div><p className="text-sm font-bold uppercase tracking-[0.16em] text-copper">{lang === 'en' ? 'For your space' : 'Voor uw ruimte'}</p><h2 id="rental-designs" className="heading mt-4 text-[clamp(2.8rem,5vw,5rem)]">{lang === 'en' ? 'Choose a starting point.' : 'Kies een opstelling.'}</h2></div>
           <Link to="kopen" className="link font-bold">{lang === 'en' ? 'See all designs' : 'Bekijk alle ontwerpen'} →</Link>
         </div>
         <ul className="mt-10 grid gap-6 md:grid-cols-3">
@@ -420,7 +461,7 @@ export function HurenPage() {
         </div>
       </section>
       <section className="bg-ink px-6 py-12 text-paper lg:px-10" aria-label={lang === 'en' ? 'Rental enquiry' : 'Verhuur bespreken'}>
-        <div className="flex flex-wrap items-center justify-between gap-6"><div><h2 className="heading text-4xl text-paper">{lang === 'en' ? 'Looking for a sofa for your project?' : 'Een bank nodig voor uw project?'}</h2><p className="mt-3 text-paper/75">{lang === 'en' ? 'Tell us what you have in mind and we will work out the options with you.' : 'Vertel ons wat u zoekt, dan bekijken we samen de mogelijkheden.'}</p></div><Link to="kiezen" className="inline-flex min-h-12 items-center gap-4 border border-paper/60 px-5 font-bold text-paper hover:bg-paper hover:text-ink">{lang === 'en' ? 'Configure a sofa' : 'Stel een bank samen'} <span aria-hidden="true">→</span></Link></div>
+        <div className="flex flex-wrap items-center justify-between gap-6"><div><h2 className="heading text-4xl text-paper">{lang === 'en' ? 'Planning a business space?' : 'Uw zakelijke ruimte inrichten?'}</h2><p className="mt-3 text-paper/75">{lang === 'en' ? 'Rental is available to businesses, hotels and hospitality venues. Tell us about your project.' : 'Verhuur is beschikbaar voor bedrijven, hotels en horecazaken. Vertel ons over uw project.'}</p></div><Link to="support" anchor="support-contact" className="inline-flex min-h-12 items-center gap-4 border border-paper/60 px-5 font-bold text-paper hover:bg-paper hover:text-ink">{lang === 'en' ? 'Contact our team' : 'Bespreek uw verhuur'} <span aria-hidden="true">→</span></Link></div>
       </section>
     </main>
     <Footer />
