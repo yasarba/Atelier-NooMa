@@ -358,6 +358,14 @@ function endName(end: EndId, lang: 'nl' | 'en') {
   return lang === 'en' ? 'Open' : 'Open'
 }
 
+function RentalScribble({ className }: { className: string }) {
+  return (
+    <svg className={`pointer-events-none absolute opacity-[0.14] ${className}`} viewBox="0 0 280 280" fill="none" aria-hidden="true">
+      <path d="M242 18C213 42 161 25 168 58c5 22 61 13 54 39-8 31-100 3-112 33-11 28 77 31 86 54 11 27-67 34-56 63 9 22 70 13 84-8 12-19-20-37-41-28-18 8-15 31 1 38" stroke="var(--wijnrood)" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  )
+}
+
 // Voorbeelden van zakelijke verhuur
 const rentalMoments = [
   { nl: ['Hotels', 'Een comfortabele zithoek voor de lobby, suites en andere plekken waar gasten tot rust komen.'], en: ['Hotels', 'Comfortable seating for the lobby, suites and places where guests can unwind.'] },
@@ -424,8 +432,9 @@ export function HurenPage() {
         </div>
       </section>
 
-      <section className="px-6 py-16 lg:px-10 lg:py-24" aria-labelledby="rental-why">
-        <div className="grid gap-12 lg:grid-cols-[0.8fr_1.2fr] lg:gap-20">
+      <section className="relative isolate px-6 py-16 lg:px-10 lg:py-24" aria-labelledby="rental-why">
+        <RentalScribble className="right-[8%] top-8 h-64 w-64" />
+        <div className="relative z-10 grid gap-12 lg:grid-cols-[0.8fr_1.2fr] lg:gap-20">
           <div>
             <p className="text-sm font-bold uppercase tracking-[0.16em] text-copper">{lang === 'en' ? 'For professional spaces' : 'Voor zakelijke ruimtes'}</p>
             <h2 id="rental-why" className="heading mt-4 max-w-[11ch] text-[clamp(2.8rem,5vw,5rem)]">{lang === 'en' ? 'A warm welcome, made to last.' : 'Een warm welkom, op maat van uw zaak.'}</h2>
@@ -439,12 +448,13 @@ export function HurenPage() {
         </div>
       </section>
 
-      <section className="bg-surface px-6 py-16 lg:px-10 lg:py-24" aria-labelledby="rental-designs">
-        <div className="flex flex-wrap items-end justify-between gap-6">
+      <section className="relative isolate overflow-hidden bg-surface px-6 py-16 lg:px-10 lg:py-24" aria-labelledby="rental-designs">
+        <RentalScribble className="right-[6%] top-4 h-48 w-48" />
+        <div className="relative z-10 flex flex-wrap items-end justify-between gap-6">
           <div><p className="text-sm font-bold uppercase tracking-[0.16em] text-copper">{lang === 'en' ? 'For your space' : 'Voor uw ruimte'}</p><h2 id="rental-designs" className="heading mt-4 text-[clamp(2.8rem,5vw,5rem)]">{lang === 'en' ? 'Choose a starting point.' : 'Kies een opstelling.'}</h2></div>
           <Link to="kopen" className="link font-bold">{lang === 'en' ? 'See all designs' : 'Bekijk alle ontwerpen'} →</Link>
         </div>
-        <ul className="mt-10 grid gap-6 md:grid-cols-3">
+        <ul className="relative z-10 mt-10 grid gap-6 md:grid-cols-3">
           {featured.map((sofa) => <li key={sofa.id} className="bg-paper">
             <div className="p-5" style={{ backgroundColor: sofa.wall }}><div className="aspect-[4/3]"><SofaCutout interior="jaren2020" config={sofa.config} aspect={4 / 3} fallback={<Thumb config={sofa.config} />} /></div></div>
             <div className="p-5"><h3 className="heading text-3xl">{pick(sofa.name)}</h3><p className="mt-2 text-sm text-ink-soft">{pick(sofa.description)}</p><Link to="kiezen" config={sofa.config} className="link mt-4 inline-block text-sm font-bold">{lang === 'en' ? 'View this design' : 'Bekijk dit ontwerp'} →</Link></div>
@@ -452,16 +462,18 @@ export function HurenPage() {
         </ul>
       </section>
 
-      <section className="px-6 py-16 lg:px-10 lg:py-24" aria-labelledby="rental-steps">
-        <div className="grid gap-10 lg:grid-cols-[0.8fr_1.2fr] lg:gap-20">
+      <section className="relative isolate px-6 py-16 lg:px-10 lg:py-24" aria-labelledby="rental-steps">
+        <RentalScribble className="bottom-5 right-[7%] h-56 w-56" />
+        <div className="relative z-10 grid gap-10 lg:grid-cols-[0.8fr_1.2fr] lg:gap-20">
           <div><p className="text-sm font-bold uppercase tracking-[0.16em] text-copper">{lang === 'en' ? 'How it works' : 'Zo werkt het'}</p><h2 id="rental-steps" className="heading mt-4 max-w-[10ch] text-[clamp(2.8rem,5vw,5rem)]">{lang === 'en' ? 'A clear plan, together.' : 'Samen een helder plan.'}</h2><p className="mt-5 max-w-[40ch] leading-relaxed text-ink-soft">{lang === 'en' ? 'Rental is arranged personally, so the right sofa, timing and practical details fit your situation.' : 'Verhuur regelen we persoonlijk, zodat de bank, looptijd en praktische afspraken bij uw situatie passen.'}</p></div>
           <ol className="grid gap-0 sm:grid-cols-3">
             {(lang === 'en' ? [['01', 'Choose', 'Pick a design and adapt it in the configurator.'], ['02', 'Discuss', 'Share your location, timing and expected rental period with our team.'], ['03', 'Plan', 'We confirm availability, delivery, collection and the rental quote together.']] : [['01', 'Kies', 'Kies een ontwerp en pas het aan in de configurator.'], ['02', 'Bespreek', 'Deel uw locatie, planning en gewenste huurperiode met ons team.'], ['03', 'Plan', 'We stemmen beschikbaarheid, bezorging, ophalen en het voorstel samen af.']]).map(([number, title, text]) => <li key={number} className="border-t border-line py-5 sm:px-5 first:sm:pl-0"><span className="heading text-3xl text-copper">{number}</span><h3 className="mt-4 text-lg font-bold">{title}</h3><p className="mt-2 text-sm leading-relaxed text-ink-soft">{text}</p></li>)}
           </ol>
         </div>
       </section>
-      <section className="bg-ink px-6 py-12 text-paper lg:px-10" aria-label={lang === 'en' ? 'Rental enquiry' : 'Verhuur bespreken'}>
-        <div className="flex flex-wrap items-center justify-between gap-6"><div><h2 className="heading text-4xl text-paper">{lang === 'en' ? 'Planning a business space?' : 'Uw zakelijke ruimte inrichten?'}</h2><p className="mt-3 text-paper/75">{lang === 'en' ? 'Rental is available to businesses, hotels and hospitality venues. Tell us about your project.' : 'Verhuur is beschikbaar voor bedrijven, hotels en horecazaken. Vertel ons over uw project.'}</p></div><Link to="support" anchor="support-contact" className="inline-flex min-h-12 items-center gap-4 border border-paper/60 px-5 font-bold text-paper hover:bg-paper hover:text-ink">{lang === 'en' ? 'Contact our team' : 'Bespreek uw verhuur'} <span aria-hidden="true">→</span></Link></div>
+      <section className="relative isolate overflow-hidden bg-ink px-6 py-12 text-paper lg:px-10" aria-label={lang === 'en' ? 'Rental enquiry' : 'Verhuur bespreken'}>
+        <div className="absolute -right-14 -top-24 h-72 w-72 rounded-full border border-paper/10 lg:right-[10%] lg:top-[-9rem] lg:h-[30rem] lg:w-[30rem]" aria-hidden="true" />
+        <div className="relative z-10 flex flex-wrap items-center justify-between gap-6"><div><h2 className="heading text-4xl text-paper">{lang === 'en' ? 'Planning a business space?' : 'Uw zakelijke ruimte inrichten?'}</h2><p className="mt-3 text-paper/75">{lang === 'en' ? 'Rental is available to businesses, hotels and hospitality venues. Tell us about your project.' : 'Verhuur is beschikbaar voor bedrijven, hotels en horecazaken. Vertel ons over uw project.'}</p></div><Link to="support" anchor="support-contact" className="inline-flex min-h-12 items-center gap-4 border border-paper/60 px-5 font-bold text-paper hover:bg-paper hover:text-ink">{lang === 'en' ? 'Contact our team' : 'Bespreek uw verhuur'} <span aria-hidden="true">→</span></Link></div>
       </section>
     </main>
     <Footer />
