@@ -509,3 +509,13 @@
     animation: none !important;
   }
 }
+
+/* Keep horizontal carousels swipeable without showing the browser scrollbar. */
+.scrollbar-hidden {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.scrollbar-hidden::-webkit-scrollbar {
+  display: none;
+}

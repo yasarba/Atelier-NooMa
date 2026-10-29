@@ -1,5 +1,6 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { CATALOG, type CatalogSofa } from '../data/catalogus'
+import { accessories as ACCESSORIES } from '../data/products'
 import { COLORS, MATERIALS } from '../data/sofa'
 import { dimensions } from '../lib/geometry'
 import { useI18n } from '../lib/i18n'
@@ -12,6 +13,8 @@ import { Link } from './Link'
 import { SofaCutout } from './Render'
 import { Thumb } from './SofaFront'
 import { Footer } from './home/Footer'
+import { ProductReviews } from './ProductReviews'
+import { ProductCard as AccessoryProductCard } from './accessories/ProductCard'
 
 type SeatFilter = 'all' | '2' | '3'
 type MaterialFilter = 'all' | MaterialId
@@ -44,6 +47,8 @@ export function KopenPage({ onAdd }: { onAdd: (config: Config) => void }) {
   const [compareIds, setCompareIds] = useState<string[]>([])
   const [compareOpen, setCompareOpen] = useState(false)
   const [detailsId, setDetailsId] = useState<string | null>(null)
+  const [reviewsId, setReviewsId] = useState<string | null>(null)
+  const [selectedSofa, setSelectedSofa] = useState<{ id: string; config: Config } | null>(null)
 
   // Pas zoeken, filters en sorteren toe op de catalogus
   const visible = useMemo(() => {
@@ -80,6 +85,31 @@ export function KopenPage({ onAdd }: { onAdd: (config: Config) => void }) {
     .map((id) => CATALOG.find((item) => item.id === id))
     .filter((item): item is CatalogSofa => Boolean(item))
 
+  // Suggest designs that share a colour, fabric or size with the selected sofa.
+  const recommendationBase = selectedSofa?.config ?? visible[0]?.config ?? CATALOG[0].config
+  const recommendationAnchorId = selectedSofa?.id ?? visible[0]?.id
+  const recommendedSofas = [...CATALOG]
+    .filter((item) => item.id !== recommendationAnchorId)
+    .sort((a, b) => {
+      const score = (config: Config) => Number(config.color === recommendationBase.color) * 3 + Number(config.material === recommendationBase.material) * 2 + Number(config.seats === recommendationBase.seats)
+      return score(b.config) - score(a.config)
+    })
+    .slice(0, 3)
+  const recommendedAccessories = [...ACCESSORIES]
+    .sort((a, b) => Number(b.tone === recommendationBase.color) - Number(a.tone === recommendationBase.color))
+    .slice(0, 4)
+  const recommendationCards = Array.from({ length: Math.max(recommendedSofas.length, recommendedAccessories.length) }, (_, index) => [
+    ...(recommendedSofas[index] ? [{ type: 'sofa' as const, item: recommendedSofas[index] }] : []),
+    ...(recommendedAccessories[index] ? [{ type: 'accessory' as const, item: recommendedAccessories[index] }] : []),
+  ]).flat()
+  const recommendationTrack = useRef<HTMLDivElement>(null)
+  const scrollRecommendations = (direction: -1 | 1) => {
+    const track = recommendationTrack.current
+    if (!track) return
+    const card = track.querySelector<HTMLElement>('[data-recommendation-card]')
+    track.scrollBy({ left: direction * ((card?.offsetWidth ?? 260) + 16), behavior: 'smooth' })
+  }
+
   const resetFilters = () => {
     setSeats('all')
     setMaterial('all')
@@ -108,8 +138,14 @@ export function KopenPage({ onAdd }: { onAdd: (config: Config) => void }) {
             </svg>
             <div className="relative z-10 max-w-2xl pt-4 sm:pt-7">
               <p className="text-xs font-bold uppercase tracking-[0.18em] text-ink-soft">Atelier NooMaa · {lang === 'en' ? 'The collection' : 'De collectie'}</p>
-              <h1 className="heading mt-3 text-[clamp(3.4rem,7vw,6rem)]">{lang === 'en' ? 'Find your sofa' : 'Vind uw bank'}</h1>
-              <p className="mt-4 max-w-lg text-base leading-relaxed text-ink-soft sm:text-lg">{lang === 'en' ? 'Explore the collection and find the design that feels right for your home.' : 'Ontdek de collectie en vind het ontwerp dat bij uw huis past.'}</p>
+              <h1 className="heading mt-3 text-[clamp(3.4rem,7vw,6rem)]">{lang === 'en' ? 'Choose your new sofa' : 'Kies uw nieuwe bank'}</h1>
+              <p className="mt-4 max-w-lg text-base leading-relaxed text-ink-soft sm:text-lg">{lang === 'en' ? 'Choose a design, make it yours in the configurator and see your price before you order.' : 'Kies een ontwerp, maak het eigen in de configurator en bekijk uw prijs voordat u bestelt.'}</p>
+              <div className="mt-6 flex flex-wrap items-center gap-3">
+                <button type="button" onClick={() => document.getElementById('shop-collection')?.scrollIntoView({ behavior: 'smooth' })} className="inline-flex min-h-12 items-center gap-4 bg-accent px-5 font-bold text-paper transition-colors hover:brightness-90">
+                  {lang === 'en' ? 'Shop the collection' : 'Bekijk de banken'} <span aria-hidden="true">→</span>
+                </button>
+                <span className="text-sm text-ink-soft">{lang === 'en' ? 'Choose · Customize · Order' : 'Kies · Personaliseer · Bestel'}</span>
+              </div>
               <div className="mt-6 flex flex-wrap items-center gap-3">
                 <span className="mr-1 text-xs font-bold uppercase tracking-[0.14em] text-ink-soft">{lang === 'en' ? 'Colours' : 'Kleuren'}</span>
                 {COLORS.map((swatch) => (
@@ -198,7 +234,8 @@ export function KopenPage({ onAdd }: { onAdd: (config: Config) => void }) {
             </aside>
 
             <div>
-              <div className="mb-5 flex justify-end">
+              <div id="shop-collection" className="mb-5 flex scroll-mt-24 flex-wrap items-center justify-between gap-4">
+                <p className="text-sm text-ink-soft">{lang === 'en' ? 'Choose a design to make it yours.' : 'Kies een ontwerp en maak het helemaal eigen.'}</p>
                 <label className="flex items-center gap-2 text-sm" htmlFor="sort-sofas">{lang === 'en' ? 'Sort' : 'Sorteren'}
                   <select id="sort-sofas" value={sort} onChange={(e) => setSort(e.target.value as typeof sort)} className="border border-line bg-paper px-2.5 py-2">
                     <option value="recommended">{lang === 'en' ? 'Recommended' : 'Aanbevolen'}</option><option value="low">{lang === 'en' ? 'Price: low to high' : 'Prijs: laag naar hoog'}</option><option value="high">{lang === 'en' ? 'Price: high to low' : 'Prijs: hoog naar laag'}</option>
@@ -219,6 +256,9 @@ export function KopenPage({ onAdd }: { onAdd: (config: Config) => void }) {
                         onCompare={() => toggleCompare(sofa.id)}
                         onFavorite={() => toggleWishlist(sofa.id)}
                         onAdd={onAdd}
+                        onSelect={(id, config) => setSelectedSofa({ id, config })}
+                        reviewsOpen={reviewsId === sofa.id}
+                        onToggleReviews={() => setReviewsId((id) => id === sofa.id ? null : sofa.id)}
                       />
                     </li>
                   ))}
@@ -230,6 +270,44 @@ export function KopenPage({ onAdd }: { onAdd: (config: Config) => void }) {
                   <button type="button" onClick={resetFilters} className="link mt-5">{lang === 'en' ? 'Clear filters' : 'Wis filters'}</button>
                 </div>
               )}
+            </div>
+          </div>
+        </section>
+        <section className="bg-surface px-6 py-9 lg:px-8 lg:py-12" aria-labelledby="shop-recommendations-title">
+          <div className="mx-auto max-w-7xl">
+            <div className="flex flex-wrap items-end justify-between gap-4">
+              <div>
+                <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-ink-soft">{lang === 'en' ? 'Picked for you' : 'Een passende combinatie'}</p>
+                <h2 id="shop-recommendations-title" className="heading mt-2 text-[clamp(2rem,4vw,3.5rem)]">{lang === 'en' ? 'You might also love' : 'Misschien vindt u dit ook mooi'}</h2>
+              </div>
+              <div className="flex gap-4 text-sm font-bold">
+                <Link to="kopen" className="link">{lang === 'en' ? 'Sofas' : 'Banken'} →</Link>
+                <Link to="accessoires" className="link">{lang === 'en' ? 'Accessories' : 'Accessoires'} →</Link>
+              </div>
+            </div>
+            <div className="mt-5" role="region" aria-roledescription="carousel" aria-label={lang === 'en' ? 'Sofa and accessory recommendations' : 'Aanbevolen banken en accessoires'}>
+              <div ref={recommendationTrack} className="scrollbar-hidden flex snap-x snap-mandatory gap-4 overflow-x-auto overscroll-x-contain scroll-smooth pb-3">
+                {recommendationCards.map((card) => card.type === 'sofa' ? (
+                  <article key={`sofa-${card.item.id}`} data-recommendation-card className="flex h-full w-[76%] max-w-64 shrink-0 snap-start flex-col bg-paper sm:w-[calc(50%-0.5rem)] sm:max-w-72 lg:w-[calc(33.333%-0.7rem)] lg:max-w-80">
+                    <Link to="kiezen" config={card.item.config} onClick={() => setSelectedSofa({ id: card.item.id, config: card.item.config })} className="arch block aspect-[4/3] overflow-hidden px-6 py-5" style={{ backgroundColor: card.item.wall }} aria-label={`${lang === 'en' ? 'Customize' : 'Stel samen'} ${pick(card.item.name)}`}>
+                      <SofaCutout interior="jaren2020" config={card.item.config} aspect={4 / 3} fallback={<Thumb config={card.item.config} />} />
+                    </Link>
+                    <div className="flex min-h-28 flex-1 flex-col p-3">
+                      <div className="flex items-baseline justify-between gap-2"><h3 className="heading text-2xl">{pick(card.item.name)}</h3><span className="shrink-0 text-sm font-bold tabular-nums">{money(totalPrice(card.item.config))}</span></div>
+                      <p className="mt-1 text-sm leading-relaxed text-ink-soft">{pick(card.item.description)}</p>
+                      <Link to="kiezen" config={card.item.config} onClick={() => setSelectedSofa({ id: card.item.id, config: card.item.config })} className="link mt-auto pt-3 text-sm font-bold">{lang === 'en' ? 'View sofa' : 'Bekijk bank'} →</Link>
+                    </div>
+                  </article>
+                ) : (
+                  <div key={`accessory-${card.item.id}`} data-recommendation-card className="w-[76%] max-w-64 shrink-0 snap-start sm:w-[calc(50%-0.5rem)] sm:max-w-72 lg:w-[calc(33.333%-0.7rem)] lg:max-w-80">
+                    <AccessoryProductCard product={card.item} alwaysShowAction compact />
+                  </div>
+                ))}
+              </div>
+              <div className="mt-2 flex justify-end gap-2">
+                <button type="button" onClick={() => scrollRecommendations(-1)} aria-label={lang === 'en' ? 'Previous recommendations' : 'Vorige aanbevelingen'} className="grid h-10 w-10 place-items-center rounded-full border border-line bg-paper text-lg transition-colors hover:bg-ink hover:text-paper">←</button>
+                <button type="button" onClick={() => scrollRecommendations(1)} aria-label={lang === 'en' ? 'Next recommendations' : 'Volgende aanbevelingen'} className="grid h-10 w-10 place-items-center rounded-full border border-line bg-paper text-lg transition-colors hover:bg-ink hover:text-paper">→</button>
+              </div>
             </div>
           </div>
         </section>
@@ -263,7 +341,7 @@ function SavedDesignCard({ design, lang, money, onDelete }: {
 }
 
 // Bankkaart met verlanglijst, details en vergelijken
-function ProductCard({ item, favorite, comparing, compareDisabled, detailsOpen, onToggleDetails, onCompare, onFavorite, onAdd }: {
+function ProductCard({ item, favorite, comparing, compareDisabled, detailsOpen, onToggleDetails, onCompare, onFavorite, onAdd, onSelect, reviewsOpen, onToggleReviews }: {
   item: CatalogSofa
   favorite: boolean
   comparing: boolean
@@ -273,15 +351,21 @@ function ProductCard({ item, favorite, comparing, compareDisabled, detailsOpen, 
   onCompare: () => void
   onFavorite: () => void
   onAdd: (config: Config) => void
+  onSelect: (id: string, config: Config) => void
+  reviewsOpen: boolean
+  onToggleReviews: () => void
 }) {
   const { lang, pick, money } = useI18n()
-  const dimensionsText = dimensions(item.config)
+  const [selectedColor, setSelectedColor] = useState(item.config.color)
+  const [roomWidth, setRoomWidth] = useState('')
+  const selectedConfig = { ...item.config, color: selectedColor }
+  const dimensionsText = dimensions(selectedConfig)
   const label = pick(item.name)
   return (
     <article className="group">
       <div className="relative">
-        <Link to="kiezen" config={item.config} aria-label={`${lang === 'en' ? 'Customize' : 'Pas aan'} ${label}`} className="arch block aspect-[4/5] overflow-hidden px-5 pb-8 pt-12 sm:px-7 sm:pt-16" style={{ backgroundColor: item.wall }}>
-          <SofaCutout interior="jaren2020" config={item.config} aspect={4 / 5} fallback={<Thumb config={item.config} />} />
+        <Link to="kiezen" config={selectedConfig} aria-label={`${lang === 'en' ? 'Customize' : 'Pas aan'} ${label}`} onClick={() => onSelect(item.id, selectedConfig)} className="arch block aspect-[4/5] overflow-hidden px-5 pb-8 pt-12 sm:px-7 sm:pt-16" style={{ backgroundColor: item.wall }}>
+          <SofaCutout interior="jaren2020" config={selectedConfig} aspect={4 / 5} fallback={<Thumb config={selectedConfig} />} />
         </Link>
         <button type="button" onClick={onFavorite} aria-pressed={favorite}
           aria-label={favorite ? (lang === 'en' ? `Remove ${label} from wishlist` : `${label} van verlanglijst halen`) : (lang === 'en' ? `Save ${label} to wishlist` : `${label} op verlanglijst zetten`)}
@@ -291,15 +375,22 @@ function ProductCard({ item, favorite, comparing, compareDisabled, detailsOpen, 
       </div>
       <div className="mt-3 flex items-baseline justify-between gap-3">
         <h3 className="heading text-[2rem] sm:text-[2.25rem]">{label}</h3>
-        <p className="shrink-0 text-right text-[15px] font-extrabold tabular-nums">{money(totalPrice(item.config))}</p>
+        <p className="shrink-0 text-right text-[15px] font-extrabold tabular-nums">{money(totalPrice(selectedConfig))}</p>
       </div>
       <p className="mt-1 text-sm leading-relaxed text-ink-soft">{pick(item.description)}</p>
+      <div className="mt-3">
+        <div className="mb-2 flex items-center justify-between gap-3 text-xs"><span className="font-bold">{lang === 'en' ? 'Choose a colour' : 'Kies uw kleur'}</span><span className="text-ink-soft">{pick(COLORS.find((entry) => entry.id === selectedColor)!.label)}</span></div>
+        <div role="group" aria-label={lang === 'en' ? `Colours for ${label}` : `Kleuren voor ${label}`} className="flex flex-wrap gap-2">
+          {COLORS.map((swatch) => <button key={swatch.id} type="button" onClick={() => { setSelectedColor(swatch.id); onSelect(item.id, { ...item.config, color: swatch.id }) }} aria-label={lang === 'en' ? `Choose ${pick(swatch.label)}` : `Kies ${pick(swatch.label)}`} aria-pressed={selectedColor === swatch.id} title={pick(swatch.label)} className="grid h-8 w-8 place-items-center rounded-full border border-line aria-pressed:ring-2 aria-pressed:ring-accent aria-pressed:ring-offset-2"><span className="h-5 w-5 rounded-full" style={{ backgroundColor: swatch.hex }} /></button>)}
+        </div>
+      </div>
       <div className="mt-2 flex items-center justify-between gap-3 text-xs text-ink-soft">
         <span>{dimensionsText.width} × {dimensionsText.depth} cm · {pick(MATERIALS.find((material) => material.id === item.config.material)!.label)}</span>
         <span>{lang === 'en' ? 'indicative price' : 'richtprijs'}</span>
       </div>
       <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-3">
         <button type="button" onClick={onToggleDetails} aria-expanded={detailsOpen} aria-controls={`product-details-${item.id}`} className="link text-sm font-bold">{detailsOpen ? (lang === 'en' ? 'Hide details' : 'Details sluiten') : (lang === 'en' ? 'View details' : 'Bekijk details')}</button>
+        <button type="button" onClick={onToggleReviews} aria-expanded={reviewsOpen} aria-controls={`product-reviews-${item.id}`} className="link text-sm font-bold">{lang === 'en' ? 'Reviews' : 'Reviews'}</button>
         <button type="button" onClick={onCompare} disabled={compareDisabled} aria-pressed={comparing} className="text-sm font-bold text-ink-soft transition-colors hover:text-ink disabled:cursor-not-allowed disabled:opacity-40">{comparing ? (lang === 'en' ? 'Remove compare' : 'Uit vergelijking') : (lang === 'en' ? 'Compare' : 'Vergelijk')}</button>
       </div>
       {detailsOpen && <div id={`product-details-${item.id}`} className="mt-3 border-t border-line pt-3">
@@ -308,13 +399,22 @@ function ProductCard({ item, favorite, comparing, compareDisabled, detailsOpen, 
           <dt className="text-ink-soft">{lang === 'en' ? 'Configuration' : 'Opstelling'}</dt><dd>{configCode(item.config)}</dd>
           <dt className="text-ink-soft">{lang === 'en' ? 'Dimensions (w × d × h)' : 'Afmetingen (b × d × h)'}</dt><dd>{dimensionsText.width} × {dimensionsText.depth} × {dimensionsText.height} cm</dd>
           <dt className="text-ink-soft">{lang === 'en' ? 'Fabric' : 'Stof'}</dt><dd>{pick(MATERIALS.find((material) => material.id === item.config.material)!.label)} · {pick(MATERIALS.find((material) => material.id === item.config.material)!.fabric)}</dd>
-          <dt className="text-ink-soft">{lang === 'en' ? 'Colour' : 'Kleur'}</dt><dd>{pick(COLORS.find((entry) => entry.id === item.config.color)!.label)}</dd>
+          <dt className="text-ink-soft">{lang === 'en' ? 'Colour' : 'Kleur'}</dt><dd>{pick(COLORS.find((entry) => entry.id === selectedColor)!.label)}</dd>
           <dt className="text-ink-soft">{lang === 'en' ? 'Footstool' : 'Voetenbank'}</dt><dd>{item.config.stool ? (lang === 'en' ? 'Included' : 'Inbegrepen') : (lang === 'en' ? 'Not included' : 'Niet inbegrepen')}</dd>
         </dl>
+        <div className="mt-4 border-t border-line pt-3">
+          <label className="grid gap-1 text-xs font-bold" htmlFor={`room-width-${item.id}`}>{lang === 'en' ? 'Check if it fits your space (cm)' : 'Past deze bank in uw ruimte? (cm)'}
+            <input id={`room-width-${item.id}`} type="number" min="1" inputMode="numeric" value={roomWidth} onChange={(event) => setRoomWidth(event.target.value)} placeholder={lang === 'en' ? 'Enter available width' : 'Vul de beschikbare breedte in'} className="border border-line bg-paper px-3 py-2 font-normal" />
+          </label>
+          {roomWidth && <p role="status" className={`mt-2 text-xs font-semibold ${Number(roomWidth) >= dimensionsText.width ? 'text-accent' : 'text-ink-soft'}`}>{Number(roomWidth) >= dimensionsText.width ? (lang === 'en' ? `It fits: ${dimensionsText.width} cm wide.` : `Deze bank is ${dimensionsText.width} cm breed en past binnen uw maat.`) : (lang === 'en' ? `This sofa is ${dimensionsText.width} cm wide; your space is ${dimensionsText.width - Number(roomWidth)} cm too narrow.` : `Deze bank is ${dimensionsText.width} cm breed; uw ruimte is ${dimensionsText.width - Number(roomWidth)} cm te smal.`)}</p>}
+        </div>
       </div>}
-      <div className="mt-3 flex items-center justify-between gap-4">
-        <Link to="kiezen" config={item.config} className="link text-sm font-bold">{lang === 'en' ? 'Customize' : 'Aanpassen'} →</Link>
-        <button type="button" onClick={() => onAdd(item.config)} className="text-sm font-bold">{lang === 'en' ? 'Choose sofa' : 'Kies deze bank'} <span aria-hidden="true">→</span></button>
+      {reviewsOpen && <div id={`product-reviews-${item.id}`}><ProductReviews productId={item.id} /></div>}
+      <div className="mt-4 grid gap-2">
+        <Link to="kiezen" config={selectedConfig} onClick={() => onSelect(item.id, selectedConfig)} className="inline-flex min-h-11 items-center justify-center border border-line px-4 text-sm font-bold transition-colors hover:bg-surface">{lang === 'en' ? 'Customize this sofa' : 'Stel deze bank samen'} <span aria-hidden="true" className="ml-2">↗</span></Link>
+        <button type="button" onClick={() => { onSelect(item.id, selectedConfig); onAdd(selectedConfig) }} className="inline-flex min-h-12 items-center justify-between bg-accent px-4 text-sm font-bold text-paper transition-colors hover:brightness-90">
+          <span>{lang === 'en' ? 'Add this sofa to your cart' : 'Kies deze bank'}</span><span aria-hidden="true">→</span>
+        </button>
       </div>
     </article>
   )

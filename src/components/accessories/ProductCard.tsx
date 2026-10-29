@@ -10,7 +10,7 @@ import { Link } from '../Link'
 import { SofaCutout } from '../Render'
 import { Thumb } from '../SofaFront'
 
-export function ProductCard({ product, delay = 0 }: { product: Accessory; delay?: number }) {
+export function ProductCard({ product, delay = 0, alwaysShowAction = false, compact = false }: { product: Accessory; delay?: number; alwaysShowAction?: boolean; compact?: boolean }) {
   const { t, pick, money } = useI18n()
   const { has, toggle } = useWishlist()
   const { add, cart } = useCart()
@@ -30,11 +30,11 @@ export function ProductCard({ product, delay = 0 }: { product: Accessory; delay?
   }
 
   return (
-    <article ref={ref} className="reveal group relative" style={{ transitionDelay: `${delay}ms` }}>
+    <article ref={ref} className={`reveal group relative ${compact ? 'flex h-full flex-col' : ''}`} style={{ transitionDelay: `${delay}ms` }}>
       <div className="relative">
         <Link to="product" product={product.id} className="block" aria-label={pick(product.name)}>
-          <div className="arch relative block aspect-[5/5] overflow-hidden" style={{ background: '#e9e1d3' }}>
-            <SofaCutout interior="jaren2020" config={sofaConfig} aspect={1} fallback={<Thumb config={sofaConfig} />} />
+          <div className={`arch relative block ${compact ? 'aspect-[4/3]' : 'aspect-[5/5]'} overflow-hidden`} style={{ background: '#e9e1d3' }}>
+            <SofaCutout interior="jaren2020" config={sofaConfig} aspect={compact ? 4 / 3 : 1} fallback={<Thumb config={sofaConfig} />} />
             <span className="grain pointer-events-none absolute inset-1" aria-hidden="true" />
           </div>
         </Link>
@@ -48,7 +48,7 @@ export function ProductCard({ product, delay = 0 }: { product: Accessory; delay?
         <button
           type="button"
           onClick={addToCart}
-          className={`absolute inset-x-3 bottom-3 z-10 translate-y-1 border py-2 text-[14px] font-bold shadow-sm opacity-0 transition-all duration-200 group-hover:translate-y-0 group-hover:opacity-100 focus-visible:translate-y-0 focus-visible:opacity-100 ${
+          className={`absolute inset-x-3 bottom-3 z-10 border py-2 text-[14px] font-bold shadow-sm transition-all duration-200 ${alwaysShowAction ? 'translate-y-0 opacity-100' : 'translate-y-1 opacity-0 group-hover:translate-y-0 group-hover:opacity-100 focus-visible:translate-y-0 focus-visible:opacity-100'} ${
             added || inCart ? 'border-accent bg-accent text-on-accent' : 'border-ink bg-paper text-ink'
           }`}
         >
@@ -56,7 +56,7 @@ export function ProductCard({ product, delay = 0 }: { product: Accessory; delay?
         </button>
       </div>
 
-      <Link to="product" product={product.id} className="mt-3 flex items-baseline justify-between gap-3">
+      <Link to="product" product={product.id} className={`flex items-baseline justify-between gap-3 ${compact ? 'mt-0 min-h-28 flex-1 px-3 pt-3' : 'mt-3'}`}>
         <span className="min-w-0">
           <span className="heading block text-[1.5rem]">{pick(product.name)}</span>
           <span className="mt-1 block text-[12px] leading-snug text-ink-soft">{pick(product.description)}</span>
