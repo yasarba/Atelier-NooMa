@@ -17,7 +17,7 @@ const SORTS: { id: string; label: Key }[] = [
 export function Accessories() {
   const { t, pick } = useI18n()
   const { ids } = useWishlist()
-  const [category, setCategory] = useState('alle')
+  const [categories, setCategories] = useState<string[]>(['alle'])
   const [sort, setSort] = useState('aanbevolen')
   const [query, setQuery] = useState('')
   const head = useReveal<HTMLDivElement>()
@@ -26,8 +26,17 @@ export function Accessories() {
   const hits = (text: { nl: string; en: string }) =>
     text.nl.toLowerCase().includes(q) || text.en.toLowerCase().includes(q)
 
+  const toggleCategory = (id: string) => {
+    setCategories((cur) => {
+      if (id === 'alle') return ['alle']
+      const rest = cur.filter((x) => x !== 'alle')
+      const next = rest.includes(id) ? rest.filter((x) => x !== id) : [...rest, id]
+      return next.length ? next : ['alle']
+    })
+  }
+
   const visible = accessories
-    .filter((p) => category === 'alle' || p.category === category)
+    .filter((p) => categories.includes('alle') || categories.includes(p.category))
     .filter((p) => !q || hits(p.name) || hits(p.description))
     .sort((a, b) => {
       switch (sort) {
@@ -74,19 +83,22 @@ export function Accessories() {
 
         <div className="mt-10 flex flex-wrap items-center justify-between gap-4 border-y border-line py-4">
           <div role="group" aria-label={t('accessoires.filter')} className="flex flex-wrap gap-2">
-            {ACCESSORY_CATEGORIES.map((c) => (
-              <button
-                key={c.id}
-                type="button"
-                onClick={() => setCategory(c.id)}
-                aria-pressed={category === c.id}
-                className={`rounded-full border px-4 py-1.5 text-[14px] transition ${
-                  category === c.id ? 'border-ink bg-ink text-paper' : 'border-line text-ink-soft hover:border-ink hover:text-ink'
-                }`}
-              >
-                {pick(c.label)}
-              </button>
-            ))}
+            {ACCESSORY_CATEGORIES.map((c) => {
+              const active = categories.includes(c.id)
+              return (
+                <button
+                  key={c.id}
+                  type="button"
+                  onClick={() => toggleCategory(c.id)}
+                  aria-pressed={active}
+                  className={`rounded-full border px-4 py-1.5 text-[14px] transition ${
+                    active ? 'border-ink bg-ink text-paper' : 'border-line text-ink-soft hover:border-ink hover:text-ink'
+                  }`}
+                >
+                  {pick(c.label)}
+                </button>
+              )
+            })}
           </div>
           <label className="flex items-center gap-2 text-[12px] font-semibold uppercase tracking-wider text-ink-soft">
             {t('accessoires.sorteer')}

@@ -53,7 +53,7 @@ export function Header({ cartCount, lang, onLang, onBasket }: {
           <div role="group" aria-label={t('nav.taal')} className="flex gap-2.5">
             {(['nl', 'en'] as const).map((id) => (
               <button key={id} type="button" aria-pressed={lang === id} onClick={() => onLang(id)} className="switch">
-                {id}
+                {id.toUpperCase()}
               </button>
             ))}
           </div>

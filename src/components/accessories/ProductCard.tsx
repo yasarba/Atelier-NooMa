@@ -1,12 +1,14 @@
 import { useState } from 'react'
-import voorbeeld from '../../assets/voorbeeld.png'
-import { toneHex, type Accessory } from '../../data/products'
+import type { Accessory } from '../../data/products'
 import { useCart } from '../../lib/cart'
 import { useI18n } from '../../lib/i18n'
 import { useReveal } from '../../lib/useReveal'
 import { useWishlist } from '../../lib/wishlist'
+import type { Config } from '../../types'
 import { HeartIcon } from '../Heart'
 import { Link } from '../Link'
+import { SofaCutout } from '../Render'
+import { Thumb } from '../SofaFront'
 
 export function ProductCard({ product, delay = 0 }: { product: Accessory; delay?: number }) {
   const { t, pick, money } = useI18n()
@@ -18,6 +20,9 @@ export function ProductCard({ product, delay = 0 }: { product: Accessory; delay?
   const wished = has(product.id)
   const inCart = (cart[product.id] ?? 0) > 0
 
+  // show a sofa for now, until real accessory photos exist
+  const sofaConfig: Config = { seats: 2, left: 'arm', right: 'arm', stool: false, material: 'basis', color: product.tone }
+
   const addToCart = () => {
     add(product.id)
     setAdded(true)
@@ -28,17 +33,17 @@ export function ProductCard({ product, delay = 0 }: { product: Accessory; delay?
     <article ref={ref} className="reveal group relative" style={{ transitionDelay: `${delay}ms` }}>
       <div className="relative">
         <Link to="product" product={product.id} className="block" aria-label={pick(product.name)}>
-          <span className="arch relative block aspect-[5/5] overflow-hidden" style={{ background: toneHex(product.tone) }}>
-            <img src={voorbeeld} alt="" loading="lazy" draggable={false}
-              className="absolute inset-0 h-full w-full object-cover" />
+          <div className="arch relative block aspect-[5/5] overflow-hidden" style={{ background: '#e9e1d3' }}>
+            <SofaCutout interior="jaren2020" config={sofaConfig} aspect={1} fallback={<Thumb config={sofaConfig} />} />
             <span className="grain pointer-events-none absolute inset-1" aria-hidden="true" />
-            {product.nieuw && (
-              <span className="absolute left-3 top-3 rounded-full bg-paper px-1.5 py-1 text-[11px] font-bold uppercase tracking-wider text-accent shadow-sm">
-                {t('accessoires.nieuw')}
-              </span>
-            )}
-          </span>
+          </div>
         </Link>
+
+        {product.nieuw && (
+          <span className="absolute left-3 top-3 z-10 inline-flex h-11 items-center rounded-full border border-line bg-paper px-4 text-[11px] font-bold uppercase tracking-wider text-accent shadow-sm">
+            {t('accessoires.nieuw')}
+          </span>
+        )}
 
         <button
           type="button"
