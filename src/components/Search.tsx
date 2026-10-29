@@ -26,7 +26,7 @@ interface Entry {
   pic?: ReactNode
 }
 
-// words: what people might type for it, both languages
+// words: nl and en
 const PAGES: { to: Page; anchor?: string; title: Key; words: string }[] = [
   { to: 'kopen', title: 'shop.titel', words: 'kopen overzicht filters buy shop' },
   { to: 'huren', title: 'nav.huren', words: 'huur per maand abonnement lease rent monthly' },
@@ -147,7 +147,6 @@ export function SearchPanel({ input, onLeave }: { input: RefObject<HTMLInputElem
     input.current?.focus()
   }
 
-  // enter opens the best hit
   const submit = (e: FormEvent) => {
     e.preventDefault()
     const first = hits[0]
@@ -159,7 +158,6 @@ export function SearchPanel({ input, onLeave }: { input: RefObject<HTMLInputElem
   return (
     <div className="pb-8">
       <form role="search" onSubmit={submit} className="sticky top-0 z-10 bg-paper pb-2 pt-4 lg:pt-6">
-        {/* a block, not an outline: its focused the whole time, an outline would be a line around it forever */}
         <label className="flex items-center gap-3 bg-surface pl-5 pr-2 transition-colors focus-within:bg-chosen">
           <span className="sr-only">{t('nav.zoeken')}</span>
           <input ref={input} type="search" enterKeyHint="search" autoComplete="off" spellCheck={false}
@@ -180,7 +178,7 @@ export function SearchPanel({ input, onLeave }: { input: RefObject<HTMLInputElem
         {query.trim() && (hits.length === 1 ? t('zoek.een') : t('zoek.aantal', { n: hits.length }))}
       </p>
 
-      {/* flow-root so the margins stay inside, the faded copy in rearrange keeps them too */}
+      {/* flow-root for the copy in rearrange */}
       <div ref={results} className="flow-root">
         {!query.trim() && (
           <div className="mt-6 flex flex-wrap items-baseline gap-x-5 gap-y-2">

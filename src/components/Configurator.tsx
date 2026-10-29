@@ -77,7 +77,6 @@ export function PresetImage({ id, config }: { id: string; config: Config }) {
       </span>
     )
   }
-  // same renders as the homepage cards, the one-file build cant load them so it falls back to the shape
   return (
     <span className="arch block aspect-[4/5] w-full overflow-hidden" style={{ background: LOOK[id].wall }}>
       <img src={`./renders/opstellingen/${id}.webp`} alt="" loading="lazy" draggable={false} onError={() => setDrawn(true)}
@@ -108,8 +107,7 @@ export function Step({ name, title, question, value, children }: {
   )
 }
 
-// real radio input so keyboard and screenreaders just work.
-// no fade on the block, it lagged behind the bold text and flashed when u click fast
+// no fade on the block
 export function Choice({ name, checked, onSelect, children }: {
   name: string
   checked: boolean

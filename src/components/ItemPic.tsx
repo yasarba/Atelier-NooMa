@@ -5,12 +5,11 @@ import { Swatch } from './Configurator'
 
 const folder = ({ item, seats = 2 }: Loose) => (item === 'zitdeel' ? `zit-${seats}` : item)
 
-// the shadow can run up to the edge of the render, this fades it out so the square never shows
+// fades the edge so the square never shows
 const EDGE = 'linear-gradient(to right, transparent, #000 6%, #000 94%, transparent), linear-gradient(transparent, #000 6%, #000 94%, transparent)'
 export const fade = { maskImage: EDGE, WebkitMaskImage: EDGE, maskComposite: 'intersect', WebkitMaskComposite: 'source-in' } as const
 
-// studio photo of a part from scripts/blender/onderdelen.py, see-through so it stands on whatever is behind it.
-// the one-file build cant load it, then u get the fabric as a swatch
+// a swatch when it cant load (file://)
 export function ItemPic({ line, className = '' }: { line: Loose; className?: string }) {
   const [failed, setFailed] = useState('')
   const material = line.material ?? 'basis'

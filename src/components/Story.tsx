@@ -7,7 +7,7 @@ import { Mark } from './Brand'
 import { RoomArch } from './Render'
 import { Rise } from './Rise'
 
-// 3 seats is too wide for a standing arch, the arms got cut off
+// 3 seats got its arms cut off
 const ROOM: Config = { seats: 2, left: 'arm', right: 'arm', stool: true, material: 'comfort', color: 'ivoor' }
 
 export function StoryPage() {
@@ -25,12 +25,12 @@ export function StoryPage() {
           <h1 id="verhaal-titel" className="heading text-[clamp(3.6rem,11vw,8rem)]"><Rise text={t('verhaal.titel')} /></h1>
           <p className="rise-next mt-6 max-w-[34ch] text-[1.25rem] leading-snug lg:text-[1.45rem]">{t('verhaal.lead')}</p>
         </div>
-        {/* on desktop as high as the screen minus header and padding, so the title is in view on a wide low screen too */}
+        {/* screen height minus header and padding */}
         <RoomArch config={ROOM} label={t('verhaal.beeld', { naam: pick(PRODUCT_NAME) })}
           className="aspect-[4/5] w-full lg:aspect-auto lg:h-[calc(100svh-10.5rem)] lg:min-h-[28rem]" />
       </section>
 
-      {/* sand, not dark: in neutraal the accent is the same black as the footer right under it */}
+      {/* black would blend into the footer */}
       <section aria-labelledby="annemarie" className="grid bg-surface lg:grid-cols-2">
         <div className="flex items-end px-6 pt-16 lg:px-12 lg:py-24">
           {/* the mark until annemarie oks a photo of herself */}
@@ -39,11 +39,11 @@ export function StoryPage() {
             <Mark className="h-24 lg:h-32" />
           </div>
         </div>
-        {/* the quote has its own trigger, on a phone its a long way under her name */}
+        {/* own trigger */}
         <div className="flex flex-col justify-center px-6 pb-16 pt-10 lg:px-12 lg:py-24">
           <div ref={maker}>
             <p className="rise-next text-[15px] text-ink-soft" style={{ animationDelay: '150ms' }}>{t('verhaal.rol')}</p>
-            {/* each word is one block, so it never breaks at the hyphen (Hogeboom- on its own line looked broken) */}
+            {/* never breaks at the hyphen */}
             <h2 id="annemarie" className="heading mt-3 text-[clamp(2.5rem,4.8vw,5rem)]">
               <Rise text="Annemarie Hogeboom-Schop" delay={250} />
             </h2>
@@ -59,7 +59,6 @@ export function StoryPage() {
 
       <section aria-labelledby="werk-titel" className="px-6 py-16 lg:px-10 lg:py-24">
         <h2 ref={work} id="werk-titel" className="heading text-[clamp(2.7rem,4.6vw,4.8rem)]"><Rise text={t('werk.titel')} /></h2>
-        {/* phone: the arches 4/5 wide, one left one right. desktop: the arch sets the row height */}
         <div className="mt-10 grid gap-3 lg:mt-14 lg:grid-cols-12">
           <Photo className="arch aspect-[4/5] w-4/5 lg:col-span-4 lg:w-auto" />
           <Photo className="aspect-[3/2] lg:col-span-8 lg:aspect-auto" />
@@ -71,8 +70,8 @@ export function StoryPage() {
   )
 }
 
-// just the sand shape until annemarie oks photos of her work, then pass src and alt.
-// absolute so the photo itself never makes the row taller
+// sand until annemarie oks photos
+// absolute or the photo stretches the row
 function Photo({ src, alt = '', className }: { src?: string; alt?: string; className: string }) {
   const ref = useReveal<HTMLDivElement>()
   return (

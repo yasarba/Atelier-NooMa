@@ -1,7 +1,6 @@
 import { flushSync } from 'react-dom'
 
-// filters, the verlanglijst and search results: a copy of the old list fades out over the new one.
-// no view transition, that blocked clicks while it ran and flashed at the end
+// a view transition blocked clicks and flashed
 export function rearrange(update: () => void, list = document.querySelector<HTMLElement>('main [data-lijst]')) {
   if (!list || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return update()
   const box = list.getBoundingClientRect()
@@ -15,10 +14,10 @@ export function rearrange(update: () => void, list = document.querySelector<HTML
     width: `${box.width}px`, height: `${box.height}px`,
   })
   flushSync(update)
-  // a longer new list: the paper of the copy covers the extra rows too, else they just popped in
+  // else new rows pop in
   ghost.style.height = `${Math.max(box.height, list.getBoundingClientRect().height)}px`
 
-  // right after the list, so its under the ones that are still fading when u click fast
+  // under older copies
   list.after(ghost)
   const base = ghost.offsetParent ?? document.body
   const at = base.getBoundingClientRect()

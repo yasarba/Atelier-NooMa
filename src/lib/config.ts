@@ -50,7 +50,7 @@ export function readState(search: string): PageState {
     },
     style: STYLES.find((s) => s === p.get('huisstijl')) ?? 'neutraal',
     lang: p.get('taal') === 'en' ? 'en' : 'nl',
-    // annemarie wants u until the customer says je is fine
+    // u until the customer says je is fine
     address: p.get('aanspreek') === 'je' ? 'je' : 'u',
   }
 }

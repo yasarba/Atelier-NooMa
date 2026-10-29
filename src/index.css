@@ -50,17 +50,17 @@
   --oudroze: #d8b6b0;
   --koper: #9a5d3b;
   --kop: 4rem;
-  /* the wall of the rendered room, shown while the render loads */
+  /* the render wall while loading */
   --wall: #c4b9ad;
 }
 
-/* sticky things under the header use --kop, so they move up when it slides away */
+/* sticky things follow the header with --kop */
 @media (width < 64rem) {
   .kop {
     transition: translate 300ms cubic-bezier(0.4, 0, 0.2, 1);
   }
 
-  /* focus-visible not focus-within, the menu button gets focus back after u tap the menu shut */
+  /* focus-within lit up the menu button after closing */
   .kop[data-weg]:not(:has(:focus-visible)) {
     translate: 0 -100%;
   }
@@ -70,13 +70,11 @@
   }
 }
 
-/* the block behind a chosen option, follows the accent of each house style */
 [data-huisstijl] {
   --chosen: color-mix(in srgb, var(--accent) 13%, var(--paper));
 }
 
-/* neutraal is the default (28 oct): black titles and a black accent so any product photo fits.
-   in the configurator the accent follows the chosen fabric (App.tsx) */
+/* keep in step with NEUTRAAL in App.tsx */
 [data-huisstijl="neutraal"],
 [data-huisstijl="roest"],
 [data-huisstijl="blauw"],
@@ -92,7 +90,7 @@
   --heading: var(--ink);
 }
 
-/* same base, other accent, to show annemarie */
+/* neutraal with another accent */
 [data-huisstijl="roest"] {
   --accent: #8c4a2b;
 }
@@ -129,7 +127,7 @@
   --heading: var(--inkt);
 }
 
-/* koper on surface is only 4.3:1, headings only */
+/* koper on surface only for headings (4.3:1) */
 [data-huisstijl="koper"] {
   --paper: var(--ivoor);
   --surface: #efe8de;
@@ -199,7 +197,7 @@
     border-radius: 999px 999px 2px 2px;
   }
 
-  /* stalenset 2 by 2, 1 row when the box is wide. w is 1 swatch (3:4), gap w/5 */
+  /* w = 1 swatch (3:4), gap w/5 */
   .stalen {
     container-type: size;
     display: flex;
@@ -239,7 +237,7 @@
     background: color-mix(in srgb, var(--accent) 86%, black);
   }
 
-  /* the ring outside a solid button looked like a second border, so here it sits inside */
+  /* ring inside the button */
   .order:focus-visible {
     outline-color: var(--on-accent);
     outline-offset: -6px;
@@ -348,7 +346,7 @@
   stroke-dasharray: 3 3;
 }
 
-/* solid shapes like the logo. the stroke is only the gap between parts, --cut is the colour behind */
+/* the stroke is only the gap between parts */
 .thumb .ln,
 .solid .ln {
   fill: color-mix(in srgb, var(--ink) 28%, var(--cut, var(--paper)));
@@ -375,7 +373,6 @@
   stroke-dasharray: none;
 }
 
-/* what isnt built yet stays faint, so the part that is there stands out */
 .build .ghost .ln {
   fill: color-mix(in srgb, var(--ink) 6%, var(--cut));
 }
@@ -446,12 +443,11 @@
   }
 }
 
-/* no fill mode on purpose, opacity would keep the fixed bars in a stacking context */
+/* no fill mode for the fixed bars */
 .page-in {
   animation: view-in 600ms ease-out;
 }
 
-/* menu and close are the same two bars, .turn plays the change from the other one */
 .bars path {
   transform-origin: center;
 }
@@ -518,12 +514,11 @@
   }
 }
 
-/* same reason as sharePodium in App.tsx: a named header would be drawn on top of an open dialog during a page transition */
+/* see sharePodium */
 :root:has(dialog[open]) .kop {
   view-transition-name: none !important;
 }
 
-/* the menu and the basket unroll from the top and roll back up, the dialog closes on animationend of fold */
 .unfold {
   animation: unfold 460ms cubic-bezier(0.6, 0, 0.2, 1);
 }
@@ -581,7 +576,6 @@ dialog.fold::backdrop {
   }
 }
 
-/* photo in the menu arch (MenuArch.tsx): fades in on top, settles slowly from a bit bigger */
 .arch-in {
   animation:
     arch-fade 450ms ease-out both,
@@ -640,7 +634,7 @@ dialog.fold::backdrop {
   user-select: none;
 }
 
-/* the shadow is a piece of the room, soft edges so u cant see where it starts */
+/* soft edges so the patch doesnt show */
 .render .patch {
   -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent), linear-gradient(transparent, #000 10%, #000 88%, transparent);
   -webkit-mask-composite: source-in;
@@ -652,13 +646,12 @@ dialog.fold::backdrop {
   animation: part-in 450ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
 }
 
-/* titles: words wait under their line until a parent gets data-klaar or data-shown (Rise.tsx).
-   rise-next is what comes after the title, the hero button or the text under a heading */
+/* starts on data-klaar or data-shown */
 .rise-mask {
   display: inline-block;
   overflow: hidden;
   vertical-align: top;
-  /* room for the accent on the e and the comma, the margins take it back out of the layout */
+  /* room for the é and the comma */
   padding: 0.14em 0.05em 0.16em;
   margin: -0.14em -0.05em -0.16em;
 }
@@ -673,7 +666,7 @@ dialog.fold::backdrop {
   translate: 0 0.75rem;
 }
 
-/* animations not transitions: these also play when the page mounts already klaar, coming back from another page */
+/* animations so they play on mount too */
 :is([data-klaar], [data-shown]) .rise-word {
   translate: none;
   animation: rise-word 1.1s cubic-bezier(0.2, 0.75, 0.15, 1) both;
@@ -698,7 +691,6 @@ dialog.fold::backdrop {
   }
 }
 
-/* the room settles while the splash lifts */
 .held-foto {
   scale: 1.06;
   transition: scale 1.8s cubic-bezier(0.2, 0.7, 0.2, 1);
@@ -708,7 +700,7 @@ dialog.fold::backdrop {
   scale: none;
 }
 
-/* only fades, so these stay under reduced motion too */
+/* only fades so these stay under reduced motion */
 .splash-mark {
   animation: splash-mark 1s cubic-bezier(0.4, 0, 0.2, 1) 100ms both;
 }
@@ -750,7 +742,7 @@ dialog.fold::backdrop {
   animation-duration: 360ms;
 }
 
-/* groups stack in the old pages order, the hero went over the header */
+/* else the hero goes over the header */
 ::view-transition-group(kop) {
   z-index: 1;
 }
@@ -787,7 +779,7 @@ dialog.fold::backdrop {
     animation: none;
   }
 
-  /* not none, it still has to end: MenuArch drops the photos under it then */
+  /* MenuArch waits for its end */
   .arch-in {
     animation-duration: 1ms;
   }

@@ -12,7 +12,6 @@ import { Link } from './Link'
 import { PriceChange, useTweened } from './Price'
 import { Rise } from './Rise'
 
-// the colours on the overview, so not every card is the same
 export const LOOK: Record<ItemId, { material: MaterialId; color: string }> = {
   armleuning: { material: 'basis', color: 'ink' },
   hoofdsteun: { material: 'comfort', color: 'koper' },
@@ -41,7 +40,7 @@ export function PartsPage() {
       <p className="rise-next mt-4 max-w-[40ch] text-[1.2rem] leading-snug" style={{ animationDelay: '150ms' }}>
         {t('los.intro', { bank: pick(PRODUCT_NAME) })}
       </p>
-      {/* in one go, not per card on scroll */}
+      {/* all at once */}
       <div className="rise-next">
         {groups.map((group) => (
           <section key={group.id} aria-labelledby={`los-${group.id}`} className="mt-14 lg:mt-20">
@@ -77,7 +76,7 @@ function ItemCard({ id }: { id: ItemId }) {
   )
 }
 
-// a small configurator for one part. it starts on the fabric of the sofa u are putting together, so a new arm matches it
+// starts on the sofas fabric so a new arm matches
 export function ItemPage({ id, config, onAdd }: { id: string | null; config: Config; onAdd: (line: Line) => void }) {
   const { t, pick, signed } = useI18n()
   const describe = useDescribe()
@@ -89,7 +88,7 @@ export function ItemPage({ id, config, onAdd }: { id: string | null; config: Con
   const price = loosePrice(line)
   const s = describe(line)
 
-  // the other colours and fabrics of this part, so clicking through doesnt flash an empty stage
+  // preload so clicking through doesnt flash
   useEffect(() => {
     if (!item.fabric) return
     const folder = item.id === 'zitdeel' ? `zit-${seats}` : item.id
@@ -182,7 +181,7 @@ export function ItemPage({ id, config, onAdd }: { id: string | null; config: Con
             </>
           )}
 
-          {/* mt-auto, short parts left empty paper under it */}
+          {/* mt-auto for short parts */}
           <section aria-label={pick(item.label)} className="mt-6 bg-surface px-6 pb-6 pt-4 lg:sticky lg:bottom-0 lg:z-10 lg:mt-auto lg:px-10">
             <p className="mb-3 text-[14px] tabular-nums">
               <span className="font-bold">{s.line}</span>

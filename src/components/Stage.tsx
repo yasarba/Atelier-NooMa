@@ -13,7 +13,7 @@ import { SofaTop } from './SofaTop'
 
 type View = 'room' | 'drawing' | 'top'
 
-// what always has to fit on screen, in cm. extra space just shows more room
+// has to fit (cm)
 const BOX: Record<View, { cx: number; cy: number; w: number; h: number }> = {
   room: { cx: 0, cy: -68, w: 360, h: 290 },
   drawing: { cx: 0, cy: -45, w: 360, h: 200 },
@@ -32,7 +32,7 @@ function fit(view: View, width: number, height: number, pad: { top: number; bott
 function padding(view: View) {
   if (view === 'room') return { top: 0, bottom: 0, side: 0 }
   const titleBlock = window.matchMedia('(min-width: 768px)').matches
-  // side: dim numbers are px not cm, the box cant fit them on a phone
+  // side: room for the px dim numbers on phones
   return { top: 24, bottom: titleBlock ? 180 : 24, side: 20 }
 }
 
@@ -77,9 +77,8 @@ export function Stage({ config, room = DEFAULT_INTERIOR }: { config: Config; roo
 
   return (
     <div className="flex h-full flex-col">
-      {/* data-podium: morphs into the hero on page change, see sharePodium in App */}
+      {/* see sharePodium */}
       <div ref={ref} data-podium className={`stage relative isolate min-h-0 flex-1 overflow-hidden ${view === 'room' ? 'bg-wall' : 'bg-paper'}`}>
-        {/* the drawn room only when there are no renders (one-file build), not while they load */}
         {vb && (view !== 'room' || photo === null) && (
           <svg key={view} className="view-in absolute inset-0 h-full w-full" viewBox={`${vb.x} ${vb.y} ${vb.w} ${vb.h}`}
             role="img" aria-label={description}>

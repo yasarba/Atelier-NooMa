@@ -2,7 +2,7 @@ import { createContext, useContext } from 'react'
 import type { Lang, Text } from '../types'
 import type { Address } from './config'
 
-// je/u versions where we talk to the visitor, the site uses u
+// je/u where we talk to the visitor
 type Entry = string | { je: string; u: string }
 
 const nl = {
@@ -213,7 +213,6 @@ const nl = {
   'fact.print': 'Printen',
   'fact.terug': 'Terug naar de bestelling',
 
-  // homepage
   'balk.zakelijk': 'Zakelijk',
 
   'held.titel': 'Eén bank,\nelk interieur.',
@@ -609,7 +608,6 @@ const en: Record<Key, string> = {
   'fact.print': 'Print',
   'fact.terug': 'Back to the order',
 
-  // homepage
   'balk.zakelijk': 'Business',
 
   'held.titel': 'One sofa,\nevery interior.',

@@ -40,7 +40,6 @@ function Unknown() {
   )
 }
 
-// four arches like the logo, filled up to where the order is now
 export function StatusArches({ status }: { status: Status }) {
   const { t } = useI18n()
   const at = STATUSES.indexOf(status)

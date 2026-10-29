@@ -30,7 +30,7 @@ export function About() {
           <Link to="verhaal" className="rise-next link link-light mt-9 inline-block text-[15px] font-bold">{t('over.link')} →</Link>
         </div>
       </div>
-      {/* watch the sheet, a fully clipped element never counts as visible */}
+      {/* a clipped element never counts as visible */}
       <div ref={sheet} className="relative min-h-[26rem] bg-surface lg:min-h-[40rem]">
         <div className="wipe absolute inset-0">
           <PlanDrawing />

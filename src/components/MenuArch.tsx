@@ -6,7 +6,6 @@ type Pic = { src: string; part?: boolean }
 
 const START: Pic = { src: './renders/opstellingen/compact.webp' }
 
-// what the arch shows for each big link in the menu, any other page gets the start one
 const PICS: Partial<Record<Page, Pic>> = {
   kiezen: { src: './renders/modern/video/smal.webp' },
   kopen: { src: './renders/opstellingen/familie.webp' },
@@ -19,15 +18,13 @@ const ALL = [START, ...Object.values(PICS)]
 
 type Layer = { pic: Pic; id: number; fresh?: boolean }
 
-// the photo in the menu arch, changes with the big link u hover or tab to.
-// every change is a new photo on top (.arch-in), the ones under it go once its fully in.
-// so going back and forth fast still fades every time, and the dark arch never shows through
+// new photo on top each time
 export function MenuArch({ page, open, onFail }: { page: Page; open: boolean; onFail: () => void }) {
   const pic = PICS[page] ?? START
   const [stack, setStack] = useState<Layer[]>([{ pic, id: 0 }])
   const top = stack[stack.length - 1]
 
-  // closed (or a page change behind it) just swaps
+  // closed: just swap
   if (!open && (top.pic !== pic || stack.length > 1)) setStack([{ pic, id: top.id + 1 }])
   else if (open && top.pic !== pic) setStack([...stack, { pic, id: top.id + 1, fresh: true }])
 
@@ -38,7 +35,7 @@ export function MenuArch({ page, open, onFail }: { page: Page; open: boolean; on
 
   return (
     <>
-      {/* the rest loads as soon as the arch is on screen, so the first hover has it. never on a phone */}
+      {/* preload for the first hover */}
       {ALL.map((p) => (
         <img key={p.src} src={p.src} alt="" loading="lazy" onError={p === START ? onFail : undefined} className="invisible absolute" />
       ))}

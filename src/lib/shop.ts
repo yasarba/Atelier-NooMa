@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import type { Config, Line } from '../types'
 import { linePrice } from './pricing'
 
-// prototype only: orders and recently viewed live in this browser. later laravel keeps them for real
+// in this browser for now
 
 export interface BasketItem {
   id: string
@@ -35,10 +35,10 @@ export interface Order {
 export type Status = 'betaald' | 'klaargezet' | 'onderweg' | 'bezorgd'
 export const STATUSES: Status[] = ['betaald', 'klaargezet', 'onderweg', 'bezorgd']
 
-// a basket item is held this long, after that it goes back to stock (acm: only if its true)
+// has to be real (acm)
 export const HOLD_MS = 30 * 60 * 1000
 
-// crypto.randomUUID needs https, the one-file build runs from file://
+// randomUUID needs https
 export const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6)
 
 function read<T>(key: string, fallback: T): T {
@@ -54,7 +54,7 @@ function write(key: string, value: unknown) {
   try {
     localStorage.setItem(key, JSON.stringify(value))
   } catch {
-    // private mode or blocked storage, it just wont remember
+    // private mode or blocked storage
   }
 }
 
@@ -74,14 +74,14 @@ const same = (a: Config, b: Config) =>
 export const loadRecent = () => read<Config[]>(RECENT, [])
 export const rememberViewed = (c: Config) => write(RECENT, [c, ...loadRecent().filter((r) => !same(r, c))].slice(0, 5))
 
-// the menu stays mounted, so it has to hear about hearts clicked on the page
+// the menu stays mounted and has to hear it
 const WISHES_CHANGED = 'noomaa-verlanglijst'
 
 export function useWishes() {
   const [wishes, setWishes] = useState(() => read<Config[]>(WISHES, []))
 
   useEffect(() => {
-    // the list rides along in the event, with blocked storage reading it back would give []
+    // list in the event for blocked storage
     const changed = (e: Event) => setWishes((e as CustomEvent<Config[]>).detail)
     const otherTab = (e: StorageEvent) => e.key === WISHES && setWishes(read<Config[]>(WISHES, []))
     window.addEventListener(WISHES_CHANGED, changed)
@@ -111,7 +111,7 @@ export function addWorkingDays(from: Date, n: number) {
   return d
 }
 
-// delivered within 2 working days, so the first day to pick is 2 working days out
+// 2 working days out
 export function deliveryDays(now = new Date()) {
   const first = addWorkingDays(now, 2)
   return [0, 1, 2, 3, 4].map((i) => addWorkingDays(first, i))
@@ -123,8 +123,7 @@ export const fromIso = (day: string) => new Date(`${day}T12:00:00`)
 
 export const PART_HOURS: Record<DayPart, [number, number]> = { ochtend: [9, 13], middag: [13, 18] }
 
-// made up from the dates until a real delivery company sends updates:
-// ready the day before, on its way an hour before the time slot, delivered after it
+// made up until a real carrier sends updates
 export function orderStatus(order: Order, now = Date.now()): Status {
   const [from, to] = PART_HOURS[order.part]
   const at = (hour: number, dayOffset = 0) => {

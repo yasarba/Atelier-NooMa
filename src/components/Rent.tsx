@@ -19,8 +19,7 @@ interface Request {
 
 const EMPTY: Request = { name: '', email: '', phone: '', town: '', from: '' }
 
-// starts on whatever they built in the configurator, or one of the 3 layouts
-// months lives in app, the configurator shows the same monthly price when u change the sofa there
+// months lives in App for the configurator
 export function RentPage({ config, months, onMonths }: { config: Config; months: number; onMonths: (months: number) => void }) {
   const { t, pick, money } = useI18n()
   const describe = useDescribe()
@@ -52,7 +51,7 @@ export function RentPage({ config, months, onMonths }: { config: Config; months:
 
   const send = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault()
-    // like zakelijk: nothing goes out yet, the backend mails it later
+    // nothing goes out yet
     setSent(true)
   }
 
@@ -131,10 +130,10 @@ export function RentPage({ config, months, onMonths }: { config: Config; months:
         </div>
       </div>
 
-      {/* on a phone the choices above already show the sofa */}
+      {/* the choices show the sofa on phones */}
       <div className="bg-surface px-10 py-14 max-lg:hidden">
         <div className="sticky top-28 max-w-[36rem]">
-          {/* 14rem is the sticky top plus the 2 lines under it, 0.8 cause the arch is 4:5 */}
+          {/* 14rem = top + 2 lines, 0.8 = 4:5 arch */}
           <div className="w-[min(100%,36rem,calc((100svh_-_14rem)*0.8))]">
             <SofaArch config={chosen} wall="var(--paper)" />
           </div>

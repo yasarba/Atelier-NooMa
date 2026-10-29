@@ -7,9 +7,9 @@ export const G = {
   headW: 28,
   legH: 3,
   baseTop: 22,
-  // the seat height on the dimension line
+  // seat height on the dim line
   seatTop: 47,
-  // back cushions go further down, behind the seat cushion
+  // back cushions go down behind the seat
   backBottom: 40,
   backTop: 79,
   armTop: 56,
@@ -22,7 +22,7 @@ export const G = {
   pillow: { w: 55, h: 45 },
 } as const
 
-// width, depth and height in cm, null when theres no size to give (the swatch set)
+// null for the swatch set
 export function looseSize({ item, seats = 2 }: Loose): number[] | null {
   if (item === 'armleuning') return [G.armW, G.depth, G.armTop]
   if (item === 'hoofdsteun') return [G.headW, G.depth, G.headTop]

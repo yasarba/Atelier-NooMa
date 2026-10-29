@@ -10,7 +10,7 @@ export interface PriceLine {
 
 const roundTo5 = (n: number) => Math.round(n / 5) * 5
 
-// display only, the server recalculates before payment
+// display only
 export function priceLines(c: Config): PriceLine[] {
   const upholstered: PriceLine[] = [{ key: 'seats', amount: byId(SEATS, c.seats).price }]
   if (c.left !== 'open') upholstered.push({ key: 'left', amount: byId(ENDS, c.left).price })
@@ -26,7 +26,7 @@ export function priceLines(c: Config): PriceLine[] {
 
 export const totalPrice = (c: Config) => priceLines(c).reduce((sum, line) => sum + line.amount, 0)
 
-// the fabric costs the same on a loose part as on the sofa, so an armrest is never cheaper one way
+// same fabric factor as the sofa
 export function loosePrice({ item, material, seats }: Loose) {
   const it = byId(ITEMS, item)
   const base = item === 'zitdeel' ? byId(SEATS, seats ?? 2).price : it.price

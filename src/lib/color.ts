@@ -37,9 +37,7 @@ export function contrast(a: string, b: string) {
   return (hi + 0.05) / (lo + 0.05)
 }
 
-// a fabric colour as the accent: darkened towards ink until its readable as text on surface
-// and on the chosen block (13% accent into paper, see index.css), and paper text on it is too.
-// ivoor and oudroze need a lot, wijnrood and ink nothing
+// darkened to ink until it reads on surface and chosen (13% accent in index.css)
 export function accentFrom(hex: string, { paper, surface, ink }: { paper: string; surface: string; ink: string }) {
   for (let t = 0; t <= 1; t += 0.05) {
     const c = mix(hex, ink, t)

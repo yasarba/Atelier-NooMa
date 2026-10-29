@@ -1,4 +1,4 @@
-// the real build does this on the server with laravel scout (database driver, no meilisearch on transip)
+// real site: laravel scout on the server
 
 const plain = (s: string) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '')
 const split = (s: string) => plain(s).split(/[^a-z0-9]+/).filter(Boolean)
@@ -15,15 +15,15 @@ function edits(a: string, b: string) {
   return prev[b.length]
 }
 
-// 3 the word starts with it, 2 its in the word, 1 a typo off, 0 no.
-// typos only in titles, in the long texts they found all kinds of random stuff
+// 3 starts with, 2 contains, 1 typo, 0 no
+// typo only in titles
 function fits(typed: string, word: string, typos: boolean) {
   if (word.startsWith(typed)) return 3
   if (typed.length >= 3 && word.includes(typed)) return 2
   if (!typos) return 0
   const max = typed.length >= 7 ? 2 : typed.length >= 4 ? 1 : 0
   if (!max) return 0
-  // every piece of the word (kusen finds sierkussen), but only from the same first letter, else ivoor finds voor
+  // same first letter or ivoor finds voor
   for (let i = 0; i < word.length; i++) {
     if (word[i] !== typed[0]) continue
     for (const len of [typed.length - 1, typed.length, typed.length + 1]) {

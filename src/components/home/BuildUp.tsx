@@ -36,12 +36,12 @@ export function BuildUp() {
   const config: Config = { ...LOUNGE, material, color }
 
   useEffect(() => {
-    // checked on scroll, not an observer: its band could touch two steps and fast scrolling left the drawing on the old one
+    // an observer got stuck on the old step
     const wide = window.matchMedia('(min-width: 1024px)')
     let frame = 0
     const update = () => {
       frame = 0
-      // lower on phones, the drawing covers the top half
+      // the drawing covers the top half on phones
       const line = window.innerHeight * (wide.matches ? 0.5 : 0.69)
       const i = items.current.findIndex((el) => {
         const r = el?.getBoundingClientRect()
@@ -81,7 +81,6 @@ export function BuildUp() {
             <li key={s.key} ref={(el) => { items.current[i] = el }}
               aria-current={i === step ? 'step' : undefined}
               className="flex min-h-[68svh] flex-col justify-center py-14 pr-6 lg:min-h-[82svh] lg:pr-10">
-              {/* the arch from the logo on its side: comes out of the left edge, round right after the title */}
               <h3 className="heading self-start rounded-r-full bg-surface py-3 pl-6 pr-10 text-[2.5rem] lg:pl-10 lg:pr-14 lg:text-[3rem]">
                 {t(s.title)}
               </h3>

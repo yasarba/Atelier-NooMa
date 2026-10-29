@@ -22,7 +22,6 @@ export const QUESTIONS: [Key, Key][] = [
   ['vraag.zakelijk', 'antwoord.zakelijk'],
 ]
 
-// one page for delivery, care, guarantee, the questions and contact. the fabric swatches follow the chosen colour
 export function SupportPage({ color }: { color: string }) {
   const { t, pick } = useI18n()
   const [topic, setTopic] = useState<Topic>('vraag')
@@ -43,7 +42,7 @@ export function SupportPage({ color }: { color: string }) {
 
   const send = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault()
-    // nothing goes out yet, same as zakelijk
+    // nothing goes out yet
     setSent(true)
   }
 

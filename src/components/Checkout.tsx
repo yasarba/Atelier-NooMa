@@ -204,7 +204,7 @@ function OrderAside({ items, total }: { items: BasketItem[]; total: number }) {
   )
 }
 
-// stands in for the payment page of mollie in test mode, where you also pick how it ends
+// fake mollie test mode page
 function TestPayment({ open, total, method, onPaid, onStop }: {
   open: boolean
   total: number

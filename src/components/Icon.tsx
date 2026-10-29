@@ -1,10 +1,10 @@
 import type { ReactNode } from 'react'
 
-// every icon is built from these parts on the same 24 grid, like the sofa from its modules
+// every icon is made of these parts
 const BAR = 'M4 12H20'
 const ARCH = 'M8.75 10.25V7a3.25 3.25 0 0 1 6.5 0v3.25'
 const BLOCK = 'M5 8h14v12.5H5z'
-// two arches running into a point. as tall as the bag, measured on the stroke cause the tip sticks out
+// two arches running into a point
 const HEART = 'M12 20.04L4.38 10.4A4.45 4.45 0 1 1 12 5.99A4.45 4.45 0 1 1 19.62 10.4Z'
 
 function Icon({ className = '', children }: { className?: string; children: ReactNode }) {
@@ -16,7 +16,7 @@ function Icon({ className = '', children }: { className?: string; children: Reac
   )
 }
 
-// close is the same two bars turned, so one can turn into the other (.bars in index.css)
+// close is the same two bars turned
 export function MenuIcon({ cross = false, turn = false }: { cross?: boolean; turn?: boolean }) {
   return (
     <Icon className={`bars ${cross ? 'cross' : ''} ${turn ? 'turn' : ''}`}>
@@ -26,7 +26,7 @@ export function MenuIcon({ cross = false, turn = false }: { cross?: boolean; tur
   )
 }
 
-// remove: the close cross from the menu, standing still. not a bin, an arch over a block would look like the bag
+// a bin looked like the bag
 export function CrossIcon() {
   return (
     <Icon>
@@ -36,7 +36,6 @@ export function CrossIcon() {
   )
 }
 
-// with something in it the bag fills up and says how many
 export function BagIcon({ count = 0, bump = false }: { count?: number; bump?: boolean }) {
   return (
     <Icon className={count ? `text-accent ${bump ? 'bump' : ''}` : ''}>
@@ -51,7 +50,7 @@ export function BagIcon({ count = 0, bump = false }: { count?: number; bump?: bo
   )
 }
 
-// lined up with the heart on a render, dont round these
+// dont round these
 export function SearchIcon() {
   return (
     <Icon>
@@ -61,7 +60,6 @@ export function SearchIcon() {
   )
 }
 
-// the bag block open at the top with an arrow going out
 export function ShareIcon() {
   return (
     <Icon>
@@ -80,7 +78,6 @@ export function TickIcon() {
   )
 }
 
-// fills up when its saved, like the bag
 export function HeartIcon({ filled = false, count = 0, bump = false }: { filled?: boolean; count?: number; bump?: boolean }) {
   const full = filled || count > 0
   return (

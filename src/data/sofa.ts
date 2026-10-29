@@ -48,8 +48,8 @@ export interface Item {
   group: 'deel' | 'extra'
   label: Text
   text: Text
-  price: number // without the fabric, like the sofa the fabric factor goes on top
-  fabric: boolean // pick a fabric and colour for it
+  price: number // without fabric
+  fabric: boolean
 }
 
 export interface Interior {
@@ -140,7 +140,7 @@ export const PRESETS: Preset[] = [
   { id: 'lounge', label: { nl: 'Lounge', en: 'Lounge' }, modules: { seats: 3, left: 'head', right: 'arm', stool: true } },
 ]
 
-// the kopen page. compact, familie and lounge look the same as on the homepage
+// compact, familie and lounge match the homepage
 export const CATALOG: CatalogItem[] = [
   { id: 'compact', label: { nl: 'Compact', en: 'Compact' }, wall: '#eadbd2', config: { seats: 2, left: 'arm', right: 'arm', stool: false, material: 'basis', color: 'koper' } },
   { id: 'studio', label: { nl: 'Studio', en: 'Studio' }, wall: '#e9e1d3', config: { seats: 2, left: 'open', right: 'open', stool: false, material: 'basis', color: 'ivoor' } },
@@ -153,7 +153,7 @@ export const CATALOG: CatalogItem[] = [
   { id: 'atelier', label: { nl: 'Atelier', en: 'Atelier' }, wall: '#e5d6c8', config: { seats: 3, left: 'open', right: 'open', stool: true, material: 'luxe', color: 'koper' } },
 ]
 
-// #onderdelen: parts that fit the sofa, and a few extras. the zitdeel takes its price from SEATS
+// zitdeel takes its price from SEATS
 export const ITEMS: Item[] = [
   {
     id: 'armleuning', group: 'deel', label: { nl: 'Armleuning', en: 'Armrest' }, price: 290, fabric: true,
@@ -199,7 +199,7 @@ export const ITEMS: Item[] = [
   },
 ]
 
-// renting: each month a share of the price, the longer the lower. made up too
+// made up share of the price per month
 export const RENT = [
   { months: 3, share: 0.06 },
   { months: 6, share: 0.05 },

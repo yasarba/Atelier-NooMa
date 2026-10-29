@@ -22,7 +22,7 @@ export function ShareButton({ config }: { config: Config }) {
 
 const row = 'flex w-full items-center justify-between gap-4 px-5 py-4 text-left text-[17px] font-bold transition-colors hover:bg-chosen'
 
-// instagram has no share link for websites, on phones it shows up in the systems own share sheet (navigator.share)
+// instagram has no share link
 function ShareDialog({ open, config, onClose }: { open: boolean; config: Config; onClose: () => void }) {
   const { t, pick } = useI18n()
   const { page } = useNav()
@@ -31,7 +31,7 @@ function ShareDialog({ open, config, onClose }: { open: boolean; config: Config;
   const firstRef = useRef<HTMLAnchorElement>(null)
   const [folding, setFolding] = useState(false)
   const [copied, setCopied] = useState(false)
-  // the url is only right once the config is written to it, so read it when the dialog opens
+  // read on open
   const [url, setUrl] = useState('')
   const text = t('deel.tekst', { bank: pick(PRODUCT_NAME) })
   const apps = typeof navigator.share === 'function'
@@ -71,7 +71,7 @@ function ShareDialog({ open, config, onClose }: { open: boolean; config: Config;
       await navigator.share({ title: text, text, url })
       onClose()
     } catch {
-      // closed the share sheet without picking anything, the dialog just stays
+      // share sheet closed without picking
     }
   }
 

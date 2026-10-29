@@ -48,7 +48,7 @@ export function CatalogPage({ onAdd }: { onAdd: (config: Config) => void }) {
         )}
       </div>
 
-      {/* on the wrapper, on #filters it plays again every time u open it */}
+      {/* here not on #filters */}
       <div className="rise-next" style={withTitle}>
         <button type="button" aria-expanded={open} aria-controls="filters" onClick={() => setOpen((o) => !o)}
           className="mt-6 bg-surface px-4 py-3 text-[15px] font-bold aria-expanded:bg-chosen lg:hidden">
@@ -76,7 +76,7 @@ export function CatalogPage({ onAdd }: { onAdd: (config: Config) => void }) {
       <p aria-live="polite" className="rise-next mt-10 text-[15px] text-ink-soft" style={withTitle}>
         {shown.length === 1 ? t('shop.aantal.een') : t('shop.aantal', { n: shown.length })}
       </p>
-      {/* mt here not on the ul, rearrange copies this box */}
+      {/* mt here for rearrange */}
       <div data-lijst className="rise-next mt-4">
         {shown.length ? (
           <ul className="grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-3 lg:gap-x-8">

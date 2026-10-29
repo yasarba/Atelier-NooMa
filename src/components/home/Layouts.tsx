@@ -37,7 +37,7 @@ export function Layouts() {
   )
 }
 
-// no reveal on the cards, on a phone the next one has to peek in from the right
+// no reveal so the next card peeks in on phones
 function LayoutCard({ preset }: { preset: Preset }) {
   const { t, pick } = useI18n()
   const look = LOOK[preset.id]
@@ -54,7 +54,7 @@ function LayoutCard({ preset }: { preset: Preset }) {
             <SofaFront config={config} mode="room" tone={`fab-${look.color}`} />
           </svg>
         ) : (
-          // the drawing stays as backup for the one-file build, it cant load images from disk
+          // the drawing on file://
           <img src={`./renders/opstellingen/${preset.id}.webp`} alt="" loading="lazy" onError={() => setDrawn(true)}
             className="block h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]" />
         )}

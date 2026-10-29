@@ -10,7 +10,7 @@ interface Manifest {
   bg: string
   schaduw: Record<string, Box>
   lagen: Record<string, Box>
-  // breed and smal, without extension. made by scripts/video.mjs
+  // breed and smal, without extension
   video?: Record<string, string>
 }
 
@@ -20,17 +20,16 @@ export interface Video {
   h264: string
 }
 
-// interiors that have renders, the others stay drawn
 const RENDERED: Record<string, string> = { jaren2020: 'modern' }
 
 const cache = new Map<string, Promise<Manifest | null>>()
-// the ones that came back, so coming back to a page has the render on its first frame
+// so coming back has the render on frame 1
 const done = new Map<string, Manifest | null>()
 const loadedPhotos = new Set<string>()
 
 function load(room: string) {
   if (!cache.has(room)) {
-    // fails on file:// (the one-file build), then the drawing just stays
+    // fails on file://
     const m = fetch(`./renders/${room}/manifest.json`)
       .then((r) => (r.ok ? (r.json() as Promise<Manifest>) : null))
       .catch(() => null)
@@ -60,7 +59,7 @@ export function useRender(interior: string) {
   return state?.room === room ? state.m : undefined
 }
 
-// the moving room for the homepage hero. null when it has none or the visitor wants less motion
+// null without a video or with reduced motion
 export function useVideo(interior: string, portrait: boolean): Video | null {
   const m = useRender(interior)
   const file = m?.video?.[portrait ? 'smal' : 'breed']
@@ -69,8 +68,7 @@ export function useVideo(interior: string, portrait: boolean): Video | null {
   return { poster: `${base}.webp`, av1: `${base}-av1.mp4`, h264: `${base}.mp4` }
 }
 
-// true once the room and every piece of this sofa are loaded, or right away when the interior is drawn.
-// extra is one more image to wait for, the hero uses it for the video poster
+// extra: the video poster
 export function useRenderLoaded(interior: string, config: Config, extra?: string) {
   const m = useRender(interior)
   const srcs = m ? [...files(interior, m, config), ...(extra ? [extra] : [])] : []
@@ -92,7 +90,7 @@ export function useRenderLoaded(interior: string, config: Config, extra?: string
 }
 
 function Layer({ src, box, size, className = '' }: { src: string; box: Box; size: [number, number]; className?: string }) {
-  // keep the old image until the new one is loaded, so switching fabric never flashes
+  // old image stays until the new one is loaded
   const [shown, setShown] = useState(src)
   useEffect(() => {
     if (src === shown) return
@@ -107,7 +105,7 @@ function Layer({ src, box, size, className = '' }: { src: string; box: Box; size
   )
 }
 
-// back to front: the arms sit behind the cushions
+// back to front
 function layers(config: Config) {
   const n = config.seats
   return [
@@ -119,7 +117,6 @@ function layers(config: Config) {
   ].filter((p): p is string => Boolean(p))
 }
 
-// every image of this sofa in this room, back to front
 function pieces(interior: string, m: Manifest, config: Config) {
   const dir = `./renders/${RENDERED[interior]}`
   const fabric = `${config.material}/${config.color}`
@@ -139,7 +136,7 @@ function files(interior: string, m: Manifest, config: Config) {
   return [bg, ...(shadow ? [shadow.src] : []), ...parts.map((p) => p.src)]
 }
 
-// where the sofa sits in the render, as a fraction of the image
+// sofa spot in the render (0 to 1)
 const FOCUS: [number, number] = [0.44, 0.7]
 
 export function RenderedSofa({ interior, config, frame, label, focus = FOCUS }: {
@@ -154,7 +151,6 @@ export function RenderedSofa({ interior, config, frame, label, focus = FOCUS }: 
   const [W, H] = m.size
   const { bg, shadow, parts } = pieces(interior, m, config)
 
-  // cover the frame, with the sofa as close to the middle as the image allows
   const scale = Math.max(frame.w / W, frame.h / H)
   const w = W * scale
   const h = H * scale
@@ -170,10 +166,9 @@ export function RenderedSofa({ interior, config, frame, label, focus = FOCUS }: 
   )
 }
 
-// just the sofa, no room around it, fitted into a frame with this aspect
 export function SofaCutout({ interior, config, aspect, fallback }: { interior: string; config: Config; aspect: number; fallback: ReactNode }) {
   const m = useRender(interior)
-  // the drawing only when there are no renders, not while they load
+  // drawing only without renders
   if (m === null) return <>{fallback}</>
   if (!m) return null
   const dir = `./renders/${RENDERED[interior]}`
@@ -188,7 +183,7 @@ export function SofaCutout({ interior, config, aspect, fallback }: { interior: s
   return (
     <div className="flex h-full w-full items-center justify-center">
       <div className="relative" style={{ aspectRatio: `${w} / ${h}`, ...(w / h >= aspect ? { width: '100%' } : { height: '100%' }) }}>
-        {/* sync, cards coming back after a filter flashed empty */}
+        {/* sync or cards flash after a filter */}
         {parts.map((p, i) => (
           <img key={p} src={`${dir}/${fabric}/${p}.webp`} alt="" draggable={false} decoding="sync" className="absolute block max-w-none"
             style={{ left: `${((boxes[i][0] - x0) / w) * 100}%`, top: `${((boxes[i][1] - y0) / h) * 100}%`, width: `${(boxes[i][2] / w) * 100}%` }} />
@@ -198,7 +193,6 @@ export function SofaCutout({ interior, config, aspect, fallback }: { interior: s
   )
 }
 
-// the room in an arch, the one-file build cant load renders so it gets the drawn sofa
 export function RoomArch({ config, label, className = '' }: { config: Config; label: string; className?: string }) {
   const ref = useRef<HTMLSpanElement>(null)
   const [size, setSize] = useState({ w: 0, h: 0 })

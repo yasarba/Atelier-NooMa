@@ -1,7 +1,6 @@
 import { useEffect, useRef } from 'react'
 
-// adds data-shown once its in view, css does the rest
-// ready: else a title thats on screen at load rises during the page transition
+// ready: wait for the page transition
 export function useReveal<T extends Element>(threshold = 0.2, ready = true) {
   const ref = useRef<T>(null)
 

@@ -9,7 +9,7 @@ export interface GoOptions {
   order?: string
   // which part on #onderdeel/armleuning
   item?: string
-  // the configurator opened from huren: the order button rents instead of buying
+  // opened from huren
   rent?: boolean
 }
 
@@ -21,7 +21,7 @@ export interface Nav {
 
 const CHOICES = ['zit', 'links', 'rechts', 'voetenbank', 'stof', 'kleur']
 const PAGES: Page[] = ['kiezen', 'kopen', 'huren', 'service', 'afrekenen', 'bestelling', 'bestellingen', 'factuur', 'zakelijk', 'verhaal', 'verlanglijst', 'onderdelen', 'onderdeel']
-// these two carry the order number in the hash, #bestelling/NM-1042
+// order number in the hash (#bestelling/NM-1042)
 const WITH_ORDER: Page[] = ['bestelling', 'factuur']
 
 // old share links have no #kiezen
@@ -48,7 +48,7 @@ export function pageHash(page: Page, order?: string | null, item?: string | null
   return WITH_ORDER.includes(page) ? `#${page}/${order ?? ''}` : `#${page}`
 }
 
-// the page transition thats running, a page that animates itself in waits for it (the hero title)
+// the hero title waits for this
 let transition: Promise<unknown> = Promise.resolve()
 export const pageTransition = () => transition
 export function trackTransition(done: Promise<unknown>) {

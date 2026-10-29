@@ -66,7 +66,7 @@ export function FrontDims({ config, k }: { config: Config; k: number }) {
   const f = frame(config)
   const xs = chain(config)
   const seatLabel = k < 0.45 ? `${t('podium.zithoogte')} ${G.seatTop}` : String(G.seatTop)
-  // height on the headrest side, thats the highest point
+  // height on the headrest side
   const headLeft = config.left === 'head' && config.right !== 'head'
   const tall = headLeft
     ? { at: f.x0 - 18, edge: f.x0, back: f.seatsX, head: config.left === 'head' }
@@ -86,7 +86,7 @@ export function FrontDims({ config, k }: { config: Config; k: number }) {
   )
 }
 
-// brief = only width and depth, for the plan on the homepage
+// brief: width and depth only
 export function TopDims({ config, k, brief = false }: { config: Config; k: number; brief?: boolean }) {
   const f = frame(config)
   const xs = chain(config)

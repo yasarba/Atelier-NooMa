@@ -58,7 +58,6 @@ function PageButtons({ bump = false, searching = false, onLeave, onSearch }: {
   )
 }
 
-// on a phone the header slides away when u scroll down and comes back when u scroll up (index.css)
 function useScrollAway() {
   const [away, setAway] = useState(false)
 
@@ -66,7 +65,7 @@ function useScrollAway() {
     let last = window.scrollY
     const onScroll = () => {
       const y = window.scrollY
-      // tiny moves and the ios bounce at the bottom dont count
+      // skip tiny moves and the ios bounce
       if (Math.abs(y - last) < 10 || y > document.documentElement.scrollHeight - window.innerHeight) return
       setAway(y > last && y > 120)
       last = y
@@ -78,7 +77,6 @@ function useScrollAway() {
   return [away, setAway] as const
 }
 
-// on the homepage the header lies on the photo until u scroll past it
 function useOnPhoto(home: boolean) {
   const [onPhoto, setOnPhoto] = useState(true)
 
@@ -114,10 +112,9 @@ export function Header({ cartCount, lang, onLang, onBasket }: {
   const ref = useRef<HTMLElement>(null)
   const input = useRef<HTMLInputElement>(null)
 
-  // show the bag filling up, also when u added from far down the page
+  // show the bag fill up
   useEffect(() => setAway(false), [cartCount, setAway])
 
-  // it starts where the header is, so the icons dont move. search from the menu goes over it on the same spot
   const show = (open: (on: boolean) => void) => () => {
     if (!menu) setTop(Math.max(0, ref.current?.getBoundingClientRect().top ?? 0))
     open(true)
@@ -131,7 +128,7 @@ export function Header({ cartCount, lang, onLang, onBasket }: {
         <Link to="home" aria-label={t('nav.home')} className="text-ink">
           <Mark className="h-9 lg:h-10" />
         </Link>
-        {/* on desktop the right edge of the render is a dark doorway, the block keeps the icons readable */}
+        {/* dark doorway behind the icons on desktop */}
         <div className={`-mr-2.5 ml-auto flex transition-colors duration-300 ${onPhoto ? 'lg:bg-paper' : ''}`}>
           <PageButtons bump onSearch={show(setSearch)} />
           <BasketButton count={cartCount} bump onClick={onBasket} />
@@ -144,7 +141,7 @@ export function Header({ cartCount, lang, onLang, onBasket }: {
         onSearch={show(setSearch)} onShut={shut} onClose={() => setMenu(false)}>
         {(leave) => <MenuLinks open={menu} lang={lang} onLang={onLang} leave={leave} />}
       </Sheet>
-      {/* over the menu the cross is already there, turning it from bars again would blink */}
+      {/* already a cross over the menu */}
       <Sheet open={search} top={top} label={t('nav.zoeken')} cartCount={cartCount} onBasket={onBasket} searching turn={!menu}
         focus={input} onShut={shut} onClose={() => setSearch(false)}>
         {(leave) => (
@@ -157,8 +154,8 @@ export function Header({ cartCount, lang, onLang, onBasket }: {
   )
 }
 
-// the menu and search, full screen. it unrolls from the header and the top bar lies right over it, so the icons dont jump.
-// onShut: when it starts closing, so the cross under it is already turning back into bars when the fold uncovers it
+// top bar lies over the header so the icons dont jump
+// onShut: when the fold starts
 function Sheet({ open, top, label, cartCount, onBasket, searching = false, onSearch, turn = true, focus, onShut, onClose, children }: {
   open: boolean
   top: number
@@ -179,14 +176,13 @@ function Sheet({ open, top, label, cartCount, onBasket, searching = false, onSea
   const closeRef = useRef<HTMLButtonElement>(null)
   const [folding, setFolding] = useState(false)
 
-  // fold it back up first, the dialog closes when thats done (onAnimationEnd)
   const close = () => {
     if (!ref.current?.open) return
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return ref.current.close()
     setFolding(true)
     onShut()
   }
-  // another page closes it in the layout effect below, so the page transition fades from it to the new page
+  // another page closes it below
   const leave = (to: Page) => () => to === page && close()
 
   useEffect(() => {
@@ -194,14 +190,14 @@ function Sheet({ open, top, label, cartCount, onBasket, searching = false, onSea
     if (!dialog) return
     if (open && !dialog.open) {
       dialog.showModal()
-      // react never writes the autofocus attribute, so showModal would pick the logo
+      // react skips autofocus
       const first = focus?.current ?? closeRef.current
       first?.focus()
     }
     if (!open && dialog.open) dialog.close()
   }, [open, focus])
 
-  // also the back button. layout effect so its gone before the page transition takes its picture of the new page
+  // also on the back button
   useLayoutEffect(() => {
     ref.current?.close()
   }, [page])
@@ -228,7 +224,7 @@ function Sheet({ open, top, label, cartCount, onBasket, searching = false, onSea
           </Link>
           <div className="-mr-2.5 ml-auto flex">
             <PageButtons onLeave={leave} searching={searching} onSearch={onSearch ?? close} />
-            {/* straight shut, folding it while the basket opens would pull focus out of the basket */}
+            {/* straight shut */}
             <BasketButton count={cartCount} onClick={() => {
               ref.current?.close()
               onBasket()
@@ -269,7 +265,6 @@ function MenuLinks({ open, lang, onLang, leave }: {
     { label: t('balk.zakelijk'), to: 'zakelijk' },
   ]
 
-  // opens on the photo of the page u are on
   useEffect(() => {
     if (!open) setHover(null)
   }, [open])
@@ -305,7 +300,7 @@ function MenuLinks({ open, lang, onLang, leave }: {
           <Languages lang={lang} onLang={onLang} />
         </div>
       </nav>
-      {/* cant load from file:// in the one-file build, then theres just no picture */}
+      {/* no picture on file:// */}
       {photo && (
         <div className="menu-item arch relative isolate overflow-hidden bg-accent max-lg:hidden" style={delay(2)}>
           <MenuArch page={hover ?? page} open={open} onFail={() => setPhoto(false)} />

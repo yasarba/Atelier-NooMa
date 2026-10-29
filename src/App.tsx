@@ -25,7 +25,7 @@ import { NavContext, pageHash, readItem, readOrder, readPage, trackTransition, t
 import { HOLD_MS, newId, nextOrderId, rememberViewed, saveOrder, type BasketItem } from './lib/shop'
 import type { Config, Line } from './types'
 
-// neutraal in index.css, the other three are the same with another accent
+// same hexes as neutraal in index.css
 const NEUTRAAL = { paper: '#f4f0ea', surface: '#e9e3da', ink: '#1f1c19' }
 const NEUTRAAL_STYLES: HouseStyle[] = ['neutraal', 'roest', 'blauw', 'olijf']
 
@@ -37,7 +37,7 @@ export default function App() {
   const [basket, setBasket] = useState<BasketItem[]>([])
   const [expired, setExpired] = useState(false)
   const [basketOpen, setBasketOpen] = useState(false)
-  // so the configurator opens in the same room the homepage was showing
+  // same room as the homepage
   const [room, setRoom] = useState(DEFAULT_INTERIOR)
   const [renting, setRenting] = useState(() => readPage(window.location) === 'kiezen' && readRent(window.location.search))
   const [rentMonths, setRentMonths] = useState(12)
@@ -45,12 +45,12 @@ export default function App() {
   const set = (patch: Partial<PageState>) => setState((s) => ({ ...s, ...patch }))
 
   useEffect(() => {
-    // choices live in the url so u can share a design as a link
+    // in the url so a design can be shared
     const hash = page === 'home' ? (readPage({ hash: window.location.hash, search: '' }) === 'home' ? window.location.hash : '') : pageHash(page, order, item)
     try {
       window.history.replaceState(null, '', window.location.pathname + writeState(state, page === 'kiezen', page === 'kiezen' && renting) + hash)
     } catch {
-      // file:// can block this, thats fine
+      // file:// can block this
     }
     document.documentElement.lang = lang
     const title: Partial<Record<Page, string>> = {
@@ -83,14 +83,13 @@ export default function App() {
     return () => window.removeEventListener('popstate', onPop)
   }, [])
 
-  // laatst bekeken: whatever stays on screen in the configurator for a moment
+  // laatst bekeken
   useEffect(() => {
     if (page !== 'kiezen') return
     const timer = window.setTimeout(() => rememberViewed(config), 1500)
     return () => window.clearTimeout(timer)
   }, [page, config])
 
-  // the time we hold a sofa is real: when it runs out it leaves the basket
   useEffect(() => {
     if (!basket.length) return
     const first = Math.min(...basket.map((item) => item.heldUntil))
@@ -113,7 +112,7 @@ export default function App() {
     const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     const scroll = (smooth: boolean) => {
       const target = anchor ? document.getElementById(anchor) : null
-      // a question from search opens too
+      // questions from search open
       if (target instanceof HTMLDetailsElement) target.open = true
       if (target) target.scrollIntoView({ behavior: smooth && !calm ? 'smooth' : 'auto' })
       else window.scrollTo({ top: 0 })
@@ -139,7 +138,7 @@ export default function App() {
       scroll(false)
     }
     if (to !== page && !calm && 'startViewTransition' in document) {
-      // leaving from the open menu or basket: no morph, see sharePodium
+      // no morph from an open dialog
       const covered = !!document.querySelector('dialog[open]')
       sharePodium(covered)
       const transition = document.startViewTransition(() => {
@@ -156,7 +155,7 @@ export default function App() {
     setBasketOpen(true)
   }
 
-  // no real payment in the prototype, the test payment ends here when you pick paid
+  // no real payment yet
   const pay = (details: CheckoutDetails) => {
     const id = nextOrderId()
     saveOrder({ id, paidAt: Date.now(), items: basket.map((item) => item.line), ...details })
@@ -165,12 +164,11 @@ export default function App() {
     go('bestelling', { order: id })
   }
 
-  // pages with their own order bar at the bottom, no footer under it
+  // own order bar at the bottom
   const shop = page === 'home' || page === 'kiezen' || page === 'onderdeel'
-  // not kiezen, its stage already morphs from the hero
+  // kiezen has its own morph
   const fade = !['home', 'kiezen', 'kopen', 'verhaal', 'onderdelen'].includes(page)
-  // in the configurator the accent takes the colour of the sofa u are making.
-  // only there, the header and the basket (a dialog, still inherits from here) keep the house style
+  // accent from the sofa only in the configurator
   const accent = NEUTRAAL_STYLES.includes(style)
     ? ({ '--accent': accentFrom(byId(COLORS, config.color).hex, NEUTRAAL) } as CSSProperties)
     : undefined
@@ -207,7 +205,7 @@ export default function App() {
           <CartDialog open={basketOpen} items={basket} expired={expired}
             onClose={() => setBasketOpen(false)}
             onRemove={(id) => setBasket((b) => b.filter((item) => item.id !== id))}
-            // to checkout the basket closes itself inside the page transition, already there it just folds shut
+            // already on afrekenen: just fold shut
             onCheckout={() => (page === 'afrekenen' ? setBasketOpen(false) : go('afrekenen'))} />
         </div>
       </NavContext.Provider>
@@ -215,9 +213,8 @@ export default function App() {
   )
 }
 
-// hero and stage morph into each other, but only when the image is mostly on screen.
-// scrolled past the hero it came flying in from above.
-// covered: a dialog is open. a named image gets drawn above the dialog during the transition, so then the whole screen just fades
+// only when mostly on screen
+// covered: a dialog is open
 function sharePodium(covered: boolean) {
   const el = document.querySelector<HTMLElement>('[data-podium]')
   if (!el) return

@@ -2,7 +2,7 @@ import { useId, type InputHTMLAttributes, type ReactNode, type TextareaHTMLAttri
 
 type Labelled = { label: string; hint?: string }
 
-// min-h keeps an empty date input from collapsing on ios
+// min-h or an empty date input collapses on ios
 const BOX = 'mt-1.5 block min-h-12 w-full bg-surface px-4 py-3 text-[16px] text-ink placeholder:text-ink-soft focus:outline-2 focus:outline-offset-0 focus:outline-accent'
 
 function Label({ id, label, hint }: Labelled & { id: string }) {
@@ -34,7 +34,6 @@ export function Area({ label, hint, className = '', ...area }: Labelled & Textar
   )
 }
 
-// a radio that looks like a block, the chosen one gets the chosen tint
 export function Option({ name, checked, onSelect, children }: { name: string; checked: boolean; onSelect: () => void; children: ReactNode }) {
   return (
     <label className="block cursor-pointer">

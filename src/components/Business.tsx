@@ -73,7 +73,7 @@ export function BusinessPage() {
 
   const send = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault()
-    // nothing goes out yet, later the backend mails it and keeps it
+    // nothing goes out yet
     setSent(true)
   }
 

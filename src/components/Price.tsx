@@ -54,7 +54,6 @@ export function PriceChange({ value, className = '' }: { value: number; classNam
   )
 }
 
-// renting: the per month price for the months picked on huren, and it goes back there
 export interface Renting {
   months: number
   onRent: () => void

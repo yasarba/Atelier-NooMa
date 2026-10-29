@@ -47,17 +47,14 @@ export function useLineLabel() {
   }
 }
 
-// the sofa render on its own, the line shape when the one-file build cant load renders
 export function SofaPic({ config, aspect = 5 / 2 }: { config: Config; aspect?: number }) {
   return <SofaCutout interior={DEFAULT_INTERIOR} config={config} aspect={aspect} fallback={<Thumb config={config} />} />
 }
 
-// whatever the line is: the sofa, or the photo of the part
 export function LinePic({ line, aspect = 5 / 2 }: { line: Line; aspect?: number }) {
   return isLoose(line) ? <ItemPic line={line} className="h-full w-full" /> : <SofaPic config={line} aspect={aspect} />
 }
 
-// the sofa standing in an arch with a bit of floor, like the layout cards on the homepage
 export function SofaArch({ config, wall = 'var(--surface)', className = '' }: { config: Config; wall?: string; className?: string }) {
   return (
     <span className={`arch relative block aspect-[4/5] overflow-hidden ${className}`}
@@ -71,7 +68,7 @@ export function SofaArch({ config, wall = 'var(--surface)', className = '' }: { 
 
 export function WishButton({ saved, onToggle, className = '' }: { saved: boolean; onToggle: () => void; className?: string }) {
   const { t } = useI18n()
-  // only bump when u click it, not every saved heart on the verlanglijst at once
+  // only bump on click
   const [clicked, setClicked] = useState(false)
   return (
     <button type="button" aria-pressed={saved} aria-label={t('wens.bewaar')} title={t(saved ? 'wens.bewaard' : 'wens.bewaar')}
@@ -127,7 +124,7 @@ export function CartDialog({ open, items, expired, onClose, onRemove, onCheckout
   const total = items.reduce((sum, item) => sum + linePrice(item.line), 0)
   const held = items.length ? Math.min(...items.map((item) => item.heldUntil)) : 0
 
-  // no view transition here, it draws the lines outside the dialog when it scrolls
+  // no view transition in a scrolling dialog
   const remove = (line: HTMLElement, id: string) => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return onRemove(id)
     line.style.overflow = 'hidden'
@@ -144,19 +141,18 @@ export function CartDialog({ open, items, expired, onClose, onRemove, onCheckout
     if (!dialog) return
     if (open && !dialog.open) {
       dialog.showModal()
-      // showModal focuses the first button otherwise, which is remove. react never writes autofocus
+      // react skips autofocus
       checkoutRef.current?.focus()
     }
     // opened again while it was folding shut
     if (open) setFolding(false)
-    // fold it shut first like the menu, onAnimationEnd closes it
     if (!open && dialog.open) {
       if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) dialog.close()
       else setFolding(true)
     }
   }, [open])
 
-  // to checkout or another page: gone before the page transition takes its picture of the new page
+  // gone before the page transition takes its picture
   useLayoutEffect(() => {
     ref.current?.close()
   }, [page])
@@ -183,7 +179,7 @@ export function CartDialog({ open, items, expired, onClose, onRemove, onCheckout
 
         {items.length > 0 ? (
           <>
-            {/* mb not gap, a gap stays behind when a line folds shut */}
+            {/* mb not gap for the fold */}
             <ul className="mt-6 grid">
               {items.map((item) => {
                 const s = describe(item.line)
