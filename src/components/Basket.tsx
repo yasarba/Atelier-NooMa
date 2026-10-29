@@ -127,6 +127,18 @@ export function CartDialog({ open, items, expired, onClose, onRemove, onCheckout
   const total = items.reduce((sum, item) => sum + linePrice(item.line), 0)
   const held = items.length ? Math.min(...items.map((item) => item.heldUntil)) : 0
 
+  // no view transition here, it draws the lines outside the dialog when it scrolls
+  const remove = (line: HTMLElement, id: string) => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return onRemove(id)
+    line.style.overflow = 'hidden'
+    line.style.pointerEvents = 'none'
+    line.animate([
+      { opacity: 1, height: `${line.offsetHeight}px` },
+      { opacity: 0, height: `${line.offsetHeight}px`, offset: 0.35 },
+      { opacity: 0, height: '0px', paddingTop: '0px', paddingBottom: '0px', marginBottom: '0px' },
+    ], { duration: 480, easing: 'cubic-bezier(0.3, 0.7, 0.2, 1)', fill: 'forwards' }).onfinish = () => onRemove(id)
+  }
+
   useEffect(() => {
     const dialog = ref.current
     if (!dialog) return
@@ -171,11 +183,12 @@ export function CartDialog({ open, items, expired, onClose, onRemove, onCheckout
 
         {items.length > 0 ? (
           <>
-            <ul className="mt-6 grid gap-2">
+            {/* mb not gap, a gap stays behind when a line folds shut */}
+            <ul className="mt-6 grid">
               {items.map((item) => {
                 const s = describe(item.line)
                 return (
-                  <li key={item.id} className="flex items-center gap-4 bg-surface p-4 sm:gap-5">
+                  <li key={item.id} className="mb-2 flex items-center gap-4 bg-surface p-4 sm:gap-5">
                     <span className="block aspect-[5/2] w-28 shrink-0 sm:w-36">
                       <LinePic line={item.line} />
                     </span>
@@ -184,7 +197,7 @@ export function CartDialog({ open, items, expired, onClose, onRemove, onCheckout
                       <p className="text-ink-soft">{s.size}</p>
                       <p className="mt-1">{money(linePrice(item.line))}</p>
                     </div>
-                    <button type="button" onClick={() => onRemove(item.id)} aria-label={`${t('mand.weg')}: ${s.line}`}
+                    <button type="button" onClick={(e) => remove(e.currentTarget.closest('li')!, item.id)} aria-label={`${t('mand.weg')}: ${s.line}`}
                       className="-my-2 -mr-2 grid size-11 shrink-0 place-items-center self-start text-ink-soft transition-colors hover:bg-paper hover:text-ink">
                       <CrossIcon />
                     </button>
@@ -192,7 +205,7 @@ export function CartDialog({ open, items, expired, onClose, onRemove, onCheckout
                 )
               })}
             </ul>
-            <p className="mt-2 bg-surface px-4 py-3 text-[15px]">
+            <p className="bg-surface px-4 py-3 text-[15px]">
               {t(items.length > 1 ? 'mand.vast.meer' : 'mand.vast', { tijd: time(held) })}
             </p>
             <div className="mt-5 flex items-baseline justify-between">

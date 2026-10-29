@@ -20,19 +20,20 @@ const BOX: Record<View, { cx: number; cy: number; w: number; h: number }> = {
   top: { cx: 0, cy: -18, w: 370, h: 260 },
 }
 
-function fit(view: View, width: number, height: number, pad: { top: number; bottom: number }) {
+function fit(view: View, width: number, height: number, pad: { top: number; bottom: number; side: number }) {
   const box = BOX[view]
   const free = height - pad.top - pad.bottom
-  const scale = Math.min(width / box.w, free / box.h)
+  const scale = Math.min((width - 2 * pad.side) / box.w, free / box.h)
   const w = width / scale
   const h = height / scale
   return { x: box.cx - w / 2, y: box.cy - (pad.top + free / 2) / scale, w, h, scale }
 }
 
 function padding(view: View) {
-  if (view === 'room') return { top: 0, bottom: 0 }
+  if (view === 'room') return { top: 0, bottom: 0, side: 0 }
   const titleBlock = window.matchMedia('(min-width: 768px)').matches
-  return { top: 24, bottom: titleBlock ? 180 : 24 }
+  // side: dim numbers are px not cm, the box cant fit them on a phone
+  return { top: 24, bottom: titleBlock ? 180 : 24, side: 20 }
 }
 
 export function Stage({ config, room = DEFAULT_INTERIOR }: { config: Config; room?: string }) {

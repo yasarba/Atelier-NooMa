@@ -194,6 +194,28 @@
     border-radius: 999px 999px 2px 2px;
   }
 
+  /* stalenset 2 by 2, 1 row when the box is wide. w is 1 swatch (3:4), gap w/5 */
+  .stalen {
+    container-type: size;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .stalen > span {
+    --w: min(40cqw, 88cqh * 15 / 43);
+    display: grid;
+    grid-template-columns: repeat(2, var(--w));
+    gap: calc(var(--w) / 5);
+  }
+
+  @container (min-aspect-ratio: 8 / 5) {
+    .stalen > span {
+      --w: min(88cqw * 5 / 23, 66cqh);
+      grid-template-columns: repeat(4, var(--w));
+    }
+  }
+
   .order {
     display: flex;
     min-height: 3.75rem;
@@ -417,6 +439,11 @@
   from {
     opacity: 0;
   }
+}
+
+/* no fill mode on purpose, opacity would keep the fixed bars in a stacking context */
+.page-in {
+  animation: view-in 600ms ease-out;
 }
 
 /* menu and close are the same two bars, .turn plays the change from the other one */
@@ -704,19 +731,6 @@ dialog.fold::backdrop {
   }
 }
 
-.reveal {
-  opacity: 0;
-  transform: translateY(1.25rem);
-  transition:
-    opacity 900ms ease,
-    transform 900ms cubic-bezier(0.2, 0.7, 0.2, 1);
-}
-
-.reveal[data-shown] {
-  opacity: 1;
-  transform: none;
-}
-
 .wipe {
   clip-path: inset(0 100% 0 0);
   transition: clip-path 1800ms cubic-bezier(0.6, 0, 0.2, 1);
@@ -729,6 +743,11 @@ dialog.fold::backdrop {
 ::view-transition-old(root),
 ::view-transition-new(root) {
   animation-duration: 360ms;
+}
+
+/* groups stack in the old pages order, the hero went over the header */
+::view-transition-group(kop) {
+  z-index: 1;
 }
 
 ::view-transition-group(podium) {
@@ -752,6 +771,7 @@ dialog.fold::backdrop {
 
   .light-drift,
   .view-in,
+  .page-in,
   .render .part-in,
   .bars.turn path:first-child,
   .bars.turn path:last-child,
@@ -781,13 +801,6 @@ dialog.fold::backdrop {
     scale: none;
     transition: none;
     animation: none;
-  }
-
-  .reveal,
-  .reveal[data-shown] {
-    opacity: 1;
-    transform: none;
-    transition: none;
   }
 
   .wipe,

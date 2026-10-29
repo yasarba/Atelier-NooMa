@@ -4,7 +4,6 @@ import { G, looseSize } from '../lib/geometry'
 import { useI18n } from '../lib/i18n'
 import { loosePrice } from '../lib/pricing'
 import { useArrived } from '../lib/useArrived'
-import { useReveal } from '../lib/useReveal'
 import type { Config, ItemId, Line, Loose, MaterialId } from '../types'
 import { useDescribe } from './Basket'
 import { Caption, Choice, Step, Swatch } from './Configurator'
@@ -37,30 +36,32 @@ export function PartsPage() {
   ] as const
 
   return (
-    <main className="px-6 pb-24 pt-10 lg:px-10 lg:pt-14">
-      <div data-klaar={arrived || undefined}>
-        <h1 className="heading text-[2.8rem] lg:text-[4rem]"><Rise text={t('los.titel')} /></h1>
-        <p className="rise-next mt-4 max-w-[40ch] text-[1.2rem] leading-snug">{t('los.intro', { bank: pick(PRODUCT_NAME) })}</p>
+    <main data-klaar={arrived || undefined} className="px-6 pb-24 pt-10 lg:px-10 lg:pt-14">
+      <h1 className="heading text-[2.8rem] lg:text-[4rem]"><Rise text={t('los.titel')} /></h1>
+      <p className="rise-next mt-4 max-w-[40ch] text-[1.2rem] leading-snug" style={{ animationDelay: '150ms' }}>
+        {t('los.intro', { bank: pick(PRODUCT_NAME) })}
+      </p>
+      {/* in one go, not per card on scroll */}
+      <div className="rise-next">
+        {groups.map((group) => (
+          <section key={group.id} aria-labelledby={`los-${group.id}`} className="mt-14 lg:mt-20">
+            <h2 id={`los-${group.id}`} className="heading text-[2.2rem]"><Rise text={group.title} delay={650} /></h2>
+            <ul className="mt-6 grid grid-cols-2 gap-x-4 gap-y-10 lg:grid-cols-4 lg:gap-x-8">
+              {ITEMS.filter((item) => item.group === group.id).map((item) => <ItemCard key={item.id} id={item.id} />)}
+            </ul>
+          </section>
+        ))}
       </div>
-      {groups.map((group) => (
-        <section key={group.id} aria-labelledby={`los-${group.id}`} className="mt-14 lg:mt-20">
-          <h2 id={`los-${group.id}`} className="heading text-[2.2rem]">{group.title}</h2>
-          <ul className="mt-6 grid grid-cols-2 gap-x-4 gap-y-10 lg:grid-cols-4 lg:gap-x-8">
-            {ITEMS.filter((item) => item.group === group.id).map((item, i) => <ItemCard key={item.id} id={item.id} delay={(i % 4) * 90} />)}
-          </ul>
-        </section>
-      ))}
     </main>
   )
 }
 
-function ItemCard({ id, delay }: { id: ItemId; delay: number }) {
+function ItemCard({ id }: { id: ItemId }) {
   const { t, pick, money } = useI18n()
-  const ref = useReveal<HTMLLIElement>(0.15)
   const item = byId(ITEMS, id)
   const from = loosePrice({ item: id, material: 'basis', seats: 2 })
   return (
-    <li ref={ref} className="reveal" style={{ transitionDelay: `${delay}ms` }}>
+    <li>
       <Link to="onderdeel" item={id} className="group block">
         <span className="arch relative block aspect-[4/5] overflow-hidden bg-surface">
           <span className="absolute inset-x-[8%] bottom-[8%] top-[22%] transition-transform duration-700 ease-out group-hover:scale-[1.04]">
@@ -120,7 +121,7 @@ export function ItemPage({ id, config, onAdd }: { id: string | null; config: Con
           </div>
         </div>
 
-        <div className="pb-24 lg:pb-0">
+        <div className="pb-24 lg:flex lg:flex-col lg:pb-0">
           <section className="px-6 pb-4 pt-9 lg:px-10 lg:pt-12">
             <Link to="onderdelen" className="link text-[15px]">{t('los.titel')}</Link>
             <h1 className="heading mt-6 text-[3.6rem] leading-none lg:text-[4.6rem]">{pick(item.label)}</h1>
@@ -181,7 +182,8 @@ export function ItemPage({ id, config, onAdd }: { id: string | null; config: Con
             </>
           )}
 
-          <section aria-label={pick(item.label)} className="mt-6 bg-surface px-6 pb-6 pt-4 lg:sticky lg:bottom-0 lg:z-10 lg:px-10">
+          {/* mt-auto, short parts left empty paper under it */}
+          <section aria-label={pick(item.label)} className="mt-6 bg-surface px-6 pb-6 pt-4 lg:sticky lg:bottom-0 lg:z-10 lg:mt-auto lg:px-10">
             <p className="mb-3 text-[14px] tabular-nums">
               <span className="font-bold">{s.line}</span>
               <span className="block text-ink-soft">{s.size}</span>

@@ -133,8 +133,9 @@ export function RentPage({ config, months, onMonths }: { config: Config; months:
 
       {/* on a phone the choices above already show the sofa */}
       <div className="bg-surface px-10 py-14 max-lg:hidden">
-        <div className="sticky top-28 max-w-[28rem]">
-          <div className="max-w-[24rem]">
+        <div className="sticky top-28 max-w-[36rem]">
+          {/* 14rem is the sticky top plus the 2 lines under it, 0.8 cause the arch is 4:5 */}
+          <div className="w-[min(100%,36rem,calc((100svh_-_14rem)*0.8))]">
             <SofaArch config={chosen} wall="var(--paper)" />
           </div>
           <p className="mt-6 font-bold tabular-nums">{s.line}</p>

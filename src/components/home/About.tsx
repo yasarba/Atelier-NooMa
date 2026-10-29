@@ -8,6 +8,7 @@ import type { Config } from '../../types'
 import { Mark } from '../Brand'
 import { TopDims } from '../Dimensions'
 import { Link } from '../Link'
+import { Rise } from '../Rise'
 import { SofaTop } from '../SofaTop'
 
 const LOUNGE: Config = { ...byId(PRESETS, 'lounge').modules, material: 'basis', color: 'ink' }
@@ -20,13 +21,13 @@ export function About() {
   return (
     <section id="over-ons" aria-labelledby="over-titel" className="grid lg:grid-cols-2">
       <div className="on-dark flex flex-col justify-end bg-accent px-6 py-16 text-on-accent lg:px-12 lg:py-24">
-        <div ref={text} className="reveal">
-          <p className="text-[15px]">{t('nav.overons')}</p>
+        <div ref={text}>
+          <p className="rise-next text-[15px]" style={{ animationDelay: '150ms' }}>{t('nav.overons')}</p>
           <h2 id="over-titel" className="heading mt-3 max-w-[12ch] text-[clamp(2.9rem,5vw,5.4rem)] text-on-accent">
-            {t('over.titel')}
+            <Rise text={t('over.titel')} delay={250} />
           </h2>
-          <p className="mt-7 max-w-[52ch] text-[1.15rem] leading-relaxed">{t('over.tekst')}</p>
-          <Link to="verhaal" className="link link-light mt-9 inline-block text-[15px] font-bold">{t('over.link')} →</Link>
+          <p className="rise-next mt-7 max-w-[52ch] text-[1.15rem] leading-relaxed">{t('over.tekst')}</p>
+          <Link to="verhaal" className="rise-next link link-light mt-9 inline-block text-[15px] font-bold">{t('over.link')} →</Link>
         </div>
       </div>
       {/* watch the sheet, a fully clipped element never counts as visible */}

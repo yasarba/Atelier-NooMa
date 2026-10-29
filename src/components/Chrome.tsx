@@ -5,7 +5,7 @@ import { useNav, type Page } from '../lib/route'
 import { useWishes } from '../lib/shop'
 import type { Lang } from '../types'
 import { Mark } from './Brand'
-import { BagIcon, MenuIcon } from './Icon'
+import { BagIcon, HeartIcon, MenuIcon, SearchIcon } from './Icon'
 import { Link } from './Link'
 import { MenuArch } from './MenuArch'
 
@@ -32,6 +32,23 @@ function BasketButton({ count, bump = false, onClick }: { count: number; bump?: 
     <button type="button" onClick={onClick} aria-label={`${t('nav.mand')} (${count})`} className={iconButton}>
       <BagIcon key={count} count={count} bump={bump} />
     </button>
+  )
+}
+
+function PageButtons({ bump = false, onLeave }: { bump?: boolean; onLeave?: (to: Page) => () => void }) {
+  const { t } = useI18n()
+  const { wishes } = useWishes()
+  return (
+    <>
+      {/* no search yet, the filters on kopen for now */}
+      <Link to="kopen" onClick={onLeave?.('kopen')} aria-label={t('nav.zoeken')} className={iconButton}>
+        <SearchIcon />
+      </Link>
+      <Link to="verlanglijst" onClick={onLeave?.('verlanglijst')} className={iconButton}
+        aria-label={wishes.length ? t('wens.link', { n: wishes.length }) : t('wens.titel')}>
+        <HeartIcon key={wishes.length} count={wishes.length} bump={bump} />
+      </Link>
+    </>
   )
 }
 
@@ -107,6 +124,7 @@ export function Header({ cartCount, lang, onLang, onBasket }: {
         </Link>
         {/* on desktop the right edge of the render is a dark doorway, the block keeps the icons readable */}
         <div className={`-mr-2.5 ml-auto flex transition-colors duration-300 ${onPhoto ? 'lg:bg-paper' : ''}`}>
+          <PageButtons bump />
           <BasketButton count={cartCount} bump onClick={onBasket} />
           <button type="button" aria-haspopup="dialog" aria-label={t('nav.menu')} onClick={openMenu} className={iconButton}>
             <MenuIcon key={closed} turn={closed > 0} />
@@ -204,6 +222,7 @@ function Menu({ open, top, cartCount, lang, onLang, onBasket, onShut, onClose }:
             <Mark className="h-9 lg:h-10" />
           </Link>
           <div className="-mr-2.5 ml-auto flex">
+            <PageButtons onLeave={leave} />
             {/* straight shut, folding it while the basket opens would pull focus out of the basket */}
             <BasketButton count={cartCount} onClick={() => {
               ref.current?.close()
@@ -227,7 +246,7 @@ function Menu({ open, top, cartCount, lang, onLang, onBasket, onShut, onClose }:
                 </li>
               ))}
             </ul>
-            <ul className="mt-8 grid justify-items-start gap-1 text-[1.15rem] lg:mt-auto">
+            <ul className="mt-auto grid justify-items-start gap-1 pt-8 text-[1.15rem]">
               {small.map((item, i) => (
                 <li key={item.label} className="menu-item" style={delay(big.length + i)}>
                   <Link to={item.to} onClick={leave(item.to)} aria-current={current(item)}

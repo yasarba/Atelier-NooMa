@@ -18,10 +18,12 @@ export function ItemPic({ line, className = '' }: { line: Loose; className?: str
 
   if (line.item === 'stalen') {
     return (
-      <span className={`grid grid-cols-2 place-content-center gap-[6%] p-[8%] ${className}`} aria-hidden="true">
-        {MATERIALS.map((m, i) => (
-          <Swatch key={m.id} material={m.id} color={COLORS[(i * 2 + 1) % COLORS.length].id} className="aspect-[3/4] w-full" />
-        ))}
+      <span className={`stalen ${className}`} aria-hidden="true">
+        <span>
+          {MATERIALS.map((m, i) => (
+            <Swatch key={m.id} material={m.id} color={COLORS[(i * 2 + 1) % COLORS.length].id} className="aspect-[3/4] w-full" />
+          ))}
+        </span>
       </span>
     )
   }

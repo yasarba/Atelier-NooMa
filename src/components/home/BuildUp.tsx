@@ -2,11 +2,13 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { COLORS, MATERIALS, PRESETS, byId } from '../../data/sofa'
 import { DEFAULT_INTERIOR } from '../../lib/config'
 import { useI18n, type Key } from '../../lib/i18n'
+import { useReveal } from '../../lib/useReveal'
 import type { Config, MaterialId } from '../../types'
 import { Choice, Swatch } from '../Configurator'
 import { FabricTones } from '../FabricDefs'
 import { Link } from '../Link'
 import { RenderedSofa } from '../Render'
+import { Rise } from '../Rise'
 import { SofaFront, type Highlight } from '../SofaFront'
 
 type Group = Exclude<Highlight, null>
@@ -26,6 +28,7 @@ const GROUPS: Group[] = ['seats', 'left', 'right', 'stool']
 
 export function BuildUp() {
   const { t } = useI18n()
+  const title = useReveal<HTMLHeadingElement>()
   const [step, setStep] = useState(0)
   const [material, setMaterial] = useState<MaterialId>('luxe')
   const [color, setColor] = useState('wijnrood')
@@ -66,8 +69,8 @@ export function BuildUp() {
           <FabricTones id="fab-bouw" hex={byId(COLORS, color).hex} />
         </defs>
       </svg>
-      <h2 id="bouw-titel" className="heading max-w-[16ch] px-6 pb-10 pt-16 text-[clamp(2.7rem,4.6vw,4.8rem)] lg:px-10 lg:pb-14 lg:pt-24">
-        {t('bouw.titel')}
+      <h2 ref={title} id="bouw-titel" className="heading max-w-[16ch] px-6 pb-10 pt-16 text-[clamp(2.7rem,4.6vw,4.8rem)] lg:px-10 lg:pb-14 lg:pt-24">
+        <Rise text={t('bouw.titel')} />
       </h2>
       <div className="lg:grid lg:grid-cols-[minmax(0,1.35fr)_minmax(24rem,1fr)]">
         <div className="sticky top-(--kop) z-10 h-[46svh] bg-surface transition-[top] duration-300 motion-reduce:transition-none lg:h-[calc(100svh-4rem)]">

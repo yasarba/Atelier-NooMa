@@ -165,6 +165,8 @@ export default function App() {
 
   // pages with their own order bar at the bottom, no footer under it
   const shop = page === 'home' || page === 'kiezen' || page === 'onderdeel'
+  // not kiezen, its stage already morphs from the hero
+  const fade = !['home', 'kiezen', 'kopen', 'verhaal', 'onderdelen'].includes(page)
   // in the configurator the accent takes the colour of the sofa u are making.
   // only there, the header and the basket (a dialog, still inherits from here) keep the house style
   const accent = NEUTRAAL_STYLES.includes(style)
@@ -178,26 +180,28 @@ export default function App() {
           <FabricDefs hex={byId(COLORS, config.color).hex} />
           <Header cartCount={basket.length} lang={lang} onLang={(l) => set({ lang: l })}
             onBasket={() => (basket.length || expired ? setBasketOpen(true) : go('kiezen'))} />
-          {page === 'home' && <Home onRoom={setRoom} />}
-          {page === 'kiezen' && (
-            <div style={accent} className="contents">
-              <Shop config={config} room={room} onChange={(c) => set({ config: c })} onAdd={addToBasket}
-                renting={renting ? { months: rentMonths, onRent: () => go('huren') } : undefined} />
-            </div>
-          )}
-          {page === 'kopen' && <CatalogPage onAdd={addToBasket} />}
-          {page === 'huren' && <RentPage config={config} months={rentMonths} onMonths={setRentMonths} />}
-          {page === 'service' && <SupportPage color={config.color} />}
-          {page === 'afrekenen' && <Checkout items={basket} expired={expired} onPaid={pay} onBasket={() => setBasketOpen(true)} />}
-          {page === 'bestelling' && <OrderStatus key={order} id={order} />}
-          {page === 'bestellingen' && <Orders />}
-          {page === 'verlanglijst' && <Wishlist onAdd={addToBasket} />}
-          {page === 'onderdelen' && <PartsPage />}
-          {page === 'onderdeel' && <ItemPage key={item} id={item} config={config} onAdd={addToBasket} />}
-          {page === 'factuur' && <Invoice key={order} id={order} />}
-          {page === 'zakelijk' && <BusinessPage />}
-          {page === 'verhaal' && <StoryPage />}
-          {!shop && page !== 'afrekenen' && <Footer />}
+          <div key={page} className={fade ? 'page-in' : 'contents'}>
+            {page === 'home' && <Home onRoom={setRoom} />}
+            {page === 'kiezen' && (
+              <div style={accent} className="contents">
+                <Shop config={config} room={room} onChange={(c) => set({ config: c })} onAdd={addToBasket}
+                  renting={renting ? { months: rentMonths, onRent: () => go('huren') } : undefined} />
+              </div>
+            )}
+            {page === 'kopen' && <CatalogPage onAdd={addToBasket} />}
+            {page === 'huren' && <RentPage config={config} months={rentMonths} onMonths={setRentMonths} />}
+            {page === 'service' && <SupportPage color={config.color} />}
+            {page === 'afrekenen' && <Checkout items={basket} expired={expired} onPaid={pay} onBasket={() => setBasketOpen(true)} />}
+            {page === 'bestelling' && <OrderStatus key={order} id={order} />}
+            {page === 'bestellingen' && <Orders />}
+            {page === 'verlanglijst' && <Wishlist onAdd={addToBasket} />}
+            {page === 'onderdelen' && <PartsPage />}
+            {page === 'onderdeel' && <ItemPage key={item} id={item} config={config} onAdd={addToBasket} />}
+            {page === 'factuur' && <Invoice key={order} id={order} />}
+            {page === 'zakelijk' && <BusinessPage />}
+            {page === 'verhaal' && <StoryPage />}
+            {!shop && page !== 'afrekenen' && <Footer />}
+          </div>
           <CartDialog open={basketOpen} items={basket} expired={expired}
             onClose={() => setBasketOpen(false)}
             onRemove={(id) => setBasket((b) => b.filter((item) => item.id !== id))}

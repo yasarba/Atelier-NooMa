@@ -4,8 +4,8 @@ import type { ReactNode } from 'react'
 const BAR = 'M4 12H20'
 const ARCH = 'M8.75 10.25V7a3.25 3.25 0 0 1 6.5 0v3.25'
 const BLOCK = 'M5 8h14v12.5H5z'
-// two arches running into a point
-const HEART = 'M12 19.5L6 11.92A3.5 3.5 0 1 1 12 8.45A3.5 3.5 0 1 1 18 11.92Z'
+// two arches running into a point. as tall as the bag, measured on the stroke cause the tip sticks out
+const HEART = 'M12 20.04L4.38 10.4A4.45 4.45 0 1 1 12 5.99A4.45 4.45 0 1 1 19.62 10.4Z'
 
 function Icon({ className = '', children }: { className?: string; children: ReactNode }) {
   return (
@@ -51,6 +51,16 @@ export function BagIcon({ count = 0, bump = false }: { count?: number; bump?: bo
   )
 }
 
+// lined up with the heart on a render, dont round these
+export function SearchIcon() {
+  return (
+    <Icon>
+      <circle cx="9.94" cy="10.06" r="6.31" />
+      <path d="M14.4 14.52L20.6 20.72" />
+    </Icon>
+  )
+}
+
 // the bag block open at the top with an arrow going out
 export function ShareIcon() {
   return (
@@ -71,10 +81,17 @@ export function TickIcon() {
 }
 
 // fills up when its saved, like the bag
-export function HeartIcon({ filled = false, bump = false }: { filled?: boolean; bump?: boolean }) {
+export function HeartIcon({ filled = false, count = 0, bump = false }: { filled?: boolean; count?: number; bump?: boolean }) {
+  const full = filled || count > 0
   return (
-    <Icon className={filled ? `text-accent ${bump ? 'bump' : ''}` : ''}>
-      <path d={HEART} fill={filled ? 'currentColor' : 'none'} />
+    <Icon className={full ? `text-accent ${bump ? 'bump' : ''}` : ''}>
+      <path d={HEART} fill={full ? 'currentColor' : 'none'} />
+      {count > 0 && (
+        <text x="12" y={count > 9 ? 13.3 : 13.6} textAnchor="middle" fontSize="9.5" fontWeight="800"
+          fill="var(--on-accent)" stroke="none">
+          {count > 9 ? '9+' : count}
+        </text>
+      )}
     </Icon>
   )
 }

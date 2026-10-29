@@ -2,6 +2,7 @@ import { useEffect, useState, type ReactNode } from 'react'
 import { PRODUCT_NAME } from '../data/sofa'
 import { useI18n, type Key } from '../lib/i18n'
 import { isLoose, linePrice, priceLines, totalPrice } from '../lib/pricing'
+import { rearrange } from '../lib/rearrange'
 import { STATUSES, findOrder, fromIso, loadOrders, loadRecent, orderStatus, orderTotal, useWishes, type Order, type Status } from '../lib/shop'
 import type { Config } from '../types'
 import { LinePic, SofaArch, WishButton, useDescribe, useLineLabel } from './Basket'
@@ -233,12 +234,12 @@ export function Wishlist({ onAdd }: { onAdd: (config: Config) => void }) {
     <main className="px-6 pb-24 pt-10 lg:px-10 lg:pt-14">
       <h1 className="heading text-[2.8rem] lg:text-[4rem]">{t('wens.titel')}</h1>
       {wishes.length ? (
-        <ul className="mt-8 grid grid-cols-2 gap-x-4 gap-y-10 sm:grid-cols-3 lg:grid-cols-4 lg:gap-x-8">
+        <ul data-lijst className="mt-8 grid grid-cols-2 gap-x-4 gap-y-10 sm:grid-cols-3 lg:grid-cols-4 lg:gap-x-8">
           {wishes.map((c) => (
             <DesignCard key={JSON.stringify(c)} config={c}>
               <div className="mt-2 flex items-center justify-between gap-4 text-[14px]">
                 <button type="button" onClick={() => onAdd(c)} className="link font-bold">{t('prijs.mand')}</button>
-                <WishButton saved onToggle={() => toggle(c)} className="-my-2.5 -mr-3" />
+                <WishButton saved onToggle={() => rearrange(() => toggle(c))} className="-my-2.5 -mr-3" />
               </div>
             </DesignCard>
           ))}

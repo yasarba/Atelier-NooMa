@@ -188,8 +188,9 @@ export function SofaCutout({ interior, config, aspect, fallback }: { interior: s
   return (
     <div className="flex h-full w-full items-center justify-center">
       <div className="relative" style={{ aspectRatio: `${w} / ${h}`, ...(w / h >= aspect ? { width: '100%' } : { height: '100%' }) }}>
+        {/* sync, cards coming back after a filter flashed empty */}
         {parts.map((p, i) => (
-          <img key={p} src={`${dir}/${fabric}/${p}.webp`} alt="" draggable={false} className="absolute block max-w-none"
+          <img key={p} src={`${dir}/${fabric}/${p}.webp`} alt="" draggable={false} decoding="sync" className="absolute block max-w-none"
             style={{ left: `${((boxes[i][0] - x0) / w) * 100}%`, top: `${((boxes[i][1] - y0) / h) * 100}%`, width: `${(boxes[i][2] / w) * 100}%` }} />
         ))}
       </div>
