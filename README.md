@@ -15,7 +15,7 @@ npm run dev
 
 homepage op `/`, configurator op `/#kiezen`, alle opstellingen op `/#kopen`, huren op `/#huren`, klantenservice op `/#service`, bestellingen op `/#bestellingen`, zakelijk op `/#zakelijk`, ons verhaal op `/#verhaal`, verlanglijst op `/#verlanglijst`, onderdelen en accessoires op `/#onderdelen`.
 
-bestellen is nep: er wordt niet echt betaald, je kiest zelf of de testbetaling lukt. de formulieren (zakelijk, huren, klantenservice) versturen ook nog niks. bestellingen, laatst bekeken en de verlanglijst staan alleen in je browser (localStorage), tot de backend er is.
+bestellen is nep: er wordt niet echt betaald, je kiest zelf of de testbetaling lukt. de formulieren (zakelijk, huren, klantenservice) versturen ook nog niks. de mand, bestellingen, laatst bekeken en de verlanglijst staan alleen in je browser (localStorage), tot de backend er is.
 
 `npm run build:los` maakt `dist-los/index.html`, de hele site in 1 file.
 

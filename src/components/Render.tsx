@@ -89,18 +89,35 @@ export function useRenderLoaded(interior: string, config: Config, extra?: string
   return m === null || (m !== undefined && srcs.every((src) => loadedPhotos.has(src)))
 }
 
-function Layer({ src, box, size, className = '' }: { src: string; box: Box; size: [number, number]; className?: string }) {
-  // old image stays until the new one is loaded
-  const [shown, setShown] = useState(src)
+// all layers at once when loaded (one by one mixed two colours)
+function useLoadedConfig(interior: string, m: Manifest | null | undefined, config: Config) {
+  const [shown, setShown] = useState(config)
+  const key = m ? files(interior, m, config).join(' ') : ''
   useEffect(() => {
-    if (src === shown) return
-    const img = new Image()
-    img.onload = () => setShown(src)
-    img.src = src
-  }, [src, shown])
+    if (!key) return
+    const todo = key.split(' ').filter((src) => !loadedPhotos.has(src))
+    if (!todo.length) return setShown(config)
+    let live = true
+    let left = todo.length
+    for (const src of todo) {
+      const img = new Image()
+      img.onload = img.onerror = () => {
+        loadedPhotos.add(src)
+        if (--left === 0 && live) setShown(config)
+      }
+      img.src = src
+    }
+    return () => {
+      live = false
+    }
+  }, [key])
+  return shown
+}
+
+function Layer({ src, box, size, className = '' }: { src: string; box: Box; size: [number, number]; className?: string }) {
   const [W, H] = size
   return (
-    <img src={shown} alt="" draggable={false} className={className}
+    <img src={src} alt="" draggable={false} decoding="sync" className={className}
       style={{ left: `${(box[0] / W) * 100}%`, top: `${(box[1] / H) * 100}%`, width: `${(box[2] / W) * 100}%` }} />
   )
 }
@@ -147,9 +164,10 @@ export function RenderedSofa({ interior, config, frame, label, focus = FOCUS }: 
   focus?: [number, number]
 }) {
   const m = useRender(interior)
+  const shown = useLoadedConfig(interior, m, config)
   if (!m) return null
   const [W, H] = m.size
-  const { bg, shadow, parts } = pieces(interior, m, config)
+  const { bg, shadow, parts } = pieces(interior, m, shown)
 
   const scale = Math.max(frame.w / W, frame.h / H)
   const w = W * scale

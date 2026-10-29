@@ -6,6 +6,7 @@ import { useI18n } from '../lib/i18n'
 import { priceLines, totalPrice } from '../lib/pricing'
 import type { Config, EndId, MaterialId, Modules } from '../types'
 import { LOOK } from './home/Layouts'
+import { PlusIcon } from './Icon'
 import { Link } from './Link'
 import { Thumb, type Highlight } from './SofaFront'
 
@@ -282,7 +283,7 @@ export function Breakdown({ config }: { config: Config }) {
       <details className="group" open>
         <summary className="flex min-h-10 list-none items-center justify-between gap-4">
           <span className="heading text-[2rem]">{t('prijs.opbouw')}</span>
-          <span aria-hidden="true" className="text-[1.5rem] leading-none text-ink-soft transition-transform group-open:rotate-45">+</span>
+          <PlusIcon className="text-ink-soft" />
         </summary>
         <dl className="mt-4 bg-surface px-4 py-2 text-[15px] tabular-nums">
           {priceLines(config).map((line) => (

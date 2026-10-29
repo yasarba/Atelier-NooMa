@@ -19,19 +19,20 @@ export function About() {
   const sheet = useReveal<HTMLDivElement>(0.3)
 
   return (
-    <section id="over-ons" aria-labelledby="over-titel" className="grid lg:grid-cols-2">
-      <div className="on-dark flex flex-col justify-end bg-accent px-6 py-16 text-on-accent lg:px-12 lg:py-24">
+    // sand like on verhaal (black ran into the footer)
+    <section id="over-ons" aria-labelledby="over-titel" className="grid bg-surface lg:grid-cols-2">
+      <div className="flex flex-col justify-end px-6 py-16 lg:px-12 lg:py-24">
         <div ref={text}>
-          <p className="rise-next text-[15px]" style={{ animationDelay: '150ms' }}>{t('nav.overons')}</p>
-          <h2 id="over-titel" className="heading mt-3 max-w-[12ch] text-[clamp(2.9rem,5vw,5.4rem)] text-on-accent">
+          <p className="rise-next text-[15px] text-ink-soft" style={{ animationDelay: '150ms' }}>{t('nav.overons')}</p>
+          <h2 id="over-titel" className="heading mt-3 max-w-[12ch] text-[clamp(2.9rem,5vw,5.4rem)]">
             <Rise text={t('over.titel')} delay={250} />
           </h2>
           <p className="rise-next mt-7 max-w-[52ch] text-[1.15rem] leading-relaxed">{t('over.tekst')}</p>
-          <Link to="verhaal" className="rise-next link link-light mt-9 inline-block text-[15px] font-bold">{t('over.link')} →</Link>
+          <Link to="verhaal" className="rise-next link mt-9 inline-block text-[15px] font-bold">{t('over.link')} →</Link>
         </div>
       </div>
       {/* a clipped element never counts as visible */}
-      <div ref={sheet} className="relative min-h-[26rem] bg-surface lg:min-h-[40rem]">
+      <div ref={sheet} className="relative min-h-[26rem] lg:min-h-[40rem]">
         <div className="wipe absolute inset-0">
           <PlanDrawing />
         </div>

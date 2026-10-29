@@ -78,9 +78,10 @@ export function BuildUp() {
         </div>
         <ol>
           {STEPS.map((s, i) => (
-            <li key={s.key} ref={(el) => { items.current[i] = el }}
+            // footer links to stoffen. 46svh is the sticky drawing
+            <li key={s.key} ref={(el) => { items.current[i] = el }} id={s.key === 'stof' ? 'stoffen' : undefined}
               aria-current={i === step ? 'step' : undefined}
-              className="flex min-h-[68svh] flex-col justify-center py-14 pr-6 lg:min-h-[82svh] lg:pr-10">
+              className="flex min-h-[68svh] scroll-mt-[46svh] flex-col justify-center py-14 pr-6 lg:min-h-[82svh] lg:scroll-mt-16 lg:pr-10">
               <h3 className="heading self-start rounded-r-full bg-surface py-3 pl-6 pr-10 text-[2.5rem] lg:pl-10 lg:pr-14 lg:text-[3rem]">
                 {t(s.title)}
               </h3>

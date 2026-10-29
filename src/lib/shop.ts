@@ -13,6 +13,17 @@ export interface BasketItem {
 export type DayPart = 'ochtend' | 'middag'
 export type PayMethod = 'ideal' | 'creditcard'
 
+// benelux for now (annemarie)
+export type Country = 'NL' | 'BE' | 'LU'
+export const COUNTRIES: Country[] = ['NL', 'BE', 'LU']
+
+// the backend checks it again
+export const POSTCODES: Record<Country, { pattern: string; example: string }> = {
+  NL: { pattern: '[1-9][0-9]{3} ?[A-Za-z]{2}', example: '1234 AB' },
+  BE: { pattern: '[1-9][0-9]{3}', example: '1000' },
+  LU: { pattern: '([Ll]-?)?[0-9]{4}', example: 'L-1234' },
+}
+
 export interface Customer {
   name: string
   email: string
@@ -20,6 +31,8 @@ export interface Customer {
   street: string
   postcode: string
   city: string
+  // none on older orders (all NL)
+  country?: Country
 }
 
 export interface Order {
@@ -61,6 +74,14 @@ function write(key: string, value: unknown) {
 const ORDERS = 'noomaa.bestellingen'
 const RECENT = 'noomaa.laatst-bekeken'
 const WISHES = 'noomaa.verlanglijst'
+const BASKET = 'noomaa.mand'
+
+export function loadBasket() {
+  const all = read<BasketItem[]>(BASKET, [])
+  const items = all.filter((item) => item.heldUntil > Date.now())
+  return { items, expired: items.length < all.length }
+}
+export const saveBasket = (items: BasketItem[]) => write(BASKET, items)
 
 export const loadOrders = () => read<Order[]>(ORDERS, [])
 export const findOrder = (id: string | null) => loadOrders().find((o) => o.id === id) ?? null

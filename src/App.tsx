@@ -22,7 +22,7 @@ import { DEFAULT_INTERIOR, readRent, readState, writeState, type HouseStyle, typ
 import { I18nContext, text, useI18n } from './lib/i18n'
 import { monthlyPrice, rentShare, totalPrice } from './lib/pricing'
 import { NavContext, pageHash, readItem, readOrder, readPage, trackTransition, type GoOptions, type Page } from './lib/route'
-import { HOLD_MS, newId, nextOrderId, rememberViewed, saveOrder, type BasketItem } from './lib/shop'
+import { HOLD_MS, loadBasket, newId, nextOrderId, rememberViewed, saveBasket, saveOrder } from './lib/shop'
 import type { Config, Line } from './types'
 
 // same hexes as neutraal in index.css
@@ -34,8 +34,9 @@ export default function App() {
   const [page, setPage] = useState<Page>(() => readPage(window.location))
   const [order, setOrder] = useState(() => readOrder(window.location.hash))
   const [item, setItem] = useState(() => readItem(window.location.hash))
-  const [basket, setBasket] = useState<BasketItem[]>([])
-  const [expired, setExpired] = useState(false)
+  const [saved] = useState(loadBasket)
+  const [basket, setBasket] = useState(saved.items)
+  const [expired, setExpired] = useState(saved.expired)
   const [basketOpen, setBasketOpen] = useState(false)
   // same room as the homepage
   const [room, setRoom] = useState(DEFAULT_INTERIOR)
@@ -89,6 +90,8 @@ export default function App() {
     const timer = window.setTimeout(() => rememberViewed(config), 1500)
     return () => window.clearTimeout(timer)
   }, [page, config])
+
+  useEffect(() => saveBasket(basket), [basket])
 
   useEffect(() => {
     if (!basket.length) return
@@ -179,7 +182,7 @@ export default function App() {
         <div data-huisstijl={style} className="min-h-dvh bg-paper text-ink">
           <FabricDefs hex={byId(COLORS, config.color).hex} />
           <Header cartCount={basket.length} lang={lang} onLang={(l) => set({ lang: l })}
-            onBasket={() => (basket.length || expired ? setBasketOpen(true) : go('kiezen'))} />
+            onBasket={() => setBasketOpen(true)} />
           <div key={page} className={fade ? 'page-in' : 'contents'}>
             {page === 'home' && <Home onRoom={setRoom} />}
             {page === 'kiezen' && (

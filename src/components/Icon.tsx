@@ -26,6 +26,24 @@ export function MenuIcon({ cross = false, turn = false }: { cross?: boolean; tur
   )
 }
 
+// + into - in a details.group (a cross means close)
+export function PlusIcon({ className = '' }: { className?: string }) {
+  return (
+    <Icon className={className}>
+      <path d={BAR} />
+      <path d={BAR} className="origin-center rotate-90 transition-[rotate] duration-300 [transform-box:fill-box] group-open:rotate-0 motion-reduce:transition-none" />
+    </Icon>
+  )
+}
+
+export function ChevronIcon({ className = '' }: { className?: string }) {
+  return (
+    <Icon className={className}>
+      <path d="M6.5 9.5L12 15l5.5-5.5" />
+    </Icon>
+  )
+}
+
 // a bin looked like the bag
 export function CrossIcon() {
   return (

@@ -19,15 +19,14 @@ export function Footer() {
         { label: t('voet.opstellingen'), to: 'kopen' },
         { label: t('nav.huren'), to: 'huren' },
         { label: t('nav.onderdelen'), to: 'onderdelen' },
-        { label: t('voet.stoffen'), to: 'home', anchor: 'bouw' },
+        { label: t('voet.stoffen'), to: 'home', anchor: 'stoffen' },
         { label: t('nav.overons'), to: 'verhaal' },
       ],
     },
     {
       title: t('voet.service'),
       items: [
-        { label: t('vertrouwen.levering'), to: 'service', anchor: 'levering' },
-        { label: t('vertrouwen.retour'), to: 'service', anchor: 'levering' },
+        { label: t('voet.levering'), to: 'service', anchor: 'levering' },
         { label: t('vertrouwen.garantie'), to: 'service', anchor: 'garantie' },
         { label: t('serv.onderhoud.kort'), to: 'service', anchor: 'onderhoud' },
         { label: t('vertrouwen.faq'), to: 'service', anchor: 'vragen' },
@@ -37,12 +36,8 @@ export function Footer() {
     },
     {
       title: t('balk.zakelijk'),
-      items: [
-        { label: t('voet.hotels'), to: 'zakelijk' },
-        { label: t('voet.kantoren'), to: 'zakelijk' },
-        { label: t('voet.zorg'), to: 'zakelijk' },
-        { label: t('voet.contact'), to: 'zakelijk' },
-      ],
+      // one link (all 4 opened the same page)
+      items: [{ label: t('zak.versturen'), to: 'zakelijk' }],
     },
   ]
 
@@ -51,8 +46,9 @@ export function Footer() {
 
   return (
     <footer className="on-dark bg-ink text-paper print:hidden">
-      <div className="grid gap-12 px-6 pb-12 pt-16 sm:grid-cols-3 lg:grid-cols-[minmax(0,1.5fr)_repeat(3,minmax(0,1fr))] lg:gap-10 lg:px-10 lg:pt-20">
-        <form className="max-w-[26rem] sm:col-span-3 lg:col-span-1"
+      {/* 2 columns on a phone (stacked it was 1.5 screens) */}
+      <div className="grid grid-cols-2 gap-x-6 gap-y-12 px-6 pb-12 pt-16 sm:grid-cols-3 sm:gap-12 lg:grid-cols-[minmax(0,1.5fr)_repeat(3,minmax(0,1fr))] lg:gap-10 lg:px-10 lg:pt-20">
+        <form className="col-span-2 max-w-[26rem] sm:col-span-3 lg:col-span-1"
           onSubmit={(e) => {
             e.preventDefault()
             setSignedUp(true)

@@ -3,10 +3,14 @@ import { PRODUCT_NAME } from '../data/sofa'
 import { useI18n, type Key } from '../lib/i18n'
 import { isLoose, linePrice, priceLines, totalPrice } from '../lib/pricing'
 import { rearrange } from '../lib/rearrange'
-import { STATUSES, findOrder, fromIso, loadOrders, loadRecent, orderStatus, orderTotal, useWishes, type Order, type Status } from '../lib/shop'
+import {
+  STATUSES, findOrder, fromIso, loadOrders, loadRecent, orderStatus, orderTotal, useWishes,
+  type Country, type Order, type Status,
+} from '../lib/shop'
 import type { Config } from '../types'
 import { LinePic, SofaArch, WishButton, useDescribe, useLineLabel } from './Basket'
 import { Mark } from './Brand'
+import { LANDS } from './Checkout'
 import { Link, Placeholder } from './Link'
 
 const STATUS_KEY: Record<Status, Key> = {
@@ -28,6 +32,18 @@ function useNow() {
 function useMethod() {
   const { t } = useI18n()
   return (order: Order) => t(order.method === 'ideal' ? 'kassa.ideal' : 'kassa.creditcard')
+}
+
+// only abroad
+function CountryLine({ country }: { country?: Country }) {
+  const { t } = useI18n()
+  if (!country || country === 'NL') return null
+  return (
+    <>
+      <br />
+      {t(LANDS[country])}
+    </>
+  )
 }
 
 function Unknown() {
@@ -149,6 +165,7 @@ export function OrderStatus({ id }: { id: string | null }) {
               {order.customer.street}
               <br />
               {order.customer.postcode.toUpperCase()} {order.customer.city}
+              <CountryLine country={order.customer.country} />
             </p>
           </div>
         </div>
@@ -297,6 +314,7 @@ export function Invoice({ id }: { id: string | null }) {
                 {order.customer.street}
                 <br />
                 {order.customer.postcode.toUpperCase()} {order.customer.city}
+                <CountryLine country={order.customer.country} />
                 <br />
                 {order.customer.email}
               </dd>

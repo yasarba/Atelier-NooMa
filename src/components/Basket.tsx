@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { COLORS, ENDS, ITEMS, MATERIALS, SEATS, byId } from '../data/sofa'
-import { DEFAULT_INTERIOR, configCode } from '../lib/config'
+import { DEFAULT_INTERIOR } from '../lib/config'
 import { dimensions, looseSize } from '../lib/geometry'
 import { useI18n } from '../lib/i18n'
 import { useNav } from '../lib/route'
@@ -28,7 +28,8 @@ export function useDescribe() {
       }
     }
     const d = dimensions(line)
-    return { line: `${configCode(line)} · ${fabric(line.material, line.color)}`, size: `${d.width} × ${d.depth} × ${d.height} cm` }
+    // the code is only for the drawing
+    return { line: `${pick(byId(SEATS, line.seats).label)} · ${fabric(line.material, line.color)}`, size: `${d.width} × ${d.depth} × ${d.height} cm` }
   }
 }
 
@@ -88,17 +89,18 @@ export function StepBar({ at, onBack }: { at: StepIndex; onBack?: (step: StepInd
   const { t } = useI18n()
   const steps = [t('mand.stap.mand'), t('mand.stap.gegevens'), t('mand.stap.betalen'), t('mand.stap.bevestiging')]
   return (
-    <ol aria-label={t('mand.stappen')} className="grid grid-cols-2 gap-1.5 text-[12.5px] sm:grid-cols-4">
+    // 2 by 2 read like 4 buttons
+    <ol aria-label={t('mand.stappen')} className="flex flex-wrap gap-1 text-[12px] sm:grid sm:grid-cols-4 sm:gap-1.5 sm:text-[12.5px]">
       {steps.map((step, i) => {
         const look = i === at ? 'bg-accent font-bold text-on-accent' : i < at ? 'bg-chosen text-ink' : 'bg-surface text-ink-soft'
         return (
-          <li key={step} aria-current={i === at ? 'step' : undefined} className={`leading-tight ${look}`}>
+          <li key={step} aria-current={i === at ? 'step' : undefined} className={`grow leading-tight ${look}`}>
             {onBack && i < at ? (
-              <button type="button" onClick={() => onBack(i as StepIndex)} className="block w-full px-2.5 py-2 text-left">
+              <button type="button" onClick={() => onBack(i as StepIndex)} className="block w-full px-2 py-2 text-left sm:px-2.5">
                 {step}
               </button>
             ) : (
-              <span className="block px-2.5 py-2">{step}</span>
+              <span className="block px-2 py-2 sm:px-2.5">{step}</span>
             )}
           </li>
         )

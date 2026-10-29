@@ -3,6 +3,7 @@ import { MATERIALS } from '../data/sofa'
 import { useI18n, type Key } from '../lib/i18n'
 import { Swatch } from './Configurator'
 import { Area, Field, Option } from './Fields'
+import { PlusIcon } from './Icon'
 import { Placeholder } from './Link'
 
 type Topic = 'vraag' | 'onderhoud' | 'garantie'
@@ -105,9 +106,7 @@ export function SupportPage({ color }: { color: string }) {
             <details key={question} id={question.replace('.', '-')} className="group bg-surface px-5">
               <summary className="flex min-h-14 list-none items-center justify-between gap-6 py-4 text-[1.08rem] font-bold">
                 {t(question)}
-                <span aria-hidden="true" className="text-[1.5rem] font-normal leading-none text-ink-soft transition-transform duration-300 group-open:rotate-45">
-                  +
-                </span>
+                <PlusIcon className="text-ink-soft" />
               </summary>
               <p className="max-w-[58ch] pb-5 pr-10 text-ink-soft">{t(answer)}</p>
             </details>

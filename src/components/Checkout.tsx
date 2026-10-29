@@ -1,9 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useI18n, type Key } from '../lib/i18n'
 import { linePrice } from '../lib/pricing'
-import { deliveryDays, fromIso, isoDay, type BasketItem, type Customer, type DayPart, type PayMethod } from '../lib/shop'
+import {
+  COUNTRIES, POSTCODES, deliveryDays, fromIso, isoDay,
+  type BasketItem, type Country, type Customer, type DayPart, type PayMethod,
+} from '../lib/shop'
 import { LinePic, StepBar, useDescribe } from './Basket'
-import { Field, Option } from './Fields'
+import { Field, Option, Select } from './Fields'
 import { Link } from './Link'
 
 export interface CheckoutDetails {
@@ -13,7 +16,9 @@ export interface CheckoutDetails {
   method: PayMethod
 }
 
-const EMPTY: Customer = { name: '', email: '', phone: '', street: '', postcode: '', city: '' }
+export const LANDS: Record<Country, Key> = { NL: 'land.nl', BE: 'land.be', LU: 'land.lu' }
+
+const EMPTY: Customer = { name: '', email: '', phone: '', street: '', postcode: '', city: '', country: 'NL' }
 type Outcome = 'geannuleerd' | 'mislukt' | 'verlopen'
 const BACK: Record<Outcome, Key> = {
   geannuleerd: 'test.terug.geannuleerd',
@@ -37,6 +42,7 @@ export function Checkout({ items, expired, onPaid, onBasket }: {
   const [testing, setTesting] = useState(false)
   const [notice, setNotice] = useState<Outcome | null>(null)
   const total = items.reduce((sum, item) => sum + linePrice(item.line), 0)
+  const country = customer.country ?? 'NL'
   const field = (name: keyof Customer) => ({
     name,
     value: customer[name],
@@ -82,9 +88,13 @@ export function Checkout({ items, expired, onPaid, onBasket }: {
 
               <h2 className="heading mt-12 text-[2rem]">{t('kassa.adres')}</h2>
               <div className="mt-5 grid gap-4 sm:grid-cols-[10rem_1fr]">
+                {/* the postcode follows it */}
+                <Select label={t('kassa.land')} autoComplete="country" className="sm:col-span-2" {...field('country')}>
+                  {COUNTRIES.map((c) => <option key={c} value={c}>{t(LANDS[c])}</option>)}
+                </Select>
                 <Field label={t('kassa.straat')} autoComplete="street-address" required className="sm:col-span-2" {...field('street')} />
-                <Field label={t('kassa.postcode')} autoComplete="postal-code" required pattern="[1-9][0-9]{3} ?[A-Za-z]{2}"
-                  placeholder="1234 AB" {...field('postcode')} />
+                <Field label={t('kassa.postcode')} autoComplete="postal-code" required pattern={POSTCODES[country].pattern}
+                  placeholder={POSTCODES[country].example} {...field('postcode')} />
                 <Field label={t('kassa.plaats')} autoComplete="address-level2" required {...field('city')} />
               </div>
 
@@ -119,7 +129,9 @@ export function Checkout({ items, expired, onPaid, onBasket }: {
               {notice && <p role="alert" className="mt-6 bg-chosen px-4 py-3">{t(BACK[notice])}</p>}
               <div className="mt-6 bg-surface p-5 text-[15px]">
                 <p className="font-bold">{customer.name}</p>
-                <p className="text-ink-soft">{customer.street}, {customer.postcode.toUpperCase()} {customer.city}</p>
+                <p className="text-ink-soft">
+                  {customer.street}, {customer.postcode.toUpperCase()} {customer.city}{country !== 'NL' && `, ${t(LANDS[country])}`}
+                </p>
                 <p className="text-ink-soft">{customer.email}</p>
                 <p className="mt-3">
                   {t('kassa.bezorgen', { dag: dayName(fromIso(day)), dagdeel: t(part === 'ochtend' ? 'kassa.ochtend.kort' : 'kassa.middag.kort') })}
