@@ -3,11 +3,14 @@ import { COLORS, MATERIALS, byId } from '../data/sofa'
 import { DEFAULT_INTERIOR, configCode } from '../lib/config'
 import { dimensions } from '../lib/geometry'
 import { useI18n } from '../lib/i18n'
+import { accessories, toneHex } from '../data/products'
+import { useCart } from '../lib/cart'
 import { totalPrice } from '../lib/pricing'
 import { readSavedDesigns, saveDesign } from '../lib/savedDesigns'
 import type { Config } from '../types'
 import { SofaCutout } from './Render'
 import { Thumb } from './SofaFront'
+import { ProductCard } from './accessories/ProductCard'
 
 export function useTweened(target: number, ms = 450) {
   const [value, setValue] = useState(target)
@@ -158,64 +161,202 @@ export function MobileBar({ config, onAdd }: { config: Config; onAdd: () => void
   )
 }
 
-// only step 1 of checkout for now, the rest is planned for december
-export function CartDialog({ open, onClose, config }: { open: boolean; onClose: () => void; config: Config }) {
-  const { t, money } = useI18n()
-  const ref = useRef<HTMLDialogElement>(null)
-  const [tried, setTried] = useState(false)
-  const s = useSummary(config)
+// Winkelmandpagina gemaakt door : DigiMinds (Thierry C)
+export function CartPage({ sofas, onRemoveSofa }: {
+  sofas: Config[]
+  onRemoveSofa: (index: number) => void
+}) {
+  const { t, lang, pick, money } = useI18n()
+  const { cart, remove } = useCart()
+  const [step, setStep] = useState(0)
+  const [details, setDetails] = useState({ name: '', email: '', address: '', postalCode: '', city: '' })
   const steps = [t('mand.stap.mand'), t('mand.stap.gegevens'), t('mand.stap.betalen'), t('mand.stap.bevestiging')]
 
-  useEffect(() => {
-    const dialog = ref.current
-    if (!dialog) return
-    if (open && !dialog.open) {
-      setTried(false)
-      dialog.showModal()
-    }
-    if (!open && dialog.open) dialog.close()
-  }, [open])
+  const accessoryItems = Object.entries(cart)
+    .map(([id, quantity]) => ({ product: accessories.find((item) => item.id === id), quantity }))
+    .filter((item): item is { product: (typeof accessories)[number]; quantity: number } => Boolean(item.product))
+  const accessoryTotal = accessoryItems.reduce((sum, item) => sum + item.product.price * item.quantity, 0)
+  const sofaTotal = sofas.reduce((sum, sofa) => sum + totalPrice(sofa), 0)
+  const total = sofaTotal + accessoryTotal
+  const isEmpty = sofas.length === 0 && accessoryItems.length === 0
+
+
+  const saveDetails = (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault()
+    const values = new FormData(event.currentTarget)
+    setDetails({
+      name: String(values.get('name') ?? ''),
+      email: String(values.get('email') ?? ''),
+      address: String(values.get('address') ?? ''),
+      postalCode: String(values.get('postalCode') ?? ''),
+      city: String(values.get('city') ?? ''),
+    })
+    setStep(2)
+  }
 
   return (
-    <dialog ref={ref} onClose={onClose} onClick={(e) => e.target === ref.current && onClose()}
-      aria-labelledby="cart-title"
-      className="m-auto w-[min(36rem,calc(100vw-2rem))] bg-paper p-0 text-ink backdrop:bg-ink/55">
-      <div className="p-6 sm:p-9">
-        <ol aria-label={t('mand.stappen')} className="grid grid-cols-4 gap-1.5 text-[12.5px]">
-          {steps.map((step, i) => (
-            <li key={step} aria-current={i === 0 ? 'step' : undefined}
-              className={`border-t-2 pt-2 ${i === 0 ? 'border-accent font-bold text-ink' : 'border-line text-ink-soft'}`}>
-              {step}
-            </li>
-          ))}
-        </ol>
-        <h2 id="cart-title" className="heading mt-8 text-[2.6rem]">{t('mand.titel')}</h2>
-        <div className="mt-6 flex items-center gap-5 border-y border-line py-4">
-          <span className="block aspect-[5/2] w-36 shrink-0">
-            <SofaCutout interior={DEFAULT_INTERIOR} config={config} aspect={5 / 2} fallback={<Thumb config={config} />} />
-          </span>
-          <div className="min-w-0 text-[15px] tabular-nums">
-            <p className="font-bold">{s.line}</p>
-            <p className="text-ink-soft">{s.size}</p>
-          </div>
-        </div>
-        <div className="mt-4 flex items-baseline justify-between">
-          <span className="text-ink-soft">
-            {t('prijs.totaal')} <span className="text-[13px]">{t('prijs.btw')}</span>
-          </span>
-          <span className="text-[1.6rem] font-extrabold tabular-nums">{money(totalPrice(config))}</span>
-        </div>
-        {tried && (
-          <p role="status" className="mt-5 border-l-2 border-copper pl-3 text-[15px]">{t('mand.prototype')}</p>
+    <main>
+      <section className="mx-auto max-w-5xl px-6 py-14 lg:px-10 lg:py-20">
+        <div className="p-6 sm:p-9">
+        {step > 0 && (
+          <ol aria-label={t('mand.stappen')} className="grid grid-cols-4 gap-1.5 text-[12.5px]">
+            {steps.map((label, index) => (
+              <li
+                key={label}
+                aria-current={index === step ? 'step' : undefined}
+                className={`border-t-2 pt-2 ${index <= step ? 'border-accent font-bold text-ink' : 'border-line text-ink-soft'}`}
+              >
+                {label}
+              </li>
+            ))}
+          </ol>
         )}
-        <button type="button" onClick={() => setTried(true)} className="order mt-6">
-          <span>{t('mand.afrekenen')}</span>
-          <span className="arrow" aria-hidden="true">→</span>
-        </button>
-        <button type="button" onClick={onClose} className="link mt-4 block text-[15px]">
-          {t('mand.verder')}
-        </button>
-      </div>
-    </dialog>
+
+        <h2 id="cart-title" className="heading mt-8 text-[2.6rem]">{t('mand.titel')}</h2>
+
+        {step === 0 && (
+          isEmpty ? (
+            <div className="mt-6 border-y border-line py-8">
+              <p className="text-lg font-bold">{t('mand.leeg')}</p>
+            </div>
+          ) : (
+            <ul className="mt-6 divide-y divide-line border-y border-line">
+              {sofas.map((sofa, index) => {
+                const size = dimensions(sofa)
+                const description = `${configCode(sofa)} · ${pick(byId(MATERIALS, sofa.material).label)} · ${pick(byId(COLORS, sofa.color).label)}`
+                return (
+                  <li key={`${configCode(sofa)}-${index}`} className="flex items-center gap-4 py-4">
+                    <span className="block aspect-[5/2] w-28 shrink-0">
+                      <SofaCutout interior={DEFAULT_INTERIOR} config={sofa} aspect={5 / 2} fallback={<Thumb config={sofa} />} />
+                    </span>
+                    <div className="min-w-0 flex-1 text-sm">
+                      <p className="font-bold">{lang === 'en' ? 'Sofa no. 1' : 'Bank nr. 1'}</p>
+                      <p className="text-ink-soft">{description}</p>
+                      <p className="text-xs text-ink-soft">{size.width} × {size.depth} cm</p>
+                      <button type="button" onClick={() => onRemoveSofa(index)} className="link mt-1 text-xs text-ink-soft">{t('mand.verwijder')}</button>
+                    </div>
+                    <span className="shrink-0 font-bold tabular-nums">{money(totalPrice(sofa))}</span>
+                  </li>
+                )
+              })}
+              {accessoryItems.map(({ product, quantity }) => (
+                <li key={product.id} className="flex items-center gap-4 py-4">
+                  <span className="arch h-20 w-16 shrink-0" style={{ backgroundColor: toneHex(product.tone) }} />
+                  <div className="min-w-0 flex-1 text-sm">
+                    <p className="font-bold">{pick(product.name)}</p>
+                    <p className="text-ink-soft">{pick(product.description)}</p>
+                    <p className="text-xs text-ink-soft">{lang === 'en' ? 'Quantity' : 'Aantal'}: {quantity}</p>
+                    <button type="button" onClick={() => remove(product.id)} className="link mt-1 text-xs text-ink-soft">{t('mand.verwijder')}</button>
+                  </div>
+                  <span className="shrink-0 font-bold tabular-nums">{money(product.price * quantity)}</span>
+                </li>
+              ))}
+            </ul>
+          )
+        )}
+
+        {step === 1 && (
+          <form onSubmit={saveDetails} className="mt-6 space-y-5">
+            <p className="text-sm text-ink-soft">{lang === 'en' ? 'Enter your contact and delivery details.' : 'Vul uw contact- en bezorggegevens in.'}</p>
+            <label className="block text-sm font-bold">{lang === 'en' ? 'Name' : 'Naam'}
+              <input name="name" required autoComplete="name" value={details.name} onChange={(event) => setDetails({ ...details, name: event.target.value })} className="mt-2 w-full border border-line bg-paper px-3 py-3 font-normal" />
+            </label>
+            <label className="block text-sm font-bold">{lang === 'en' ? 'Email address' : 'E-mailadres'}
+              <input name="email" type="email" required autoComplete="email" value={details.email} onChange={(event) => setDetails({ ...details, email: event.target.value })} className="mt-2 w-full border border-line bg-paper px-3 py-3 font-normal" />
+            </label>
+            <label className="block text-sm font-bold">{lang === 'en' ? 'Street and house number' : 'Straat en huisnummer'}
+              <input name="address" required autoComplete="street-address" value={details.address} onChange={(event) => setDetails({ ...details, address: event.target.value })} className="mt-2 w-full border border-line bg-paper px-3 py-3 font-normal" />
+            </label>
+            <div className="grid gap-5 sm:grid-cols-2">
+              <label className="block text-sm font-bold">{lang === 'en' ? 'Postal code' : 'Postcode'}
+                <input name="postalCode" required autoComplete="postal-code" value={details.postalCode} onChange={(event) => setDetails({ ...details, postalCode: event.target.value })} className="mt-2 w-full border border-line bg-paper px-3 py-3 font-normal" />
+              </label>
+              <label className="block text-sm font-bold">{lang === 'en' ? 'City' : 'Plaats'}
+                <input name="city" required autoComplete="address-level2" value={details.city} onChange={(event) => setDetails({ ...details, city: event.target.value })} className="mt-2 w-full border border-line bg-paper px-3 py-3 font-normal" />
+              </label>
+            </div>
+            <div className="flex justify-between gap-4 border-t border-line pt-4">
+              <button type="button" onClick={() => setStep(0)} className="link text-sm">{lang === 'en' ? 'Back to basket' : 'Terug naar mand'}</button>
+              <button type="submit" className="order max-w-xs"><span>{lang === 'en' ? 'Continue to payment' : 'Verder naar betalen'}</span><span aria-hidden="true">→</span></button>
+            </div>
+          </form>
+        )}
+
+        {step === 2 && (
+          <section className="mt-6" aria-labelledby="payment-step-title">
+            <h3 id="payment-step-title" className="text-lg font-bold">{lang === 'en' ? 'Payment' : 'Betalen'}</h3>
+            <p className="mt-3 text-sm leading-relaxed text-ink-soft">
+              {lang === 'en'
+                ? 'Payment will continue securely through Mollie. This prototype is not connected to the payment service yet, so no payment will be started.'
+                : 'Betalen gaat straks veilig via Mollie. Deze prototypepagina is nog niet gekoppeld aan de betaaldienst; er wordt dus nog geen betaling gestart.'}
+            </p>
+            <div className="mt-5 border-y border-line py-4 text-sm">
+              <p className="font-bold">{details.name}</p>
+              <p className="text-ink-soft">{details.email}</p>
+              <p className="text-ink-soft">{details.address}, {details.postalCode} {details.city}</p>
+            </div>
+            <div className="mt-4 flex items-baseline justify-between">
+              <span className="text-ink-soft">{t('prijs.totaal')} <span className="text-[13px]">{t('prijs.btw')}</span></span>
+              <span className="text-xl font-extrabold tabular-nums">{money(total)}</span>
+            </div>
+            <div className="mt-6 flex justify-between gap-4 border-t border-line pt-4">
+              <button type="button" onClick={() => setStep(1)} className="link text-sm">{lang === 'en' ? 'Back to details' : 'Terug naar gegevens'}</button>
+              <button type="button" onClick={() => setStep(3)} className="order max-w-xs"><span>{lang === 'en' ? 'Preview confirmation' : 'Voorbeeldbevestiging'}</span><span aria-hidden="true">→</span></button>
+            </div>
+          </section>
+        )}
+
+        {step === 3 && (
+          <section className="mt-6" aria-labelledby="confirmation-step-title">
+            <h3 id="confirmation-step-title" className="text-lg font-bold">{lang === 'en' ? 'Checkout preview' : 'Voorbeeld van de bevestiging'}</h3>
+            <p className="mt-3 border-l-2 border-copper pl-3 text-sm leading-relaxed">
+              {lang === 'en'
+                ? 'This is only a preview. No order has been created and no payment has been processed.'
+                : 'Dit is alleen een voorbeeld. Er is nog geen bestelling aangemaakt en er is geen betaling verwerkt.'}
+            </p>
+            <div className="mt-5 border-y border-line py-4 text-sm">
+              <p className="font-bold">{details.name}</p>
+              <p className="text-ink-soft">{details.email}</p>
+              <p className="text-ink-soft">{details.address}, {details.postalCode} {details.city}</p>
+              <p className="mt-3 font-bold">{money(total)}</p>
+            </div>
+            <button type="button" onClick={() => setStep(0)} className="order mt-6"><span>{lang === 'en' ? 'Close preview' : 'Voorbeeld sluiten'}</span><span aria-hidden="true">→</span></button>
+          </section>
+        )}
+
+        {(step === 0 || step === 1) && !isEmpty && (
+          <div className="mt-4 flex items-baseline justify-between border-t border-line pt-4">
+            <span className="text-ink-soft">{t('prijs.totaal')} <span className="text-[13px]">{t('prijs.btw')}</span></span>
+            <span className="text-[1.6rem] font-extrabold tabular-nums">{money(total)}</span>
+          </div>
+        )}
+
+        {step === 0 && (
+          <button type="button" onClick={() => setStep(1)} disabled={isEmpty} className="order mt-6 disabled:cursor-not-allowed disabled:opacity-50">
+            <span>{t('mand.afrekenen')}</span>
+            <span className="arrow" aria-hidden="true">→</span>
+          </button>
+        )}
+        {step === 0 && (
+          <div className="mt-8 border-t border-line pt-5">
+            <p className="text-sm text-ink-soft">{lang === 'en' ? 'Already have an account?' : 'Heeft u al een account?'}</p>
+            <button type="button" className="link mt-2 text-sm font-bold">{lang === 'en' ? 'Log in' : 'Inloggen'}</button>
+          </div>
+        )}
+        </div>
+      </section>
+      <section className="border-t border-line px-6 py-12 lg:px-10 lg:py-16" aria-labelledby="cart-recommendations-title">
+        <div className="mx-auto max-w-6xl">
+        <h2 id="cart-recommendations-title" className="heading text-[2.4rem]">{lang === 'en' ? 'You might also like' : 'Misschien ook interessant'}</h2>
+        <ul className="mt-8 grid grid-cols-2 gap-x-5 gap-y-10 sm:grid-cols-3 lg:grid-cols-4 lg:gap-x-8">
+          {accessories.slice(0, 4).map((product, index) => (
+            <li key={product.id}><ProductCard product={product} delay={index * 60} /></li>
+          ))}
+        </ul>
+        </div>
+      </section>
+    </main>
   )
 }
+
+

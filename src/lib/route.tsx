@@ -1,7 +1,7 @@
 import { createContext, useContext } from 'react'
 import type { Config } from '../types'
 
-export type Page = 'home' | 'kiezen' | 'kopen' | 'huren' | 'accessoires' | 'verlanglijst' | 'product' | 'onderhoud' | 'support'
+export type Page = 'home' | 'kiezen' | 'kopen' | 'huren' | 'accessoires' | 'verlanglijst' | 'product' | 'mand' | 'onderhoud' | 'support'
 
 export interface GoOptions {
   anchor?: string
@@ -24,6 +24,7 @@ export function readPage({ hash, search }: { hash: string; search: string }): Pa
   if (hash === '#huren') return 'huren'
   if (hash === '#accessoires') return 'accessoires'
   if (hash === '#verlanglijst') return 'verlanglijst'
+  if (hash === '#mand') return 'mand'
   if (hash.startsWith('#product/')) return 'product'
   if (hash === '#onderhoud') return 'onderhoud'
   if (hash === '#support') return 'support'

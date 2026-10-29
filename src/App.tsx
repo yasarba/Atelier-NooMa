@@ -9,7 +9,7 @@ import { MaintenancePage, SupportPage } from './components/ServicePages'
 import { Accessories } from './components/accessories/Accessories'
 import { Verlanglijst } from './components/accessories/Verlanglijst'
 import { ProductPage } from './components/accessories/ProductPage'
-import { CartDialog, MobileBar, Summary } from './components/Price'
+import { CartPage, MobileBar, Summary } from './components/Price'
 import { Stage } from './components/Stage'
 import { COLORS, PRODUCT_NAME, byId } from './data/sofa'
 import { DEFAULT_INTERIOR, readState, writeState, type PageState } from './lib/config'
@@ -21,14 +21,13 @@ import { CartProvider } from './lib/cart'
 import { RecentsProvider } from './lib/recents'
 import type { Config } from './types'
 
-const PAGE_HASH: Record<Page, string> = { home: '', kiezen: '#kiezen', kopen: '#kopen', huren: '#huren', accessoires: '#accessoires', verlanglijst: '#verlanglijst', product: '', onderhoud: '#onderhoud', support: '#support' }
+const PAGE_HASH: Record<Page, string> = { home: '', kiezen: '#kiezen', kopen: '#kopen', huren: '#huren', accessoires: '#accessoires', verlanglijst: '#verlanglijst', product: '', mand: '#mand', onderhoud: '#onderhoud', support: '#support' }
 
 export default function App() {
   const [state, setState] = useState<PageState>(() => readState(window.location.search))
   const [page, setPage] = useState<Page>(() => readPage(window.location))
   const [productId, setProductId] = useState<string | null>(() => readProduct(window.location))
   const [basket, setBasket] = useState<Config[]>([])
-  const [basketOpen, setBasketOpen] = useState(false)
   // so the configurator opens in the same room the homepage was showing
   const [room, setRoom] = useState(DEFAULT_INTERIOR)
   const { config, style, lang, address } = state
@@ -60,6 +59,7 @@ export default function App() {
       product: 'Product · Atelier NooMaa',
       onderhoud: lang === 'en' ? 'Sofa maintenance · Atelier NooMaa' : 'Bankonderhoud · Atelier NooMaa',
       support: lang === 'en' ? 'Customer support · Atelier NooMaa' : 'Klantenservice · Atelier NooMaa',
+      mand: lang === 'en' ? 'Your basket · Atelier NooMaa' : 'Je winkelmand · Atelier NooMaa',
     }
     document.title = titles[page]
   }, [state, page, lang, productId])
@@ -109,7 +109,7 @@ export default function App() {
 
   const addToBasket = (c: Config) => {
     setBasket((b) => [...b, c])
-    setBasketOpen(true)
+    go('mand')
   }
 
   return (
@@ -123,7 +123,7 @@ export default function App() {
                 {page === 'home' && <TopBar />}
                 <div className="z-40 lg:sticky lg:top-0" style={{ viewTransitionName: 'kop' }}>
                   <Header cartCount={basket.length} lang={lang} onLang={(l) => set({ lang: l })}
-                    onBasket={() => (basket.length ? setBasketOpen(true) : go('kiezen'))} />
+                    onBasket={() => go('mand')} />
                 </div>
                 {page === 'home' ? (
                   <Home onRoom={setRoom} />
@@ -141,11 +141,11 @@ export default function App() {
                   <MaintenancePage />
                 ) : page === 'support' ? (
                   <SupportPage />
+                ) : page === 'mand' ? (
+                  <CartPage sofas={basket} onRemoveSofa={(index) => setBasket((items) => items.filter((_, itemIndex) => itemIndex !== index))} />
                 ) : (
                   <Shop config={config} room={room} onChange={(c) => set({ config: c })} onAdd={addToBasket} />
                 )}
-                <CartDialog open={basketOpen} onClose={() => setBasketOpen(false)}
-                  config={basket.length ? basket[basket.length - 1] : config} />
               </div>
             </NavContext.Provider>
           </I18nContext.Provider>

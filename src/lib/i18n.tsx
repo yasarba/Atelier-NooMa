@@ -104,7 +104,10 @@ const nl = {
   'mand.stap.gegevens': 'Gegevens',
   'mand.stap.betalen': 'Betalen',
   'mand.stap.bevestiging': 'Bevestiging',
-  'mand.titel': { je: 'Je bank staat in je mand', u: 'Uw bank staat in uw mand' },
+  'mand.titel': { je: 'Je winkelmand', u: 'Uw winkelmand' },
+  'mand.leeg': 'Je winkelmand is nog leeg.',
+  'mand.verwijder': 'Verwijderen',
+  'mand.voorbeeldBevestiging': 'Voorbeeldbevestiging',
   'mand.verder': 'Verder kijken',
   'mand.afrekenen': 'Afrekenen',
   'mand.prototype':
@@ -357,7 +360,10 @@ const en: Record<Key, string> = {
   'mand.stap.gegevens': 'Details',
   'mand.stap.betalen': 'Payment',
   'mand.stap.bevestiging': 'Confirmation',
-  'mand.titel': 'Your sofa is in your basket',
+  'mand.titel': 'Your basket',
+  'mand.leeg': 'Your basket is empty.',
+  'mand.verwijder': 'Remove',
+  'mand.voorbeeldBevestiging': 'Preview confirmation',
   'mand.verder': 'Keep looking',
   'mand.afrekenen': 'Checkout',
   'mand.prototype':
