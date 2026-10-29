@@ -4,6 +4,7 @@ import { DEFAULT_INTERIOR } from '../../lib/config'
 import { useI18n } from '../../lib/i18n'
 import { readPage } from '../../lib/route'
 import { useArrived } from '../../lib/useArrived'
+import { usePortrait } from '../../lib/usePortrait'
 import type { Config } from '../../types'
 import { Mark } from '../Brand'
 import { Link } from '../Link'
@@ -15,7 +16,6 @@ import { SofaFront } from '../SofaFront'
 export const SOFA: Config = { seats: 2, left: 'arm', right: 'arm', stool: false, material: 'luxe', color: 'ink' }
 
 const DWELL = 7000 // ms per room
-const TALL = '(max-aspect-ratio: 1/1)'
 
 export const BOX = { cx: 0, cy: -84, w: 470, h: 290 }
 
@@ -74,17 +74,6 @@ function Splash({ leaving, onGone }: { leaving: boolean; onGone: () => void }) {
       <Mark className="splash-mark h-14 text-ink" />
     </div>
   )
-}
-
-function usePortrait() {
-  const [portrait, setPortrait] = useState(() => window.matchMedia(TALL).matches)
-  useEffect(() => {
-    const query = window.matchMedia(TALL)
-    const update = () => setPortrait(query.matches)
-    query.addEventListener('change', update)
-    return () => query.removeEventListener('change', update)
-  }, [])
-  return portrait
 }
 
 // start: splash gone and title up

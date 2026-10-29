@@ -746,6 +746,42 @@ dialog.fold::backdrop {
   animation: part-in 450ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
 }
 
+/* one text block over the build-up at a time */
+.bouw-tekst {
+  opacity: 0;
+  translate: 0 1rem;
+  transition: opacity 200ms ease, translate 200ms ease;
+}
+
+@media (orientation: landscape) {
+  .bouw-tekst {
+    translate: -1.5rem 0;
+  }
+}
+
+.bouw-tekst[aria-current] {
+  opacity: 1;
+  translate: none;
+  pointer-events: auto;
+  transition: opacity 500ms ease, translate 800ms cubic-bezier(0.2, 0.75, 0.15, 1);
+}
+
+/* quick out, the camera starts moving */
+.bouw-stof {
+  opacity: 0;
+  transition: opacity 150ms ease;
+}
+
+.bouw-stof[data-aan] {
+  opacity: 1;
+  transition: opacity 900ms ease 100ms;
+}
+
+/* a new colour over the old one */
+.bouw-stof img:not(:first-child) {
+  animation: view-in 450ms ease both;
+}
+
 /* starts on data-klaar or data-shown */
 .rise-mask {
   display: inline-block;
@@ -904,6 +940,12 @@ dialog.fold::backdrop {
   [data-shown] > .wipe {
     clip-path: none;
     transition: none;
+  }
+
+  /* fades only */
+  .bouw-tekst,
+  .bouw-tekst[aria-current] {
+    translate: none;
   }
 
   ::view-transition-group(*),

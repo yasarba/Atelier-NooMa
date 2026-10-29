@@ -52,6 +52,7 @@ bestellen is nep: er wordt niet echt betaald, je kiest zelf of de testbetaling l
 | homepage | `src/components/home/` |
 | renders van de bank, de kamer, de opstellingen, de losse onderdelen en de stofstalen | `public/renders/`, op de site via `src/components/Render.tsx` |
 | video bovenaan de homepage (breed en smal, h264 en av1) | `public/renders/modern/video/`, staat in `manifest.json`. bij reduced motion blijft de render staan |
+| opbouw op de homepage: de bank bouwt zich op terwijl je scrolt, met de stof aan het eind | `src/components/home/BuildUp.tsx` (stappen, scrollen, tekst), `src/components/home/BuildRender.tsx` (frames op een canvas, de stof erover). frames en stoffen in `public/renders/modern/bouw/`. zonder renders (1 file versie) staat de tekening er |
 
 ## afspraken
 
