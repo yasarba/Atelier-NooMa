@@ -87,4 +87,19 @@ export const CATALOG: CatalogSofa[] = [
     description: { nl: 'Een driezitter met open zijde, uitgevoerd in koperkleurig velours.', en: 'A three-seater with an open end, finished in copper velvet.' },
     config: { seats: 3, left: 'arm', right: 'open', stool: false, material: 'exclusief', color: 'koper' }, wall: '#eadbd2',
   },
+  {
+    id: 'luna', name: { nl: 'Luna', en: 'Luna' },
+    description: { nl: 'Een luchtige tweezitter in oudroze met een open zijde.', en: 'An airy old-rose two-seater with one open end.' },
+    config: { seats: 2, left: 'open', right: 'arm', stool: false, material: 'comfort', color: 'oudroze' }, wall: '#eadbd3',
+  },
+  {
+    id: 'cassis', name: { nl: 'Cassis', en: 'Cassis' },
+    description: { nl: 'Een royale wijnrode bank in bouclé, met losse voetenbank.', en: 'A generous wine-red bouclé sofa with a separate footstool.' },
+    config: { seats: 3, left: 'arm', right: 'arm', stool: true, material: 'luxe', color: 'wijnrood' }, wall: '#e9d8d2',
+  },
+  {
+    id: 'nox', name: { nl: 'Nox', en: 'Nox' },
+    description: { nl: 'Een compacte ink-kleurige tweezitter met open uiteinden.', en: 'A compact ink-coloured two-seater with open ends.' },
+    config: { seats: 2, left: 'open', right: 'open', stool: false, material: 'comfort', color: 'ink' }, wall: '#ddd8cf',
+  },
 ]

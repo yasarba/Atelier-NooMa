@@ -18,6 +18,8 @@ type MaterialFilter = 'all' | MaterialId
 type ColorFilter = 'all' | string
 type EndFilter = 'all' | EndId
 
+const NO_PRICE_LIMIT = Number.MAX_SAFE_INTEGER
+
 // Kopenpagina
 // Gemaakt door: DigiMinds (Thierry C)
 export function KopenPage({ onAdd }: { onAdd: (config: Config) => void }) {
@@ -29,7 +31,7 @@ export function KopenPage({ onAdd }: { onAdd: (config: Config) => void }) {
   const [seats, setSeats] = useState<SeatFilter>('all')
   const [material, setMaterial] = useState<MaterialFilter>('all')
   const [color, setColor] = useState<ColorFilter>('all')
-  const [maxPrice, setMaxPrice] = useState(5000)
+  const [maxPrice, setMaxPrice] = useState(NO_PRICE_LIMIT)
   const [maxWidth, setMaxWidth] = useState(350)
   const [endType, setEndType] = useState<EndFilter>('all')
   const [withStool, setWithStool] = useState(false)
@@ -82,7 +84,7 @@ export function KopenPage({ onAdd }: { onAdd: (config: Config) => void }) {
     setSeats('all')
     setMaterial('all')
     setColor('all')
-    setMaxPrice(5000)
+    setMaxPrice(NO_PRICE_LIMIT)
     setMaxWidth(350)
     setEndType('all')
     setWithStool(false)
@@ -99,8 +101,33 @@ export function KopenPage({ onAdd }: { onAdd: (config: Config) => void }) {
   return (
     <>
       <main>
-        <section className="px-6 pb-14 pt-5 lg:px-8 lg:pb-20 lg:pt-6" aria-label={lang === 'en' ? 'Sofa collection' : 'Bankencollectie'}>
-          <h1 className="sr-only">{lang === 'en' ? 'Find your sofa' : 'Vind uw bank'}</h1>
+        <section className="px-6 pb-14 pt-5 lg:px-8 lg:pb-20 lg:pt-10" aria-label={lang === 'en' ? 'Sofa collection' : 'Bankencollectie'}>
+          <div className="relative mb-9 min-h-48 overflow-hidden border-b border-line pb-8 sm:min-h-56 lg:mb-12 lg:min-h-64">
+            <svg className="pointer-events-none absolute right-2 top-[-2rem] h-52 w-52 opacity-30 sm:right-[8%] sm:h-64 sm:w-64 lg:right-[12%] lg:top-[-3.5rem] lg:h-80 lg:w-80" viewBox="0 0 280 280" fill="none" aria-hidden="true">
+              <path d="M242 18C213 42 161 25 168 58c5 22 61 13 54 39-8 31-100 3-112 33-11 28 77 31 86 54 11 27-67 34-56 63 9 22 70 13 84-8 12-19-20-37-41-28-18 8-15 31 1 38" stroke="var(--wijnrood)" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+            <div className="relative z-10 max-w-2xl pt-4 sm:pt-7">
+              <p className="text-xs font-bold uppercase tracking-[0.18em] text-ink-soft">Atelier NooMaa · {lang === 'en' ? 'The collection' : 'De collectie'}</p>
+              <h1 className="heading mt-3 text-[clamp(3.4rem,7vw,6rem)]">{lang === 'en' ? 'Find your sofa' : 'Vind uw bank'}</h1>
+              <p className="mt-4 max-w-lg text-base leading-relaxed text-ink-soft sm:text-lg">{lang === 'en' ? 'Explore the collection and find the design that feels right for your home.' : 'Ontdek de collectie en vind het ontwerp dat bij uw huis past.'}</p>
+              <div className="mt-6 flex flex-wrap items-center gap-3">
+                <span className="mr-1 text-xs font-bold uppercase tracking-[0.14em] text-ink-soft">{lang === 'en' ? 'Colours' : 'Kleuren'}</span>
+                {COLORS.map((swatch) => (
+                  <button
+                    key={swatch.id}
+                    type="button"
+                    onClick={() => setColor((current) => current === swatch.id ? 'all' : swatch.id)}
+                    aria-label={lang === 'en' ? 'Filter by ' + pick(swatch.label) : 'Filter op ' + pick(swatch.label)}
+                    aria-pressed={color === swatch.id}
+                    title={pick(swatch.label)}
+                    className="grid h-8 w-8 place-items-center rounded-full border border-line transition hover:scale-110 aria-pressed:ring-2 aria-pressed:ring-accent aria-pressed:ring-offset-2"
+                  >
+                    <span className="h-5 w-5 rounded-full" style={{ backgroundColor: swatch.hex }} />
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
           <div className="mb-5 flex flex-wrap items-center justify-between gap-4 border-b border-line pb-4">
             <p className="text-sm text-ink-soft" aria-live="polite">{visible.length} {lang === 'en' ? (visible.length === 1 ? 'design' : 'designs') : (visible.length === 1 ? 'ontwerp' : 'ontwerpen')}</p>
             <div className="flex flex-wrap items-center gap-3">
@@ -154,7 +181,7 @@ export function KopenPage({ onAdd }: { onAdd: (config: Config) => void }) {
               </label>
               <label className="block text-sm font-bold" htmlFor="filter-price">{lang === 'en' ? 'Maximum price' : 'Maximale prijs'}
                 <select id="filter-price" value={maxPrice} onChange={(e) => setMaxPrice(Number(e.target.value))} className="mt-2 w-full border border-line bg-paper px-3 py-2.5 font-normal">
-                  <option value={5000}>{lang === 'en' ? 'No maximum' : 'Geen maximum'}</option><option value={2000}>{lang === 'en' ? 'Up to €2,000' : 'Tot € 2.000'}</option><option value={2750}>{lang === 'en' ? 'Up to €2,750' : 'Tot € 2.750'}</option><option value={3500}>{lang === 'en' ? 'Up to €3,500' : 'Tot € 3.500'}</option>
+                  <option value={NO_PRICE_LIMIT}>{lang === 'en' ? 'No maximum' : 'Geen maximum'}</option><option value={2000}>{lang === 'en' ? 'Up to €2,000' : 'Tot € 2.000'}</option><option value={2750}>{lang === 'en' ? 'Up to €2,750' : 'Tot € 2.750'}</option><option value={3500}>{lang === 'en' ? 'Up to €3,500' : 'Tot € 3.500'}</option>
                 </select>
               </label>
               <label className="block text-sm font-bold" htmlFor="filter-width">{lang === 'en' ? 'Maximum width' : 'Maximale breedte'}

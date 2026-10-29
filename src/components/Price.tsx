@@ -167,7 +167,7 @@ export function CartPage({ sofas, onRemoveSofa }: {
   onRemoveSofa: (index: number) => void
 }) {
   const { t, lang, pick, money } = useI18n()
-  const { cart, remove } = useCart()
+  const { cart, add, remove, decrease } = useCart()
   const [step, setStep] = useState(0)
   const [details, setDetails] = useState({ name: '', email: '', address: '', postalCode: '', city: '' })
   const steps = [t('mand.stap.mand'), t('mand.stap.gegevens'), t('mand.stap.betalen'), t('mand.stap.bevestiging')]
@@ -196,8 +196,12 @@ export function CartPage({ sofas, onRemoveSofa }: {
 
   return (
     <main>
-      <section className="mx-auto max-w-5xl px-6 py-14 lg:px-10 lg:py-20">
-        <div className="p-6 sm:p-9">
+      <section className="relative isolate mx-auto max-w-6xl overflow-hidden px-6 py-12 lg:px-10 lg:py-16">
+        <svg className="pointer-events-none absolute right-8 top-8 hidden h-72 w-72 opacity-25 lg:block" viewBox="0 0 280 280" fill="none" aria-hidden="true">
+          <path d="M242 18C213 42 161 25 168 58c5 22 61 13 54 39-8 31-100 3-112 33-11 28 77 31 86 54 11 27-67 34-56 63 9 22 70 13 84-8 12-19-20-37-41-28-18 8-15 31 1 38" stroke="var(--wijnrood)" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+        <div className="relative z-10 px-0 py-2 sm:px-3">
+        <p className="text-xs font-bold uppercase tracking-[0.18em] text-ink-soft">{lang === 'en' ? 'Your selection' : 'Uw selectie'}</p>
         {step > 0 && (
           <ol aria-label={t('mand.stappen')} className="grid grid-cols-4 gap-1.5 text-[12.5px]">
             {steps.map((label, index) => (
@@ -212,21 +216,22 @@ export function CartPage({ sofas, onRemoveSofa }: {
           </ol>
         )}
 
-        <h2 id="cart-title" className="heading mt-8 text-[2.6rem]">{t('mand.titel')}</h2>
+        <h2 id="cart-title" className="heading mt-3 text-[clamp(2.8rem,5vw,4.2rem)]">{t('mand.titel')}</h2>
 
         {step === 0 && (
           isEmpty ? (
-            <div className="mt-6 border-y border-line py-8">
-              <p className="text-lg font-bold">{t('mand.leeg')}</p>
+            <div className="mt-8 flex min-h-44 flex-col justify-center border border-line bg-surface/40 px-6 py-8 sm:px-9">
+              <span className="mb-3 text-3xl text-accent" aria-hidden="true">♡</span>
+              <p className="text-xl font-bold">{t('mand.leeg')}</p>
             </div>
           ) : (
-            <ul className="mt-6 divide-y divide-line border-y border-line">
+            <ul className="mt-8 space-y-3">
               {sofas.map((sofa, index) => {
                 const size = dimensions(sofa)
                 const description = `${configCode(sofa)} · ${pick(byId(MATERIALS, sofa.material).label)} · ${pick(byId(COLORS, sofa.color).label)}`
                 return (
-                  <li key={`${configCode(sofa)}-${index}`} className="flex items-center gap-4 py-4">
-                    <span className="block aspect-[5/2] w-28 shrink-0">
+                  <li key={`${configCode(sofa)}-${index}`} className="flex items-center gap-4 border border-line bg-surface/40 p-3 sm:gap-6 sm:p-5">
+                    <span className="block aspect-[5/2] w-28 shrink-0 bg-paper sm:w-36">
                       <SofaCutout interior={DEFAULT_INTERIOR} config={sofa} aspect={5 / 2} fallback={<Thumb config={sofa} />} />
                     </span>
                     <div className="min-w-0 flex-1 text-sm">
@@ -240,13 +245,20 @@ export function CartPage({ sofas, onRemoveSofa }: {
                 )
               })}
               {accessoryItems.map(({ product, quantity }) => (
-                <li key={product.id} className="flex items-center gap-4 py-4">
-                  <span className="arch h-20 w-16 shrink-0" style={{ backgroundColor: toneHex(product.tone) }} />
+                <li key={product.id} className="flex items-center gap-4 border border-line bg-surface/40 p-3 sm:gap-6 sm:p-5">
+                  <span className="arch h-20 w-16 shrink-0 border border-line/50 sm:h-24 sm:w-20" style={{ backgroundColor: toneHex(product.tone) }} />
                   <div className="min-w-0 flex-1 text-sm">
                     <p className="font-bold">{pick(product.name)}</p>
                     <p className="text-ink-soft">{pick(product.description)}</p>
-                    <p className="text-xs text-ink-soft">{lang === 'en' ? 'Quantity' : 'Aantal'}: {quantity}</p>
-                    <button type="button" onClick={() => remove(product.id)} className="link mt-1 text-xs text-ink-soft">{t('mand.verwijder')}</button>
+                    <p className="mt-1 text-xs text-ink-soft">{money(product.price)} {lang === 'en' ? 'each' : 'per stuk'}</p>
+                    <div className="mt-3 flex flex-wrap items-center gap-3">
+                      <div className="inline-flex items-center border border-line" role="group" aria-label={lang === 'en' ? 'Adjust quantity' : 'Aantal aanpassen'}>
+                        <button type="button" onClick={() => decrease(product.id)} aria-label={lang === 'en' ? 'Decrease quantity' : 'Aantal verlagen'} className="h-9 w-9 text-lg hover:bg-surface">−</button>
+                        <span aria-live="polite" className="min-w-8 text-center text-sm tabular-nums">{quantity}</span>
+                        <button type="button" onClick={() => add(product.id)} aria-label={lang === 'en' ? 'Increase quantity' : 'Aantal verhogen'} className="h-9 w-9 text-lg hover:bg-surface">+</button>
+                      </div>
+                      <button type="button" onClick={() => remove(product.id)} className="link text-xs text-ink-soft">{t('mand.verwijder')}</button>
+                    </div>
                   </div>
                   <span className="shrink-0 font-bold tabular-nums">{money(product.price * quantity)}</span>
                 </li>
@@ -324,18 +336,32 @@ export function CartPage({ sofas, onRemoveSofa }: {
           </section>
         )}
 
-        {(step === 0 || step === 1) && !isEmpty && (
-          <div className="mt-4 flex items-baseline justify-between border-t border-line pt-4">
-            <span className="text-ink-soft">{t('prijs.totaal')} <span className="text-[13px]">{t('prijs.btw')}</span></span>
-            <span className="text-[1.6rem] font-extrabold tabular-nums">{money(total)}</span>
-          </div>
-        )}
-
-        {step === 0 && (
-          <button type="button" onClick={() => setStep(1)} disabled={isEmpty} className="order mt-6 disabled:cursor-not-allowed disabled:opacity-50">
+        {step === 0 && isEmpty && (
+          <button type="button" disabled className="order mt-6 w-fit min-w-56 max-w-xs gap-6 opacity-50">
             <span>{t('mand.afrekenen')}</span>
             <span className="arrow" aria-hidden="true">→</span>
           </button>
+        )}
+        {step === 0 && !isEmpty && (
+          <div className="mt-6 flex flex-col gap-5 border border-line bg-surface/60 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
+            <div>
+              <p className="text-xs font-bold uppercase tracking-[0.16em] text-ink-soft">{lang === 'en' ? 'Order total' : 'Totaal van uw bestelling'}</p>
+              <div className="mt-1 flex items-baseline gap-2">
+                <span className="text-[1.75rem] font-extrabold tabular-nums">{money(total)}</span>
+                <span className="text-sm text-ink-soft">{t('prijs.btw')}</span>
+              </div>
+            </div>
+            <button type="button" onClick={() => setStep(1)} className="order mt-0 w-fit min-w-56 max-w-xs gap-6 px-5">
+              <span>{t('mand.afrekenen')}</span>
+              <span className="arrow" aria-hidden="true">→</span>
+            </button>
+          </div>
+        )}
+        {step === 1 && !isEmpty && (
+          <div className="mt-6 flex items-baseline justify-between border-t border-line pt-4">
+            <span className="text-ink-soft">{t('prijs.totaal')} <span className="text-[13px]">{t('prijs.btw')}</span></span>
+            <span className="text-[1.6rem] font-extrabold tabular-nums">{money(total)}</span>
+          </div>
         )}
         {step === 0 && (
           <div className="mt-8 border-t border-line pt-5">
@@ -347,7 +373,8 @@ export function CartPage({ sofas, onRemoveSofa }: {
       </section>
       <section className="border-t border-line px-6 py-12 lg:px-10 lg:py-16" aria-labelledby="cart-recommendations-title">
         <div className="mx-auto max-w-6xl">
-        <h2 id="cart-recommendations-title" className="heading text-[2.4rem]">{lang === 'en' ? 'You might also like' : 'Misschien ook interessant'}</h2>
+        <p className="text-xs font-bold uppercase tracking-[0.18em] text-ink-soft">{lang === 'en' ? 'For a little extra comfort' : 'Maak het helemaal af'}</p>
+        <h2 id="cart-recommendations-title" className="heading mt-3 text-[2.4rem]">{lang === 'en' ? 'You might also like' : 'Misschien ook interessant'}</h2>
         <ul className="mt-8 grid grid-cols-2 gap-x-5 gap-y-10 sm:grid-cols-3 lg:grid-cols-4 lg:gap-x-8">
           {accessories.slice(0, 4).map((product, index) => (
             <li key={product.id}><ProductCard product={product} delay={index * 60} /></li>

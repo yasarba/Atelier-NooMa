@@ -8,11 +8,12 @@ interface CartApi {
   cart: Cart
   add: (id: string) => void
   remove: (id: string) => void
+  decrease: (id: string) => void
   count: number
   clear: () => void
 }
 
-const CartContext = createContext<CartApi>({ cart: {}, add: () => {}, remove: () => {}, count: 0, clear: () => {} })
+const CartContext = createContext<CartApi>({ cart: {}, add: () => {}, remove: () => {}, decrease: () => {}, count: 0, clear: () => {} })
 
 export function useCart() {
   return useContext(CartContext)
@@ -43,8 +44,17 @@ export function CartProvider({ children }: { children: ReactNode }) {
       delete next[id]
       return next
     })
+  const decrease = (id: string) => setCart((c) => {
+    const quantity = c[id] ?? 0
+    if (quantity <= 1) {
+      const next = { ...c }
+      delete next[id]
+      return next
+    }
+    return { ...c, [id]: quantity - 1 }
+  })
   const count = Object.values(cart).reduce((sum, n) => sum + n, 0)
   const clear = () => setCart({})
 
-  return <CartContext.Provider value={{ cart, add, remove, count, clear }}>{children}</CartContext.Provider>
+  return <CartContext.Provider value={{ cart, add, remove, decrease, count, clear }}>{children}</CartContext.Provider>
 }
