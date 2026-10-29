@@ -57,9 +57,8 @@ export function Header({ cartCount, lang, onLang, onBasket }: {
               </button>
             ))}
           </div>
-          <Link to="verlanglijst" aria-label={t('nav.verlanglijst')} className="flex items-center gap-1.5 font-bold">
+          <Link to="verlanglijst" className="flex items-center gap-1.5 font-bold">
             <HeartIcon className="h-4 w-4" />
-            <span className="max-sm:hidden">{t('nav.verlanglijst')}</span>
             <span className="tabular-nums">({wishlist.length})</span>
           </Link>
           
