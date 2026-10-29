@@ -13,7 +13,7 @@ npm install
 npm run dev
 ```
 
-homepage op `/`, configurator op `/#kiezen`, alle opstellingen op `/#kopen`, huren op `/#huren`, klantenservice op `/#service`, bestellingen op `/#bestellingen`, zakelijk op `/#zakelijk`, ons verhaal op `/#verhaal`.
+homepage op `/`, configurator op `/#kiezen`, alle opstellingen op `/#kopen`, huren op `/#huren`, klantenservice op `/#service`, bestellingen op `/#bestellingen`, zakelijk op `/#zakelijk`, ons verhaal op `/#verhaal`, verlanglijst op `/#verlanglijst`, onderdelen en accessoires op `/#onderdelen`.
 
 bestellen is nep: er wordt niet echt betaald, je kiest zelf of de testbetaling lukt. de formulieren (zakelijk, huren, klantenservice) versturen ook nog niks. bestellingen, laatst bekeken en de verlanglijst staan alleen in je browser (localStorage), tot de backend er is.
 
@@ -40,6 +40,7 @@ bestellen is nep: er wordt niet echt betaald, je kiest zelf of de testbetaling l
 | bestelstatus, bestellingen, factuur, verlanglijst | `src/components/OrderPages.tsx`, `src/lib/shop.ts` |
 | alle opstellingen met filters | `src/components/Catalog.tsx` |
 | huren | `src/components/Rent.tsx` |
+| onderdelen en accessoires, los te koop | `src/components/Parts.tsx`, de lijst staat in `src/data/sofa.ts` (`ITEMS`) |
 | klantenservice: onderhoud, garantie, vragen, contact | `src/components/Support.tsx` |
 | zakelijk, offerte aanvragen | `src/components/Business.tsx` |
 | ons verhaal (over ons) | `src/components/Story.tsx` |
@@ -48,7 +49,8 @@ bestellen is nep: er wordt niet echt betaald, je kiest zelf of de testbetaling l
 | kleuren en fonts | `src/index.css` |
 | getekende interieurs | `src/components/Rooms.tsx` |
 | homepage | `src/components/home/` |
-| renders van de bank, de kamer, de opstellingen en de stofstalen | `public/renders/`, op de site via `src/components/Render.tsx` |
+| renders van de bank, de kamer, de opstellingen, de losse onderdelen en de stofstalen | `public/renders/`, op de site via `src/components/Render.tsx` |
+| video bovenaan de homepage (breed en smal, h264 en av1) | `public/renders/modern/video/`, staat in `manifest.json`. bij reduced motion blijft de render staan |
 
 ## afspraken
 

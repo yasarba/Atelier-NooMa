@@ -18,6 +18,7 @@ export function Footer() {
         { label: pick(PRODUCT_NAME), to: 'kiezen' },
         { label: t('voet.opstellingen'), to: 'kopen' },
         { label: t('nav.huren'), to: 'huren' },
+        { label: t('nav.onderdelen'), to: 'onderdelen' },
         { label: t('voet.stoffen'), to: 'home', anchor: 'bouw' },
         { label: t('nav.overons'), to: 'verhaal' },
       ],

@@ -55,7 +55,9 @@ export function readState(search: string): PageState {
   }
 }
 
-export function writeState({ config: c, style, lang, address }: PageState, withChoices = true) {
+export const readRent = (search: string) => new URLSearchParams(search).has('huur')
+
+export function writeState({ config: c, style, lang, address }: PageState, withChoices = true, rent = false) {
   const p = new URLSearchParams(
     withChoices
       ? {
@@ -71,6 +73,7 @@ export function writeState({ config: c, style, lang, address }: PageState, withC
   if (style !== 'neutraal') p.set('huisstijl', style)
   if (lang !== 'nl') p.set('taal', lang)
   if (address !== 'u') p.set('aanspreek', address)
+  if (rent) p.set('huur', '1')
   const query = p.toString()
   return query ? `?${query}` : ''
 }

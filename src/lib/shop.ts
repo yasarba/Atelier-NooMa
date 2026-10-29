@@ -1,12 +1,12 @@
-import { useState } from 'react'
-import type { Config } from '../types'
-import { totalPrice } from './pricing'
+import { useEffect, useState } from 'react'
+import type { Config, Line } from '../types'
+import { linePrice } from './pricing'
 
 // prototype only: orders and recently viewed live in this browser. later laravel keeps them for real
 
 export interface BasketItem {
   id: string
-  config: Config
+  line: Line
   heldUntil: number
 }
 
@@ -25,7 +25,7 @@ export interface Customer {
 export interface Order {
   id: string
   paidAt: number
-  items: Config[]
+  items: Line[]
   customer: Customer
   day: string
   part: DayPart
@@ -66,7 +66,7 @@ export const loadOrders = () => read<Order[]>(ORDERS, [])
 export const findOrder = (id: string | null) => loadOrders().find((o) => o.id === id) ?? null
 export const saveOrder = (order: Order) => write(ORDERS, [order, ...loadOrders()])
 export const nextOrderId = () => `NM-${Math.max(1041, ...loadOrders().map((o) => Number(o.id.slice(3)) || 0)) + 1}`
-export const orderTotal = (order: Order) => order.items.reduce((sum, c) => sum + totalPrice(c), 0)
+export const orderTotal = (order: Order) => order.items.reduce((sum, line) => sum + linePrice(line), 0)
 
 const same = (a: Config, b: Config) =>
   a.seats === b.seats && a.left === b.left && a.right === b.right && a.stool === b.stool && a.material === b.material && a.color === b.color
@@ -74,13 +74,29 @@ const same = (a: Config, b: Config) =>
 export const loadRecent = () => read<Config[]>(RECENT, [])
 export const rememberViewed = (c: Config) => write(RECENT, [c, ...loadRecent().filter((r) => !same(r, c))].slice(0, 5))
 
+// the menu stays mounted, so it has to hear about hearts clicked on the page
+const WISHES_CHANGED = 'noomaa-verlanglijst'
+
 export function useWishes() {
   const [wishes, setWishes] = useState(() => read<Config[]>(WISHES, []))
+
+  useEffect(() => {
+    // the list rides along in the event, with blocked storage reading it back would give []
+    const changed = (e: Event) => setWishes((e as CustomEvent<Config[]>).detail)
+    const otherTab = (e: StorageEvent) => e.key === WISHES && setWishes(read<Config[]>(WISHES, []))
+    window.addEventListener(WISHES_CHANGED, changed)
+    window.addEventListener('storage', otherTab)
+    return () => {
+      window.removeEventListener(WISHES_CHANGED, changed)
+      window.removeEventListener('storage', otherTab)
+    }
+  }, [])
+
   const has = (c: Config) => wishes.some((w) => same(w, c))
   const toggle = (c: Config) => {
     const next = has(c) ? wishes.filter((w) => !same(w, c)) : [c, ...wishes].slice(0, 30)
     write(WISHES, next)
-    setWishes(next)
+    window.dispatchEvent(new CustomEvent(WISHES_CHANGED, { detail: next }))
   }
   return { wishes, has, toggle }
 }

@@ -10,6 +10,14 @@ interface Manifest {
   bg: string
   schaduw: Record<string, Box>
   lagen: Record<string, Box>
+  // breed and smal, without extension. made by scripts/video.mjs
+  video?: Record<string, string>
+}
+
+export interface Video {
+  poster: string
+  av1: string
+  h264: string
 }
 
 // interiors that have renders, the others stay drawn
@@ -52,10 +60,20 @@ export function useRender(interior: string) {
   return state?.room === room ? state.m : undefined
 }
 
-// true once the room and every piece of this sofa are loaded, or right away when the interior is drawn
-export function useRenderLoaded(interior: string, config: Config) {
+// the moving room for the homepage hero. null when it has none or the visitor wants less motion
+export function useVideo(interior: string, portrait: boolean): Video | null {
   const m = useRender(interior)
-  const srcs = m ? files(interior, m, config) : []
+  const file = m?.video?.[portrait ? 'smal' : 'breed']
+  if (!file || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return null
+  const base = `./renders/${RENDERED[interior]}/${file}`
+  return { poster: `${base}.webp`, av1: `${base}-av1.mp4`, h264: `${base}.mp4` }
+}
+
+// true once the room and every piece of this sofa are loaded, or right away when the interior is drawn.
+// extra is one more image to wait for, the hero uses it for the video poster
+export function useRenderLoaded(interior: string, config: Config, extra?: string) {
+  const m = useRender(interior)
+  const srcs = m ? [...files(interior, m, config), ...(extra ? [extra] : [])] : []
   const key = srcs.join(' ')
   const [, setLoaded] = useState('')
   useEffect(() => {

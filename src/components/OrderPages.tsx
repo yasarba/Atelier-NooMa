@@ -1,10 +1,10 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { PRODUCT_NAME } from '../data/sofa'
 import { useI18n, type Key } from '../lib/i18n'
-import { priceLines, totalPrice } from '../lib/pricing'
+import { isLoose, linePrice, priceLines, totalPrice } from '../lib/pricing'
 import { STATUSES, findOrder, fromIso, loadOrders, loadRecent, orderStatus, orderTotal, useWishes, type Order, type Status } from '../lib/shop'
 import type { Config } from '../types'
-import { SofaArch, SofaPic, useDescribe, useLineLabel } from './Basket'
+import { LinePic, SofaArch, WishButton, useDescribe, useLineLabel } from './Basket'
 import { Mark } from './Brand'
 import { Link, Placeholder } from './Link'
 
@@ -68,13 +68,14 @@ export function OrderStatus({ id }: { id: string | null }) {
   const status = orderStatus(order, now)
   const total = orderTotal(order)
   const slot = t(order.part === 'ochtend' ? 'kassa.ochtend' : 'kassa.middag').toLowerCase()
+  const sofas = order.items.every((line) => !isLoose(line))
 
   return (
     <main className="lg:grid lg:grid-cols-[minmax(0,1fr)_30rem] xl:grid-cols-2">
       <div className="px-6 pb-16 pt-10 lg:px-10 lg:pt-14">
         <div className="max-w-[40rem] lg:ml-auto">
           <p className="text-[15px] text-ink-soft">{t('best.nummer', { nr: order.id })}</p>
-          <h1 className="heading mt-2 text-[2.8rem] lg:text-[4rem]">{t(order.items.length > 1 ? 'best.titel.meer' : 'best.titel')}</h1>
+          <h1 className="heading mt-2 text-[2.8rem] lg:text-[4rem]">{t(!sofas ? 'best.titel.los' : order.items.length > 1 ? 'best.titel.meer' : 'best.titel')}</h1>
           <p className="mt-4 text-[1.2rem] text-ink-soft">{t('best.dank')}</p>
 
           <dl className="mt-10 bg-surface px-4 py-2 text-[15px]">
@@ -93,7 +94,7 @@ export function OrderStatus({ id }: { id: string | null }) {
           </dl>
 
           <section aria-labelledby="waar-titel" className="mt-14">
-            <h2 id="waar-titel" className="heading text-[2.2rem]">{t('best.waar')}</h2>
+            <h2 id="waar-titel" className="heading text-[2.2rem]">{t(sofas ? 'best.waar' : 'best.waar.los')}</h2>
             <div className="mt-6">
               <StatusArches status={status} />
             </div>
@@ -118,18 +119,18 @@ export function OrderStatus({ id }: { id: string | null }) {
         <div className="lg:max-w-[28rem]">
           <h2 id="bestelling-titel" className="heading text-[2rem]">{t('kassa.overzicht')}</h2>
           <ul className="mt-5 grid gap-6">
-            {order.items.map((c, i) => {
-              const s = describe(c)
+            {order.items.map((line, i) => {
+              const s = describe(line)
               return (
                 <li key={i}>
                   <span className="block bg-paper px-6 py-4">
                     <span className="mx-auto block aspect-[5/2] w-full max-w-[18rem]">
-                      <SofaPic config={c} />
+                      <LinePic line={line} />
                     </span>
                   </span>
                   <p className="mt-3 flex items-baseline justify-between gap-4 text-[15px] tabular-nums">
                     <span className="font-bold">{s.line}</span>
-                    <span>{money(totalPrice(c))}</span>
+                    <span>{money(linePrice(line))}</span>
                   </p>
                   <p className="text-[14px] text-ink-soft">{s.size}</p>
                 </li>
@@ -177,7 +178,6 @@ export function Orders() {
   const now = useNow()
   const [orders] = useState(loadOrders)
   const [recent] = useState(loadRecent)
-  const { wishes, toggle } = useWishes()
 
   return (
     <main className="px-6 pb-24 pt-10 lg:px-10 lg:pt-14">
@@ -188,7 +188,7 @@ export function Orders() {
           {orders.map((order) => (
             <li key={order.id} className="flex flex-col gap-4 bg-surface p-5 sm:flex-row sm:items-center sm:gap-6">
               <span className="block aspect-[5/2] w-40 shrink-0">
-                <SofaPic config={order.items[0]} />
+                <LinePic line={order.items[0]} />
               </span>
               <div className="min-w-0 flex-1">
                 <p className="text-[14px] text-ink-soft">{order.id} · {date(order.paidAt)}</p>
@@ -213,19 +213,6 @@ export function Orders() {
         </div>
       )}
 
-      {wishes.length > 0 && (
-        <section id="verlanglijst" aria-labelledby="wens-titel" className="mt-20">
-          <h2 id="wens-titel" className="heading text-[2.4rem]">{t('wens.titel')}</h2>
-          <ul className="mt-6 grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 lg:grid-cols-5">
-            {wishes.map((c) => (
-              <DesignCard key={JSON.stringify(c)} config={c}>
-                <button type="button" onClick={() => toggle(c)} className="link mt-1.5 text-[14px] text-ink-soft">{t('mand.weg')}</button>
-              </DesignCard>
-            ))}
-          </ul>
-        </section>
-      )}
-
       {recent.length > 0 && (
         <section aria-labelledby="laatst-titel" className="mt-20">
           <h2 id="laatst-titel" className="heading text-[2.4rem]">{t('lijst.laatst')}</h2>
@@ -233,6 +220,34 @@ export function Orders() {
             {recent.map((c, i) => <DesignCard key={i} config={c} />)}
           </ul>
         </section>
+      )}
+    </main>
+  )
+}
+
+export function Wishlist({ onAdd }: { onAdd: (config: Config) => void }) {
+  const { t } = useI18n()
+  const { wishes, toggle } = useWishes()
+
+  return (
+    <main className="px-6 pb-24 pt-10 lg:px-10 lg:pt-14">
+      <h1 className="heading text-[2.8rem] lg:text-[4rem]">{t('wens.titel')}</h1>
+      {wishes.length ? (
+        <ul className="mt-8 grid grid-cols-2 gap-x-4 gap-y-10 sm:grid-cols-3 lg:grid-cols-4 lg:gap-x-8">
+          {wishes.map((c) => (
+            <DesignCard key={JSON.stringify(c)} config={c}>
+              <div className="mt-2 flex items-center justify-between gap-4 text-[14px]">
+                <button type="button" onClick={() => onAdd(c)} className="link font-bold">{t('prijs.mand')}</button>
+                <WishButton saved onToggle={() => toggle(c)} className="-my-2.5 -mr-3" />
+              </div>
+            </DesignCard>
+          ))}
+        </ul>
+      ) : (
+        <div className="mt-8 max-w-[40rem] bg-surface p-6">
+          <p>{t('wens.leeg')}</p>
+          <Link to="kopen" className="link mt-3 inline-block font-bold">{t('shop.titel')} →</Link>
+        </div>
       )}
     </main>
   )
@@ -288,17 +303,26 @@ export function Invoice({ id }: { id: string | null }) {
             </div>
           </dl>
 
-          {order.items.map((c, i) => (
+          {order.items.map((line, i) => (
             <section key={i} className="mt-10">
-              <h2 className="font-bold">{pick(PRODUCT_NAME)} · {describe(c).line}</h2>
-              <dl className="mt-2 text-[15px] tabular-nums">
-                {priceLines(c).map((line) => (
-                  <div key={line.key} className="flex justify-between gap-4 py-1">
-                    <dt className="text-ink-soft">{label(c, line.key)}</dt>
-                    <dd>{cents(line.amount)}</dd>
-                  </div>
-                ))}
-              </dl>
+              {isLoose(line) ? (
+                <p className="flex justify-between gap-4 font-bold tabular-nums">
+                  <span>{describe(line).line}</span>
+                  <span>{cents(linePrice(line))}</span>
+                </p>
+              ) : (
+                <>
+                  <h2 className="font-bold">{pick(PRODUCT_NAME)} · {describe(line).line}</h2>
+                  <dl className="mt-2 text-[15px] tabular-nums">
+                    {priceLines(line).map((part) => (
+                      <div key={part.key} className="flex justify-between gap-4 py-1">
+                        <dt className="text-ink-soft">{label(line, part.key)}</dt>
+                        <dd>{cents(part.amount)}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                </>
+              )}
             </section>
           ))}
 

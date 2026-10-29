@@ -1,12 +1,16 @@
 import { createContext, useContext } from 'react'
 import type { Config } from '../types'
 
-export type Page = 'home' | 'kiezen' | 'kopen' | 'huren' | 'service' | 'afrekenen' | 'bestelling' | 'bestellingen' | 'factuur' | 'zakelijk' | 'verhaal'
+export type Page = 'home' | 'kiezen' | 'kopen' | 'huren' | 'service' | 'afrekenen' | 'bestelling' | 'bestellingen' | 'factuur' | 'zakelijk' | 'verhaal' | 'verlanglijst' | 'onderdelen' | 'onderdeel'
 
 export interface GoOptions {
   anchor?: string
   config?: Partial<Config>
   order?: string
+  // which part on #onderdeel/armleuning
+  item?: string
+  // the configurator opened from huren: the order button rents instead of buying
+  rent?: boolean
 }
 
 export interface Nav {
@@ -16,7 +20,7 @@ export interface Nav {
 }
 
 const CHOICES = ['zit', 'links', 'rechts', 'voetenbank', 'stof', 'kleur']
-const PAGES: Page[] = ['kiezen', 'kopen', 'huren', 'service', 'afrekenen', 'bestelling', 'bestellingen', 'factuur', 'zakelijk', 'verhaal']
+const PAGES: Page[] = ['kiezen', 'kopen', 'huren', 'service', 'afrekenen', 'bestelling', 'bestellingen', 'factuur', 'zakelijk', 'verhaal', 'verlanglijst', 'onderdelen', 'onderdeel']
 // these two carry the order number in the hash, #bestelling/NM-1042
 const WITH_ORDER: Page[] = ['bestelling', 'factuur']
 
@@ -33,8 +37,14 @@ export function readOrder(hash: string) {
   return match ? decodeURIComponent(match[1]) : null
 }
 
-export function pageHash(page: Page, order?: string | null) {
+export function readItem(hash: string) {
+  const match = /^#onderdeel\/(.+)$/.exec(hash)
+  return match ? decodeURIComponent(match[1]) : null
+}
+
+export function pageHash(page: Page, order?: string | null, item?: string | null) {
   if (page === 'home') return ''
+  if (page === 'onderdeel') return `#onderdeel/${item ?? ''}`
   return WITH_ORDER.includes(page) ? `#${page}/${order ?? ''}` : `#${page}`
 }
 

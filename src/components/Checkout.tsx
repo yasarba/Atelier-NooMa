@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useI18n, type Key } from '../lib/i18n'
-import { totalPrice } from '../lib/pricing'
+import { linePrice } from '../lib/pricing'
 import { deliveryDays, fromIso, isoDay, type BasketItem, type Customer, type DayPart, type PayMethod } from '../lib/shop'
-import { SofaPic, StepBar, useDescribe } from './Basket'
+import { LinePic, StepBar, useDescribe } from './Basket'
 import { Field, Option } from './Fields'
 import { Link } from './Link'
 
@@ -36,7 +36,7 @@ export function Checkout({ items, expired, onPaid, onBasket }: {
   const [method, setMethod] = useState<PayMethod>('ideal')
   const [testing, setTesting] = useState(false)
   const [notice, setNotice] = useState<Outcome | null>(null)
-  const total = items.reduce((sum, item) => sum + totalPrice(item.config), 0)
+  const total = items.reduce((sum, item) => sum + linePrice(item.line), 0)
   const field = (name: keyof Customer) => ({
     name,
     value: customer[name],
@@ -175,17 +175,17 @@ function OrderAside({ items, total }: { items: BasketItem[]; total: number }) {
         <h2 id="overzicht-titel" className="heading text-[2rem]">{t('kassa.overzicht')}</h2>
         <ul className="mt-5 grid gap-2">
           {items.map((item) => {
-            const s = describe(item.config)
+            const s = describe(item.line)
             return (
               <li key={item.id} className="flex items-center gap-4 bg-paper p-4 text-[14px] tabular-nums">
                 <span className="block aspect-[5/2] w-24 shrink-0">
-                  <SofaPic config={item.config} />
+                  <LinePic line={item.line} />
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="block font-bold">{s.line}</span>
                   <span className="block text-ink-soft">{s.size}</span>
                 </span>
-                <span className="font-bold">{money(totalPrice(item.config))}</span>
+                <span className="font-bold">{money(linePrice(item.line))}</span>
               </li>
             )
           })}

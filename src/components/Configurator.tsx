@@ -33,7 +33,7 @@ export function Intro() {
   )
 }
 
-function Caption({ selected, title, meta, note }: { selected: boolean; title: string; meta?: string; note?: string }) {
+export function Caption({ selected, title, meta, note }: { selected: boolean; title: string; meta?: string; note?: string }) {
   return (
     <span className="mt-3 block">
       <span className={`block leading-tight text-ink ${selected ? 'font-bold' : ''}`}>{title}</span>
@@ -86,7 +86,7 @@ export function PresetImage({ id, config }: { id: string; config: Config }) {
   )
 }
 
-function Step({ name, title, question, value, children }: {
+export function Step({ name, title, question, value, children }: {
   name: string
   title: string
   question: string

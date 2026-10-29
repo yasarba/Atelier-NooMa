@@ -9,20 +9,21 @@ import { Breakdown, Intro, Presets, Steps } from './components/Configurator'
 import { FabricDefs } from './components/FabricDefs'
 import { Footer } from './components/home/Footer'
 import { Home } from './components/home/Home'
-import { Invoice, OrderStatus, Orders } from './components/OrderPages'
-import { MobileBar, Summary } from './components/Price'
+import { Invoice, OrderStatus, Orders, Wishlist } from './components/OrderPages'
+import { ItemPage, PartsPage } from './components/Parts'
+import { MobileBar, Summary, type Renting } from './components/Price'
 import { RentPage } from './components/Rent'
 import { Stage } from './components/Stage'
 import { StoryPage } from './components/Story'
 import { SupportPage } from './components/Support'
-import { COLORS, PRODUCT_NAME, byId } from './data/sofa'
+import { COLORS, ITEMS, PRODUCT_NAME, byId } from './data/sofa'
 import { accentFrom } from './lib/color'
-import { DEFAULT_INTERIOR, readState, writeState, type HouseStyle, type PageState } from './lib/config'
+import { DEFAULT_INTERIOR, readRent, readState, writeState, type HouseStyle, type PageState } from './lib/config'
 import { I18nContext, text, useI18n } from './lib/i18n'
-import { totalPrice } from './lib/pricing'
-import { NavContext, pageHash, readOrder, readPage, trackTransition, type GoOptions, type Page } from './lib/route'
+import { monthlyPrice, rentShare, totalPrice } from './lib/pricing'
+import { NavContext, pageHash, readItem, readOrder, readPage, trackTransition, type GoOptions, type Page } from './lib/route'
 import { HOLD_MS, newId, nextOrderId, rememberViewed, saveOrder, type BasketItem } from './lib/shop'
-import type { Config } from './types'
+import type { Config, Line } from './types'
 
 // neutraal in index.css, the other three are the same with another accent
 const NEUTRAAL = { paper: '#f4f0ea', surface: '#e9e3da', ink: '#1f1c19' }
@@ -32,19 +33,22 @@ export default function App() {
   const [state, setState] = useState<PageState>(() => readState(window.location.search))
   const [page, setPage] = useState<Page>(() => readPage(window.location))
   const [order, setOrder] = useState(() => readOrder(window.location.hash))
+  const [item, setItem] = useState(() => readItem(window.location.hash))
   const [basket, setBasket] = useState<BasketItem[]>([])
   const [expired, setExpired] = useState(false)
   const [basketOpen, setBasketOpen] = useState(false)
   // so the configurator opens in the same room the homepage was showing
   const [room, setRoom] = useState(DEFAULT_INTERIOR)
+  const [renting, setRenting] = useState(() => readPage(window.location) === 'kiezen' && readRent(window.location.search))
+  const [rentMonths, setRentMonths] = useState(12)
   const { config, style, lang, address } = state
   const set = (patch: Partial<PageState>) => setState((s) => ({ ...s, ...patch }))
 
   useEffect(() => {
     // choices live in the url so u can share a design as a link
-    const hash = page === 'home' ? (readPage({ hash: window.location.hash, search: '' }) === 'home' ? window.location.hash : '') : pageHash(page, order)
+    const hash = page === 'home' ? (readPage({ hash: window.location.hash, search: '' }) === 'home' ? window.location.hash : '') : pageHash(page, order, item)
     try {
-      window.history.replaceState(null, '', window.location.pathname + writeState(state, page === 'kiezen') + hash)
+      window.history.replaceState(null, '', window.location.pathname + writeState(state, page === 'kiezen', page === 'kiezen' && renting) + hash)
     } catch {
       // file:// can block this, thats fine
     }
@@ -60,15 +64,20 @@ export default function App() {
       factuur: `${text(lang, address, 'best.factuur')} ${order ?? ''}`,
       zakelijk: text(lang, address, 'balk.zakelijk'),
       verhaal: text(lang, address, 'verhaal.titel'),
+      verlanglijst: text(lang, address, 'wens.titel'),
+      onderdelen: text(lang, address, 'los.titel'),
+      onderdeel: ITEMS.find((i) => i.id === item)?.label[lang] ?? text(lang, address, 'los.titel'),
     }
     document.title = title[page] ? `${title[page]} · Atelier NooMaa` : 'Atelier NooMaa'
-  }, [state, page, order, lang, address])
+  }, [state, page, order, item, lang, address, renting])
 
   useEffect(() => {
     const onPop = () => {
       setPage(readPage(window.location))
       setOrder(readOrder(window.location.hash))
+      setItem(readItem(window.location.hash))
       setState(readState(window.location.search))
+      setRenting(readRent(window.location.search))
     }
     window.addEventListener('popstate', onPop)
     return () => window.removeEventListener('popstate', onPop)
@@ -92,14 +101,15 @@ export default function App() {
     return () => window.clearTimeout(timer)
   }, [basket])
 
-  const href = (to: Page, { anchor, config: patch, order: nr }: GoOptions = {}) => {
+  const href = (to: Page, { anchor, config: patch, order: nr, item: part, rent }: GoOptions = {}) => {
     const next = patch ? { ...state, config: { ...state.config, ...patch } } : state
-    const hash = to === 'home' ? (anchor ? `#${anchor}` : '') : pageHash(to, nr ?? order)
-    return window.location.pathname + writeState(next, to === 'kiezen') + hash
+    const hash = to === 'home' ? (anchor ? `#${anchor}` : '') : pageHash(to, nr ?? order, part ?? item)
+    return window.location.pathname + writeState(next, to === 'kiezen', to === 'kiezen' && rent) + hash
   }
 
   const go = (to: Page, options: GoOptions = {}) => {
-    const { anchor, config: patch, order: nr } = options
+    const { anchor, config: patch, order: nr, item: part } = options
+    const rent = to === 'kiezen' && !!options.rent
     const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     const scroll = (smooth: boolean) => {
       const target = anchor ? document.getElementById(anchor) : null
@@ -111,12 +121,17 @@ export default function App() {
     } catch {
       // same file:// thing
     }
-    if (to === page && !patch && (!nr || nr === order)) return scroll(true)
+    if (to === page && !patch && (!nr || nr === order) && (!part || part === item)) {
+      setRenting(rent)
+      return scroll(true)
+    }
 
     const update = () => {
       flushSync(() => {
         if (patch) setState((s) => ({ ...s, config: { ...s.config, ...patch } }))
         if (nr) setOrder(nr)
+        if (part) setItem(part)
+        setRenting(rent)
         setPage(to)
       })
       scroll(false)
@@ -133,8 +148,8 @@ export default function App() {
     } else update()
   }
 
-  const addToBasket = (c: Config) => {
-    setBasket((b) => [...b, { id: newId(), config: c, heldUntil: Date.now() + HOLD_MS }])
+  const addToBasket = (line: Line) => {
+    setBasket((b) => [...b, { id: newId(), line, heldUntil: Date.now() + HOLD_MS }])
     setExpired(false)
     setBasketOpen(true)
   }
@@ -142,13 +157,14 @@ export default function App() {
   // no real payment in the prototype, the test payment ends here when you pick paid
   const pay = (details: CheckoutDetails) => {
     const id = nextOrderId()
-    saveOrder({ id, paidAt: Date.now(), items: basket.map((item) => item.config), ...details })
+    saveOrder({ id, paidAt: Date.now(), items: basket.map((item) => item.line), ...details })
     setBasket([])
     setExpired(false)
     go('bestelling', { order: id })
   }
 
-  const shop = page === 'home' || page === 'kiezen'
+  // pages with their own order bar at the bottom, no footer under it
+  const shop = page === 'home' || page === 'kiezen' || page === 'onderdeel'
   // in the configurator the accent takes the colour of the sofa u are making.
   // only there, the header and the basket (a dialog, still inherits from here) keep the house style
   const accent = NEUTRAAL_STYLES.includes(style)
@@ -165,15 +181,19 @@ export default function App() {
           {page === 'home' && <Home onRoom={setRoom} />}
           {page === 'kiezen' && (
             <div style={accent} className="contents">
-              <Shop config={config} room={room} onChange={(c) => set({ config: c })} onAdd={addToBasket} />
+              <Shop config={config} room={room} onChange={(c) => set({ config: c })} onAdd={addToBasket}
+                renting={renting ? { months: rentMonths, onRent: () => go('huren') } : undefined} />
             </div>
           )}
           {page === 'kopen' && <CatalogPage onAdd={addToBasket} />}
-          {page === 'huren' && <RentPage config={config} />}
+          {page === 'huren' && <RentPage config={config} months={rentMonths} onMonths={setRentMonths} />}
           {page === 'service' && <SupportPage color={config.color} />}
           {page === 'afrekenen' && <Checkout items={basket} expired={expired} onPaid={pay} onBasket={() => setBasketOpen(true)} />}
           {page === 'bestelling' && <OrderStatus key={order} id={order} />}
           {page === 'bestellingen' && <Orders />}
+          {page === 'verlanglijst' && <Wishlist onAdd={addToBasket} />}
+          {page === 'onderdelen' && <PartsPage />}
+          {page === 'onderdeel' && <ItemPage key={item} id={item} config={config} onAdd={addToBasket} />}
           {page === 'factuur' && <Invoice key={order} id={order} />}
           {page === 'zakelijk' && <BusinessPage />}
           {page === 'verhaal' && <StoryPage />}
@@ -200,11 +220,12 @@ function sharePodium(covered: boolean) {
   el.style.viewTransitionName = !covered && visible > r.height / 2 ? 'podium' : ''
 }
 
-function Shop({ config, room, onChange, onAdd }: {
+function Shop({ config, room, onChange, onAdd, renting }: {
   config: Config
   room: string
   onChange: (config: Config) => void
   onAdd: (config: Config) => void
+  renting?: Renting
 }) {
   const { t, money } = useI18n()
   const update = (patch: Partial<Config>) => onChange({ ...config, ...patch })
@@ -221,12 +242,12 @@ function Shop({ config, room, onChange, onAdd }: {
           <Presets config={config} onPick={update} />
           <Steps config={config} update={update} />
           <Breakdown config={config} />
-          <Summary config={config} onAdd={add} />
+          <Summary config={config} onAdd={add} renting={renting} />
         </div>
       </main>
-      <MobileBar config={config} onAdd={add} />
+      <MobileBar config={config} onAdd={add} renting={renting} />
       <p className="sr-only" aria-live="polite">
-        {t('prijs.totaal')} {money(totalPrice(config))}
+        {t('prijs.totaal')} {renting ? `${money(monthlyPrice(config, rentShare(renting.months)))} ${t('huur.permaand')}` : money(totalPrice(config))}
       </p>
     </>
   )

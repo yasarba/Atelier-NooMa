@@ -39,7 +39,7 @@ export function CatalogPage({ onAdd }: { onAdd: (config: Config) => void }) {
       <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-3">
         <h1 className="heading text-[2.8rem] lg:text-[4rem]">{t('shop.titel')}</h1>
         {wishes.length > 0 && (
-          <Link to="bestellingen" anchor="verlanglijst" className="link">{t('wens.link', { n: wishes.length })}</Link>
+          <Link to="verlanglijst" className="link">{t('wens.link', { n: wishes.length })}</Link>
         )}
       </div>
 
@@ -84,10 +84,10 @@ export function CatalogPage({ onAdd }: { onAdd: (config: Config) => void }) {
                     {pick(byId(MATERIALS, c.material).label)} · {pick(byId(COLORS, c.color).label).toLowerCase()} · {t('opst.breed', { cm: dimensions(c).width })}
                   </span>
                 </Link>
-                <p className="mt-3 flex gap-6 text-[15px]">
+                <div className="mt-3 flex items-center justify-between gap-6 text-[15px]">
                   <button type="button" onClick={() => onAdd(c)} className="link font-bold">{t('prijs.mand')}</button>
-                  <WishButton saved={has(c)} onToggle={() => toggle(c)} />
-                </p>
+                  <WishButton saved={has(c)} onToggle={() => toggle(c)} className="-my-2.5 -mr-3" />
+                </div>
               </li>
             )
           })}

@@ -1,25 +1,34 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { COLORS, ENDS, MATERIALS, SEATS, byId } from '../data/sofa'
+import { COLORS, ENDS, ITEMS, MATERIALS, SEATS, byId } from '../data/sofa'
 import { DEFAULT_INTERIOR, configCode } from '../lib/config'
-import { dimensions } from '../lib/geometry'
+import { dimensions, looseSize } from '../lib/geometry'
 import { useI18n } from '../lib/i18n'
 import { useNav } from '../lib/route'
-import { totalPrice, type LineKey } from '../lib/pricing'
+import { isLoose, linePrice, type LineKey } from '../lib/pricing'
 import type { BasketItem } from '../lib/shop'
-import type { Config } from '../types'
-import { CrossIcon } from './Icon'
+import type { Config, Line } from '../types'
+import { CrossIcon, HeartIcon } from './Icon'
+import { ItemPic } from './ItemPic'
 import { Link } from './Link'
 import { SofaCutout } from './Render'
 import { Thumb } from './SofaFront'
 
 export function useDescribe() {
-  const { pick } = useI18n()
-  return (c: Config) => {
-    const d = dimensions(c)
-    return {
-      line: `${configCode(c)} · ${pick(byId(MATERIALS, c.material).label)} · ${pick(byId(COLORS, c.color).label).toLowerCase()}`,
-      size: `${d.width} × ${d.depth} × ${d.height} cm`,
+  const { t, pick } = useI18n()
+  const fabric = (material: string, color: string) =>
+    `${pick(byId(MATERIALS, material as Config['material']).label)} · ${pick(byId(COLORS, color).label).toLowerCase()}`
+  return (line: Line) => {
+    if (isLoose(line)) {
+      const item = byId(ITEMS, line.item)
+      const size = looseSize(line)
+      const name = `${pick(item.label)}${line.item === 'zitdeel' ? ` ${pick(byId(SEATS, line.seats ?? 2).label)}` : ''}`
+      return {
+        line: item.fabric ? `${name} · ${fabric(line.material ?? 'basis', line.color ?? 'ivoor')}` : name,
+        size: size ? `${size.join(' × ')} cm` : t('los.stalen.aantal', { n: MATERIALS.length * COLORS.length }),
+      }
     }
+    const d = dimensions(line)
+    return { line: `${configCode(line)} · ${fabric(line.material, line.color)}`, size: `${d.width} × ${d.depth} × ${d.height} cm` }
   }
 }
 
@@ -43,6 +52,11 @@ export function SofaPic({ config, aspect = 5 / 2 }: { config: Config; aspect?: n
   return <SofaCutout interior={DEFAULT_INTERIOR} config={config} aspect={aspect} fallback={<Thumb config={config} />} />
 }
 
+// whatever the line is: the sofa, or the photo of the part
+export function LinePic({ line, aspect = 5 / 2 }: { line: Line; aspect?: number }) {
+  return isLoose(line) ? <ItemPic line={line} className="h-full w-full" /> : <SofaPic config={line} aspect={aspect} />
+}
+
 // the sofa standing in an arch with a bit of floor, like the layout cards on the homepage
 export function SofaArch({ config, wall = 'var(--surface)', className = '' }: { config: Config; wall?: string; className?: string }) {
   return (
@@ -55,11 +69,18 @@ export function SofaArch({ config, wall = 'var(--surface)', className = '' }: { 
   )
 }
 
-export function WishButton({ saved, onToggle }: { saved: boolean; onToggle: () => void }) {
+export function WishButton({ saved, onToggle, className = '' }: { saved: boolean; onToggle: () => void; className?: string }) {
   const { t } = useI18n()
+  // only bump when u click it, not every saved heart on the verlanglijst at once
+  const [clicked, setClicked] = useState(false)
   return (
-    <button type="button" onClick={onToggle} className={`link shrink-0 ${saved ? 'font-bold' : ''}`}>
-      <span aria-live="polite">{t(saved ? 'wens.bewaard' : 'wens.bewaar')}</span>
+    <button type="button" aria-pressed={saved} aria-label={t('wens.bewaar')} title={t(saved ? 'wens.bewaard' : 'wens.bewaar')}
+      onClick={() => {
+        setClicked(true)
+        onToggle()
+      }}
+      className={`grid size-11 shrink-0 place-items-center transition-colors hover:text-accent ${className}`}>
+      <HeartIcon key={String(saved)} filled={saved} bump={clicked} />
     </button>
   )
 }
@@ -103,7 +124,7 @@ export function CartDialog({ open, items, expired, onClose, onRemove, onCheckout
   const ref = useRef<HTMLDialogElement>(null)
   const checkoutRef = useRef<HTMLButtonElement>(null)
   const [folding, setFolding] = useState(false)
-  const total = items.reduce((sum, item) => sum + totalPrice(item.config), 0)
+  const total = items.reduce((sum, item) => sum + linePrice(item.line), 0)
   const held = items.length ? Math.min(...items.map((item) => item.heldUntil)) : 0
 
   useEffect(() => {
@@ -145,23 +166,23 @@ export function CartDialog({ open, items, expired, onClose, onRemove, onCheckout
         <StepBar at={0} />
         {expired && <p role="status" className="mt-6 bg-chosen px-4 py-3 text-[15px]">{t('mand.verlopen')}</p>}
         <h2 id="cart-title" className="heading mt-8 text-[2.6rem]">
-          {t(items.length > 1 ? 'mand.titel.meer' : items.length ? 'mand.titel' : 'mand.leeg')}
+          {t(!items.length ? 'mand.leeg' : items.some((item) => isLoose(item.line)) ? 'mand.titel.los' : items.length > 1 ? 'mand.titel.meer' : 'mand.titel')}
         </h2>
 
         {items.length > 0 ? (
           <>
             <ul className="mt-6 grid gap-2">
               {items.map((item) => {
-                const s = describe(item.config)
+                const s = describe(item.line)
                 return (
                   <li key={item.id} className="flex items-center gap-4 bg-surface p-4 sm:gap-5">
                     <span className="block aspect-[5/2] w-28 shrink-0 sm:w-36">
-                      <SofaPic config={item.config} />
+                      <LinePic line={item.line} />
                     </span>
                     <div className="min-w-0 flex-1 text-[14px] tabular-nums sm:text-[15px]">
                       <p className="font-bold">{s.line}</p>
                       <p className="text-ink-soft">{s.size}</p>
-                      <p className="mt-1">{money(totalPrice(item.config))}</p>
+                      <p className="mt-1">{money(linePrice(item.line))}</p>
                     </div>
                     <button type="button" onClick={() => onRemove(item.id)} aria-label={`${t('mand.weg')}: ${s.line}`}
                       className="-my-2 -mr-2 grid size-11 shrink-0 place-items-center self-start text-ink-soft transition-colors hover:bg-paper hover:text-ink">

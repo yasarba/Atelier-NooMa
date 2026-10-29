@@ -2,10 +2,12 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { PRODUCT_NAME } from '../data/sofa'
 import { useI18n } from '../lib/i18n'
 import { useNav, type Page } from '../lib/route'
+import { useWishes } from '../lib/shop'
 import type { Lang } from '../types'
 import { Mark } from './Brand'
 import { BagIcon, MenuIcon } from './Icon'
 import { Link } from './Link'
+import { MenuArch } from './MenuArch'
 
 type Item = { label: string; to: Page; anchor?: string }
 
@@ -130,18 +132,22 @@ function Menu({ open, top, cartCount, lang, onLang, onBasket, onShut, onClose }:
 }) {
   const { t, pick } = useI18n()
   const { page } = useNav()
+  const { wishes } = useWishes()
   const ref = useRef<HTMLDialogElement>(null)
   const closeRef = useRef<HTMLButtonElement>(null)
   const [photo, setPhoto] = useState(true)
+  const [hover, setHover] = useState<Page | null>(null)
   const big: Item[] = [
     { label: pick(PRODUCT_NAME), to: 'kiezen' },
     { label: t('voet.opstellingen'), to: 'kopen' },
     { label: t('nav.huren'), to: 'huren' },
+    { label: t('nav.onderdelen'), to: 'onderdelen' },
     { label: t('nav.overons'), to: 'verhaal' },
   ]
   const small: Item[] = [
     { label: t('serv.titel'), to: 'service' },
     { label: t('nav.bestellingen'), to: 'bestellingen' },
+    { label: wishes.length ? t('wens.link', { n: wishes.length }) : t('wens.titel'), to: 'verlanglijst' },
     { label: t('balk.zakelijk'), to: 'zakelijk' },
   ]
   const [folding, setFolding] = useState(false)
@@ -180,6 +186,7 @@ function Menu({ open, top, cartCount, lang, onLang, onBasket, onShut, onClose }:
       onClose={() => {
         if (!folding) onShut()
         setFolding(false)
+        setHover(null)
         onClose()
       }}
       onCancel={(e) => {
@@ -213,6 +220,7 @@ function Menu({ open, top, cartCount, lang, onLang, onBasket, onShut, onClose }:
               {big.map((item, i) => (
                 <li key={item.label} className="menu-item" style={delay(i)}>
                   <Link to={item.to} anchor={item.anchor} onClick={leave(item.to)} aria-current={current(item)}
+                    onPointerEnter={() => setHover(item.to)} onFocus={() => setHover(item.to)}
                     className="heading block px-3 pb-3 pt-3.5 text-[clamp(3rem,13vw,4rem)] transition-colors hover:bg-surface aria-[current=page]:bg-surface lg:text-[clamp(4rem,6.4vw,6.5rem)]">
                     {item.label}
                   </Link>
@@ -235,9 +243,8 @@ function Menu({ open, top, cartCount, lang, onLang, onBasket, onShut, onClose }:
           </nav>
           {/* cant load from file:// in the one-file build, then theres just no picture */}
           {photo && (
-            <div className="menu-item arch overflow-hidden bg-accent max-lg:hidden" style={delay(2)}>
-              <img src="./renders/opstellingen/compact.webp" alt="" onError={() => setPhoto(false)}
-                className="h-full w-full object-cover" />
+            <div className="menu-item arch relative isolate overflow-hidden bg-accent max-lg:hidden" style={delay(2)}>
+              <MenuArch page={hover ?? page} open={open} onFail={() => setPhoto(false)} />
             </div>
           )}
         </div>

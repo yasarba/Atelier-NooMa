@@ -4,15 +4,15 @@ import { useNav, type GoOptions, type Page } from '../lib/route'
 type Props = Omit<ComponentPropsWithRef<'a'>, 'href'> & GoOptions & { to: Page }
 
 // real href for new tabs, a normal click stays in the app
-export function Link({ to, anchor, config, order, onClick, ...rest }: Props) {
+export function Link({ to, anchor, config, order, item, rent, onClick, ...rest }: Props) {
   const { go, href } = useNav()
   const click = (e: MouseEvent<HTMLAnchorElement>) => {
     onClick?.(e)
     if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
     e.preventDefault()
-    go(to, { anchor, config, order })
+    go(to, { anchor, config, order, item, rent })
   }
-  return <a href={href(to, { anchor, config, order })} onClick={click} {...rest} />
+  return <a href={href(to, { anchor, config, order, item, rent })} onClick={click} {...rest} />
 }
 
 export function Placeholder(props: Omit<AnchorHTMLAttributes<HTMLAnchorElement>, 'href'>) {

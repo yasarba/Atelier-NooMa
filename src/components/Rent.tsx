@@ -1,12 +1,13 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { PRESETS, RENT } from '../data/sofa'
 import { useI18n } from '../lib/i18n'
-import { monthlyPrice } from '../lib/pricing'
+import { monthlyPrice, rentShare } from '../lib/pricing'
 import { isoDay } from '../lib/shop'
 import type { Config } from '../types'
 import { SofaArch, SofaPic, useDescribe } from './Basket'
 import { Field, Option } from './Fields'
 import { pictured } from './home/Layouts'
+import { Link } from './Link'
 
 interface Request {
   name: string
@@ -19,11 +20,11 @@ interface Request {
 const EMPTY: Request = { name: '', email: '', phone: '', town: '', from: '' }
 
 // starts on whatever they built in the configurator, or one of the 3 layouts
-export function RentPage({ config }: { config: Config }) {
+// months lives in app, the configurator shows the same monthly price when u change the sofa there
+export function RentPage({ config, months, onMonths }: { config: Config; months: number; onMonths: (months: number) => void }) {
   const { t, pick, money } = useI18n()
   const describe = useDescribe()
   const [choice, setChoice] = useState('eigen')
-  const [months, setMonths] = useState(12)
   const [request, setRequest] = useState<Request>(EMPTY)
   const [sent, setSent] = useState(false)
   const thanks = useRef<HTMLDivElement>(null)
@@ -34,8 +35,7 @@ export function RentPage({ config }: { config: Config }) {
     ...PRESETS.map((p) => ({ id: p.id, label: pick(p.label), config: pictured(p) })),
   ]
   const chosen = choices.find((c) => c.id === choice)?.config ?? config
-  const share = RENT.find((r) => r.months === months)?.share ?? RENT[0].share
-  const perMonth = monthlyPrice(chosen, share)
+  const perMonth = monthlyPrice(chosen, rentShare(months))
   const s = describe(chosen)
 
   const field = (name: keyof Request) => ({
@@ -83,13 +83,17 @@ export function RentPage({ config }: { config: Config }) {
                       </Option>
                     ))}
                   </div>
+                  <p className="mt-4 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 text-[15px]">
+                    <span className="tabular-nums text-ink-soft lg:hidden">{s.line} · {s.size}</span>
+                    <Link to="kiezen" config={chosen} rent className="link font-bold">{t('huur.aanpassen')} →</Link>
+                  </p>
                 </fieldset>
 
                 <fieldset className="mt-10">
                   <legend className="heading text-[2rem]">{t('huur.duur')}</legend>
                   <div className="mt-5 grid grid-cols-2 gap-2 sm:grid-cols-4">
                     {RENT.map((r) => (
-                      <Option key={r.months} name="huur-duur" checked={months === r.months} onSelect={() => setMonths(r.months)}>
+                      <Option key={r.months} name="huur-duur" checked={months === r.months} onSelect={() => onMonths(r.months)}>
                         {t('huur.maanden', { n: r.months })}
                         <span className="block text-[13.5px] font-normal tabular-nums text-ink-soft">
                           {t('huur.maand', { prijs: money(monthlyPrice(chosen, r.share)) })}
@@ -118,7 +122,9 @@ export function RentPage({ config }: { config: Config }) {
                     <span className="ml-1.5 text-[13px] font-normal">{t('huur.permaand')}</span>
                   </span>
                 </button>
-                <p className="mt-2.5 text-[13px] text-ink-soft">{t('prijs.btw')}</p>
+                <p className="mt-2.5 text-[13px] tabular-nums text-ink-soft">
+                  {t('prijs.btw')} · {t('huur.totaal', { prijs: money(perMonth * months), n: months })}
+                </p>
               </form>
             </>
           )}

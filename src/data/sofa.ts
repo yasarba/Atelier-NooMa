@@ -1,4 +1,4 @@
-import type { Config, EndId, MaterialId, Modules, SeatCount, Text, Texture } from '../types'
+import type { Config, EndId, ItemId, MaterialId, Modules, SeatCount, Text, Texture } from '../types'
 
 // fictional product for now, prices incl vat
 
@@ -41,6 +41,15 @@ export interface CatalogItem {
   label: Text
   config: Config
   wall: string
+}
+
+export interface Item {
+  id: ItemId
+  group: 'deel' | 'extra'
+  label: Text
+  text: Text
+  price: number // without the fabric, like the sofa the fabric factor goes on top
+  fabric: boolean // pick a fabric and colour for it
 }
 
 export interface Interior {
@@ -142,6 +151,52 @@ export const CATALOG: CatalogItem[] = [
   { id: 'galerie', label: { nl: 'Galerie', en: 'Gallery' }, wall: '#e4cfc9', config: { seats: 3, left: 'open', right: 'head', stool: false, material: 'exclusief', color: 'wijnrood' } },
   { id: 'noir', label: { nl: 'Noir', en: 'Noir' }, wall: '#d9d2c6', config: { seats: 3, left: 'arm', right: 'head', stool: true, material: 'exclusief', color: 'ink' } },
   { id: 'atelier', label: { nl: 'Atelier', en: 'Atelier' }, wall: '#e5d6c8', config: { seats: 3, left: 'open', right: 'open', stool: true, material: 'luxe', color: 'koper' } },
+]
+
+// #onderdelen: parts that fit the sofa, and a few extras. the zitdeel takes its price from SEATS
+export const ITEMS: Item[] = [
+  {
+    id: 'armleuning', group: 'deel', label: { nl: 'Armleuning', en: 'Armrest' }, price: 290, fabric: true,
+    text: {
+      nl: 'Maakt van een open kant een armleuning, of vervangt een oude. Past links en rechts.',
+      en: 'Turns an open end into an armrest, or replaces an old one. Fits left and right.',
+    },
+  },
+  {
+    id: 'hoofdsteun', group: 'deel', label: { nl: 'Hoofdsteun', en: 'Headrest' }, price: 420, fabric: true,
+    text: {
+      nl: 'Hoog aan de buitenkant en laag bij de zit, om tegenaan te liggen. Past links en rechts.',
+      en: 'High on the outside and low by the seat, to lean back against. Fits left and right.',
+    },
+  },
+  {
+    id: 'zitdeel', group: 'deel', label: { nl: 'Zitdeel', en: 'Seat' }, price: 0, fabric: true,
+    text: {
+      nl: 'Nieuwe zit- en rugkussens op hetzelfde onderstel. Zo krijgt de bank een andere stof of kleur.',
+      en: 'New seat and back cushions on the same base. That gives the sofa another fabric or colour.',
+    },
+  },
+  {
+    id: 'voetenbank', group: 'deel', label: { nl: 'Voetenbank', en: 'Footstool' }, price: STOOL_PRICE, fabric: true,
+    text: {
+      nl: 'Even hoog als de zit en los te zetten. Ook later nog bij te kopen.',
+      en: 'As high as the seat and free standing. Can be added later too.',
+    },
+  },
+  {
+    id: 'sierkussen', group: 'extra', label: { nl: 'Sierkussen', en: 'Cushion' }, price: 65, fabric: true,
+    text: {
+      nl: 'In dezelfde stof als de bank, of juist in een andere.',
+      en: 'In the same fabric as the sofa, or a different one.',
+    },
+  },
+  {
+    id: 'stalen', group: 'extra', label: { nl: 'Stalenset', en: 'Swatch set' }, price: 10, fabric: false,
+    text: {
+      nl: 'Alle vier de stoffen in alle zes kleuren. Om thuis te voelen en naast de vloer en de muur te leggen.',
+      en: 'All four fabrics in all six colours. To feel at home and hold against the floor and the wall.',
+    },
+  },
 ]
 
 // renting: each month a share of the price, the longer the lower. made up too

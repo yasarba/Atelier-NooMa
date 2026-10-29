@@ -549,6 +549,25 @@ dialog.fold::backdrop {
   }
 }
 
+/* photo in the menu arch (MenuArch.tsx): fades in on top, settles slowly from a bit bigger */
+.arch-in {
+  animation:
+    arch-fade 450ms ease-out both,
+    arch-settle 1400ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+@keyframes arch-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes arch-settle {
+  from {
+    scale: 1.05;
+  }
+}
+
 .delta {
   animation: delta 1900ms ease forwards;
 }
@@ -741,6 +760,11 @@ dialog.fold::backdrop {
   dialog.unfold::backdrop,
   .menu-item {
     animation: none;
+  }
+
+  /* not none, it still has to end: MenuArch drops the photos under it then */
+  .arch-in {
+    animation-duration: 1ms;
   }
 
   .kop {
