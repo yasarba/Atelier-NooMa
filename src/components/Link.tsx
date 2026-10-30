@@ -3,13 +3,10 @@ import { useNav, type GoOptions, type Page } from '../lib/route'
 
 type Props = Omit<ComponentPropsWithRef<'a'>, 'href'> & GoOptions & { to: Page }
 
-// real href for new tabs; a normal click stays in the app
+// real href for new tabs
 export function Link({ to, anchor, config, order, item, rent, product, onClick, ...rest }: Props) {
   const { go, href } = useNav()
   const click = (e: MouseEvent<HTMLAnchorElement>) => {
-    onClick?.(e)
-    if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
-    e.preventDefault()
     onClick?.(e)
     if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
     e.preventDefault()

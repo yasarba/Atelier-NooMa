@@ -7,6 +7,7 @@ import { useWishlist } from '../../lib/wishlist'
 import type { Config } from '../../types'
 import { HeartIcon } from '../Heart'
 import { Link } from '../Link'
+import { ItemPic } from '../ItemPic'
 import { SofaCutout } from '../Render'
 import { Thumb } from '../SofaFront'
 
@@ -20,7 +21,7 @@ export function ProductCard({ product, delay = 0, alwaysShowAction = false, comp
   const wished = has(product.id)
   const inCart = (cart[product.id] ?? 0) > 0
 
-  // show a sofa for now, until real accessory photos exist
+  // Use the real part render when this card represents a bankonderdeel.
   const sofaConfig: Config = { seats: 2, left: 'arm', right: 'arm', stool: false, material: 'basis', color: product.tone }
 
   const addToCart = () => {
@@ -34,7 +35,11 @@ export function ProductCard({ product, delay = 0, alwaysShowAction = false, comp
       <div className="relative">
         <Link to="product" product={product.id} className="block" aria-label={pick(product.name)}>
           <div className={`arch relative block ${compact ? 'aspect-[4/3]' : 'aspect-[5/5]'} overflow-hidden`} style={{ background: '#e9e1d3' }}>
-            <SofaCutout interior="jaren2020" config={sofaConfig} aspect={compact ? 4 / 3 : 1} fallback={<Thumb config={sofaConfig} />} />
+            {product.part ? (
+              <ItemPic line={product.part} className="absolute inset-[10%] h-[80%] w-[80%]" />
+            ) : (
+              <SofaCutout interior="jaren2020" config={sofaConfig} aspect={compact ? 4 / 3 : 1} fallback={<Thumb config={sofaConfig} />} />
+            )}
             <span className="grain pointer-events-none absolute inset-1" aria-hidden="true" />
           </div>
         </Link>

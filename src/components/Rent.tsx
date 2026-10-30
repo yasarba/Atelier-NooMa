@@ -5,11 +5,13 @@ import { monthlyPrice, rentShare } from '../lib/pricing'
 import { isoDay } from '../lib/shop'
 import type { Config } from '../types'
 import { SofaArch, SofaPic, useDescribe } from './Basket'
-import { Field, Option } from './Fields'
+import { Field, Option, Select } from './Fields'
 import { pictured } from './home/Layouts'
 import { Link } from './Link'
 
 interface Request {
+  company: string
+  sector: string
   name: string
   email: string
   phone: string
@@ -17,11 +19,11 @@ interface Request {
   from: string
 }
 
-const EMPTY: Request = { name: '', email: '', phone: '', town: '', from: '' }
+const EMPTY: Request = { company: '', sector: '', name: '', email: '', phone: '', town: '', from: '' }
 
 // months lives in App for the configurator
 export function RentPage({ config, months, onMonths }: { config: Config; months: number; onMonths: (months: number) => void }) {
-  const { t, pick, money } = useI18n()
+  const { t, pick, money, lang } = useI18n()
   const describe = useDescribe()
   const [choice, setChoice] = useState('eigen')
   const [request, setRequest] = useState<Request>(EMPTY)
@@ -60,6 +62,9 @@ export function RentPage({ config, months, onMonths }: { config: Config; months:
       <div className="px-6 pb-16 pt-10 lg:px-10 lg:pt-14">
         <div className="max-w-[40rem] lg:ml-auto">
           <h1 className="heading text-[2.8rem] lg:text-[4rem]">{t('huur.titel')}</h1>
+          <p className="mt-4 inline-flex border border-accent/40 bg-surface px-4 py-2 text-sm font-bold text-accent">
+            {lang === 'en' ? 'Business rental only · Hotels · Hospitality · Companies' : 'Alleen zakelijke verhuur · Hotels · Horeca · Bedrijven'}
+          </p>
 
           {sent ? (
             <div ref={thanks} tabIndex={-1} className="mt-10 bg-chosen p-6 outline-none">
@@ -104,6 +109,14 @@ export function RentPage({ config, months, onMonths }: { config: Config; months:
 
                 <h2 className="heading mt-12 text-[2rem]">{t('kassa.gegevens')}</h2>
                 <div className="mt-5 grid gap-4 sm:grid-cols-2">
+                  <Field label={t('zak.bedrijf')} autoComplete="organization" required className="sm:col-span-2" {...field('company')} />
+                  <Select label={t('zak.soort')} required name="sector" value={request.sector}
+                    onChange={(e) => setRequest((r) => ({ ...r, sector: e.target.value }))}>
+                    <option value="">{lang === 'en' ? 'Choose your organisation type' : 'Kies uw soort organisatie'}</option>
+                    <option value="hotel">{lang === 'en' ? 'Hotel' : 'Hotel'}</option>
+                    <option value="horeca">{lang === 'en' ? 'Hospitality (restaurant or café)' : 'Horeca (restaurant of café)'}</option>
+                    <option value="bedrijf">{lang === 'en' ? 'Other business' : 'Ander bedrijf'}</option>
+                  </Select>
                   <Field label={t('kassa.naam')} autoComplete="name" required className="sm:col-span-2" {...field('name')} />
                   <Field label={t('kassa.email')} type="email" autoComplete="email" required {...field('email')} />
                   <Field label={t('kassa.telefoon')} hint={t('zak.optioneel')} type="tel" autoComplete="tel" {...field('phone')} />

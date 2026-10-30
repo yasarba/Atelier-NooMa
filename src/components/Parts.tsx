@@ -40,6 +40,7 @@ export function PartsPage() {
       <p className="rise-next mt-4 max-w-[40ch] text-[1.2rem] leading-snug" style={{ animationDelay: '150ms' }}>
         {t('los.intro', { bank: pick(PRODUCT_NAME) })}
       </p>
+      <Link to="kopen" className="link rise-next mt-5 inline-block font-bold">{t('nav.kopen')} →</Link>
       {/* all at once */}
       <div className="rise-next">
         {groups.map((group) => (

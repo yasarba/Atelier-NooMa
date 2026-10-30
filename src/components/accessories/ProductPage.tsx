@@ -9,6 +9,7 @@ import { HeartIcon } from '../Heart'
 import { Link } from '../Link'
 import { ProductCard } from './ProductCard'
 import { RecentsBar } from './RecentsBar'
+import { ItemPic } from '../ItemPic'
 
 export function ProductPage({ id }: { id: string }) {
   const { t, pick, money } = useI18n()
@@ -85,6 +86,7 @@ export function ProductPage({ id }: { id: string }) {
           <div ref={head} className="reveal shrink-0">
             <div className="relative h-56 w-56 overflow-hidden rounded-lg sm:h-64 sm:w-64" style={{ background: toneHex(product.tone) }}>
               <div className="grain pointer-events-none absolute inset-0" aria-hidden="true" />
+              {product.part && <ItemPic line={product.part} className="absolute inset-[10%] h-[80%] w-[80%]" />}
               {product.nieuw && (
                 <span className="absolute left-2 top-2 rounded-full bg-paper px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-accent shadow-sm">
                   {t('accessoires.nieuw')}

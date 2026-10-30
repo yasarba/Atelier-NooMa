@@ -195,7 +195,7 @@ function HeroVideo({ video, play, label }: { video: Video; play: boolean; label:
     else el.pause()
   }, [play])
   return (
-    <video ref={ref} poster={video.poster} muted loop playsInline preload="auto" aria-label={label}
+    <video ref={ref} poster={video.poster} muted loop playsInline preload={play ? 'auto' : 'none'} aria-label={label}
       className="absolute inset-0 h-full w-full object-cover object-[50%_70%]">
       <source src={video.av1} type='video/mp4; codecs="av01.0.08M.10"' />
       <source src={video.h264} type="video/mp4" />

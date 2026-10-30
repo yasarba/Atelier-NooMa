@@ -1,7 +1,8 @@
-import type { Text } from '../types'
+import type { Loose, Text } from '../types'
 import { COLORS, byId } from './sofa'
+import { loosePrice } from '../lib/pricing'
 
-export type AccessoryCategory = 'kussen' | 'plaid' | 'poef' | 'verzorging'
+export type AccessoryCategory = 'kussen' | 'plaid' | 'poef' | 'verzorging' | 'onderdeel'
 
 export interface Accessory {
   id: string
@@ -15,6 +16,7 @@ export interface Accessory {
   features: Text[]
   price: number
   tone: string // kleur-id uit COLORS
+  part?: Loose
   nieuw?: boolean
 }
 
@@ -24,6 +26,7 @@ export const ACCESSORY_CATEGORIES: { id: 'alle' | AccessoryCategory; label: Text
   { id: 'plaid', label: { nl: 'Plaids', en: 'Throws' } },
   { id: 'poef', label: { nl: 'Poef', en: 'Footstool' } },
   { id: 'verzorging', label: { nl: 'Verzorging', en: 'Care' } },
+  { id: 'onderdeel', label: { nl: 'Bankonderdelen', en: 'Sofa parts' } },
 ]
 
 // placeholder catalogue, fake data for now
@@ -181,6 +184,90 @@ export const accessories: Accessory[] = [
       { nl: 'Zacht voor alle stoffen', en: 'Gentle on all fabrics' },
     ],
     price: 12, tone: 'ink',
+  },
+  {
+    id: 'onderdeel-armleuning', category: 'onderdeel', name: { nl: 'Reserve-armleuning', en: 'Replacement armrest' },
+    description: { nl: 'Vervangt of vult een open zijkant aan', en: 'Replace or add to an open sofa end' },
+    story: { nl: 'Een losse armleuning om een beschadigd onderdeel te vervangen of uw bank later uit te breiden.', en: 'A separate armrest to replace a worn part or expand your sofa later.' },
+    material: { nl: 'Bekleed in de stof en kleur van uw keuze', en: 'Upholstered in your chosen fabric and colour' },
+    size: { nl: 'Past links en rechts', en: 'Fits left and right' },
+    care: { nl: 'Volg het onderhoudsadvies van de gekozen stof', en: 'Follow the care advice for the selected fabric' },
+    features: [
+      { nl: 'Past op de modulaire bank', en: 'Fits the modular sofa' },
+      { nl: 'Stof en kleur zelf te kiezen', en: 'Choose the fabric and colour' },
+      { nl: 'Geschikt als vervanging of uitbreiding', en: 'Suitable as a replacement or an addition' },
+    ],
+    price: loosePrice({ item: 'armleuning', material: 'basis' }), tone: 'ink', part: { item: 'armleuning', material: 'basis', color: 'ink' },
+  },
+  {
+    id: 'onderdeel-hoofdsteun', category: 'onderdeel', name: { nl: 'Reserve-hoofdsteun', en: 'Replacement headrest' },
+    description: { nl: 'Extra steun voor de zijkant van uw bank', en: 'Extra support at the side of your sofa' },
+    story: { nl: 'Een losse hoofdsteun om uw bank comfortabeler te maken of een bestaand onderdeel te vervangen.', en: 'A separate headrest to make your sofa more comfortable or replace an existing part.' },
+    material: { nl: 'Bekleed in de stof en kleur van uw keuze', en: 'Upholstered in your chosen fabric and colour' },
+    size: { nl: 'Past links en rechts', en: 'Fits left and right' },
+    care: { nl: 'Volg het onderhoudsadvies van de gekozen stof', en: 'Follow the care advice for the selected fabric' },
+    features: [
+      { nl: 'Past op de modulaire bank', en: 'Fits the modular sofa' },
+      { nl: 'Stof en kleur zelf te kiezen', en: 'Choose the fabric and colour' },
+      { nl: 'Los te plaatsen', en: 'Can be placed on either side' },
+    ],
+    price: loosePrice({ item: 'hoofdsteun', material: 'basis' }), tone: 'koper', part: { item: 'hoofdsteun', material: 'comfort', color: 'koper' },
+  },
+  {
+    id: 'onderdeel-zitdeel', category: 'onderdeel', name: { nl: 'Nieuwe zitdelen', en: 'Replacement seat cushions' },
+    description: { nl: 'Nieuwe zit- en rugkussens voor uw bank', en: 'Fresh seat and back cushions for your sofa' },
+    story: { nl: 'Geef uw bank een tweede leven met nieuwe zitdelen. Kies een andere stof of kleur voor een frisse uitstraling.', en: 'Give your sofa a second life with new seat cushions. Choose another fabric or colour for a fresh look.' },
+    material: { nl: 'Bekleed in de stof en kleur van uw keuze', en: 'Upholstered in your chosen fabric and colour' },
+    size: { nl: 'Verkrijgbaar voor twee- en driezitsbanken', en: 'Available for two- and three-seat sofas' },
+    care: { nl: 'Volg het onderhoudsadvies van de gekozen stof', en: 'Follow the care advice for the selected fabric' },
+    features: [
+      { nl: 'Zit- en rugkussens als set', en: 'Seat and back cushions as a set' },
+      { nl: 'Stof en kleur zelf te kiezen', en: 'Choose the fabric and colour' },
+      { nl: 'Behoud het bestaande onderstel', en: 'Keep your existing sofa base' },
+    ],
+    price: loosePrice({ item: 'zitdeel', seats: 2, material: 'basis' }), tone: 'oudroze', part: { item: 'zitdeel', seats: 2, material: 'luxe', color: 'oudroze' },
+  },
+  {
+    id: 'onderdeel-voetenbank', category: 'onderdeel', name: { nl: 'Voetenbank op maat', en: 'Matching footstool' },
+    description: { nl: 'Los te plaatsen en in uw bankstof', en: 'Free-standing and covered in your sofa fabric' },
+    story: { nl: 'Een bijpassende voetenbank die u los neerzet. Kies de stof en kleur die bij uw bank passen.', en: 'A matching footstool that can be placed wherever you like. Choose the fabric and colour to suit your sofa.' },
+    material: { nl: 'Bekleed in de stof en kleur van uw keuze', en: 'Upholstered in your chosen fabric and colour' },
+    size: { nl: '45 × 65 cm', en: '45 × 65 cm' },
+    care: { nl: 'Volg het onderhoudsadvies van de gekozen stof', en: 'Follow the care advice for the selected fabric' },
+    features: [
+      { nl: 'Los te plaatsen', en: 'Free-standing' },
+      { nl: 'Past bij de hoogte van de bank', en: 'Matches the sofa seat height' },
+      { nl: 'Stof en kleur zelf te kiezen', en: 'Choose the fabric and colour' },
+    ],
+    price: loosePrice({ item: 'voetenbank', material: 'basis' }), tone: 'mosgroen', part: { item: 'voetenbank', material: 'basis', color: 'mosgroen' },
+  },
+  {
+    id: 'onderdeel-sierkussen', category: 'onderdeel', name: { nl: 'Sierkussen op maat', en: 'Matching cushion' },
+    description: { nl: 'In dezelfde stof als uw bank', en: 'In the same fabric as your sofa' },
+    story: { nl: 'Een extra sierkussen in de stof van uw bank of juist in een andere kleur.', en: 'An extra cushion in your sofa fabric, or in a different colour for contrast.' },
+    material: { nl: 'Bekleed in de stof en kleur van uw keuze', en: 'Upholstered in your chosen fabric and colour' },
+    size: { nl: '50 × 50 cm', en: '50 × 50 cm' },
+    care: { nl: 'Afneembare hoes; volg het wasadvies van de stof', en: 'Removable cover; follow the fabric washing advice' },
+    features: [
+      { nl: 'Past bij de stoffen van de bank', en: 'Matches the sofa fabrics' },
+      { nl: 'Stof en kleur zelf te kiezen', en: 'Choose the fabric and colour' },
+      { nl: 'Afneembare hoes', en: 'Removable cover' },
+    ],
+    price: loosePrice({ item: 'sierkussen', material: 'basis' }), tone: 'wijnrood', part: { item: 'sierkussen', material: 'exclusief', color: 'wijnrood' },
+  },
+  {
+    id: 'onderdeel-stalen', category: 'onderdeel', name: { nl: 'Stalenpakket', en: 'Fabric swatch set' },
+    description: { nl: 'Bekijk de stoffen thuis in uw eigen licht', en: 'See the fabrics at home in your own light' },
+    story: { nl: 'Voel de stoffen en vergelijk kleuren voordat u een keuze maakt. Zo ziet u hoe ze combineren met uw interieur.', en: 'Feel the fabrics and compare colours before choosing. See how they work with your own interior.' },
+    material: { nl: 'Alle vier stoffen en zes kleuren', en: 'All four fabrics and six colours' },
+    size: { nl: '24 stalen', en: '24 swatches' },
+    care: { nl: 'Bewaar de stalen om later nog eens te vergelijken', en: 'Keep the swatches for future reference' },
+    features: [
+      { nl: 'Alle stoffen en kleuren inbegrepen', en: 'Includes every fabric and colour' },
+      { nl: 'Handig om thuis te vergelijken', en: 'Easy to compare at home' },
+      { nl: 'Voor het kiezen van uw bank', en: 'For choosing your sofa' },
+    ],
+    price: loosePrice({ item: 'stalen' }), tone: 'ivoor', part: { item: 'stalen' },
   },
 ]
 

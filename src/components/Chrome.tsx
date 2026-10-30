@@ -2,15 +2,12 @@ import { useEffect, useLayoutEffect, useRef, useState, type ReactNode, type RefO
 import { PRODUCT_NAME } from '../data/sofa'
 import { useI18n } from '../lib/i18n'
 import { useNav, type Page } from '../lib/route'
-import { useCart } from '../lib/cart'
 import { useWishlist } from '../lib/wishlist'
-import { useWishes } from '../lib/shop'
+import { useCart } from '../lib/cart'
 import type { Lang } from '../types'
-import { Mark, Wordmark } from './Brand'
-import { HeartIcon } from './Heart'
+import { Mark } from './Brand'
+import { BagIcon, HeartIcon, MenuIcon, SearchIcon } from './Icon'
 import { Link } from './Link'
-import { CartIcon } from './Cart'
-import { BagIcon, MenuIcon, SearchIcon } from './Icon'
 import { MenuArch } from './MenuArch'
 import { SearchPanel } from './Search'
 
@@ -47,14 +44,18 @@ function PageButtons({ bump = false, searching = false, onLeave, onSearch }: {
   onSearch: () => void
 }) {
   const { t } = useI18n()
-  const { wishes } = useWishes()
+  const { page } = useNav()
+  const { ids } = useWishlist()
   return (
     <>
-      <button type="button" aria-haspopup="dialog" aria-expanded={searching} onClick={onSearch} aria-label={t('nav.zoeken')} className={`${iconButton} ${searching ? 'bg-surface' : ''}`}>
+      <button type="button" aria-haspopup="dialog" aria-expanded={searching} onClick={onSearch} aria-label={t('nav.zoeken')}
+        className={`${iconButton} ${searching ? 'bg-surface' : ''}`}>
         <SearchIcon />
       </button>
-      <Link to="verlanglijst" onClick={onLeave?.('verlanglijst')} className={iconButton} aria-label={wishes.length ? t('wens.link', { n: wishes.length }) : t('wens.titel')}>
-        <HeartIcon key={wishes.length} count={wishes.length} bump={bump} />
+      <Link to="verlanglijst" onClick={onLeave?.('verlanglijst')} className="grid size-11 place-items-center rounded-full transition-colors hover:bg-surface aria-[current=page]:bg-surface"
+        aria-current={page === 'verlanglijst' ? 'page' : undefined}
+        aria-label={ids.length ? t('wens.link', { n: ids.length }) : t('wens.titel')}>
+        <HeartIcon key={ids.length} bump={bump} />
       </Link>
     </>
   )
@@ -67,6 +68,7 @@ function useScrollAway() {
     let last = window.scrollY
     const onScroll = () => {
       const y = window.scrollY
+      // skip tiny moves and the ios bounce
       if (Math.abs(y - last) < 10 || y > document.documentElement.scrollHeight - window.innerHeight) return
       setAway(y > last && y > 120)
       last = y
@@ -96,7 +98,6 @@ function useOnPhoto(home: boolean) {
   return home && onPhoto
 }
 
-
 export function Header({ cartCount, lang, onLang, onBasket }: {
   cartCount: number
   lang: Lang
@@ -105,8 +106,7 @@ export function Header({ cartCount, lang, onLang, onBasket }: {
 }) {
   const { t } = useI18n()
   const { page } = useNav()
-  const { ids: wishlist } = useWishlist()
-  const { count: cartItems } = useCart()
+  const { count: accessoryCount } = useCart()
   const onPhoto = useOnPhoto(page === 'home')
   const [menu, setMenu] = useState(false)
   const [search, setSearch] = useState(false)
@@ -116,15 +116,7 @@ export function Header({ cartCount, lang, onLang, onBasket }: {
   const ref = useRef<HTMLElement>(null)
   const input = useRef<HTMLInputElement>(null)
 
-  const steps: { label: string; to: Page; anchor?: string }[] = [
-    { label: t('nav.ontdekken'), to: 'home' },
-    { label: t('nav.kiezen'), to: 'kiezen' },
-    { label: t('nav.kopen'), to: 'kopen' },
-    { label: t('nav.huren'), to: 'huren' },
-    { label: t('nav.accessoires'), to: 'accessoires' },
-  ]
-  const current = page === 'home' ? 0 : page === 'kiezen' ? 1 : page === 'kopen' ? 2 : page === 'huren' ? 3 : page === 'accessoires' ? 4 : -1
-
+  // show the bag fill up
   useEffect(() => setAway(false), [cartCount, setAway])
 
   const show = (open: (on: boolean) => void) => () => {
@@ -133,7 +125,6 @@ export function Header({ cartCount, lang, onLang, onBasket }: {
   }
   const shut = () => setClosed((n) => n + 1)
 
-
   return (
     <header ref={ref} data-weg={away || undefined} style={{ viewTransitionName: 'kop' }}
       className={`kop sticky top-0 z-40 transition-colors duration-300 print:hidden ${onPhoto ? 'bg-transparent' : 'bg-paper'}`}>
@@ -141,53 +132,18 @@ export function Header({ cartCount, lang, onLang, onBasket }: {
         <Link to="home" aria-label={t('nav.home')} className="text-ink">
           <Mark className="h-9 lg:h-10" />
         </Link>
-    <header ref={ref} data-weg={away || undefined} style={{ viewTransitionName: 'kop' }}>
-      <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3 sm:px-6 lg:px-8">
-        <Link to="home" aria-label={t('nav.home')} className="text-ink">
-          <Mark className="h-9 lg:h-10" />
-        </Link>
-        <nav aria-label={t('nav.label')} className="mx-auto">
-          <ol className="flex items-center gap-2 text-[12px] sm:gap-5 sm:text-[14px] lg:gap-8 lg:text-[15px]">
-            {steps.map((step, i) => (
-              <li key={step.label}>
-                <Link to={step.to} anchor={step.anchor} aria-current={i === current ? 'step' : undefined} className="block border-b-2 border-transparent py-1.5 text-ink-soft hover:text-ink aria-[current=step]:border-accent aria-[current=step]:font-bold aria-[current=step]:text-ink">
-                  {step.label}
-                </Link>
-              </li>
-            ))}
-          </ol>
+        <nav aria-label={t('nav.label')} className="ml-auto mr-auto hidden items-center gap-1 rounded-full border border-line/70 bg-paper/90 p-1 text-sm shadow-sm backdrop-blur-sm lg:flex">
+          <Link to="kopen" aria-current={page === 'kopen' ? 'page' : undefined} className="nav-item">{t('nav.kopen')}</Link>
+          <Link to="huren" aria-current={page === 'huren' ? 'page' : undefined} className="nav-item">{t('nav.huren')}</Link>
+          <Link to="accessoires" aria-current={page === 'accessoires' || page === 'onderdelen' ? 'page' : undefined} className="nav-item">{t('nav.accessoires')}</Link>
         </nav>
-        <div className="flex shrink-0 items-center gap-3 text-[14px] sm:gap-6 sm:text-[15px]">
-          <Link to="home" anchor="over-ons" className="link max-lg:hidden">{t('nav.overons')}</Link>
-          <div role="group" aria-label={t('nav.taal')} className="flex gap-2.5">
-            {(['nl', 'en'] as const).map((id) => (
-              <button key={id} type="button" aria-pressed={lang === id} onClick={() => onLang(id)} className="switch">
-                {id.toUpperCase()}
-              </button>
-            ))}
-          </div>
-          <Link to="verlanglijst" aria-current={page === 'verlanglijst' ? 'page' : undefined} className="flex items-center gap-1.5 font-bold hover:text-accent" title={t('nav.verlanglijst')}>
-            <HeartIcon className="h-4 w-4" />
-            <span className="max-md:hidden">{t('nav.verlanglijst')}</span>
-            <span className="tabular-nums">({wishlist.length})</span>
-          </Link>
-          <button type="button" onClick={onBasket} className="font-bold flex items-center gap-1.5">
-            <CartIcon className="h-4 w-4" />
-            <span className="tabular-nums">({cartCount + cartItems})</span>
-          </button>
-        </div>
+        {/* dark doorway behind the icons on desktop */}
         <div className={`-mr-2.5 ml-auto flex transition-colors duration-300 ${onPhoto ? 'lg:bg-paper' : ''}`}>
           <PageButtons bump onSearch={show(setSearch)} />
-          <BasketButton count={cartCount} bump onClick={onBasket} />
+          <BasketButton count={cartCount + accessoryCount} bump onClick={onBasket} />
           <button type="button" aria-haspopup="dialog" aria-label={t('nav.menu')} onClick={show(setMenu)} className={iconButton}>
             <MenuIcon key={closed} turn={closed > 0} />
           </button>
-        </div>
-      </div>
-    </header>
-
-          </button>
- 
         </div>
       </div>
       <Sheet open={menu} top={top} label={t('nav.menu')} cartCount={cartCount} onBasket={onBasket}
@@ -301,20 +257,21 @@ function MenuLinks({ open, lang, onLang, leave }: {
 }) {
   const { t, pick } = useI18n()
   const { page } = useNav()
-  const { wishes } = useWishes()
+  const { ids } = useWishlist()
   const [photo, setPhoto] = useState(true)
   const [hover, setHover] = useState<Page | null>(null)
   const big: Item[] = [
     { label: pick(PRODUCT_NAME), to: 'kiezen' },
-    { label: t('voet.opstellingen'), to: 'kopen' },
+    { label: t('nav.kopen'), to: 'kopen' },
     { label: t('nav.huren'), to: 'huren' },
+    { label: t('nav.accessoires'), to: 'accessoires' },
     { label: t('nav.onderdelen'), to: 'onderdelen' },
     { label: t('nav.overons'), to: 'verhaal' },
   ]
   const small: Item[] = [
     { label: t('serv.titel'), to: 'service' },
     { label: t('nav.bestellingen'), to: 'bestellingen' },
-    { label: wishes.length ? t('wens.link', { n: wishes.length }) : t('wens.titel'), to: 'verlanglijst' },
+    { label: ids.length ? t('wens.link', { n: ids.length }) : t('wens.titel'), to: 'verlanglijst' },
     { label: t('balk.zakelijk'), to: 'zakelijk' },
   ]
 

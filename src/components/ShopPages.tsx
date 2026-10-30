@@ -95,7 +95,7 @@ export function KopenPage({ onAdd }: { onAdd: (config: Config) => void }) {
       return score(b.config) - score(a.config)
     })
     .slice(0, 3)
-  const recommendedAccessories = [...ACCESSORIES]
+  const recommendedAccessories = ACCESSORIES.filter((item) => item.category !== 'onderdeel')
     .sort((a, b) => Number(b.tone === recommendationBase.color) - Number(a.tone === recommendationBase.color))
     .slice(0, 4)
   const recommendationCards = Array.from({ length: Math.max(recommendedSofas.length, recommendedAccessories.length) }, (_, index) => [
@@ -132,7 +132,7 @@ export function KopenPage({ onAdd }: { onAdd: (config: Config) => void }) {
     <>
       <main>
         <section className="px-6 pb-14 pt-5 lg:px-8 lg:pb-20 lg:pt-10" aria-label={lang === 'en' ? 'Sofa collection' : 'Bankencollectie'}>
-          <div className="relative mb-9 min-h-48 overflow-hidden border-b border-line pb-8 sm:min-h-56 lg:mb-12 lg:min-h-64">
+          <div className="relative mb-9 min-h-48 overflow-hidden border-b border-line bg-surface/30 pb-8 sm:min-h-56 lg:mb-12 lg:min-h-64">
             <svg className="pointer-events-none absolute right-2 top-[-2rem] h-52 w-52 opacity-30 sm:right-[8%] sm:h-64 sm:w-64 lg:right-[12%] lg:top-[-3.5rem] lg:h-80 lg:w-80" viewBox="0 0 280 280" fill="none" aria-hidden="true">
               <path d="M242 18C213 42 161 25 168 58c5 22 61 13 54 39-8 31-100 3-112 33-11 28 77 31 86 54 11 27-67 34-56 63 9 22 70 13 84-8 12-19-20-37-41-28-18 8-15 31 1 38" stroke="var(--wijnrood)" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
             </svg>
@@ -141,8 +141,8 @@ export function KopenPage({ onAdd }: { onAdd: (config: Config) => void }) {
               <h1 className="heading mt-3 text-[clamp(3.4rem,7vw,6rem)]">{lang === 'en' ? 'Choose your new sofa' : 'Kies uw nieuwe bank'}</h1>
               <p className="mt-4 max-w-lg text-base leading-relaxed text-ink-soft sm:text-lg">{lang === 'en' ? 'Choose a design, make it yours in the configurator and see your price before you order.' : 'Kies een ontwerp, maak het eigen in de configurator en bekijk uw prijs voordat u bestelt.'}</p>
               <div className="mt-6 flex flex-wrap items-center gap-3">
-                <button type="button" onClick={() => document.getElementById('shop-collection')?.scrollIntoView({ behavior: 'smooth' })} className="inline-flex min-h-12 items-center gap-4 bg-accent px-5 font-bold text-paper transition-colors hover:brightness-90">
-                  {lang === 'en' ? 'Shop the collection' : 'Bekijk de banken'} <span aria-hidden="true">→</span>
+                <button type="button" onClick={() => document.getElementById('shop-collection')?.scrollIntoView({ behavior: 'smooth' })} className="group inline-flex min-h-12 items-center gap-4 bg-accent px-5 font-bold text-paper transition-colors hover:brightness-90">
+                  {lang === 'en' ? 'Shop the collection' : 'Bekijk de banken'} <span aria-hidden="true" className="transition-transform group-hover:translate-x-1">→</span>
                 </button>
                 <span className="text-sm text-ink-soft">{lang === 'en' ? 'Choose · Customize · Order' : 'Kies · Personaliseer · Bestel'}</span>
               </div>

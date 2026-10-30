@@ -6,6 +6,7 @@ import { totalPrice } from '../../lib/pricing'
 import { useReveal } from '../../lib/useReveal'
 import { useWishlist } from '../../lib/wishlist'
 import { HeartIcon } from '../Heart'
+import { ItemPic } from '../ItemPic'
 import { Link } from '../Link'
 import { SofaCutout } from '../Render'
 import { Thumb } from '../SofaFront'
@@ -64,7 +65,9 @@ export function Verlanglijst() {
               <ul className="divide-y divide-line border-y border-line">
                 {items.map((p) => (
                   <li key={p.id} className="flex items-center gap-5 py-5">
-                    <span className="arch h-20 w-16 shrink-0 border border-line" style={{ background: toneHex(p.tone) }} />
+                    <span className="arch relative h-20 w-16 shrink-0 overflow-hidden border border-line" style={{ background: toneHex(p.tone) }}>
+                      {p.part && <ItemPic line={p.part} className="absolute inset-[8%] h-[84%] w-[84%]" />}
+                    </span>
                     <div className="min-w-0 flex-1">
                       <p className="heading text-[1.4rem]">{pick(p.name)}</p>
                       <p className="mt-0.5 text-[14px] text-ink-soft">{pick(p.description)}</p>

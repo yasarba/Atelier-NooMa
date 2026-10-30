@@ -104,6 +104,7 @@ export function BuildRender({ build, portrait, target, wake, calm, config, label
     const frames: HTMLImageElement[] = []
     const sharp: HTMLImageElement[] = []
     const all: HTMLImageElement[] = []
+    const requested = new Set<number>()
     const last = build.holds.length - 1
     let cur = target.current
     let drawn: HTMLImageElement | undefined
@@ -125,6 +126,11 @@ export function BuildRender({ build, portrait, target, wake, calm, config, label
       img.src = src
       all.push(img)
     }
+    const requestFrame = (i: number) => {
+      if (i < 0 || i >= build.frames || requested.has(i)) return
+      requested.add(i)
+      add(frames, i, `${build.dir}/${String(i + 1).padStart(4, '0')}.webp`)
+    }
     const draw = (img: HTMLImageElement) => {
       const b = cover(el.width, el.height, img.naturalWidth, img.naturalHeight, focus)
       ctx.drawImage(img, b.x, b.y, b.w, b.h)
@@ -142,6 +148,11 @@ export function BuildRender({ build, portrait, target, wake, calm, config, label
     const tick = (now: number) => {
       raf = 0
       const goal = target.current
+      // Load nearby frames on demand instead of decoding the full animation at once.
+      if (!calm) {
+        const center = Math.round(goal)
+        for (let offset = -3; offset <= 3; offset++) requestFrame(center + offset)
+      }
       // eases out the jumps of a scroll wheel
       const k = 1 - Math.pow(0.78, then ? Math.min(4, (now - then) / 16.7) : 1)
       then = now
@@ -170,17 +181,8 @@ export function BuildRender({ build, portrait, target, wake, calm, config, label
     const observer = new ResizeObserver(fit)
     observer.observe(el)
     wake.current = kick
-    if (!calm) add(frames, 0, `${build.dir}/0001.webp`)
+    if (!calm) requestFrame(0)
     build.holds.forEach((_, i) => add(sharp, i, `${build.dir}/scherp/${i + 1}.webp`))
-    if (!calm) {
-      // every 8th first then the ones in between
-      const order = new Set<number>()
-      for (let step = 8; step >= 1; step /= 2) {
-        for (let f = 0; f < build.frames; f += step) order.add(f)
-      }
-      order.delete(0)
-      for (const f of order) add(frames, f, `${build.dir}/${String(f + 1).padStart(4, '0')}.webp`)
-    }
     kick()
     return () => {
       cancelAnimationFrame(raf)

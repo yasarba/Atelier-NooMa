@@ -141,7 +141,7 @@ export function BuildUp() {
           )}
           <ol className="pointer-events-none absolute inset-0">
             {STEPS.map((s, i) => (
-              <li key={s.key} data-shown aria-current={i === text ? 'step' : undefined} onFocus={() => reach(i)}
+              <li key={s.key} data-shown={i === text ? '' : undefined} aria-current={i === text ? 'step' : undefined} style={{ opacity: i === text ? 1 : 0 }} onFocus={() => reach(i)}
                 className="bouw-tekst absolute bottom-[calc(100lvh-100dvh)] left-0 right-6 max-h-full overflow-y-auto rounded-tr-[2.5rem] bg-paper px-6 pb-7 pt-6 sm:right-auto sm:w-[30rem] landscape:max-w-[48%] lg:bottom-0 lg:px-10 lg:pb-10 lg:pt-9">
                 <h3 className="heading text-[2.4rem] lg:text-[3rem]">
                   <Rise key={visits[i]} text={t(s.title)} />

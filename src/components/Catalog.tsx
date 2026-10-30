@@ -4,7 +4,7 @@ import { dimensions } from '../lib/geometry'
 import { useI18n } from '../lib/i18n'
 import { totalPrice } from '../lib/pricing'
 import { rearrange } from '../lib/rearrange'
-import { useWishes } from '../lib/shop'
+import { useWishlist } from '../lib/wishlist'
 import { useArrived } from '../lib/useArrived'
 import type { Config, MaterialId, SeatCount } from '../types'
 import { SofaArch, WishButton } from './Basket'
@@ -25,7 +25,7 @@ const PRICES = [2500, 3500]
 
 export function CatalogPage({ onAdd }: { onAdd: (config: Config) => void }) {
   const { t, pick, money } = useI18n()
-  const { wishes, has, toggle } = useWishes()
+  const { ids, has, toggle } = useWishlist()
   const [filters, setFilters] = useState(NONE)
   const [open, setOpen] = useState(false)
   const arrived = useArrived()
@@ -43,9 +43,10 @@ export function CatalogPage({ onAdd }: { onAdd: (config: Config) => void }) {
     <main data-klaar={arrived || undefined} className="px-6 pb-24 pt-10 lg:px-10 lg:pt-14">
       <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-3">
         <h1 className="heading text-[2.8rem] lg:text-[4rem]"><Rise text={t('shop.titel')} /></h1>
-        {wishes.length > 0 && (
-          <Link to="verlanglijst" className="link rise-next" style={withTitle}>{t('wens.link', { n: wishes.length })}</Link>
-        )}
+        <div className="flex items-center gap-5 rise-next" style={withTitle}>
+          <Link to="accessoires" className="link">{t('nav.accessoires')} →</Link>
+          {ids.length > 0 && <Link to="verlanglijst" className="link">{t('wens.link', { n: ids.length })}</Link>}
+        </div>
       </div>
 
       {/* here not on #filters */}
@@ -96,7 +97,7 @@ export function CatalogPage({ onAdd }: { onAdd: (config: Config) => void }) {
                   </Link>
                   <div className="mt-3 flex items-center justify-between gap-6 text-[15px]">
                     <button type="button" onClick={() => onAdd(c)} className="link font-bold">{t('prijs.mand')}</button>
-                    <WishButton saved={has(c)} onToggle={() => toggle(c)} className="-my-2.5 -mr-3" />
+                    <WishButton saved={has(item.id)} onToggle={() => toggle(item.id)} className="-my-2.5 -mr-3" />
                   </div>
                 </li>
               )
