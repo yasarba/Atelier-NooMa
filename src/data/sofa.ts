@@ -1,4 +1,4 @@
-import type { EndId, MaterialId, Modules, SeatCount, Text, Texture } from '../types'
+import type { Config, EndId, ItemId, MaterialId, Modules, SeatCount, Text, Texture } from '../types'
 
 // fictional product for now, prices incl vat
 
@@ -21,6 +21,7 @@ export interface Material {
   fabric: Text
   factor: number // not applied to the base frame
   texture: Texture
+  care: Text
 }
 
 export interface FabricColor {
@@ -33,6 +34,22 @@ export interface Preset {
   id: string
   label: Text
   modules: Modules
+}
+
+export interface CatalogItem {
+  id: string
+  label: Text
+  config: Config
+  wall: string
+}
+
+export interface Item {
+  id: ItemId
+  group: 'deel' | 'extra'
+  label: Text
+  text: Text
+  price: number // without fabric
+  fabric: boolean
 }
 
 export interface Interior {
@@ -65,6 +82,10 @@ export const MATERIALS: Material[] = [
     fabric: { nl: 'Katoen', en: 'Cotton' },
     factor: 1,
     texture: 'weave',
+    care: {
+      nl: 'Elke week stofzuigen met een zachte borstel. Vlekken meteen deppen met lauw water, niet wrijven.',
+      en: 'Vacuum weekly with a soft brush. Dab stains straight away with lukewarm water, never rub.',
+    },
   },
   {
     id: 'comfort',
@@ -73,6 +94,10 @@ export const MATERIALS: Material[] = [
     fabric: { nl: 'Wolmix', en: 'Wool blend' },
     factor: 1.2,
     texture: 'melange',
+    care: {
+      nl: 'Af en toe luchten en uitborstelen. Wol houdt vuil buiten, vaak is een vochtige doek genoeg.',
+      en: 'Air and brush it now and then. Wool keeps dirt out, a damp cloth is often enough.',
+    },
   },
   {
     id: 'luxe',
@@ -81,6 +106,10 @@ export const MATERIALS: Material[] = [
     fabric: { nl: 'Bouclé', en: 'Bouclé' },
     factor: 1.45,
     texture: 'boucle',
+    care: {
+      nl: 'Stofzuigen zonder borstel, zo blijven de lusjes heel. Een losse lus afknippen, nooit trekken.',
+      en: 'Vacuum without a brush so the loops stay intact. Snip a loose loop, never pull it.',
+    },
   },
   {
     id: 'exclusief',
@@ -89,6 +118,10 @@ export const MATERIALS: Material[] = [
     fabric: { nl: 'Velours', en: 'Velvet' },
     factor: 1.8,
     texture: 'velvet',
+    care: {
+      nl: 'Met de vleug mee borstelen. Drukplekken verdwijnen met wat stoom van een afstand.',
+      en: 'Brush with the pile. Pressure marks fade with a little steam from a distance.',
+    },
   },
 ]
 
@@ -105,6 +138,73 @@ export const PRESETS: Preset[] = [
   { id: 'compact', label: { nl: 'Compact', en: 'Compact' }, modules: { seats: 2, left: 'arm', right: 'arm', stool: false } },
   { id: 'familie', label: { nl: 'Familie', en: 'Family' }, modules: { seats: 3, left: 'arm', right: 'arm', stool: true } },
   { id: 'lounge', label: { nl: 'Lounge', en: 'Lounge' }, modules: { seats: 3, left: 'head', right: 'arm', stool: true } },
+]
+
+// compact, familie and lounge match the homepage
+export const CATALOG: CatalogItem[] = [
+  { id: 'compact', label: { nl: 'Compact', en: 'Compact' }, wall: '#eadbd2', config: { seats: 2, left: 'arm', right: 'arm', stool: false, material: 'basis', color: 'koper' } },
+  { id: 'studio', label: { nl: 'Studio', en: 'Studio' }, wall: '#e9e1d3', config: { seats: 2, left: 'open', right: 'open', stool: false, material: 'basis', color: 'ivoor' } },
+  { id: 'duo', label: { nl: 'Duo', en: 'Duo' }, wall: '#dfe0d0', config: { seats: 2, left: 'open', right: 'arm', stool: false, material: 'comfort', color: 'mosgroen' } },
+  { id: 'familie', label: { nl: 'Familie', en: 'Family' }, wall: '#ebe3d5', config: { seats: 3, left: 'arm', right: 'arm', stool: true, material: 'basis', color: 'mosgroen' } },
+  { id: 'arc', label: { nl: 'Arc', en: 'Arc' }, wall: '#e9d9d3', config: { seats: 3, left: 'head', right: 'open', stool: false, material: 'basis', color: 'oudroze' } },
+  { id: 'lounge', label: { nl: 'Lounge', en: 'Lounge' }, wall: '#5e2c37', config: { seats: 3, left: 'head', right: 'arm', stool: true, material: 'basis', color: 'oudroze' } },
+  { id: 'galerie', label: { nl: 'Galerie', en: 'Gallery' }, wall: '#e4cfc9', config: { seats: 3, left: 'open', right: 'head', stool: false, material: 'exclusief', color: 'wijnrood' } },
+  { id: 'noir', label: { nl: 'Noir', en: 'Noir' }, wall: '#d9d2c6', config: { seats: 3, left: 'arm', right: 'head', stool: true, material: 'exclusief', color: 'ink' } },
+  { id: 'atelier', label: { nl: 'Atelier', en: 'Atelier' }, wall: '#e5d6c8', config: { seats: 3, left: 'open', right: 'open', stool: true, material: 'luxe', color: 'koper' } },
+]
+
+// zitdeel takes its price from SEATS
+export const ITEMS: Item[] = [
+  {
+    id: 'armleuning', group: 'deel', label: { nl: 'Armleuning', en: 'Armrest' }, price: 290, fabric: true,
+    text: {
+      nl: 'Maakt van een open kant een armleuning, of vervangt een oude. Past links en rechts.',
+      en: 'Turns an open end into an armrest, or replaces an old one. Fits left and right.',
+    },
+  },
+  {
+    id: 'hoofdsteun', group: 'deel', label: { nl: 'Hoofdsteun', en: 'Headrest' }, price: 420, fabric: true,
+    text: {
+      nl: 'Hoog aan de buitenkant en laag bij de zit, om tegenaan te liggen. Past links en rechts.',
+      en: 'High on the outside and low by the seat, to lean back against. Fits left and right.',
+    },
+  },
+  {
+    id: 'zitdeel', group: 'deel', label: { nl: 'Zitdeel', en: 'Seat' }, price: 0, fabric: true,
+    text: {
+      nl: 'Nieuwe zit- en rugkussens op hetzelfde onderstel. Zo krijgt de bank een andere stof of kleur.',
+      en: 'New seat and back cushions on the same base. That gives the sofa another fabric or colour.',
+    },
+  },
+  {
+    id: 'voetenbank', group: 'deel', label: { nl: 'Voetenbank', en: 'Footstool' }, price: STOOL_PRICE, fabric: true,
+    text: {
+      nl: 'Even hoog als de zit en los te zetten. Ook later nog bij te kopen.',
+      en: 'As high as the seat and free standing. Can be added later too.',
+    },
+  },
+  {
+    id: 'sierkussen', group: 'extra', label: { nl: 'Sierkussen', en: 'Cushion' }, price: 65, fabric: true,
+    text: {
+      nl: 'In dezelfde stof als de bank, of juist in een andere.',
+      en: 'In the same fabric as the sofa, or a different one.',
+    },
+  },
+  {
+    id: 'stalen', group: 'extra', label: { nl: 'Stalenset', en: 'Swatch set' }, price: 10, fabric: false,
+    text: {
+      nl: 'Alle vier de stoffen in alle zes kleuren. Om thuis te voelen en naast de vloer en de muur te leggen.',
+      en: 'All four fabrics in all six colours. To feel at home and hold against the floor and the wall.',
+    },
+  },
+]
+
+// made up share of the price per month
+export const RENT = [
+  { months: 3, share: 0.06 },
+  { months: 6, share: 0.05 },
+  { months: 12, share: 0.04 },
+  { months: 24, share: 0.03 },
 ]
 
 // klassiek comes back once it has renders too

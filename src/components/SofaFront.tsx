@@ -122,7 +122,7 @@ interface Props {
   highlight?: Highlight | Group[]
   animate?: boolean
   tone?: string
-  show?: Partial<Record<Group, boolean>> // homepage hides modules to build the sofa up
+  show?: Partial<Record<Group, boolean>> // the homepage build-up hides modules
 }
 
 export function SofaFront({ config, mode, highlight = null, animate = false, tone = 'fab', show = {} }: Props) {

@@ -16,32 +16,39 @@ export function Footer() {
       title: t('nav.ontdekken'),
       items: [
         { label: pick(PRODUCT_NAME), to: 'kiezen' },
+      title: t('voet.shop'),
+      items: [
+        { label: pick(PRODUCT_NAME), to: 'kiezen' },
         { label: t('nav.kopen'), to: 'kopen' },
         { label: t('nav.huren'), to: 'huren' },
-        { label: t('voet.opstellingen'), to: 'home', anchor: 'opstellingen' },
-        { label: t('voet.stoffen'), to: 'home', anchor: 'bouw' },
-        { label: t('nav.overons'), to: 'home', anchor: 'over-ons' },
+        { label: t('voet.opstellingen'), to: 'kopen' },
+        { label: t('voet.stoffen'), to: 'home', anchor: 'stoffen' },
+        { label: t('nav.overons'), to: 'verhaal' },
+      ],
       ],
     },
     {
       title: t('voet.service'),
       items: [
-        { label: t('vertrouwen.levering'), to: 'home', anchor: 'goed-geregeld' },
-        { label: t('vertrouwen.retour'), to: 'home', anchor: 'goed-geregeld' },
-        { label: t('vertrouwen.garantie'), to: 'home', anchor: 'goed-geregeld' },
-        { label: t('vertrouwen.faq'), to: 'home', anchor: 'vragen' },
+    {
+      title: t('voet.service'),
+      items: [
+        { label: t('voet.levering'), to: 'service', anchor: 'levering' },
+        { label: t('vertrouwen.garantie'), to: 'service', anchor: 'garantie' },
+        { label: t('serv.onderhoud.kort'), to: 'service', anchor: 'onderhoud' },
+        { label: t('vertrouwen.faq'), to: 'service', anchor: 'vragen' },
+        { label: t('best.lijst'), to: 'bestellingen' },
+        { label: t('voet.contact'), to: 'service', anchor: 'contact' },
         { label: t('nav.onderhoud'), to: 'onderhoud' },
         { label: t('nav.support'), to: 'support' },
       ],
     },
+      ],
+    },
     {
       title: t('balk.zakelijk'),
-      items: [
-        { label: t('voet.hotels'), to: 'home', anchor: 'zakelijk' },
-        { label: t('voet.kantoren'), to: 'home', anchor: 'zakelijk' },
-        { label: t('voet.zorg'), to: 'home', anchor: 'zakelijk' },
-        { label: t('voet.contact') },
-      ],
+      // one link (all 4 opened the same page)
+      items: [{ label: t('zak.versturen'), to: 'zakelijk' }],
     },
   ]
 
@@ -49,9 +56,10 @@ export function Footer() {
     to ? <Link to={to} anchor={anchor} className={className}>{label}</Link> : <Placeholder className={className}>{label}</Placeholder>
 
   return (
-    <footer className="on-dark bg-ink text-paper">
-      <div className="grid gap-12 px-6 pb-12 pt-16 sm:grid-cols-3 lg:grid-cols-[minmax(0,1.5fr)_repeat(3,minmax(0,1fr))] lg:gap-10 lg:px-10 lg:pt-20">
-        <form className="max-w-[26rem] sm:col-span-3 lg:col-span-1"
+    <footer className="on-dark bg-ink text-paper print:hidden">
+      {/* 2 columns on a phone (stacked it was 1.5 screens) */}
+      <div className="grid grid-cols-2 gap-x-6 gap-y-12 px-6 pb-12 pt-16 sm:grid-cols-3 sm:gap-12 lg:grid-cols-[minmax(0,1.5fr)_repeat(3,minmax(0,1fr))] lg:gap-10 lg:px-10 lg:pt-20">
+        <form className="col-span-2 max-w-[26rem] sm:col-span-3 lg:col-span-1"
           onSubmit={(e) => {
             e.preventDefault()
             setSignedUp(true)
@@ -59,9 +67,9 @@ export function Footer() {
           <h2 className="heading text-[2.3rem] text-paper">{t('voet.nieuws')}</h2>
           <p className="mt-2 text-[15px] text-paper/80">{t('voet.nieuws.tekst')}</p>
           {signedUp ? (
-            <p role="status" className="mt-7 border-b border-paper/40 pb-3">{t('voet.dank')}</p>
+            <p role="status" className="mt-6 bg-paper/10 px-4 py-3">{t('voet.dank')}</p>
           ) : (
-            <div className="mt-6 flex items-center gap-3 border-b border-paper/45 transition-colors focus-within:border-paper">
+            <div className="mt-6 flex items-center gap-3 bg-paper/10 pl-4 pr-3 transition-colors focus-within:bg-paper/15">
               <label className="min-w-0 flex-1">
                 <span className="sr-only">{t('voet.email')}</span>
                 <input type="email" required autoComplete="email" placeholder={t('voet.email')}

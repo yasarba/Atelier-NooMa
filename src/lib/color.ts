@@ -22,3 +22,26 @@ export function fabricTones(hex: string) {
     core: mix(hex, WARM_SHADOW, 0.62),
   }
 }
+
+// wcag relative luminance
+function luminance(hex: string) {
+  const [r, g, b] = rgb(hex).map((v) => {
+    const c = v / 255
+    return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4
+  })
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b
+}
+
+export function contrast(a: string, b: string) {
+  const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x)
+  return (hi + 0.05) / (lo + 0.05)
+}
+
+// darkened to ink until it reads on surface and chosen (13% accent in index.css)
+export function accentFrom(hex: string, { paper, surface, ink }: { paper: string; surface: string; ink: string }) {
+  for (let t = 0; t <= 1; t += 0.05) {
+    const c = mix(hex, ink, t)
+    if (contrast(c, surface) >= 4.5 && contrast(c, mix(paper, c, 0.13)) >= 4.5) return c
+  }
+  return ink
+}

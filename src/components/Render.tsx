@@ -1,5 +1,7 @@
-import { useEffect, useState, type ReactNode } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
+import { DEFAULT_INTERIOR } from '../lib/config'
 import type { Config } from '../types'
+import { Thumb } from './SofaFront'
 
 type Box = [number, number, number, number]
 
@@ -8,19 +10,33 @@ interface Manifest {
   bg: string
   schaduw: Record<string, Box>
   lagen: Record<string, Box>
+  // breed and smal, without extension
+  video?: Record<string, string>
 }
 
-// interiors that have renders, the others stay drawn
+export interface Video {
+  poster: string
+  av1: string
+  h264: string
+}
+
 const RENDERED: Record<string, string> = { jaren2020: 'modern' }
 
 const cache = new Map<string, Promise<Manifest | null>>()
+// so coming back has the render on frame 1
+const done = new Map<string, Manifest | null>()
+const loadedPhotos = new Set<string>()
 
 function load(room: string) {
   if (!cache.has(room)) {
-    // fails on file:// (the one-file build), then the drawing just stays
+    // fails on file://
     const m = fetch(`./renders/${room}/manifest.json`)
       .then((r) => (r.ok ? (r.json() as Promise<Manifest>) : null))
       .catch(() => null)
+      .then((manifest) => {
+        done.set(room, manifest)
+        return manifest
+      })
     cache.set(room, m)
   }
   return cache.get(room)!
@@ -29,7 +45,8 @@ function load(room: string) {
 // undefined while loading, null when this interior has no renders
 export function useRender(interior: string) {
   const room = RENDERED[interior]
-  const [state, setState] = useState<{ room: string; m: Manifest | null } | null>(null)
+  const [state, setState] = useState<{ room: string; m: Manifest | null } | null>(() =>
+    room && done.has(room) ? { room, m: done.get(room) ?? null } : null)
   useEffect(() => {
     if (!room) return
     let live = true
@@ -42,23 +59,70 @@ export function useRender(interior: string) {
   return state?.room === room ? state.m : undefined
 }
 
-function Layer({ src, box, size, className = '' }: { src: string; box: Box; size: [number, number]; className?: string }) {
-  // keep the old image until the new one is loaded, so switching fabric never flashes
-  const [shown, setShown] = useState(src)
+// null without a video or with reduced motion
+export function useVideo(interior: string, portrait: boolean): Video | null {
+  const m = useRender(interior)
+  const file = m?.video?.[portrait ? 'smal' : 'breed']
+  if (!file || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return null
+  const base = `./renders/${RENDERED[interior]}/${file}`
+  return { poster: `${base}.webp`, av1: `${base}-av1.mp4`, h264: `${base}.mp4` }
+}
+
+// extra: the video poster
+export function useRenderLoaded(interior: string, config: Config, extra?: string) {
+  const m = useRender(interior)
+  const srcs = m ? [...files(interior, m, config), ...(extra ? [extra] : [])] : []
+  const key = srcs.join(' ')
+  const [, setLoaded] = useState('')
   useEffect(() => {
-    if (src === shown) return
-    const img = new Image()
-    img.onload = () => setShown(src)
-    img.src = src
-  }, [src, shown])
+    const todo = key ? key.split(' ').filter((src) => !loadedPhotos.has(src)) : []
+    let left = todo.length
+    for (const src of todo) {
+      const img = new Image()
+      img.onload = img.onerror = () => {
+        loadedPhotos.add(src)
+        if (--left === 0) setLoaded(key)
+      }
+      img.src = src
+    }
+  }, [key])
+  return m === null || (m !== undefined && srcs.every((src) => loadedPhotos.has(src)))
+}
+
+// all layers at once when loaded (one by one mixed two colours)
+function useLoadedConfig(interior: string, m: Manifest | null | undefined, config: Config) {
+  const [shown, setShown] = useState(config)
+  const key = m ? files(interior, m, config).join(' ') : ''
+  useEffect(() => {
+    if (!key) return
+    const todo = key.split(' ').filter((src) => !loadedPhotos.has(src))
+    if (!todo.length) return setShown(config)
+    let live = true
+    let left = todo.length
+    for (const src of todo) {
+      const img = new Image()
+      img.onload = img.onerror = () => {
+        loadedPhotos.add(src)
+        if (--left === 0 && live) setShown(config)
+      }
+      img.src = src
+    }
+    return () => {
+      live = false
+    }
+  }, [key])
+  return shown
+}
+
+function Layer({ src, box, size, className = '' }: { src: string; box: Box; size: [number, number]; className?: string }) {
   const [W, H] = size
   return (
-    <img src={shown} alt="" draggable={false} className={className}
+    <img src={src} alt="" draggable={false} decoding="sync" className={className}
       style={{ left: `${(box[0] / W) * 100}%`, top: `${(box[1] / H) * 100}%`, width: `${(box[2] / W) * 100}%` }} />
   )
 }
 
-// back to front: the arms sit behind the cushions
+// back to front
 function layers(config: Config) {
   const n = config.seats
   return [
@@ -70,7 +134,26 @@ function layers(config: Config) {
   ].filter((p): p is string => Boolean(p))
 }
 
-// where the sofa sits in the render, as a fraction of the image
+function pieces(interior: string, m: Manifest, config: Config) {
+  const dir = `./renders/${RENDERED[interior]}`
+  const fabric = `${config.material}/${config.color}`
+  const shadow = `${config.seats}-${config.left}-${config.right}-${config.stool ? 1 : 0}`
+  return {
+    bg: `${dir}/${m.bg}`,
+    shadow: m.schaduw[shadow] ? { src: `${dir}/schaduw/${shadow}.webp`, box: m.schaduw[shadow] } : null,
+    parts: layers(config).flatMap((p) => {
+      const box = m.lagen[`${fabric}/${p}`]
+      return box ? [{ key: p, src: `${dir}/${fabric}/${p}.webp`, box }] : []
+    }),
+  }
+}
+
+function files(interior: string, m: Manifest, config: Config) {
+  const { bg, shadow, parts } = pieces(interior, m, config)
+  return [bg, ...(shadow ? [shadow.src] : []), ...parts.map((p) => p.src)]
+}
+
+// sofa spot in the render (0 to 1)
 const FOCUS: [number, number] = [0.44, 0.7]
 
 export function RenderedSofa({ interior, config, frame, label, focus = FOCUS }: {
@@ -81,38 +164,31 @@ export function RenderedSofa({ interior, config, frame, label, focus = FOCUS }: 
   focus?: [number, number]
 }) {
   const m = useRender(interior)
+  const shown = useLoadedConfig(interior, m, config)
   if (!m) return null
-  const dir = `./renders/${RENDERED[interior]}`
   const [W, H] = m.size
-  const n = config.seats
-  const fabric = `${config.material}/${config.color}`
+  const { bg, shadow, parts } = pieces(interior, m, shown)
 
-  // cover the frame, with the sofa as close to the middle as the image allows
   const scale = Math.max(frame.w / W, frame.h / H)
   const w = W * scale
   const h = H * scale
   const left = Math.min(0, Math.max(frame.w - w, frame.w / 2 - focus[0] * w))
   const top = Math.min(0, Math.max(frame.h - h, frame.h / 2 - focus[1] * h))
 
-  const parts = layers(config)
-  const shadow = `${n}-${config.left}-${config.right}-${config.stool ? 1 : 0}`
-
   return (
     <div className="render" role="img" aria-label={label} style={{ left, top, width: w, height: h }}>
-      <img src={`${dir}/${m.bg}`} alt="" draggable={false} className="inset-0 w-full" />
-      {m.schaduw[shadow] && <Layer src={`${dir}/schaduw/${shadow}.webp`} box={m.schaduw[shadow]} size={m.size} className="patch" />}
-      {parts.map((p) => {
-        const box = m.lagen[`${fabric}/${p}`]
-        return box && <Layer key={p} src={`${dir}/${fabric}/${p}.webp`} box={box} size={m.size} className="part-in" />
-      })}
+      <img src={bg} alt="" draggable={false} className="inset-0 w-full" />
+      {shadow && <Layer src={shadow.src} box={shadow.box} size={m.size} className="patch" />}
+      {parts.map((p) => <Layer key={p.key} src={p.src} box={p.box} size={m.size} className="part-in" />)}
     </div>
   )
 }
 
-// just the sofa, no room around it, fitted into a frame with this aspect
 export function SofaCutout({ interior, config, aspect, fallback }: { interior: string; config: Config; aspect: number; fallback: ReactNode }) {
   const m = useRender(interior)
-  if (!m) return <>{fallback}</>
+  // drawing only without renders
+  if (m === null) return <>{fallback}</>
+  if (!m) return null
   const dir = `./renders/${RENDERED[interior]}`
   const fabric = `${config.material}/${config.color}`
   const parts = layers(config).filter((p) => m.lagen[`${fabric}/${p}`])
@@ -125,11 +201,38 @@ export function SofaCutout({ interior, config, aspect, fallback }: { interior: s
   return (
     <div className="flex h-full w-full items-center justify-center">
       <div className="relative" style={{ aspectRatio: `${w} / ${h}`, ...(w / h >= aspect ? { width: '100%' } : { height: '100%' }) }}>
+        {/* sync or cards flash after a filter */}
         {parts.map((p, i) => (
-          <img key={p} src={`${dir}/${fabric}/${p}.webp`} alt="" draggable={false} className="absolute block max-w-none"
+          <img key={p} src={`${dir}/${fabric}/${p}.webp`} alt="" draggable={false} decoding="sync" className="absolute block max-w-none"
             style={{ left: `${((boxes[i][0] - x0) / w) * 100}%`, top: `${((boxes[i][1] - y0) / h) * 100}%`, width: `${(boxes[i][2] / w) * 100}%` }} />
         ))}
       </div>
     </div>
+  )
+}
+
+export function RoomArch({ config, label, className = '' }: { config: Config; label: string; className?: string }) {
+  const ref = useRef<HTMLSpanElement>(null)
+  const [size, setSize] = useState({ w: 0, h: 0 })
+  const m = useRender(DEFAULT_INTERIOR)
+
+  useLayoutEffect(() => {
+    const el = ref.current
+    if (!el) return
+    const observer = new ResizeObserver(([entry]) => setSize({ w: entry.contentRect.width, h: entry.contentRect.height }))
+    observer.observe(el)
+    return () => observer.disconnect()
+  }, [])
+
+  return (
+    <span ref={ref} className={`arch relative block overflow-hidden ${m === null ? 'bg-paper' : 'bg-wall'} ${className}`}>
+      {m === null ? (
+        <span className="absolute inset-x-[9%] bottom-[20%] h-[30%]">
+          <Thumb config={config} />
+        </span>
+      ) : (
+        size.w > 0 && <RenderedSofa interior={DEFAULT_INTERIOR} config={config} frame={size} label={label} />
+      )}
+    </span>
   )
 }

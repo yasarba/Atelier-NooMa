@@ -16,7 +16,7 @@ export interface VolumeSpec {
   box: Box
   fill: 'face' | 'back'
   surface?: number // height of the lit top
-  shadeTop?: boolean // something sits on top, shade the back edge
+  shadeTop?: boolean // shade the back edge under something
   crest?: boolean // light on the top edge when u cant see the top
 }
 
@@ -43,7 +43,6 @@ export function seatVolumes(): VolumeSpec[] {
   ]
 }
 
-// the part that never changes, the cushions sit on it
 export function baseVolumes(): VolumeSpec[] {
   return [
     {
@@ -123,7 +122,7 @@ export function stoolVolumes(): VolumeSpec[] {
 
 export const LEG_W = 4.5
 
-// under the ends of the base, so they make sense before the arms are on
+// under the base ends so they work without arms
 export function legXs(c: Config) {
   const f = frame(c)
   return [f.seatsX + 4, f.rightX - 4]

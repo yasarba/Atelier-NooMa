@@ -7,7 +7,8 @@ import { useReveal } from '../../lib/useReveal'
 import type { Config } from '../../types'
 import { Mark } from '../Brand'
 import { TopDims } from '../Dimensions'
-import { Placeholder } from '../Link'
+import { Link } from '../Link'
+import { Rise } from '../Rise'
 import { SofaTop } from '../SofaTop'
 
 const LOUNGE: Config = { ...byId(PRESETS, 'lounge').modules, material: 'basis', color: 'ink' }
@@ -18,19 +19,20 @@ export function About() {
   const sheet = useReveal<HTMLDivElement>(0.3)
 
   return (
-    <section id="over-ons" aria-labelledby="over-titel" className="grid lg:grid-cols-2">
-      <div className="on-dark flex flex-col justify-end bg-accent px-6 py-16 text-on-accent lg:px-12 lg:py-24">
-        <div ref={text} className="reveal">
-          <p className="text-[15px]">{t('nav.overons')}</p>
-          <h2 id="over-titel" className="heading mt-3 max-w-[12ch] text-[clamp(2.9rem,5vw,5.4rem)] text-on-accent">
-            {t('over.titel')}
+    // sand like on verhaal (black ran into the footer)
+    <section id="over-ons" aria-labelledby="over-titel" className="grid bg-surface lg:grid-cols-2">
+      <div className="flex flex-col justify-end px-6 py-16 lg:px-12 lg:py-24">
+        <div ref={text}>
+          <p className="rise-next text-[15px] text-ink-soft" style={{ animationDelay: '150ms' }}>{t('nav.overons')}</p>
+          <h2 id="over-titel" className="heading mt-3 max-w-[12ch] text-[clamp(2.9rem,5vw,5.4rem)]">
+            <Rise text={t('over.titel')} delay={250} />
           </h2>
-          <p className="mt-7 max-w-[36ch] text-[1.15rem] leading-relaxed">{t('over.tekst')}</p>
-          <Placeholder className="link link-light mt-9 inline-block text-[15px] font-bold">{t('over.link')} →</Placeholder>
+          <p className="rise-next mt-7 max-w-[52ch] text-[1.15rem] leading-relaxed">{t('over.tekst')}</p>
+          <Link to="verhaal" className="rise-next link mt-9 inline-block text-[15px] font-bold">{t('over.link')} →</Link>
         </div>
       </div>
-      {/* watch the sheet, a fully clipped element never counts as visible */}
-      <div ref={sheet} className="relative min-h-[26rem] border-b border-line bg-paper lg:min-h-[40rem] lg:border-b-0">
+      {/* a clipped element never counts as visible */}
+      <div ref={sheet} className="relative min-h-[26rem] lg:min-h-[40rem]">
         <div className="wipe absolute inset-0">
           <PlanDrawing />
         </div>
@@ -68,17 +70,16 @@ function PlanDrawing() {
   return (
     <div ref={ref} className="absolute inset-0">
       {vb && (
-        <svg className="absolute inset-0 h-full w-full" viewBox={`${vb.x} ${vb.y} ${vb.w} ${vb.h}`} aria-hidden="true" focusable="false">
-          <rect x={vb.x} y={vb.y} width={vb.w} height={vb.h} fill="url(#grid-50)" />
+        <svg className="solid absolute inset-0 h-full w-full [--cut:var(--surface)]" viewBox={`${vb.x} ${vb.y} ${vb.w} ${vb.h}`} aria-hidden="true" focusable="false">
           <SofaTop config={LOUNGE} />
-          <TopDims config={LOUNGE} k={1 / scale} />
+          <TopDims config={LOUNGE} k={1 / scale} brief />
         </svg>
       )}
-      <div className="absolute bottom-6 right-6 hidden w-[17rem] border border-ink bg-paper text-[12.5px] leading-snug sm:block">
-        <div className="flex items-center gap-2 border-b border-ink px-3 py-2">
+      <div className="absolute bottom-6 right-6 hidden w-[17rem] bg-paper text-[12.5px] leading-snug sm:block">
+        <div className="flex items-center gap-2 bg-ink px-3 py-2 text-paper">
           <Mark className="h-5" />
           <span className="font-bold">Atelier NooMaa</span>
-          <span className="ml-auto text-ink-soft">{t('podium.blad')} 2/2</span>
+          <span className="ml-auto text-paper/75">{t('podium.blad')} 2/2</span>
         </div>
         <p className="px-3 pt-2 font-bold">{t('over.blad')}</p>
         <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-0.5 px-3 pb-2 pt-1 tabular-nums">

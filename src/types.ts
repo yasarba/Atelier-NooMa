@@ -16,3 +16,16 @@ export interface Config {
 }
 
 export type Modules = Pick<Config, 'seats' | 'left' | 'right' | 'stool'>
+
+export type ItemId = 'armleuning' | 'hoofdsteun' | 'zitdeel' | 'voetenbank' | 'sierkussen' | 'stalen'
+
+// fabric only when it has one, seats only for the zitdeel
+export interface Loose {
+  item: ItemId
+  material?: MaterialId
+  color?: string
+  seats?: SeatCount
+}
+
+// old orders are plain configs
+export type Line = Config | Loose

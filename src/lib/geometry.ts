@@ -1,4 +1,4 @@
-import type { Config, EndId } from '../types'
+import type { Config, EndId, Loose } from '../types'
 
 // all in cm
 export const G = {
@@ -7,9 +7,9 @@ export const G = {
   headW: 28,
   legH: 3,
   baseTop: 22,
-  // the seat height on the dimension line
+  // seat height on the dim line
   seatTop: 47,
-  // back cushions go further down, behind the seat cushion
+  // back cushions go down behind the seat
   backBottom: 40,
   backTop: 79,
   armTop: 56,
@@ -18,7 +18,19 @@ export const G = {
   depth: 90,
   backDepth: 26,
   stool: { w: 72, d: 56, h: 47, gap: 24 },
+  // the big cushion from the kit, standing
+  pillow: { w: 55, h: 45 },
 } as const
+
+// null for the swatch set
+export function looseSize({ item, seats = 2 }: Loose): number[] | null {
+  if (item === 'armleuning') return [G.armW, G.depth, G.armTop]
+  if (item === 'hoofdsteun') return [G.headW, G.depth, G.headTop]
+  if (item === 'zitdeel') return [seats * G.seatW, G.depth]
+  if (item === 'voetenbank') return [G.stool.w, G.stool.d, G.stool.h]
+  if (item === 'sierkussen') return [G.pillow.w, G.pillow.h]
+  return null
+}
 
 export const endWidth = (end: EndId) => (end === 'arm' ? G.armW : end === 'head' ? G.headW : 0)
 

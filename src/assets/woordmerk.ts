@@ -1,4 +1,4 @@
-// traced from the png, swap for the real vector logo later
+// traced from the png
 export const WOORDMERK = {
   width: 782,
   height: 221,

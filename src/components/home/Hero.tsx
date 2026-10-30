@@ -1,11 +1,15 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { COLORS, INTERIORS, MATERIALS, PRESETS, byId } from '../../data/sofa'
-import { DEFAULT_INTERIOR, sameModules } from '../../lib/config'
+import { INTERIORS } from '../../data/sofa'
+import { DEFAULT_INTERIOR } from '../../lib/config'
 import { useI18n } from '../../lib/i18n'
-import { totalPrice } from '../../lib/pricing'
+import { readPage } from '../../lib/route'
+import { useArrived } from '../../lib/useArrived'
+import { usePortrait } from '../../lib/usePortrait'
 import type { Config } from '../../types'
+import { Mark } from '../Brand'
 import { Link } from '../Link'
-import { RenderedSofa, useRender } from '../Render'
+import { RenderedSofa, useRender, useRenderLoaded, useVideo, type Video } from '../Render'
+import { Rise } from '../Rise'
 import { RoomBack, RoomFront } from '../Rooms'
 import { SofaFront } from '../SofaFront'
 
@@ -22,37 +26,69 @@ function fit(width: number, height: number) {
   return { x: BOX.cx - w / 2, y: BOX.cy - h / 2, w, h }
 }
 
+// only when the site opens here
+let splashLeft = readPage(window.location) === 'home'
+
 export function Hero({ onRoom }: { onRoom: (room: string) => void }) {
   const { t } = useI18n()
+  const portrait = usePortrait()
+  const video = useVideo(DEFAULT_INTERIOR, portrait)
+  const ready = useArrived(useRenderLoaded(DEFAULT_INTERIOR, SOFA, video?.poster))
+  const [splash, setSplash] = useState(() => splashLeft && !ready)
+  const [firstVisit] = useState(splash)
+  const [waited, setWaited] = useState(!splash)
+  const open = ready && waited
+
+  useEffect(() => {
+    splashLeft = false
+    if (!splash) return
+    // min time for the mark
+    const timer = window.setTimeout(() => setWaited(true), 1000)
+    return () => window.clearTimeout(timer)
+  }, [])
+
   return (
-    <section aria-labelledby="held-titel"
-      className="flex flex-col lg:grid lg:h-[calc(100svh-6.25rem)] lg:min-h-[34rem] lg:grid-cols-[minmax(26rem,0.68fr)_minmax(0,1fr)]">
-      <div className="order-2 flex flex-col px-6 pb-14 pt-9 lg:order-1 lg:justify-center lg:px-10 lg:pb-16 lg:pt-10">
-        <p className="text-[15px] text-ink-soft">{t('held.soort')}</p>
-        <h1 id="held-titel" className="heading mt-3 whitespace-pre-line text-[clamp(3.6rem,5.7vw,7rem)]">{t('held.titel')}</h1>
-        <p className="mt-6 max-w-[30ch] text-[1.2rem] leading-snug">{t('held.lead')}</p>
-        <Link to="kiezen" config={SOFA} className="order mt-9 max-w-[23rem]">
-          <span>{t('held.cta')}</span>
-          <span className="arrow" aria-hidden="true">→</span>
-        </Link>
-        <Link to="home" anchor="opstellingen" className="link mt-4 self-start text-[15px]">
-          {t('held.opstellingen')}
-        </Link>
-      </div>
-      <div className="order-1 flex min-h-0 flex-col lg:order-2">
-        <HeroImage onRoom={onRoom} />
+    <section data-klaar={open || undefined} aria-labelledby="held-titel" className="relative -mt-16 h-svh min-h-[36rem]">
+      {splash && <Splash leaving={open} onGone={() => setSplash(false)} />}
+      {/* with the video this looked like shaking */}
+      <HeroImage onRoom={onRoom} settle={firstVisit && !video} start={open} portrait={portrait} />
+      <div className="pointer-events-none absolute inset-0 flex flex-col justify-between px-6 pb-6 pt-24 lg:flex-row lg:items-end lg:gap-10 lg:px-10 lg:pb-8">
+        <h1 id="held-titel" className="heading text-[clamp(3.2rem,13vw,4.4rem)] lg:whitespace-nowrap lg:text-[min(6.2vw,8rem)] lg:leading-[0.9]">
+          <Rise text={t('held.titel')} brClass="lg:hidden" />
+        </h1>
+        <div className="rise-next flex gap-2 sm:max-w-[23rem] lg:mb-2 lg:max-w-none lg:shrink-0">
+          <Link to="kiezen" config={SOFA} className="order pointer-events-auto lg:w-auto lg:gap-10">
+            <span>{t('held.cta')}</span>
+            <span className="arrow" aria-hidden="true">→</span>
+          </Link>
+        </div>
       </div>
     </section>
   )
 }
 
-function HeroImage({ onRoom }: { onRoom: (room: string) => void }) {
-  const { t, pick, money } = useI18n()
+function Splash({ leaving, onGone }: { leaving: boolean; onGone: () => void }) {
+  return (
+    <div aria-hidden="true" onAnimationEnd={(e) => e.animationName === 'splash-weg' && onGone()}
+      className={`fixed inset-0 z-50 grid place-items-center bg-paper ${leaving ? 'splash-weg' : ''}`}>
+      <Mark className="splash-mark h-14 text-ink" />
+    </div>
+  )
+}
+
+// start: splash gone and title up
+function HeroImage({ onRoom, settle, start, portrait }: {
+  onRoom: (room: string) => void
+  settle: boolean
+  start: boolean
+  portrait: boolean
+}) {
+  const { t, pick } = useI18n()
   const ref = useRef<HTMLDivElement>(null)
   const [size, setSize] = useState({ w: 0, h: 0 })
   const [index, setIndex] = useState(() => Math.max(0, INTERIORS.findIndex((r) => r.id === DEFAULT_INTERIOR)))
-  const [playing, setPlaying] = useState(() => !window.matchMedia('(prefers-reduced-motion: reduce)').matches)
   const [seen, setSeen] = useState(true)
+  const [calm] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches)
   const room = INTERIORS[index]
   const photo = useRender(room.id)
 
@@ -68,7 +104,7 @@ function HeroImage({ onRoom }: { onRoom: (room: string) => void }) {
     const el = ref.current
     if (!el) return
     let onScreen = true
-    // only switch rooms when someone can actually see it
+    // only when visible
     const update = () => setSeen(onScreen && document.visibilityState === 'visible')
     const observer = new IntersectionObserver(([entry]) => {
       onScreen = entry.isIntersecting
@@ -85,68 +121,84 @@ function HeroImage({ onRoom }: { onRoom: (room: string) => void }) {
   useEffect(() => onRoom(room.id), [room.id, onRoom])
 
   const vb = size.w > 0 && size.h > 0 ? fit(size.w, size.h) : null
-  const preset = PRESETS.find((p) => sameModules(p.modules, SOFA))
-  const caption = t('held.foto', {
-    opstelling: preset ? pick(preset.label) : '',
-    stof: pick(byId(MATERIALS, SOFA.material).fabric).toLowerCase(),
-    kleur: pick(byId(COLORS, SOFA.color).label).toLowerCase(),
-  })
 
   return (
     <>
-      <div ref={ref} className="relative isolate h-[56svh] min-h-80 overflow-hidden bg-ink lg:h-auto lg:flex-1"
-        style={{ viewTransitionName: 'podium' }}>
-        {vb && (
-          <svg className="absolute inset-0 h-full w-full" viewBox={`${vb.x} ${vb.y} ${vb.w} ${vb.h}`} role="img"
-            aria-label={t('held.beeld', { kamer: pick(room.label).toLowerCase() })}>
-            <RoomBack active={room.id} />
-            <SofaFront config={SOFA} mode="room" tone={`fab-${SOFA.color}`} />
-            <RoomFront active={room.id} />
-            <defs>
-              <radialGradient id="held-vignet" cx="50%" cy="42%" r="75%">
-                <stop offset=".55" stopColor="#000" stopOpacity="0" />
-                <stop offset="1" stopColor="#000" stopOpacity=".28" />
-              </radialGradient>
-            </defs>
-            <rect x={vb.x} y={vb.y} width={vb.w} height={vb.h} fill="url(#held-vignet)" pointerEvents="none" />
-          </svg>
-        )}
-        {INTERIORS.map((r) => (
-          <div key={r.id} className="absolute inset-0 transition-opacity duration-1000" style={{ opacity: r.id === room.id ? 1 : 0 }}>
-            <RenderedSofa interior={r.id} config={SOFA} frame={size} label={t('held.beeld', { kamer: pick(r.label).toLowerCase() })} />
-          </div>
-        ))}
-        {!photo && <div className="grain pointer-events-none absolute inset-0" aria-hidden="true" />}
+      <div ref={ref} data-podium className="absolute inset-0 isolate overflow-hidden bg-wall">
+        <div className={`absolute inset-0 ${settle ? 'held-foto' : ''}`}>
+          {vb && photo === null && (
+            <svg className="absolute inset-0 h-full w-full" viewBox={`${vb.x} ${vb.y} ${vb.w} ${vb.h}`} role="img"
+              aria-label={t('held.beeld', { kamer: pick(room.label).toLowerCase() })}>
+              <RoomBack active={room.id} />
+              <SofaFront config={SOFA} mode="room" tone={`fab-${SOFA.color}`} />
+              <RoomFront active={room.id} />
+              <defs>
+                <radialGradient id="held-vignet" cx="50%" cy="42%" r="75%">
+                  <stop offset=".55" stopColor="#000" stopOpacity="0" />
+                  <stop offset="1" stopColor="#000" stopOpacity=".28" />
+                </radialGradient>
+              </defs>
+              <rect x={vb.x} y={vb.y} width={vb.w} height={vb.h} fill="url(#held-vignet)" pointerEvents="none" />
+            </svg>
+          )}
+          {INTERIORS.map((r) => (
+            <div key={r.id} className="absolute inset-0 transition-opacity duration-1000" style={{ opacity: r.id === room.id ? 1 : 0 }}>
+              <HeroRoom interior={r.id} frame={size} portrait={portrait} play={r.id === room.id && start && seen}
+                kamer={pick(r.label).toLowerCase()} />
+            </div>
+          ))}
+          {photo === null && <div className="grain pointer-events-none absolute inset-0" aria-hidden="true" />}
+        </div>
       </div>
 
-      <div className="flex h-14 shrink-0 items-center gap-5 border-b border-line bg-paper px-4 text-[14px] lg:gap-7 lg:border-b-0 lg:px-8 lg:text-[15px]">
-        {INTERIORS.length > 1 && (
-          <>
-            <div role="group" aria-label={t('held.interieurs')} className="flex items-center gap-5 lg:gap-7">
-              {INTERIORS.map((r, i) => (
-                <button key={r.id} type="button" aria-pressed={i === index} onClick={() => setIndex(i)} className="era">
-                  {pick(r.label)}
-                  {i === index && (
-                    <span aria-hidden="true" className="era-progress"
-                      style={{ animationDuration: `${DWELL}ms`, animationPlayState: playing && seen ? 'running' : 'paused' }}
-                      onAnimationEnd={() => setIndex((n) => (n + 1) % INTERIORS.length)} />
-                  )}
-                </button>
-              ))}
-            </div>
-            <button type="button" onClick={() => setPlaying((p) => !p)}
-              className="flex items-center gap-2 py-2 text-ink-soft transition-colors hover:text-ink">
-              <svg viewBox="0 0 10 10" className="h-2.5 w-2.5" aria-hidden="true">
-                <path fill="currentColor" d={playing ? 'M1.5 1h2.5v8H1.5zM6 1h2.5v8H6z' : 'M2 1l7 4-7 4z'} />
-              </svg>
-              {playing ? t('held.pauze') : t('held.speel')}
+      {INTERIORS.length > 1 && (
+        <div role="group" aria-label={t('held.interieurs')}
+          className="absolute right-4 top-4 z-10 flex items-center gap-1 bg-paper px-2 text-[14px] lg:right-8 lg:top-6 lg:gap-2 lg:text-[15px]">
+          {INTERIORS.map((r, i) => (
+            <button key={r.id} type="button" aria-pressed={i === index} onClick={() => setIndex(i)} className="era">
+              {pick(r.label)}
+              {i === index && (
+                <span aria-hidden="true" className="era-progress"
+                  style={{ animationDuration: `${DWELL}ms`, animationPlayState: seen && !calm ? 'running' : 'paused' }}
+                  onAnimationEnd={() => setIndex((n) => (n + 1) % INTERIORS.length)} />
+              )}
             </button>
-          </>
-        )}
-        <Link to="kiezen" config={SOFA} className={`link ml-auto truncate text-ink-soft ${INTERIORS.length > 1 ? 'max-md:hidden' : ''}`}>
-          {caption} · <span className="font-bold text-ink tabular-nums">{money(totalPrice(SOFA))}</span>
-        </Link>
-      </div>
+          ))}
+        </div>
+      )}
     </>
+  )
+}
+
+function HeroRoom({ interior, frame, portrait, play, kamer }: {
+  interior: string
+  frame: { w: number; h: number }
+  portrait: boolean
+  play: boolean
+  kamer: string
+}) {
+  const { t } = useI18n()
+  const video = useVideo(interior, portrait)
+  if (!video) return <RenderedSofa interior={interior} config={SOFA} frame={frame} label={t('held.beeld', { kamer })} />
+  // key: a fresh video when a tablet turns
+  return <HeroVideo key={video.h264} video={video} play={play} label={t('held.video', { kamer })} />
+}
+
+// poster is the first frame
+function HeroVideo({ video, play, label }: { video: Video; play: boolean; label: string }) {
+  const ref = useRef<HTMLVideoElement>(null)
+  useEffect(() => {
+    const el = ref.current
+    if (!el) return
+    // blocked autoplay (low power mode)
+    if (play) el.play().catch(() => {})
+    else el.pause()
+  }, [play])
+  return (
+    <video ref={ref} poster={video.poster} muted loop playsInline preload="auto" aria-label={label}
+      className="absolute inset-0 h-full w-full object-cover object-[50%_70%]">
+      <source src={video.av1} type='video/mp4; codecs="av01.0.08M.10"' />
+      <source src={video.h264} type="video/mp4" />
+    </video>
   )
 }

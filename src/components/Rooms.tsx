@@ -1,7 +1,7 @@
 import { createContext, useContext, type ReactNode } from 'react'
 import { INTERIORS, type Interior } from '../data/sofa'
 
-// sofa is max 292 wide, keep decoration past 150 on both sides
+// decoration past 150 both sides (sofa max 292)
 
 export const RoomExtent = createContext(1500)
 
@@ -268,7 +268,7 @@ function Photo({ photo }: { photo: NonNullable<Interior['photo']> }) {
   )
 }
 
-// all rooms stay mounted so they can fade into each other
+// all mounted so they can cross-fade
 export function RoomBack({ active }: { active: string }) {
   return (
     <g>

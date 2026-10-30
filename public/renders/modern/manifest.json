@@ -2095,5 +2095,9 @@
    495
   ]
  },
- "bg": "bg.webp"
+ "bg": "bg.webp",
+ "video": {
+  "breed": "video/breed",
+  "smal": "video/smal"
+ }
 }
