@@ -38,6 +38,8 @@ export const isLoose = (line: Line): line is Loose => 'item' in line
 
 export const linePrice = (line: Line) => (isLoose(line) ? loosePrice(line) : totalPrice(line))
 
+export const withoutVat = (total: number) => Math.round((total / 1.21) * 100) / 100
+
 export const monthlyPrice = (c: Config, share: number) => Math.round(totalPrice(c) * share)
 
 export const rentShare = (months: number) => (RENT.find((r) => r.months === months) ?? RENT[0]).share

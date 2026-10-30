@@ -2,8 +2,9 @@ import { useEffect, useState, type CSSProperties } from 'react'
 import { flushSync } from 'react-dom'
 import { CartDialog } from './components/Basket'
 import { BusinessPage } from './components/Business'
+import { CartPage } from './components/Cart'
 import { CatalogPage } from './components/Catalog'
-import { Checkout, type CheckoutDetails } from './components/Checkout'
+import { Checkout, noDetails, type CheckoutDetails } from './components/Checkout'
 import { Header } from './components/Chrome'
 import { Breakdown, Intro, Presets, Steps } from './components/Configurator'
 import { FabricDefs } from './components/FabricDefs'
@@ -38,6 +39,7 @@ export default function App() {
   const [basket, setBasket] = useState(saved.items)
   const [expired, setExpired] = useState(saved.expired)
   const [basketOpen, setBasketOpen] = useState(false)
+  const [checkout, setCheckout] = useState(noDetails)
   // same room as the homepage
   const [room, setRoom] = useState(DEFAULT_INTERIOR)
   const [renting, setRenting] = useState(() => readPage(window.location) === 'kiezen' && readRent(window.location.search))
@@ -59,6 +61,7 @@ export default function App() {
       kopen: text(lang, address, 'shop.titel'),
       huren: text(lang, address, 'nav.huren'),
       service: text(lang, address, 'serv.titel'),
+      mand: text(lang, address, 'mand.pagina'),
       afrekenen: text(lang, address, 'mand.afrekenen'),
       bestelling: text(lang, address, 'best.nummer', { nr: order ?? '' }),
       bestellingen: text(lang, address, 'best.lijst'),
@@ -155,8 +158,11 @@ export default function App() {
   const addToBasket = (line: Line) => {
     setBasket((b) => [...b, { id: newId(), line, heldUntil: Date.now() + HOLD_MS }])
     setExpired(false)
-    setBasketOpen(true)
+    // the page already shows it
+    if (page !== 'mand') setBasketOpen(true)
   }
+
+  const removeFromBasket = (ids: string[]) => setBasket((b) => b.filter((item) => !ids.includes(item.id)))
 
   // no real payment yet
   const pay = (details: CheckoutDetails) => {
@@ -164,6 +170,7 @@ export default function App() {
     saveOrder({ id, paidAt: Date.now(), items: basket.map((item) => item.line), ...details })
     setBasket([])
     setExpired(false)
+    setCheckout(noDetails())
     go('bestelling', { order: id })
   }
 
@@ -182,7 +189,7 @@ export default function App() {
         <div data-huisstijl={style} className="min-h-dvh bg-paper text-ink">
           <FabricDefs hex={byId(COLORS, config.color).hex} />
           <Header cartCount={basket.length} lang={lang} onLang={(l) => set({ lang: l })}
-            onBasket={() => setBasketOpen(true)} />
+            onBasket={() => (page === 'mand' ? window.scrollTo({ top: 0 }) : setBasketOpen(true))} />
           <div key={page} className={fade ? 'page-in' : 'contents'}>
             {page === 'home' && <Home onRoom={setRoom} />}
             {page === 'kiezen' && (
@@ -194,7 +201,8 @@ export default function App() {
             {page === 'kopen' && <CatalogPage onAdd={addToBasket} />}
             {page === 'huren' && <RentPage config={config} months={rentMonths} onMonths={setRentMonths} />}
             {page === 'service' && <SupportPage color={config.color} />}
-            {page === 'afrekenen' && <Checkout items={basket} expired={expired} onPaid={pay} onBasket={() => setBasketOpen(true)} />}
+            {page === 'mand' && <CartPage items={basket} expired={expired} config={config} onAdd={addToBasket} onRemove={removeFromBasket} />}
+            {page === 'afrekenen' && <Checkout items={basket} expired={expired} details={checkout} onDetails={setCheckout} onPaid={pay} onBasket={() => go('mand')} />}
             {page === 'bestelling' && <OrderStatus key={order} id={order} />}
             {page === 'bestellingen' && <Orders />}
             {page === 'verlanglijst' && <Wishlist onAdd={addToBasket} />}
@@ -206,10 +214,7 @@ export default function App() {
             {!shop && page !== 'afrekenen' && <Footer />}
           </div>
           <CartDialog open={basketOpen} items={basket} expired={expired}
-            onClose={() => setBasketOpen(false)}
-            onRemove={(id) => setBasket((b) => b.filter((item) => item.id !== id))}
-            // already on afrekenen: just fold shut
-            onCheckout={() => (page === 'afrekenen' ? setBasketOpen(false) : go('afrekenen'))} />
+            onClose={() => setBasketOpen(false)} onRemove={removeFromBasket} />
         </div>
       </NavContext.Provider>
     </I18nContext.Provider>

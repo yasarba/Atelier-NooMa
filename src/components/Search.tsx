@@ -42,6 +42,7 @@ const PAGES: { to: Page; anchor?: string; title: Key; words: string }[] = [
   { to: 'verhaal', title: 'verhaal.titel', words: 'over ons wie annemarie qiqoo ontwerper about designer' },
   { to: 'bestellingen', title: 'nav.bestellingen', words: 'bestelling bestelnummer status factuur bezorgd nm order invoice' },
   { to: 'verlanglijst', title: 'wens.titel', words: 'bewaard favorieten wensenlijst hartje saved favourites wishlist' },
+  { to: 'mand', title: 'mand.pagina', words: 'winkelmand winkelmandje winkelwagen winkelwagentje afrekenen kassa basket cart checkout' },
 ]
 
 // what people type for it (zwart for ink)

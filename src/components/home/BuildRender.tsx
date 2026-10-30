@@ -293,12 +293,14 @@ export function BuildRender({ build, portrait, target, wake, moving, onStop, cal
       const goal = target.current
       if (calm || !film) cur = goal
       else if (cur !== goal) {
-        const speed = Math.max(FPS, Math.abs(goal - cur) / CATCH_UP) * dt
+        // max 4 a tick, more can jump past the decoded gops
+        const speed = Math.min(4, Math.max(FPS, Math.abs(goal - cur) / CATCH_UP) * dt)
         const next = Math.abs(goal - cur) <= speed ? goal : cur + Math.sign(goal - cur) * speed
         // waits for a frame thats still decoding, an older one looked like a hitch
         if (film.ready(Math.round(next))) cur = next
       }
-      film?.want(seen ? cur : null, goal)
+      // rounded like paint, or going up it drops the gop on screen and waits forever
+      film?.want(seen ? Math.round(cur) : null, goal)
       const at = cur === goal ? holds.indexOf(goal) : -1
       if (at >= 0) hold = at
       sharp = at >= 0 ? Math.min(1, sharp + dt / 0.25) : Math.max(0, sharp - dt / 0.1)

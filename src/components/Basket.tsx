@@ -5,7 +5,7 @@ import { dimensions, looseSize } from '../lib/geometry'
 import { useI18n } from '../lib/i18n'
 import { useNav } from '../lib/route'
 import { isLoose, linePrice, type LineKey } from '../lib/pricing'
-import type { BasketItem } from '../lib/shop'
+import { basketLines, type BasketItem } from '../lib/shop'
 import type { Config, Line } from '../types'
 import { CrossIcon, HeartIcon } from './Icon'
 import { ItemPic } from './ItemPic'
@@ -109,34 +109,49 @@ export function StepBar({ at, onBack }: { at: StepIndex; onBack?: (step: StepInd
   )
 }
 
-export function CartDialog({ open, items, expired, onClose, onRemove, onCheckout }: {
+// no view transition in a scrolling dialog
+export function foldLine(line: HTMLElement, done: () => void) {
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return done()
+  line.style.overflow = 'hidden'
+  line.style.pointerEvents = 'none'
+  line.animate([
+    { opacity: 1, height: `${line.offsetHeight}px` },
+    { opacity: 0, height: `${line.offsetHeight}px`, offset: 0.35 },
+    { opacity: 0, height: '0px', paddingTop: '0px', paddingBottom: '0px', marginBottom: '0px' },
+  ], { duration: 480, easing: 'cubic-bezier(0.3, 0.7, 0.2, 1)', fill: 'forwards' }).onfinish = done
+}
+
+export function EmptyBasket({ expired }: { expired: boolean }) {
+  const { t } = useI18n()
+  return (
+    <main className="px-6 pb-24 pt-10 lg:px-10 lg:pt-14">
+      <div className="max-w-[40rem]">
+        {expired && <p role="status" className="mb-6 bg-chosen px-4 py-3">{t('mand.verlopen')}</p>}
+        <h1 className="heading text-[2.8rem] lg:text-[3.4rem]">{t('mand.leeg')}</h1>
+        <Link to="kiezen" className="order mt-8 max-w-sm">
+          <span>{t('held.cta')}</span>
+          <span className="arrow" aria-hidden="true">→</span>
+        </Link>
+      </div>
+    </main>
+  )
+}
+
+export function CartDialog({ open, items, expired, onClose, onRemove }: {
   open: boolean
   items: BasketItem[]
   expired: boolean
   onClose: () => void
-  onRemove: (id: string) => void
-  onCheckout: () => void
+  onRemove: (ids: string[]) => void
 }) {
   const { t, money, time } = useI18n()
   const { page } = useNav()
   const describe = useDescribe()
   const ref = useRef<HTMLDialogElement>(null)
-  const checkoutRef = useRef<HTMLButtonElement>(null)
+  const viewRef = useRef<HTMLAnchorElement>(null)
   const [folding, setFolding] = useState(false)
   const total = items.reduce((sum, item) => sum + linePrice(item.line), 0)
   const held = items.length ? Math.min(...items.map((item) => item.heldUntil)) : 0
-
-  // no view transition in a scrolling dialog
-  const remove = (line: HTMLElement, id: string) => {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return onRemove(id)
-    line.style.overflow = 'hidden'
-    line.style.pointerEvents = 'none'
-    line.animate([
-      { opacity: 1, height: `${line.offsetHeight}px` },
-      { opacity: 0, height: `${line.offsetHeight}px`, offset: 0.35 },
-      { opacity: 0, height: '0px', paddingTop: '0px', paddingBottom: '0px', marginBottom: '0px' },
-    ], { duration: 480, easing: 'cubic-bezier(0.3, 0.7, 0.2, 1)', fill: 'forwards' }).onfinish = () => onRemove(id)
-  }
 
   useEffect(() => {
     const dialog = ref.current
@@ -144,7 +159,7 @@ export function CartDialog({ open, items, expired, onClose, onRemove, onCheckout
     if (open && !dialog.open) {
       dialog.showModal()
       // react skips autofocus
-      checkoutRef.current?.focus()
+      viewRef.current?.focus()
     }
     // opened again while it was folding shut
     if (open) setFolding(false)
@@ -173,9 +188,8 @@ export function CartDialog({ open, items, expired, onClose, onRemove, onCheckout
       onAnimationEnd={(e) => e.target === ref.current && e.animationName === 'fold' && ref.current.close()}
       className={`m-auto max-h-[calc(100dvh-2rem)] w-[min(36rem,calc(100vw-2rem))] bg-paper p-0 text-ink backdrop:bg-ink/55 ${folding ? 'fold' : 'unfold'}`}>
       <div className="p-6 sm:p-9">
-        <StepBar at={0} />
-        {expired && <p role="status" className="mt-6 bg-chosen px-4 py-3 text-[15px]">{t('mand.verlopen')}</p>}
-        <h2 id="cart-title" className="heading mt-8 text-[2.6rem]">
+        {expired && <p role="status" className="mb-6 bg-chosen px-4 py-3 text-[15px]">{t('mand.verlopen')}</p>}
+        <h2 id="cart-title" className="heading text-[2.6rem]">
           {t(!items.length ? 'mand.leeg' : items.some((item) => isLoose(item.line)) ? 'mand.titel.los' : items.length > 1 ? 'mand.titel.meer' : 'mand.titel')}
         </h2>
 
@@ -183,19 +197,19 @@ export function CartDialog({ open, items, expired, onClose, onRemove, onCheckout
           <>
             {/* mb not gap for the fold */}
             <ul className="mt-6 grid">
-              {items.map((item) => {
-                const s = describe(item.line)
+              {basketLines(items).map(({ line, ids }) => {
+                const s = describe(line)
                 return (
-                  <li key={item.id} className="mb-2 flex items-center gap-4 bg-surface p-4 sm:gap-5">
+                  <li key={ids[0]} className="mb-2 flex items-center gap-4 bg-surface p-4 sm:gap-5">
                     <span className="block aspect-[5/2] w-28 shrink-0 sm:w-36">
-                      <LinePic line={item.line} />
+                      <LinePic line={line} />
                     </span>
                     <div className="min-w-0 flex-1 text-[14px] tabular-nums sm:text-[15px]">
-                      <p className="font-bold">{s.line}</p>
+                      <p className="font-bold">{ids.length > 1 && `${ids.length} × `}{s.line}</p>
                       <p className="text-ink-soft">{s.size}</p>
-                      <p className="mt-1">{money(linePrice(item.line))}</p>
+                      <p className="mt-1">{money(linePrice(line) * ids.length)}</p>
                     </div>
-                    <button type="button" onClick={(e) => remove(e.currentTarget.closest('li')!, item.id)} aria-label={`${t('mand.weg')}: ${s.line}`}
+                    <button type="button" onClick={(e) => foldLine(e.currentTarget.closest('li')!, () => onRemove(ids))} aria-label={`${t('mand.weg')}: ${s.line}`}
                       className="-my-2 -mr-2 grid size-11 shrink-0 place-items-center self-start text-ink-soft transition-colors hover:bg-paper hover:text-ink">
                       <CrossIcon />
                     </button>
@@ -212,10 +226,10 @@ export function CartDialog({ open, items, expired, onClose, onRemove, onCheckout
               </span>
               <span className="text-[1.6rem] font-extrabold tabular-nums">{money(total)}</span>
             </div>
-            <button ref={checkoutRef} type="button" onClick={onCheckout} className="order mt-6">
-              <span>{t('mand.afrekenen')}</span>
+            <Link ref={viewRef} to="mand" className="order mt-6">
+              <span>{t('mand.bekijk')}</span>
               <span className="arrow" aria-hidden="true">→</span>
-            </button>
+            </Link>
             <button type="button" onClick={onClose} className="link mt-4 block text-[15px]">
               {t('mand.verder')}
             </button>

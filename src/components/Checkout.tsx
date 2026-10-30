@@ -1,13 +1,12 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState, type Dispatch, type SetStateAction } from 'react'
 import { useI18n, type Key } from '../lib/i18n'
 import { linePrice } from '../lib/pricing'
 import {
-  COUNTRIES, POSTCODES, deliveryDays, fromIso, isoDay,
+  COUNTRIES, POSTCODES, basketLines, deliveryDays, fromIso, isoDay,
   type BasketItem, type Country, type Customer, type DayPart, type PayMethod,
 } from '../lib/shop'
-import { LinePic, StepBar, useDescribe } from './Basket'
+import { EmptyBasket, LinePic, StepBar, useDescribe } from './Basket'
 import { Field, Option, Select } from './Fields'
-import { Link } from './Link'
 
 export interface CheckoutDetails {
   customer: Customer
@@ -19,6 +18,8 @@ export interface CheckoutDetails {
 export const LANDS: Record<Country, Key> = { NL: 'land.nl', BE: 'land.be', LU: 'land.lu' }
 
 const EMPTY: Customer = { name: '', email: '', phone: '', street: '', postcode: '', city: '', country: 'NL' }
+// in App so the form survives going back to the mand
+export const noDetails = (): CheckoutDetails => ({ customer: EMPTY, day: '', part: 'ochtend', method: 'ideal' })
 type Outcome = 'geannuleerd' | 'mislukt' | 'verlopen'
 const BACK: Record<Outcome, Key> = {
   geannuleerd: 'test.terug.geannuleerd',
@@ -26,47 +27,36 @@ const BACK: Record<Outcome, Key> = {
   verlopen: 'test.terug.verlopen',
 }
 
-export function Checkout({ items, expired, onPaid, onBasket }: {
+export function Checkout({ items, expired, details, onDetails, onPaid, onBasket }: {
   items: BasketItem[]
   expired: boolean
+  details: CheckoutDetails
+  onDetails: Dispatch<SetStateAction<CheckoutDetails>>
   onPaid: (details: CheckoutDetails) => void
   onBasket: () => void
 }) {
   const { t, money, day: dayName } = useI18n()
   const [step, setStep] = useState<1 | 2>(1)
-  const [customer, setCustomer] = useState<Customer>(EMPTY)
   const days = useMemo(() => deliveryDays(), [])
-  const [day, setDay] = useState(isoDay(days[0]))
-  const [part, setPart] = useState<DayPart>('ochtend')
-  const [method, setMethod] = useState<PayMethod>('ideal')
+  const { customer, part, method } = details
+  // an old pick can have passed
+  const day = days.some((d) => isoDay(d) === details.day) ? details.day : isoDay(days[0])
   const [testing, setTesting] = useState(false)
   const [notice, setNotice] = useState<Outcome | null>(null)
   const total = items.reduce((sum, item) => sum + linePrice(item.line), 0)
   const country = customer.country ?? 'NL'
+  const pick = (patch: Partial<CheckoutDetails>) => onDetails((d) => ({ ...d, ...patch }))
   const field = (name: keyof Customer) => ({
     name,
     value: customer[name],
-    onChange: (e: { target: { value: string } }) => setCustomer((c) => ({ ...c, [name]: e.target.value })),
+    onChange: (e: { target: { value: string } }) => onDetails((d) => ({ ...d, customer: { ...d.customer, [name]: e.target.value } })),
   })
   const toStep = (s: 1 | 2) => {
     setStep(s)
     window.scrollTo({ top: 0 })
   }
 
-  if (!items.length) {
-    return (
-      <main className="px-6 pb-24 pt-10 lg:px-10 lg:pt-14">
-        <div className="max-w-[40rem]">
-          {expired && <p role="status" className="mb-6 bg-chosen px-4 py-3">{t('mand.verlopen')}</p>}
-          <h1 className="heading text-[2.8rem] lg:text-[3.4rem]">{t('mand.leeg')}</h1>
-          <Link to="kiezen" className="order mt-8 max-w-sm">
-            <span>{t('held.cta')}</span>
-            <span className="arrow" aria-hidden="true">→</span>
-          </Link>
-        </div>
-      </main>
-    )
-  }
+  if (!items.length) return <EmptyBasket expired={expired} />
 
   return (
     <main className="lg:grid lg:min-h-[calc(100dvh-4rem)] lg:grid-cols-[minmax(0,1fr)_30rem] xl:grid-cols-2">
@@ -101,14 +91,14 @@ export function Checkout({ items, expired, onPaid, onBasket }: {
               <h2 className="heading mt-12 text-[2rem]">{t('kassa.dag')}</h2>
               <div role="radiogroup" aria-label={t('kassa.dag')} className="mt-5 grid grid-cols-2 gap-2 sm:grid-cols-5">
                 {days.map((d) => (
-                  <Option key={isoDay(d)} name="dag" checked={day === isoDay(d)} onSelect={() => setDay(isoDay(d))}>
+                  <Option key={isoDay(d)} name="dag" checked={day === isoDay(d)} onSelect={() => pick({ day: isoDay(d) })}>
                     <span className="block first-letter:uppercase">{dayName(d)}</span>
                   </Option>
                 ))}
               </div>
               <div role="radiogroup" aria-label={t('kassa.dagdeel')} className="mt-2 grid gap-2 sm:grid-cols-2">
                 {(['ochtend', 'middag'] as const).map((p) => (
-                  <Option key={p} name="dagdeel" checked={part === p} onSelect={() => setPart(p)}>
+                  <Option key={p} name="dagdeel" checked={part === p} onSelect={() => pick({ part: p })}>
                     {t(p === 'ochtend' ? 'kassa.ochtend' : 'kassa.middag')}
                   </Option>
                 ))}
@@ -142,7 +132,7 @@ export function Checkout({ items, expired, onPaid, onBasket }: {
               <h2 className="heading mt-12 text-[2rem]">{t('kassa.methode')}</h2>
               <div role="radiogroup" aria-label={t('kassa.methode')} className="mt-5 grid gap-2 sm:grid-cols-2">
                 {(['ideal', 'creditcard'] as const).map((m) => (
-                  <Option key={m} name="methode" checked={method === m} onSelect={() => setMethod(m)}>
+                  <Option key={m} name="methode" checked={method === m} onSelect={() => pick({ method: m })}>
                     <span className="block">{t(m === 'ideal' ? 'kassa.ideal' : 'kassa.creditcard')}</span>
                     <span className="block text-[14px] font-normal text-ink-soft">{t(m === 'ideal' ? 'kassa.ideal.tekst' : 'kassa.creditcard.tekst')}</span>
                   </Option>
@@ -186,18 +176,18 @@ function OrderAside({ items, total }: { items: BasketItem[]; total: number }) {
       <div className="lg:sticky lg:top-28 lg:max-w-[28rem]">
         <h2 id="overzicht-titel" className="heading text-[2rem]">{t('kassa.overzicht')}</h2>
         <ul className="mt-5 grid gap-2">
-          {items.map((item) => {
-            const s = describe(item.line)
+          {basketLines(items).map(({ line, ids }) => {
+            const s = describe(line)
             return (
-              <li key={item.id} className="flex items-center gap-4 bg-paper p-4 text-[14px] tabular-nums">
+              <li key={ids[0]} className="flex items-center gap-4 bg-paper p-4 text-[14px] tabular-nums">
                 <span className="block aspect-[5/2] w-24 shrink-0">
-                  <LinePic line={item.line} />
+                  <LinePic line={line} />
                 </span>
                 <span className="min-w-0 flex-1">
-                  <span className="block font-bold">{s.line}</span>
+                  <span className="block font-bold">{ids.length > 1 && `${ids.length} × `}{s.line}</span>
                   <span className="block text-ink-soft">{s.size}</span>
                 </span>
-                <span className="font-bold">{money(linePrice(item.line))}</span>
+                <span className="font-bold">{money(linePrice(line) * ids.length)}</span>
               </li>
             )
           })}

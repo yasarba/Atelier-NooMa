@@ -133,6 +133,13 @@ const nl = {
   'mand.vast.meer': { je: 'We houden ze tot {tijd} voor je vast.', u: 'We houden ze tot {tijd} voor u vast.' },
   'mand.verlopen': { je: 'De tijd is om. Wat we voor je vasthielden is uit je mand gehaald.', u: 'De tijd is om. Wat we voor u vasthielden is uit uw mand gehaald.' },
   'mand.weg': 'Verwijderen',
+  'mand.pagina': { je: 'Je mand', u: 'Uw mand' },
+  'mand.bekijk': { je: 'Bekijk je mand', u: 'Bekijk uw mand' },
+  'mand.aantal': 'Aantal',
+  'mand.minder': 'Eén minder',
+  'mand.meer': 'Eén meer',
+  'mand.erbij': 'Past erbij',
+  'mand.betaalwijze': 'Betalen met iDEAL, Visa of Mastercard.',
 
   'kassa.gegevens': { je: 'Je gegevens', u: 'Uw gegevens' },
   'kassa.naam': 'Naam',
@@ -352,7 +359,6 @@ const nl = {
 
   'shop.titel': 'Alle opstellingen',
   'shop.filters': 'Filters',
-  'shop.alle': 'Alle',
   'shop.met': 'Met',
   'shop.prijs': 'Prijs',
   'shop.tot': 'Tot {prijs}',
@@ -546,6 +552,13 @@ const en: Record<Key, string> = {
   'mand.vast.meer': "We'll hold them for you until {tijd}.",
   'mand.verlopen': 'Time ran out. What we were holding for you was taken out of your basket.',
   'mand.weg': 'Remove',
+  'mand.pagina': 'Your basket',
+  'mand.bekijk': 'View your basket',
+  'mand.aantal': 'Quantity',
+  'mand.minder': 'One less',
+  'mand.meer': 'One more',
+  'mand.erbij': 'Goes with it',
+  'mand.betaalwijze': 'Pay with iDEAL, Visa or Mastercard.',
 
   'kassa.gegevens': 'Your details',
   'kassa.naam': 'Name',
@@ -737,7 +750,6 @@ const en: Record<Key, string> = {
 
   'shop.titel': 'All layouts',
   'shop.filters': 'Filters',
-  'shop.alle': 'All',
   'shop.met': 'With',
   'shop.prijs': 'Price',
   'shop.tot': 'Up to {prijs}',

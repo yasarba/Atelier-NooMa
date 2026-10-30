@@ -2,7 +2,6 @@ import { useState, type ReactNode } from 'react'
 import { PRODUCT_NAME } from '../../data/sofa'
 import { useI18n } from '../../lib/i18n'
 import type { GoOptions, Page } from '../../lib/route'
-import { WordmarkVector } from '../Brand'
 import { Link, Placeholder } from '../Link'
 
 type Item = { label: string; to?: Page } & GoOptions
@@ -81,10 +80,6 @@ export function Footer() {
             </ul>
           </nav>
         ))}
-      </div>
-
-      <div className="px-6 lg:px-10">
-        <WordmarkVector className="w-full" label="Atelier NooMaa" />
       </div>
 
       <div className="flex flex-wrap items-center gap-x-6 gap-y-2 px-6 pb-8 pt-7 text-[13px] text-paper/75 lg:px-10">

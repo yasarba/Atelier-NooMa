@@ -13,7 +13,7 @@ npm install
 npm run dev
 ```
 
-homepage op `/`, configurator op `/#kiezen`, alle opstellingen op `/#kopen`, huren op `/#huren`, klantenservice op `/#service`, bestellingen op `/#bestellingen`, zakelijk op `/#zakelijk`, ons verhaal op `/#verhaal`, verlanglijst op `/#verlanglijst`, onderdelen en accessoires op `/#onderdelen`.
+homepage op `/`, configurator op `/#kiezen`, alle opstellingen op `/#kopen`, huren op `/#huren`, klantenservice op `/#service`, mand op `/#mand`, bestellingen op `/#bestellingen`, zakelijk op `/#zakelijk`, ons verhaal op `/#verhaal`, verlanglijst op `/#verlanglijst`, onderdelen en accessoires op `/#onderdelen`.
 
 bestellen is nep: er wordt niet echt betaald, je kiest zelf of de testbetaling lukt. de formulieren (zakelijk, huren, klantenservice) versturen ook nog niks. de mand, bestellingen, laatst bekeken en de verlanglijst staan alleen in je browser (localStorage), tot de backend er is.
 
@@ -37,7 +37,7 @@ bestellen is nep: er wordt niet echt betaald, je kiest zelf of de testbetaling l
 | kop en menu | `src/components/Chrome.tsx` |
 | zoeken (vergrootglas in de kop) | `src/components/Search.tsx`, `src/lib/search.ts`. in de echte site doet laravel scout dit op de server |
 | icons | `src/components/Icon.tsx` |
-| mand, afrekenen, testbetaling | `src/components/Basket.tsx`, `src/components/Checkout.tsx` |
+| mand (modal en pagina), afrekenen, testbetaling | `src/components/Basket.tsx`, `src/components/Cart.tsx`, `src/components/Checkout.tsx` |
 | bestelstatus, bestellingen, factuur, verlanglijst | `src/components/OrderPages.tsx`, `src/lib/shop.ts` |
 | alle opstellingen met filters | `src/components/Catalog.tsx` |
 | huren | `src/components/Rent.tsx` |

@@ -1,7 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { PRODUCT_NAME } from '../data/sofa'
 import { useI18n, type Key } from '../lib/i18n'
-import { isLoose, linePrice, priceLines, totalPrice } from '../lib/pricing'
+import { isLoose, linePrice, priceLines, totalPrice, withoutVat } from '../lib/pricing'
 import { rearrange } from '../lib/rearrange'
 import {
   STATUSES, findOrder, fromIso, loadOrders, loadRecent, orderStatus, orderTotal, useWishes,
@@ -244,11 +244,11 @@ export function Orders() {
   )
 }
 
-function PartCard({ line, children }: { line: Loose; children?: ReactNode }) {
+export function PartCard({ line, children }: { line: Loose; children?: ReactNode }) {
   const { money } = useI18n()
   const describe = useDescribe()
   return (
-    <li>
+    <li className="flex flex-col">
       <Link to="onderdeel" item={partPath(line)} className="group block">
         <span className="arch relative block aspect-[4/5] overflow-hidden bg-surface">
           <span className="absolute inset-x-[8%] bottom-[8%] top-[22%]">
@@ -303,7 +303,7 @@ export function Invoice({ id }: { id: string | null }) {
   if (!order) return <Unknown />
 
   const total = orderTotal(order)
-  const excl = Math.round((total / 1.21) * 100) / 100
+  const excl = withoutVat(total)
 
   return (
     <main className="px-6 pb-24 pt-10 lg:px-10 lg:pt-14 print:p-0">

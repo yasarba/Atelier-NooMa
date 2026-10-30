@@ -95,10 +95,26 @@ const same = (a: Config, b: Config) =>
 export const loadRecent = () => read<Config[]>(RECENT, [])
 export const rememberViewed = (c: Config) => write(RECENT, [c, ...loadRecent().filter((r) => !same(r, c))].slice(0, 5))
 
-const sameLine = (a: Line, b: Line) =>
+export const sameLine = (a: Line, b: Line) =>
   isLoose(a) || isLoose(b)
     ? isLoose(a) && isLoose(b) && a.item === b.item && a.material === b.material && a.color === b.color && a.seats === b.seats
     : same(a, b)
+
+export interface BasketLine {
+  line: Line
+  ids: string[]
+}
+
+// not a count field: a timer that restarts is misleading (acm)
+export function basketLines(items: BasketItem[]) {
+  const rows: BasketLine[] = []
+  for (const item of items) {
+    const row = rows.find((r) => sameLine(r.line, item.line))
+    if (row) row.ids.push(item.id)
+    else rows.push({ line: item.line, ids: [item.id] })
+  }
+  return rows
+}
 
 // the menu stays mounted and has to hear it
 const WISHES_CHANGED = 'noomaa-verlanglijst'

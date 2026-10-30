@@ -36,6 +36,14 @@ export function PlusIcon({ className = '' }: { className?: string }) {
   )
 }
 
+export function MinusIcon() {
+  return (
+    <Icon>
+      <path d={BAR} />
+    </Icon>
+  )
+}
+
 export function ChevronIcon({ className = '' }: { className?: string }) {
   return (
     <Icon className={className}>
