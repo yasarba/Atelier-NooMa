@@ -19,7 +19,7 @@ function Languages({ lang, onLang }: { lang: Lang; onLang: (lang: Lang) => void 
     <div role="group" aria-label={t('nav.taal')} className="flex">
       {(['nl', 'en'] as const).map((id) => (
         <button key={id} type="button" aria-pressed={lang === id} onClick={() => onLang(id)} className="switch px-1.5 sm:px-2.5">
-          {id}
+          {id.toUpperCase()}
         </button>
       ))}
     </div>
@@ -55,7 +55,7 @@ function PageButtons({ bump = false, searching = false, onLeave, onSearch }: {
       <Link to="verlanglijst" onClick={onLeave?.('verlanglijst')} className="grid size-11 place-items-center rounded-full transition-colors hover:bg-surface aria-[current=page]:bg-surface"
         aria-current={page === 'verlanglijst' ? 'page' : undefined}
         aria-label={ids.length ? t('wens.link', { n: ids.length }) : t('wens.titel')}>
-        <HeartIcon key={ids.length} bump={bump} />
+        <HeartIcon key={ids.length} count={ids.length} bump={bump} />
       </Link>
     </>
   )
@@ -128,14 +128,14 @@ export function Header({ cartCount, lang, onLang, onBasket }: {
   return (
     <header ref={ref} data-weg={away || undefined} style={{ viewTransitionName: 'kop' }}
       className={`kop sticky top-0 z-40 transition-colors duration-300 print:hidden ${onPhoto ? 'bg-transparent' : 'bg-paper'}`}>
-      <div className="flex h-16 items-center px-4 lg:px-8">
+      <div className="relative flex h-16 items-center px-4 lg:px-8">
         <Link to="home" aria-label={t('nav.home')} className="text-ink">
           <Mark className="h-9 lg:h-10" />
         </Link>
-        <nav aria-label={t('nav.label')} className="ml-auto mr-auto hidden items-center gap-1 rounded-full border border-line/70 bg-paper/90 p-1 text-sm shadow-sm backdrop-blur-sm lg:flex">
+        <nav aria-label={t('nav.label')} className="absolute left-1/2 hidden -translate-x-1/2 items-center gap-1 rounded-full border border-line/70 bg-paper/90 p-1 text-sm shadow-sm backdrop-blur-sm lg:flex">
           <Link to="kopen" aria-current={page === 'kopen' ? 'page' : undefined} className="nav-item">{t('nav.kopen')}</Link>
           <Link to="huren" aria-current={page === 'huren' ? 'page' : undefined} className="nav-item">{t('nav.huren')}</Link>
-          <Link to="accessoires" aria-current={page === 'accessoires' || page === 'onderdelen' ? 'page' : undefined} className="nav-item">{t('nav.accessoires')}</Link>
+          <Link to="accessoires" aria-current={page === 'accessoires' ? 'page' : undefined} className="nav-item">{t('nav.accessoires')}</Link>
         </nav>
         {/* dark doorway behind the icons on desktop */}
         <div className={`-mr-2.5 ml-auto flex transition-colors duration-300 ${onPhoto ? 'lg:bg-paper' : ''}`}>
@@ -265,7 +265,6 @@ function MenuLinks({ open, lang, onLang, leave }: {
     { label: t('nav.kopen'), to: 'kopen' },
     { label: t('nav.huren'), to: 'huren' },
     { label: t('nav.accessoires'), to: 'accessoires' },
-    { label: t('nav.onderdelen'), to: 'onderdelen' },
     { label: t('nav.overons'), to: 'verhaal' },
   ]
   const small: Item[] = [

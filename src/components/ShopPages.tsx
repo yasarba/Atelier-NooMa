@@ -85,6 +85,10 @@ export function KopenPage({ onAdd }: { onAdd: (config: Config) => void }) {
     .map((id) => CATALOG.find((item) => item.id === id))
     .filter((item): item is CatalogSofa => Boolean(item))
 
+  // tijdens vergelijken alleen de gekozen banken laten zien, met details
+  const comparing = compareOpen
+  const shown = comparing ? compared : visible
+
   // Suggest designs that share a colour, fabric or size with the selected sofa.
   const recommendationBase = selectedSofa?.config ?? visible[0]?.config ?? CATALOG[0].config
   const recommendationAnchorId = selectedSofa?.id ?? visible[0]?.id
@@ -242,16 +246,16 @@ export function KopenPage({ onAdd }: { onAdd: (config: Config) => void }) {
                   </select>
                 </label>
               </div>
-              {visible.length ? (
+              {shown.length ? (
                 <ul className="grid gap-x-5 gap-y-10 sm:grid-cols-2 xl:grid-cols-3 xl:gap-x-7 xl:gap-y-14">
-                  {visible.map((sofa) => (
+                  {shown.map((sofa) => (
                     <li key={sofa.id}>
                       <ProductCard
                         item={sofa}
                         favorite={favorites.includes(sofa.id)}
                         comparing={compareIds.includes(sofa.id)}
                         compareDisabled={compareIds.length >= 3 && !compareIds.includes(sofa.id)}
-                        detailsOpen={detailsId === sofa.id}
+                        detailsOpen={comparing || detailsId === sofa.id}
                         onToggleDetails={() => setDetailsId((id) => id === sofa.id ? null : sofa.id)}
                         onCompare={() => toggleCompare(sofa.id)}
                         onFavorite={() => toggleWishlist(sofa.id)}

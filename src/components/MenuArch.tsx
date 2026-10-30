@@ -10,7 +10,6 @@ const PICS: Partial<Record<Page, Pic>> = {
   kiezen: { src: './renders/modern/video/smal.webp' },
   kopen: { src: './renders/opstellingen/familie.webp' },
   huren: { src: './renders/opstellingen/lounge.webp' },
-  onderdelen: { src: './renders/onderdelen/voetenbank/basis/mosgroen.webp', part: true },
   verhaal: { src: './renders/modern/bg.webp' },
 }
 

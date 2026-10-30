@@ -9,18 +9,17 @@ import { FabricDefs } from './components/FabricDefs'
 import { Footer } from './components/home/Footer'
 import { Home } from './components/home/Home'
 import { Invoice, OrderStatus, Orders } from './components/OrderPages'
-import { ItemPage, PartsPage } from './components/Parts'
 import { accessories as ACCESSORIES } from './data/products'
 import { MobileBar, Summary, type Renting } from './components/Price'
 import { Stage } from './components/Stage'
 import { StoryPage } from './components/Story'
 import { SupportPage } from './components/Support'
-import { COLORS, ITEMS, PRODUCT_NAME, byId } from './data/sofa'
+import { COLORS, PRODUCT_NAME, byId } from './data/sofa'
 import { accentFrom } from './lib/color'
 import { DEFAULT_INTERIOR, readRent, readState, writeState, type HouseStyle, type PageState } from './lib/config'
 import { I18nContext, text, useI18n } from './lib/i18n'
 import { isLoose, monthlyPrice, rentShare, totalPrice } from './lib/pricing'
-import { NavContext, pageHash, readItem, readOrder, readPage, readProduct, trackTransition, type GoOptions, type Page } from './lib/route'
+import { NavContext, pageHash, readOrder, readPage, readProduct, trackTransition, type GoOptions, type Page } from './lib/route'
 import { HOLD_MS, loadBasket, newId, nextOrderId, rememberViewed, saveBasket, saveOrder } from './lib/shop'
 import { WishlistProvider } from './lib/wishlist'
 import { CartProvider } from './lib/cart'
@@ -41,7 +40,6 @@ export default function App() {
   const [state, setState] = useState<PageState>(() => readState(window.location.search))
   const [page, setPage] = useState<Page>(() => readPage(window.location))
   const [order, setOrder] = useState(() => readOrder(window.location.hash))
-  const [item, setItem] = useState(() => readItem(window.location.hash))
   const [productId, setProductId] = useState(() => readProduct(window.location))
   const [saved] = useState(loadBasket)
   const [basket, setBasket] = useState(saved.items)
@@ -51,13 +49,13 @@ export default function App() {
   // same room as the homepage
   const [room, setRoom] = useState(DEFAULT_INTERIOR)
   const [renting, setRenting] = useState(() => readPage(window.location) === 'kiezen' && readRent(window.location.search))
-  const [rentMonths, setRentMonths] = useState(12)
+  const [rentMonths] = useState(12)
   const { config, style, lang, address } = state
   const set = (patch: Partial<PageState>) => setState((s) => ({ ...s, ...patch }))
 
   useEffect(() => {
     // in the url so a design can be shared
-    const hash = page === 'home' ? (readPage({ hash: window.location.hash, search: '' }) === 'home' ? window.location.hash : '') : pageHash(page, order, item, productId)
+    const hash = page === 'home' ? (readPage({ hash: window.location.hash, search: '' }) === 'home' ? window.location.hash : '') : pageHash(page, order, productId)
     try {
       window.history.replaceState(null, '', window.location.pathname + writeState(state, page === 'kiezen', page === 'kiezen' && renting) + hash)
     } catch {
@@ -81,17 +79,14 @@ export default function App() {
       zakelijk: text(lang, address, 'balk.zakelijk'),
       verhaal: text(lang, address, 'verhaal.titel'),
       verlanglijst: text(lang, address, 'wens.titel'),
-      onderdelen: text(lang, address, 'los.titel'),
-      onderdeel: ITEMS.find((i) => i.id === item)?.label[lang] ?? text(lang, address, 'los.titel'),
     }
     document.title = title[page] ? `${title[page]} · Atelier NooMaa` : 'Atelier NooMaa'
-  }, [state, page, order, item, productId, lang, address, renting])
+  }, [state, page, order, productId, lang, address, renting])
 
   useEffect(() => {
     const onPop = () => {
       setPage(readPage(window.location))
       setOrder(readOrder(window.location.hash))
-      setItem(readItem(window.location.hash))
       setProductId(readProduct(window.location))
       setState(readState(window.location.search))
       setRenting(readRent(window.location.search))
@@ -119,14 +114,14 @@ export default function App() {
     return () => window.clearTimeout(timer)
   }, [basket])
 
-  const href = (to: Page, { anchor, config: patch, order: nr, item: part, product, rent }: GoOptions = {}) => {
+  const href = (to: Page, { anchor, config: patch, order: nr, product, rent }: GoOptions = {}) => {
     const next = patch ? { ...state, config: { ...state.config, ...patch } } : state
-    const hash = to === 'home' ? (anchor ? `#${anchor}` : '') : pageHash(to, nr ?? order, part ?? item, product ?? productId)
+    const hash = to === 'home' ? (anchor ? `#${anchor}` : '') : pageHash(to, nr ?? order, product ?? productId)
     return window.location.pathname + writeState(next, to === 'kiezen', to === 'kiezen' && rent) + hash
   }
 
   const go = (to: Page, options: GoOptions = {}) => {
-    const { anchor, config: patch, order: nr, item: part, product } = options
+    const { anchor, config: patch, order: nr, product } = options
     const rent = to === 'kiezen' && !!options.rent
     const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     const scroll = (smooth: boolean) => {
@@ -141,7 +136,7 @@ export default function App() {
     } catch {
       // same file:// thing
     }
-    if (to === page && !patch && (!nr || nr === order) && (!part || part === item) && (!product || product === productId)) {
+    if (to === page && !patch && (!nr || nr === order) && (!product || product === productId)) {
       setRenting(rent)
       return scroll(true)
     }
@@ -150,7 +145,6 @@ export default function App() {
       flushSync(() => {
         if (patch) setState((s) => ({ ...s, config: { ...s.config, ...patch } }))
         if (nr) setOrder(nr)
-        if (part) setItem(part)
         setProductId(to === 'product' ? product ?? null : null)
         setRenting(rent)
         setPage(to)
@@ -191,9 +185,9 @@ export default function App() {
   }
 
   // own order bar at the bottom
-  const shop = page === 'home' || page === 'kiezen' || page === 'kopen' || page === 'onderdeel'
+  const shop = page === 'home' || page === 'kiezen' || page === 'kopen'
   // kiezen has its own morph
-  const fade = !['home', 'kiezen', 'kopen', 'verhaal', 'onderdelen'].includes(page)
+  const fade = !['home', 'kiezen', 'kopen', 'verhaal'].includes(page)
   // accent from the sofa only in the configurator
   const accent = NEUTRAAL_STYLES.includes(style)
     ? ({ '--accent': accentFrom(byId(COLORS, config.color).hex, NEUTRAAL) } as CSSProperties)
@@ -221,7 +215,7 @@ export default function App() {
             {page === 'kopen' && <KopenPage onAdd={addToBasket} />}
             {page === 'accessoires' && <Accessories />}
             {page === 'product' && <ProductPage id={productId ?? ''} />}
-            {page === 'huren' && <RentPage config={config} months={rentMonths} onMonths={setRentMonths} />}
+            {page === 'huren' && <RentPage />}
             {page === 'mand' && <CartPage sofas={sofas} parts={basket.filter((item) => isLoose(item.line))}
               onRemoveSofa={(index) => setSofas((items) => items.filter((_, i) => i !== index))}
               onRemovePart={(id) => setBasket((items) => items.filter((item) => item.id !== id))} />}
@@ -230,8 +224,6 @@ export default function App() {
             {page === 'bestelling' && <OrderStatus key={order} id={order} />}
             {page === 'bestellingen' && <Orders />}
             {page === 'verlanglijst' && <Verlanglijst />}
-            {page === 'onderdelen' && <PartsPage />}
-            {page === 'onderdeel' && <ItemPage key={item} id={item} config={config} onAdd={addToBasket} />}
             {page === 'factuur' && <Invoice key={order} id={order} />}
             {page === 'zakelijk' && <BusinessPage />}
             {page === 'verhaal' && <StoryPage />}

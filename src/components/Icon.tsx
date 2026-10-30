@@ -56,15 +56,13 @@ export function CrossIcon() {
 
 export function BagIcon({ count = 0, bump = false }: { count?: number; bump?: boolean }) {
   return (
-    <Icon className={count ? `text-accent ${bump ? 'bump' : ''}` : ''}>
-      <path d={ARCH} />
-      <path d={BLOCK} fill={count ? 'currentColor' : 'none'} />
-      {count > 0 && (
-        <text x="12" y="17.8" textAnchor="middle" fontSize="9.5" fontWeight="800" fill="var(--on-accent)" stroke="none">
-          {count > 9 ? '9+' : count}
-        </text>
-      )}
-    </Icon>
+    <span className="relative inline-block">
+      <Icon className={count ? `text-accent ${bump ? 'bump' : ''}` : ''}>
+        <path d={ARCH} />
+        <path d={BLOCK} fill={count ? 'currentColor' : 'none'} />
+      </Icon>
+      {count > 0 && <CountBadge>{count > 9 ? '9+' : count}</CountBadge>}
+    </span>
   )
 }
 
@@ -99,14 +97,19 @@ export function TickIcon() {
 export function HeartIcon({ filled = false, count = 0, bump = false }: { filled?: boolean; count?: number; bump?: boolean }) {
   const full = filled || count > 0
   return (
-    <Icon className={full ? `text-accent ${bump ? 'bump' : ''}` : ''}>
-      <path d={HEART} fill={full ? 'currentColor' : 'none'} />
-      {count > 0 && (
-        <text x="12" y={count > 9 ? 13.3 : 13.6} textAnchor="middle" fontSize="9.5" fontWeight="800"
-          fill="var(--on-accent)" stroke="none">
-          {count > 9 ? '9+' : count}
-        </text>
-      )}
-    </Icon>
+    <span className="relative inline-block">
+      <Icon className={full ? `text-accent ${bump ? 'bump' : ''}` : ''}>
+        <path d={HEART} fill={full ? 'currentColor' : 'none'} />
+      </Icon>
+      {count > 0 && <CountBadge>{count > 9 ? '9+' : count}</CountBadge>}
+    </span>
+  )
+}
+
+function CountBadge({ children }: { children: ReactNode }) {
+  return (
+    <span className="absolute -right-1.5 -top-1.5 grid min-h-4 min-w-4 place-items-center rounded-full bg-red-600 px-1 text-[10px] font-bold leading-none text-white">
+      {children}
+    </span>
   )
 }

@@ -1,5 +1,5 @@
 import { useRef, useState, type FormEvent, type ReactNode, type RefObject } from 'react'
-import { CATALOG, COLORS, ENDS, ITEMS, MATERIALS, PRODUCT_NAME, SEATS, byId } from '../data/sofa'
+import { CATALOG, COLORS, ENDS, MATERIALS, PRODUCT_NAME, SEATS, byId } from '../data/sofa'
 import { useI18n, type Key } from '../lib/i18n'
 import { rearrange } from '../lib/rearrange'
 import { useNav, type GoOptions, type Page } from '../lib/route'
@@ -9,12 +9,10 @@ import type { Text } from '../types'
 import { SofaArch } from './Basket'
 import { Swatch } from './Configurator'
 import { CrossIcon } from './Icon'
-import { ItemPic } from './ItemPic'
 import { Link } from './Link'
-import { LOOK, lineFor } from './Parts'
 import { QUESTIONS } from './Support'
 
-type Kind = 'opstelling' | 'onderdeel' | 'stof' | 'pagina' | 'vraag'
+type Kind = 'opstelling' | 'stof' | 'pagina' | 'vraag'
 
 interface Entry {
   kind: Kind
@@ -32,7 +30,6 @@ interface Entry {
 const PAGES: { to: Page; anchor?: string; title: Key; words: string }[] = [
   { to: 'kopen', title: 'shop.titel', words: 'kopen overzicht filters banken prijs prijzen kost kosten goedkoop collectie buy shop price' },
   { to: 'huren', title: 'nav.huren', words: 'huur huurbank per maand abonnement lease rent monthly' },
-  { to: 'onderdelen', title: 'los.titel', words: 'los onderdelen accessoires extra parts spare' },
   { to: 'service', title: 'serv.titel', words: 'hulp help vraag klantenservice service support' },
   { to: 'service', anchor: 'levering', title: 'zoek.levering', words: 'bezorgen bezorging levertijd leveren verzenden verzendkosten retourneren terugsturen bedenktijd betalen ideal creditcard paypal klarna achteraf delivery shipping returns payment' },
   { to: 'service', anchor: 'onderhoud', title: 'serv.onderhoud', words: 'schoonmaken vlek vlekken wassen verzorgen stofzuigen reinigen cleaning stain care' },
@@ -70,7 +67,6 @@ const ASKED: Partial<Record<Key, string>> = {
 
 const GROUPS: [Kind, Key][] = [
   ['opstelling', 'voet.opstellingen'],
-  ['onderdeel', 'nav.onderdelen'],
   ['stof', 'zoek.stoffen'],
   ['pagina', 'zoek.paginas'],
   ['vraag', 'vertrouwen.faq'],
@@ -92,21 +88,6 @@ function useEntries() {
       meta: `${pick(m.label)} · ${pick(color.label).toLowerCase()}`,
       words: `${say(m.label, m.fabric, color.label, byId(SEATS, c.seats).label, byId(ENDS, c.left).label, byId(ENDS, c.right).label)} ${ALSO[c.color] ?? ''} ${ALSO[c.material] ?? ''} ${ALSO[c.seats]} opstelling layout ${c.stool ? ALSO.voetenbank : ''}`,
       to: 'kiezen', go: { config: c }, pic: <SofaArch config={c} wall={item.wall} />,
-    })
-  }
-
-  for (const item of ITEMS) {
-    entries.push({
-      kind: 'onderdeel', key: item.id, title: pick(item.label), name: pick(item.label),
-      words: `${pick(item.text)} ${ALSO[item.id] ?? ''} ${item.group === 'deel' ? 'onderdeel part' : 'accessoire extra'}`,
-      to: 'onderdeel', go: { item: item.id },
-      pic: (
-        <span className="arch relative block aspect-[4/5] overflow-hidden bg-surface">
-          <span className="absolute inset-x-[8%] bottom-[8%] top-[22%]">
-            <ItemPic line={lineFor(item.id, LOOK[item.id].material, LOOK[item.id].color, 2)} className="h-full w-full" />
-          </span>
-        </span>
-      ),
     })
   }
 
@@ -158,7 +139,7 @@ export function SearchPanel({ input, onLeave }: { input: RefObject<HTMLInputElem
     words: '', to: 'kiezen', go: { config: c }, pic: <SofaArch config={c} />,
   }))
   const examples = [
-    pick(byId(CATALOG, 'lounge').label), pick(byId(ITEMS, 'voetenbank').label), pick(byId(COLORS, 'ivoor').label),
+    pick(byId(CATALOG, 'lounge').label), pick(byId(COLORS, 'ivoor').label),
     t('nav.huren'), t('vertrouwen.levering'),
   ]
 
@@ -240,7 +221,7 @@ export function SearchPanel({ input, onLeave }: { input: RefObject<HTMLInputElem
 
         {groups.map(([kind, title]) => {
           const list = hits.filter((hit) => hit.kind === kind)
-          const pics = kind === 'opstelling' || kind === 'onderdeel' || kind === 'stof'
+          const pics = kind === 'opstelling' || kind === 'stof'
           return (
             <section key={kind} aria-labelledby={`zoek-${kind}`} className="mt-10">
               <h2 id={`zoek-${kind}`} className="heading text-[2rem]">{t(title)}</h2>
