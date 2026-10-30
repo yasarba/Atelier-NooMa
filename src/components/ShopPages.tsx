@@ -15,6 +15,7 @@ import { Thumb } from './SofaFront'
 import { Footer } from './home/Footer'
 import { ProductReviews } from './ProductReviews'
 import { ProductCard as AccessoryProductCard } from './accessories/ProductCard'
+import { RentRequest } from './Rent'
 
 type SeatFilter = 'all' | '2' | '3'
 type MaterialFilter = 'all' | MaterialId
@@ -475,6 +476,7 @@ const rentalMoments = [
   { nl: ['Hotels', 'Een comfortabele zithoek voor de lobby, suites en andere plekken waar gasten tot rust komen.'], en: ['Hotels', 'Comfortable seating for the lobby, suites and places where guests can unwind.'] },
   { nl: ['Horeca', 'Een uitnodigende plek voor gasten in restaurants, cafés en lounges.'], en: ['Hospitality', 'Welcoming seating for guests in restaurants, cafés and lounges.'] },
   { nl: ['Bedrijven', 'Een passende ontvangst- of loungeplek voor kantoren, studio’s en zakelijke projecten.'], en: ['Businesses', 'A considered reception or lounge area for offices, studios and business projects.'] },
+  { nl: ['Zorg', 'Een comfortabele en gastvrije zithoek voor zorginstellingen en gezamenlijke ruimtes.'], en: ['Care', 'Comfortable and welcoming seating for care organisations and shared spaces.'] },
 ]
 
 // Verhuurpagina
@@ -501,13 +503,13 @@ export function HurenPage() {
         <div className="absolute -right-16 -top-24 h-80 w-80 rounded-full border border-paper/15 lg:right-[8%] lg:top-8 lg:h-[34rem] lg:w-[34rem]" aria-hidden="true" />
         <div className="relative mx-auto grid max-w-7xl items-center gap-10 lg:grid-cols-[1.05fr_0.95fr] lg:gap-16">
           <div className="max-w-3xl">
-            <p className="text-sm font-bold uppercase tracking-[0.16em] text-paper/70">{lang === 'en' ? 'Business rental · Hotels · Hospitality' : 'Zakelijke verhuur · Hotels · Horeca'}</p>
-            <h1 id="rental-title" className="heading mt-5 max-w-[10ch] text-[clamp(3.6rem,8vw,7rem)] text-paper">{lang === 'en' ? 'Comfort for your guests.' : 'Comfort voor uw gasten.'}</h1>
-            <p className="mt-7 max-w-[43ch] text-lg leading-relaxed text-paper/80">{lang === 'en' ? 'We rent our modular sofas exclusively to businesses, including hotels, restaurants and cafés. Tell us about your space, quantity and timing; we will put together a personal proposal.' : 'Wij verhuren onze modulaire banken uitsluitend aan zakelijke klanten, zoals hotels, restaurants en cafés. Vertel ons over uw ruimte, het aantal banken en uw planning; dan maken we een persoonlijk voorstel.'}</p>
+            <p className="text-sm font-bold uppercase tracking-[0.16em] text-paper/70">{lang === 'en' ? 'Business rental · Hospitality · Offices · Care' : 'Zakelijke verhuur · Horeca · Bedrijven · Zorg'}</p>
+            <h1 id="rental-title" className="heading mt-5 max-w-[10ch] text-[clamp(3.6rem,8vw,7rem)] text-paper">{lang === 'en' ? 'Sofa rental for your business.' : 'Zakelijk een bank huren.'}</h1>
+            <p className="mt-7 max-w-[43ch] text-lg leading-relaxed text-paper/80">{lang === 'en' ? 'We rent our modular sofas to organisations: companies, hotels, restaurants, cafés and care providers. Tell us about your space, quantity and timing; we will put together a personal proposal.' : 'Wij verhuren onze modulaire banken aan organisaties: bedrijven, hotels, restaurants, cafés en zorginstellingen. Vertel ons over uw ruimte, het aantal banken en uw planning; dan maken we een persoonlijk voorstel.'}</p>
             <p className="mt-6 inline-flex border border-paper/25 px-4 py-2 text-sm font-bold text-paper">{lang === 'en' ? 'For business customers only' : 'Verhuur uitsluitend voor zakelijke klanten'}</p>
             <div className="mt-8 flex flex-wrap gap-3">
               <Link to="kopen" className="inline-flex min-h-12 items-center gap-4 bg-paper px-5 font-bold text-ink transition-colors hover:bg-surface">{lang === 'en' ? 'Explore sofa designs' : 'Bekijk bankontwerpen'} <span aria-hidden="true">→</span></Link>
-              <Link to="support" anchor="support-contact" className="inline-flex min-h-12 items-center gap-3 border border-paper/55 px-5 font-bold text-paper transition-colors hover:bg-paper/10">{lang === 'en' ? 'Discuss your project' : 'Bespreek uw project'} <span aria-hidden="true">↗</span></Link>
+              <Link to="huren" anchor="huur-aanvraag" className="inline-flex min-h-12 items-center gap-3 border border-paper/55 px-5 font-bold text-paper transition-colors hover:bg-paper/10">{lang === 'en' ? 'Request a rental proposal' : 'Vraag verhuur aan'} <span aria-hidden="true">↓</span></Link>
             </div>
           </div>
           <div className="relative mx-auto w-full max-w-lg lg:max-w-none" role="region" aria-roledescription="carousel" aria-label={lang === 'en' ? 'Sofa designs for business rental' : 'Bankontwerpen voor zakelijke verhuur'}>
@@ -543,7 +545,7 @@ export function HurenPage() {
             <p className="text-sm font-bold uppercase tracking-[0.16em] text-copper">{lang === 'en' ? 'For professional spaces' : 'Voor zakelijke ruimtes'}</p>
             <h2 id="rental-why" className="heading mt-4 max-w-[11ch] text-[clamp(2.8rem,5vw,5rem)]">{lang === 'en' ? 'A warm welcome, made to last.' : 'Een warm welkom, op maat van uw zaak.'}</h2>
           </div>
-          <div className="grid gap-7 sm:grid-cols-3">
+          <div className="grid gap-7 sm:grid-cols-2 xl:grid-cols-4">
             {rentalMoments.map((moment, index) => {
               const [title, copy] = lang === 'en' ? moment.en : moment.nl
               return <article key={title} className="border-t border-line pt-5"><span className="heading text-3xl text-copper">0{index + 1}</span><h3 className="mt-5 text-lg font-bold">{title}</h3><p className="mt-2 text-[15px] leading-relaxed text-ink-soft">{copy}</p></article>
@@ -577,8 +579,9 @@ export function HurenPage() {
       </section>
       <section className="relative isolate overflow-hidden bg-ink px-6 py-12 text-paper lg:px-10" aria-label={lang === 'en' ? 'Rental enquiry' : 'Verhuur bespreken'}>
         <div className="absolute -right-14 -top-24 h-72 w-72 rounded-full border border-paper/10 lg:right-[10%] lg:top-[-9rem] lg:h-[30rem] lg:w-[30rem]" aria-hidden="true" />
-        <div className="relative z-10 flex flex-wrap items-center justify-between gap-6"><div><h2 className="heading text-4xl text-paper">{lang === 'en' ? 'Planning a business space?' : 'Uw zakelijke ruimte inrichten?'}</h2><p className="mt-3 text-paper/75">{lang === 'en' ? 'Rental is available to businesses, hotels and hospitality venues. Tell us about your project.' : 'Verhuur is beschikbaar voor bedrijven, hotels en horecazaken. Vertel ons over uw project.'}</p></div><Link to="support" anchor="support-contact" className="inline-flex min-h-12 items-center gap-4 border border-paper/60 px-5 font-bold text-paper hover:bg-paper hover:text-ink">{lang === 'en' ? 'Contact our team' : 'Bespreek uw verhuur'} <span aria-hidden="true">→</span></Link></div>
+        <div className="relative z-10 flex flex-wrap items-center justify-between gap-6"><div><h2 className="heading text-4xl text-paper">{lang === 'en' ? 'Planning a business space?' : 'Uw zakelijke ruimte inrichten?'}</h2><p className="mt-3 text-paper/75">{lang === 'en' ? 'Rental is available to companies, hotels, hospitality venues and care organisations. Tell us about your project.' : 'Verhuur is beschikbaar voor bedrijven, hotels, horecazaken en zorginstellingen. Vertel ons over uw project.'}</p></div><Link to="huren" anchor="huur-aanvraag" className="inline-flex min-h-12 items-center gap-4 border border-paper/60 px-5 font-bold text-paper hover:bg-paper hover:text-ink">{lang === 'en' ? 'Request a proposal' : 'Huur aanvragen'} <span aria-hidden="true">↓</span></Link></div>
       </section>
+      <RentRequest />
     </main>
     <Footer />
     </>

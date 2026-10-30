@@ -34,7 +34,7 @@ const Accessories = lazy(() => import('./components/accessories/Accessories').th
 const ProductPage = lazy(() => import('./components/accessories/ProductPage').then((m) => ({ default: m.ProductPage })))
 const Verlanglijst = lazy(() => import('./components/accessories/Verlanglijst').then((m) => ({ default: m.Verlanglijst })))
 const CartPage = lazy(() => import('./components/CartPage').then((m) => ({ default: m.CartPage })))
-const RentPage = lazy(() => import('./components/Rent').then((m) => ({ default: m.RentPage })))
+const HurenPage = lazy(() => import('./components/ShopPages').then((m) => ({ default: m.HurenPage })))
 
 export default function App() {
   const [state, setState] = useState<PageState>(() => readState(window.location.search))
@@ -185,7 +185,7 @@ export default function App() {
   }
 
   // own order bar at the bottom
-  const shop = page === 'home' || page === 'kiezen' || page === 'kopen'
+  const shop = page === 'home' || page === 'kiezen' || page === 'kopen' || page === 'huren'
   // kiezen has its own morph
   const fade = !['home', 'kiezen', 'kopen', 'verhaal'].includes(page)
   // accent from the sofa only in the configurator
@@ -215,7 +215,7 @@ export default function App() {
             {page === 'kopen' && <KopenPage onAdd={addToBasket} />}
             {page === 'accessoires' && <Accessories />}
             {page === 'product' && <ProductPage id={productId ?? ''} />}
-            {page === 'huren' && <RentPage />}
+            {page === 'huren' && <HurenPage />}
             {page === 'mand' && <CartPage sofas={sofas} parts={basket.filter((item) => isLoose(item.line))}
               onRemoveSofa={(index) => setSofas((items) => items.filter((_, i) => i !== index))}
               onRemovePart={(id) => setBasket((items) => items.filter((item) => item.id !== id))} />}

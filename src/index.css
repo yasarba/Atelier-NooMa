@@ -277,17 +277,17 @@
   .nav-item {
     position: relative;
     display: inline-flex;
-    min-height: 2.65rem;
+    min-height: 4rem;
     align-items: center;
-    border-radius: 999px;
-    padding: 0 1.1rem;
-    color: var(--ink-soft);
-    transition: color 180ms ease, background-color 180ms ease;
+    padding: 0 0.85rem;
+    color: var(--ink);
+    font-weight: 650;
+    text-shadow: 0 1px 3px color-mix(in srgb, var(--paper) 90%, transparent);
+    transition: color 180ms ease;
   }
 
   .nav-item:hover {
-    background: var(--surface);
-    color: var(--ink);
+    color: var(--accent);
   }
 
   .nav-item[aria-current='page'] {
@@ -297,9 +297,9 @@
 
   .nav-item[aria-current='page']::after {
     position: absolute;
-    right: 1.1rem;
+    right: 0.85rem;
     bottom: 0.3rem;
-    left: 1.1rem;
+    left: 0.85rem;
     height: 2px;
     border-radius: 999px;
     background: var(--accent);
@@ -345,15 +345,21 @@
       border: none;
       background: var(--accent);
       color: var(--on-accent);
+      opacity: 0;
+      transform: translateY(-0.35rem) scale(0.99);
       clip-path: inset(0 0 100% 0);
       transition:
         clip-path 0.22s cubic-bezier(0.6, 0, 0.4, 1),
+        opacity 0.18s ease,
+        transform 0.22s cubic-bezier(0.2, 0.7, 0.2, 1),
         display 0.22s allow-discrete,
         overlay 0.22s allow-discrete;
     }
 
     .select:open::picker(select) {
       clip-path: inset(0);
+      opacity: 1;
+      transform: translateY(0) scale(1);
       transition-duration: 0.34s;
       transition-timing-function: cubic-bezier(0.6, 0, 0.2, 1);
     }
@@ -361,6 +367,8 @@
     @starting-style {
       .select:open::picker(select) {
         clip-path: inset(0 0 100% 0);
+        opacity: 0;
+        transform: translateY(-0.35rem) scale(0.99);
       }
     }
 

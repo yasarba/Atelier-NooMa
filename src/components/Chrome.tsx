@@ -26,7 +26,7 @@ function Languages({ lang, onLang }: { lang: Lang; onLang: (lang: Lang) => void 
   )
 }
 
-const iconButton = 'grid size-11 place-items-center transition-colors hover:bg-surface'
+const iconButton = 'grid size-11 place-items-center transition-colors hover:text-accent'
 
 function BasketButton({ count, bump = false, onClick }: { count: number; bump?: boolean; onClick: () => void }) {
   const { t } = useI18n()
@@ -49,10 +49,10 @@ function PageButtons({ bump = false, searching = false, onLeave, onSearch }: {
   return (
     <>
       <button type="button" aria-haspopup="dialog" aria-expanded={searching} onClick={onSearch} aria-label={t('nav.zoeken')}
-        className={`${iconButton} ${searching ? 'bg-surface' : ''}`}>
+        className={`${iconButton} ${searching ? 'text-accent' : ''}`}>
         <SearchIcon />
       </button>
-      <Link to="verlanglijst" onClick={onLeave?.('verlanglijst')} className="grid size-11 place-items-center rounded-full transition-colors hover:bg-surface aria-[current=page]:bg-surface"
+      <Link to="verlanglijst" onClick={onLeave?.('verlanglijst')} className="grid size-11 place-items-center rounded-full transition-colors hover:text-accent aria-[current=page]:text-accent"
         aria-current={page === 'verlanglijst' ? 'page' : undefined}
         aria-label={ids.length ? t('wens.link', { n: ids.length }) : t('wens.titel')}>
         <HeartIcon key={ids.length} count={ids.length} bump={bump} />
@@ -80,24 +80,6 @@ function useScrollAway() {
   return [away, setAway] as const
 }
 
-function useOnPhoto(home: boolean) {
-  const [onPhoto, setOnPhoto] = useState(true)
-
-  useEffect(() => {
-    if (!home) return
-    const update = () => setOnPhoto(window.scrollY < window.innerHeight - 64)
-    update()
-    window.addEventListener('scroll', update, { passive: true })
-    window.addEventListener('resize', update)
-    return () => {
-      window.removeEventListener('scroll', update)
-      window.removeEventListener('resize', update)
-    }
-  }, [home])
-
-  return home && onPhoto
-}
-
 export function Header({ cartCount, lang, onLang, onBasket }: {
   cartCount: number
   lang: Lang
@@ -107,7 +89,6 @@ export function Header({ cartCount, lang, onLang, onBasket }: {
   const { t } = useI18n()
   const { page } = useNav()
   const { count: accessoryCount } = useCart()
-  const onPhoto = useOnPhoto(page === 'home')
   const [menu, setMenu] = useState(false)
   const [search, setSearch] = useState(false)
   const [top, setTop] = useState(0)
@@ -127,18 +108,19 @@ export function Header({ cartCount, lang, onLang, onBasket }: {
 
   return (
     <header ref={ref} data-weg={away || undefined} style={{ viewTransitionName: 'kop' }}
-      className={`kop sticky top-0 z-40 transition-colors duration-300 print:hidden ${onPhoto ? 'bg-transparent' : 'bg-paper'}`}>
+      className="kop sticky top-0 z-40 bg-transparent print:hidden">
       <div className="relative flex h-16 items-center px-4 lg:px-8">
-        <Link to="home" aria-label={t('nav.home')} className="text-ink">
-          <Mark className="h-9 lg:h-10" />
-        </Link>
-        <nav aria-label={t('nav.label')} className="absolute left-1/2 hidden -translate-x-1/2 items-center gap-1 rounded-full border border-line/70 bg-paper/90 p-1 text-sm shadow-sm backdrop-blur-sm lg:flex">
+        <div className="flex min-w-0 items-center gap-5 lg:gap-8">
+          <Link to="home" aria-label={t('nav.home')} className="shrink-0 text-ink">
+            <Mark className="h-9 lg:h-10" />
+          </Link>
+          <nav aria-label={t('nav.label')} className="hidden items-center gap-1 text-sm lg:flex">
           <Link to="kopen" aria-current={page === 'kopen' ? 'page' : undefined} className="nav-item">{t('nav.kopen')}</Link>
           <Link to="huren" aria-current={page === 'huren' ? 'page' : undefined} className="nav-item">{t('nav.huren')}</Link>
           <Link to="accessoires" aria-current={page === 'accessoires' ? 'page' : undefined} className="nav-item">{t('nav.accessoires')}</Link>
-        </nav>
-        {/* dark doorway behind the icons on desktop */}
-        <div className={`-mr-2.5 ml-auto flex transition-colors duration-300 ${onPhoto ? 'lg:bg-paper' : ''}`}>
+          </nav>
+        </div>
+        <div className="-mr-2.5 ml-auto flex items-center">
           <PageButtons bump onSearch={show(setSearch)} />
           <BasketButton count={cartCount + accessoryCount} bump onClick={onBasket} />
           <button type="button" aria-haspopup="dialog" aria-label={t('nav.menu')} onClick={show(setMenu)} className={iconButton}>
