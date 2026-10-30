@@ -26,37 +26,30 @@ const STEPS: { key: StepKey; title: Key; text: Key; show: Group[] }[] = [
 
 const GROUPS: Group[] = ['seats', 'left', 'right', 'stool']
 
-// in screen heights. the camera moves into a step then stops while the text shows
-const MOVE = 0.55
-const HOLD = 0.45
-const STEP = MOVE + HOLD
+// screen heights of scrolling per step. the camera plays the move on its own once u get there
+const STEP = 0.6
 // longer, thats where u try colours
 const END = (STEPS.length - 1) * STEP + 0.8
-// text comes just before the camera stops
-const LEAD = 0.08
+// step 0 starts this far before the stage sticks
+const EARLY = 0.3
+// ms without wheel events before the next burst counts as a new step
+const QUIET = 160
+// px a finger has to move for a step
+const SWIPE = 30
+const LAST = STEPS.length - 1
 
-// s: screen heights since the stage stuck. step 0 moves while it scrolls in
-function frameAt(s: number, holds: number[]) {
-  for (let i = 0; i < holds.length; i++) {
-    const stop = i * STEP
-    if (s < stop) {
-      const from = i ? holds[i - 1] : 0
-      return from + Math.min(1, Math.max(0, (s - stop + MOVE) / MOVE)) * (holds[i] - from)
-    }
-    if (s < stop + HOLD) return holds[i]
-  }
-  return holds[holds.length - 1]
+// s: screen heights since the stage stuck
+function stepAt(s: number) {
+  return Math.min(LAST, Math.max(0, Math.floor(s / STEP)))
 }
 
-// -1 while the camera moves
-function textAt(s: number) {
-  const i = Math.min(STEPS.length - 1, Math.max(0, Math.floor((s + LEAD) / STEP)))
-  const into = s + LEAD - i * STEP
-  return into >= 0 && (into < HOLD + LEAD || i === STEPS.length - 1) ? i : -1
+function inside(s: number) {
+  return s >= 0 && s <= END
 }
 
-function nearAt(s: number) {
-  return Math.min(STEPS.length - 1, Math.max(0, Math.round((s - HOLD / 2) / STEP)))
+// at the first and last step u scroll on
+function leaves(step: number, dir: number) {
+  return (step === 0 && dir < 0) || (step === LAST && dir > 0)
 }
 
 export function BuildUp() {
@@ -66,8 +59,9 @@ export function BuildUp() {
   const build = useBuild(portrait)
   const [material, setMaterial] = useState<MaterialId>('luxe')
   const [color, setColor] = useState('wijnrood')
-  const [text, setText] = useState(-1)
-  const [near, setNear] = useState(0)
+  const [step, setStep] = useState(0)
+  // the step the camera stops at, the text waits for it
+  const [stopped, setStopped] = useState(-1)
   // so a title rises again every time its step comes back
   const [visits, setVisits] = useState(() => STEPS.map(() => 0))
   const [calm] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches)
@@ -75,8 +69,11 @@ export function BuildUp() {
   const stage = useRef<HTMLDivElement>(null)
   const target = useRef(0)
   const wake = useRef(() => {})
+  // true while the couch moves, scrolling waits for it
+  const moving = useRef(false)
   const config: Config = { ...LOUNGE, material, color }
   const holds = build?.holds
+  const text = build ? stopped : step
 
   const measure = () => {
     const el = track.current
@@ -87,29 +84,155 @@ export function BuildUp() {
     return { s: -top / unit, unit, top }
   }
 
+  // came in from outside by a burst, a fling or the scrollbar: kept at the first or last step till that's over
+  const held = useRef<{ step: number; until: number } | null>(null)
+
+  // inside the stage nothing moves when the page jumps, only the step changes
+  const go = (i: number) => {
+    const m = measure()
+    if (!m) return
+    const y = window.scrollY + m.top + (Math.min(LAST, Math.max(0, i)) + 0.5) * STEP * m.unit
+    window.scrollTo({ top: y })
+  }
+
+  // one wheel burst, swipe or key press is one step, so u cant skip any
   useEffect(() => {
     let frame = 0
+    let prev = NaN
+    let quiet = 0
+    let owned = false
+    let touched = false
+    let from: number | null = null
+    let ours: boolean | null = null
+    let listening = false
+
     const update = () => {
       frame = 0
       const m = measure()
       if (!m) return
-      setText(textAt(m.s))
-      setNear(nearAt(m.s))
+      listen(m.s > -1.2 && m.s < END + 1.2)
+      const now = performance.now()
+      if (inside(m.s) && !inside(prev) && Math.abs(m.s - prev) < 0.5) {
+        held.current = { step: prev < 0 ? 0 : LAST, until: now + QUIET }
+        // stops the fling on phones
+        if (touched) {
+          const html = document.documentElement
+          html.style.overflow = 'hidden'
+          requestAnimationFrame(() => {
+            html.style.overflow = ''
+          })
+        }
+      }
+      const h = held.current
+      if (h && now > h.until) held.current = null
+      else if (h && (!inside(m.s) || stepAt(m.s) !== h.step)) {
+        // chrome cant cancel the rest of a burst that started outside, so it gets put back every frame
+        h.until = now + QUIET
+        go(h.step)
+        return
+      }
+      prev = m.s
+      setStep(stepAt(m.s))
       if (holds) {
-        target.current = calm ? holds[nearAt(m.s)] : frameAt(m.s, holds)
+        target.current = m.s < -EARLY && !calm ? 0 : holds[stepAt(m.s)]
         wake.current()
       }
     }
     const onScroll = () => {
       if (!frame) frame = requestAnimationFrame(update)
     }
+    // menu, search and basket scroll themselves
+    const elsewhere = (e: Event) => Boolean((e.target as Element).closest?.('dialog'))
+
+    const onWheel = (e: WheelEvent) => {
+      const m = measure()
+      if (e.ctrlKey || !e.deltaY || !m || elsewhere(e)) return
+      touched = false
+      const now = performance.now()
+      const fresh = now > quiet
+      quiet = now + QUIET
+      if (held.current && now > held.current.until) held.current = null
+      if (held.current) {
+        held.current.until = now + QUIET
+        if (e.cancelable) e.preventDefault()
+        return
+      }
+      if (fresh) owned = false
+      const dir = Math.sign(e.deltaY)
+      if (!owned) {
+        if (!inside(m.s)) return
+        // a burst that started while it moved does nothing, also once it stops
+        if (!moving.current) {
+          // a new burst at the ends scrolls on, one that already scrolls keeps going
+          if (!fresh || leaves(stepAt(m.s), dir)) return
+          go(stepAt(m.s) + dir)
+        }
+        owned = true
+      }
+      e.preventDefault()
+    }
+    const onKey = (e: KeyboardEvent) => {
+      const down = e.key === 'ArrowDown' || e.key === 'PageDown' || (e.key === ' ' && !e.shiftKey)
+      const up = e.key === 'ArrowUp' || e.key === 'PageUp' || (e.key === ' ' && e.shiftKey)
+      const el = e.target as Element
+      if ((!down && !up) || e.altKey || e.ctrlKey || e.metaKey || elsewhere(e)) return
+      if (el.closest?.('input, textarea, select, [contenteditable]') || (e.key === ' ' && el.closest?.('button, a'))) return
+      const m = measure()
+      const dir = down ? 1 : -1
+      if (!m || !inside(m.s) || (leaves(stepAt(m.s), dir) && !moving.current)) return
+      e.preventDefault()
+      if (!e.repeat && !moving.current) go(stepAt(m.s) + dir)
+    }
+    const onTouchStart = (e: TouchEvent) => {
+      touched = true
+      from = e.touches.length === 1 && !elsewhere(e) ? e.touches[0].clientY : null
+      ours = null
+    }
+    const onTouchMove = (e: TouchEvent) => {
+      if (from === null) return
+      const dy = from - e.touches[0].clientY
+      if (ours === null && dy) {
+        const m = measure()
+        // the last text can be taller than a phone
+        const box = (e.target as Element).closest?.('.bouw-tekst')
+        ours = Boolean(m && inside(m.s) && (moving.current || !leaves(stepAt(m.s), Math.sign(dy))) && !(box && box.scrollHeight > box.clientHeight + 1))
+      }
+      if (ours && e.cancelable) e.preventDefault()
+    }
+    const onTouchEnd = (e: TouchEvent) => {
+      const m = measure()
+      const dy = from === null ? 0 : from - e.changedTouches[0].clientY
+      if (ours && m && Math.abs(dy) > SWIPE && !moving.current) go(stepAt(m.s) + Math.sign(dy))
+      from = null
+    }
+
+    // these can stop scrolling, so the browser waits for them. only near the stage, the rest of the page scrolls freely
+    const listen = (on: boolean) => {
+      if (on === listening) return
+      listening = on
+      if (on) {
+        window.addEventListener('wheel', onWheel, { passive: false })
+        window.addEventListener('touchmove', onTouchMove, { passive: false })
+      } else {
+        window.removeEventListener('wheel', onWheel)
+        window.removeEventListener('touchmove', onTouchMove)
+      }
+    }
+
     update()
     window.addEventListener('scroll', onScroll, { passive: true })
     window.addEventListener('resize', onScroll)
+    window.addEventListener('keydown', onKey)
+    window.addEventListener('touchstart', onTouchStart, { passive: true })
+    window.addEventListener('touchend', onTouchEnd)
     return () => {
       cancelAnimationFrame(frame)
+      listen(false)
       window.removeEventListener('scroll', onScroll)
       window.removeEventListener('resize', onScroll)
+      window.removeEventListener('keydown', onKey)
+      window.removeEventListener('touchstart', onTouchStart)
+      window.removeEventListener('touchend', onTouchEnd)
     }
   }, [holds, calm])
 
@@ -119,12 +242,12 @@ export function BuildUp() {
 
   // tabbing into a hidden step scrolls to it
   const reach = (i: number) => {
-    const m = measure()
-    if (!m || i === text) return
-    window.scrollTo({ top: window.scrollY + m.top + (i * STEP + HOLD / 2) * m.unit })
+    if (i === text) return
+    held.current = null
+    go(i)
   }
 
-  const label = t('bouw.render', { stap: t(STEPS[near].title).toLowerCase() })
+  const label = t('bouw.render', { stap: t(STEPS[step].title).toLowerCase() })
 
   return (
     <section id="bouw" aria-labelledby="bouw-titel">
@@ -135,9 +258,10 @@ export function BuildUp() {
         {/* footer links here */}
         <span id="stoffen" className="absolute" style={{ top: `${((STEPS.length - 1) * STEP + 0.1) * 100}svh` }} />
         <div ref={stage} className="sticky top-0 h-lvh overflow-hidden bg-wall lg:top-16 lg:h-[calc(100svh-4rem)]">
-          {build === null && <BuildDrawing step={near} config={config} />}
+          {build === null && <BuildDrawing step={step} config={config} />}
           {build && (
-            <BuildRender build={build} portrait={portrait} target={target} wake={wake} calm={calm} config={config} label={label} />
+            <BuildRender build={build} portrait={portrait} target={target} wake={wake} moving={moving} onStop={setStopped} calm={calm}
+              config={config} label={label} />
           )}
           <ol className="pointer-events-none absolute inset-0">
             {STEPS.map((s, i) => (

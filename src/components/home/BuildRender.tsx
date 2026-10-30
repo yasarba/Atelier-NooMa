@@ -3,6 +3,17 @@ import type { Config } from '../../types'
 
 type Box = [number, number, number, number]
 
+// the moving frames as one h264 mp4
+interface Film {
+  src: string
+  codec: string
+  // avcC box, base64
+  avcc: string
+  // offset and length of every frame in the file
+  samples: [number, number][]
+  keys: number[]
+}
+
 export interface Build {
   // px of the sharp stills (fabric boxes too)
   size: [number, number]
@@ -10,12 +21,21 @@ export interface Build {
   // last frame of each step
   holds: number[]
   lagen: Record<string, Box>
+  film?: Film
   dir: string
 }
 
 const DIR = './renders/modern/bouw'
 // sofa spot in the frame (0 to 1)
 const FOCUS = { breed: [0.6, 0.5], smal: [0.5, 0.4] }
+// frames per second of a move
+const FPS = 30
+// s, skipping a few steps at once plays faster
+const CATCH_UP = 1.5
+// frames before a stop, the text comes in
+const LEAD = 6
+// µs per frame, only to find the frame back
+const TICK = 33333
 
 let loading: Promise<Record<string, Build> | null> | undefined
 let loaded: Record<string, Build> | null | undefined
@@ -59,12 +79,116 @@ function cover(fw: number, fh: number, W: number, H: number, [fx, fy]: number[])
   }
 }
 
-// call wake after changing target
-export function BuildRender({ build, portrait, target, wake, calm, config, label }: {
+// decoding webps while it played stuttered (8 ms a frame), so the gpu decodes the frames around u ahead of time.
+// a gop is a key frame and the frames after it up to the next one, the decoder can only start at a key frame
+async function loadFilm(build: Build, signal: AbortSignal, onFrames: () => void, onFail: () => void) {
+  const film = build.film
+  if (!film || !('VideoDecoder' in window)) return null
+  const config: VideoDecoderConfig = {
+    codec: film.codec,
+    description: Uint8Array.from(atob(film.avcc), (c) => c.charCodeAt(0)),
+    optimizeForLatency: true,
+  }
+  if (!(await VideoDecoder.isConfigSupported(config)).supported) return null
+  const r = await fetch(`${build.dir}/${film.src}`, { signal, priority: 'low' })
+  if (!r.ok) return null
+  const data = await r.arrayBuffer()
+
+  const count = film.samples.length
+  const keys = film.keys.filter((k) => k < count)
+  const end = (g: number) => keys[g + 1] ?? count
+  const gopOf = (f: number) => keys.filter((k) => k <= f).length - 1
+  const bitmaps = new Map<number, ImageBitmap>()
+  const decoding: Promise<void>[] = []
+  const done = new Set<number>()
+  let wanted: number[] = []
+  let busy = false
+  let closed = false
+
+  const close = () => {
+    closed = true
+    if (decoder.state !== 'closed') decoder.close()
+    for (const b of bitmaps.values()) b.close()
+    bitmaps.clear()
+  }
+  const fail = () => {
+    if (closed) return
+    close()
+    onFail()
+  }
+  const decoder = new VideoDecoder({
+    output: (frame) => {
+      const i = Math.round(frame.timestamp / TICK)
+      decoding.push(createImageBitmap(frame).then((b) => {
+        if (closed) return b.close()
+        bitmaps.get(i)?.close()
+        bitmaps.set(i, b)
+      }).finally(() => frame.close()))
+    },
+    error: fail,
+  })
+  decoder.configure(config)
+
+  const drop = () => {
+    for (const g of done) {
+      if (wanted.includes(g)) continue
+      for (let i = keys[g]; i < end(g); i++) {
+        bitmaps.get(i)?.close()
+        bitmaps.delete(i)
+      }
+      done.delete(g)
+    }
+  }
+  const run = async () => {
+    if (busy) return
+    busy = true
+    try {
+      for (let g = wanted.find((g) => !done.has(g)); g !== undefined && !closed; g = wanted.find((g) => !done.has(g))) {
+        for (let i = keys[g]; i < end(g); i++) {
+          const [offset, length] = film.samples[i]
+          decoder.decode(new EncodedVideoChunk({ type: i === keys[g] ? 'key' : 'delta', timestamp: i * TICK, data: new Uint8Array(data, offset, length) }))
+        }
+        await decoder.flush()
+        await Promise.all(decoding.splice(0))
+        done.add(g)
+        drop()
+        onFrames()
+      }
+    } catch {
+      fail()
+    }
+    busy = false
+  }
+
+  return {
+    frame: (i: number) => bitmaps.get(i),
+    // past the end while a render is still going
+    ready: (i: number) => i >= count || bitmaps.has(i),
+    // f: the frame on screen, null when far away. keeps its gop and the next one its heading for (14 MB a frame)
+    want(f: number | null, goal: number) {
+      wanted = []
+      if (f !== null) {
+        const g = gopOf(f)
+        const half = f - keys[g] < (end(g) - keys[g]) / 2
+        const next = goal > f || (goal === f && !half) ? g + 1 : g - 1
+        wanted = [g, next].filter((n) => n >= 0 && n < keys.length)
+      }
+      drop()
+      run()
+    },
+    close,
+  }
+}
+
+// target is a frame (a stop, or 0 before the first one). the camera plays there on its own and never rests in between.
+// call wake after changing it. onStop gets the step its about to stop at, -1 while moving
+export function BuildRender({ build, portrait, target, wake, moving, onStop, calm, config, label }: {
   build: Build
   portrait: boolean
   target: RefObject<number>
   wake: RefObject<() => void>
+  moving: RefObject<boolean>
+  onStop: (step: number) => void
   calm: boolean
   config: Config
   label: string
@@ -88,109 +212,167 @@ export function BuildRender({ build, portrait, target, wake, calm, config, label
   useEffect(() => {
     const el = ref.current
     if (!el) return
-    const observer = new IntersectionObserver(([entry]) => {
-      if (!entry.isIntersecting) return
+    const check = () => {
+      if (window.scrollY <= 0 || el.getBoundingClientRect().top > window.innerHeight * 2) return
       setNear(true)
-      observer.disconnect()
-    }, { rootMargin: '0px 0px 25% 0px' })
-    observer.observe(el)
-    return () => observer.disconnect()
+      window.removeEventListener('scroll', check)
+    }
+    window.addEventListener('scroll', check, { passive: true })
+    check()
+    return () => window.removeEventListener('scroll', check)
   }, [])
 
   useEffect(() => {
     const el = canvas.current
     const ctx = el?.getContext('2d')
     if (!near || !el || !ctx) return
-    const frames: HTMLImageElement[] = []
-    const sharp: HTMLImageElement[] = []
-    const all: HTMLImageElement[] = []
-    const last = build.holds.length - 1
+    const stop = new AbortController()
+    const stills: ImageBitmap[] = []
+    const { holds } = build
+    let film: Awaited<ReturnType<typeof loadFilm>> = null
     let cur = target.current
-    let drawn: HTMLImageElement | undefined
-    let dirty = true
+    // what the last paint had underneath, and the one fading out after a jump
+    let base: ImageBitmap | undefined
+    let old: ImageBitmap | undefined
+    let fade = 0
+    // the sharp still over the frame where it stops
+    let hold = -1
+    let sharp = 0
+    let stopped = -1
     let end = false
+    let painted = ''
+    let dirty = true
+    let seen = true
     let raf = 0
     let then = 0
 
     const kick = () => {
       if (!raf) raf = requestAnimationFrame(tick)
     }
-    const add = (list: HTMLImageElement[], i: number, src: string) => {
-      const img = new Image()
-      img.onload = () => {
-        list[i] = img
-        dirty = true
-        kick()
-      }
-      img.src = src
-      all.push(img)
+    const fresh = () => {
+      dirty = true
+      kick()
     }
-    const draw = (img: HTMLImageElement) => {
-      const b = cover(el.width, el.height, img.naturalWidth, img.naturalHeight, focus)
+    const draw = (img: ImageBitmap, alpha: number) => {
+      const b = cover(el.width, el.height, img.width, img.height, focus)
+      ctx.globalAlpha = alpha
       ctx.drawImage(img, b.x, b.y, b.w, b.h)
-      drawn = img
     }
-    const pick = (f: number) => {
+    // while the frames load, or without them
+    const nearest = (f: number) => {
       for (let d = 0; d < build.frames; d++) {
         for (const g of d ? [f - d, f + d] : [f]) {
-          const h = build.holds.indexOf(g)
-          if (h >= 0 && sharp[h]) return sharp[h]
-          if (frames[g]) return frames[g]
+          const img = stills[holds.indexOf(g)] ?? film?.frame(g)
+          if (img) return img
         }
       }
     }
+    const paint = () => {
+      const f = Math.round(cur)
+      const key = `${f} ${fade} ${hold} ${sharp}`
+      if (key === painted && !dirty) return
+      const img = film?.frame(f) ?? nearest(f)
+      if (!img) return
+      // without frames it jumps, so fade
+      if (!film && base && img !== base) {
+        old = base
+        fade = 1
+      }
+      base = img
+      painted = key
+      dirty = false
+      draw(img, 1)
+      if (old && fade > 0) draw(old, fade)
+      if (hold >= 0 && sharp > 0 && stills[hold] && stills[hold] !== img) draw(stills[hold], sharp)
+      ctx.globalAlpha = 1
+    }
     const tick = (now: number) => {
       raf = 0
-      const goal = target.current
-      // eases out the jumps of a scroll wheel
-      const k = 1 - Math.pow(0.78, then ? Math.min(4, (now - then) / 16.7) : 1)
+      const dt = then ? Math.min(0.1, (now - then) / 1000) : 1 / 60
       then = now
-      cur = calm || Math.abs(goal - cur) < 0.05 ? goal : cur + (goal - cur) * k
-      const img = pick(Math.round(cur))
-      if (img && (img !== drawn || dirty)) draw(img)
-      dirty = false
-      // the fabric only lines up with the very last frame
-      const atEnd = Boolean(img) && (img === sharp[last] || img === frames[build.holds[last]])
-      if (atEnd !== end) {
-        end = atEnd
-        setDressed(atEnd)
+      const goal = target.current
+      if (calm || !film) cur = goal
+      else if (cur !== goal) {
+        const speed = Math.max(FPS, Math.abs(goal - cur) / CATCH_UP) * dt
+        const next = Math.abs(goal - cur) <= speed ? goal : cur + Math.sign(goal - cur) * speed
+        // waits for a frame thats still decoding, an older one looked like a hitch
+        if (film.ready(Math.round(next))) cur = next
       }
-      if (cur !== goal) raf = requestAnimationFrame(tick)
+      film?.want(seen ? cur : null, goal)
+      const at = cur === goal ? holds.indexOf(goal) : -1
+      if (at >= 0) hold = at
+      sharp = at >= 0 ? Math.min(1, sharp + dt / 0.25) : Math.max(0, sharp - dt / 0.1)
+      fade = Math.max(0, fade - dt / 0.4)
+      moving.current = cur !== goal || fade > 0
+      paint()
+      const next = Math.abs(goal - cur) <= LEAD ? holds.indexOf(goal) : -1
+      if (next !== stopped) {
+        stopped = next
+        onStop(next)
+      }
+      // the fabric only lines up with the last still
+      const dressed = hold === holds.length - 1 && sharp === 1
+      if (dressed !== end) {
+        end = dressed
+        setDressed(dressed)
+      }
+      if (cur !== goal || fade > 0 || (sharp > 0 && sharp < 1)) raf = requestAnimationFrame(tick)
       else then = 0
     }
     const fit = () => {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2)
-      el.width = Math.round(el.clientWidth * dpr)
-      el.height = Math.round(el.clientHeight * dpr)
+      const [W, H] = build.size
+      // no more px than the stills have, the browser scales it up from there
+      const scale = Math.min(window.devicePixelRatio || 1, 2, 1 / Math.max(el.clientWidth / W, el.clientHeight / H))
+      el.width = Math.round(el.clientWidth * scale)
+      el.height = Math.round(el.clientHeight * scale)
       ctx.imageSmoothingQuality = 'high'
       // a new size clears the canvas
-      if (drawn) draw(drawn)
+      dirty = true
+      paint()
     }
 
-    const observer = new ResizeObserver(fit)
-    observer.observe(el)
+    const resize = new ResizeObserver(fit)
+    resize.observe(el)
+    // frees the frames when ur far away
+    const visible = new IntersectionObserver(([entry]) => {
+      seen = entry.isIntersecting
+      kick()
+    }, { rootMargin: '50% 0px' })
+    visible.observe(el)
     wake.current = kick
-    if (!calm) add(frames, 0, `${build.dir}/0001.webp`)
-    build.holds.forEach((_, i) => add(sharp, i, `${build.dir}/scherp/${i + 1}.webp`))
+    holds.forEach((_, i) => {
+      fetch(`${build.dir}/scherp/${i + 1}.webp`, { signal: stop.signal })
+        .then((r) => r.blob())
+        .then((blob) => createImageBitmap(blob))
+        .then((b) => {
+          if (stop.signal.aborted) return b.close()
+          stills[i] = b
+          fresh()
+        })
+        .catch(() => {})
+    })
     if (!calm) {
-      // every 8th first then the ones in between
-      const order = new Set<number>()
-      for (let step = 8; step >= 1; step /= 2) {
-        for (let f = 0; f < build.frames; f += step) order.add(f)
-      }
-      order.delete(0)
-      for (const f of order) add(frames, f, `${build.dir}/${String(f + 1).padStart(4, '0')}.webp`)
+      loadFilm(build, stop.signal, fresh, () => {
+        film = null
+        fresh()
+      })
+        .then((f) => {
+          if (stop.signal.aborted) return f?.close()
+          film = f
+          fresh()
+        })
+        .catch(() => {})
     }
     kick()
     return () => {
       cancelAnimationFrame(raf)
-      observer.disconnect()
+      stop.abort()
+      resize.disconnect()
+      visible.disconnect()
       wake.current = () => {}
-      for (const img of all) {
-        img.onload = null
-        // stops the download
-        if (!img.complete) img.src = ''
-      }
+      moving.current = false
+      film?.close()
+      for (const b of stills) b?.close()
     }
   }, [near, build, calm])
 
