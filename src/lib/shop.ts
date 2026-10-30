@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import type { Config, Line } from '../types'
-import { linePrice } from './pricing'
+import { isLoose, linePrice } from './pricing'
 
 // in this browser for now
 
@@ -95,16 +95,22 @@ const same = (a: Config, b: Config) =>
 export const loadRecent = () => read<Config[]>(RECENT, [])
 export const rememberViewed = (c: Config) => write(RECENT, [c, ...loadRecent().filter((r) => !same(r, c))].slice(0, 5))
 
+const sameLine = (a: Line, b: Line) =>
+  isLoose(a) || isLoose(b)
+    ? isLoose(a) && isLoose(b) && a.item === b.item && a.material === b.material && a.color === b.color && a.seats === b.seats
+    : same(a, b)
+
 // the menu stays mounted and has to hear it
 const WISHES_CHANGED = 'noomaa-verlanglijst'
 
+// old lists only have sofas
 export function useWishes() {
-  const [wishes, setWishes] = useState(() => read<Config[]>(WISHES, []))
+  const [wishes, setWishes] = useState(() => read<Line[]>(WISHES, []))
 
   useEffect(() => {
     // list in the event for blocked storage
-    const changed = (e: Event) => setWishes((e as CustomEvent<Config[]>).detail)
-    const otherTab = (e: StorageEvent) => e.key === WISHES && setWishes(read<Config[]>(WISHES, []))
+    const changed = (e: Event) => setWishes((e as CustomEvent<Line[]>).detail)
+    const otherTab = (e: StorageEvent) => e.key === WISHES && setWishes(read<Line[]>(WISHES, []))
     window.addEventListener(WISHES_CHANGED, changed)
     window.addEventListener('storage', otherTab)
     return () => {
@@ -113,9 +119,9 @@ export function useWishes() {
     }
   }, [])
 
-  const has = (c: Config) => wishes.some((w) => same(w, c))
-  const toggle = (c: Config) => {
-    const next = has(c) ? wishes.filter((w) => !same(w, c)) : [c, ...wishes].slice(0, 30)
+  const has = (l: Line) => wishes.some((w) => sameLine(w, l))
+  const toggle = (l: Line) => {
+    const next = has(l) ? wishes.filter((w) => !sameLine(w, l)) : [l, ...wishes].slice(0, 30)
     write(WISHES, next)
     window.dispatchEvent(new CustomEvent(WISHES_CHANGED, { detail: next }))
   }

@@ -243,15 +243,15 @@ function Shop({ config, room, onChange, onAdd, renting }: {
         <div className="sticky top-(--kop) z-20 h-[46svh] min-h-72 transition-[top] duration-300 motion-reduce:transition-none lg:h-[calc(100svh-4rem)]">
           <Stage config={config} room={room} />
         </div>
-        <div className="pb-24 lg:pb-0">
+        <div>
           <Intro />
           <Presets config={config} onPick={update} />
           <Steps config={config} update={update} />
           <Breakdown config={config} />
           <Summary config={config} onAdd={add} renting={renting} />
+          <MobileBar config={config} onAdd={add} renting={renting} />
         </div>
       </main>
-      <MobileBar config={config} onAdd={add} renting={renting} />
       <p className="sr-only" aria-live="polite">
         {t('prijs.totaal')} {renting ? `${money(monthlyPrice(config, rentShare(renting.months)))} ${t('huur.permaand')}` : money(totalPrice(config))}
       </p>

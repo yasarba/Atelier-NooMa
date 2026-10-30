@@ -224,11 +224,8 @@ function Sheet({ open, top, label, cartCount, onBasket, searching = false, onSea
           </Link>
           <div className="-mr-2.5 ml-auto flex">
             <PageButtons onLeave={leave} searching={searching} onSearch={onSearch ?? close} />
-            {/* straight shut */}
-            <BasketButton count={cartCount} onClick={() => {
-              ref.current?.close()
-              onBasket()
-            }} />
+            {/* opens over the sheet */}
+            <BasketButton count={cartCount} onClick={onBasket} />
             <button ref={closeRef} type="button" onClick={close} aria-label={t('nav.sluiten')} className={iconButton}>
               <MenuIcon cross turn={turn} />
             </button>

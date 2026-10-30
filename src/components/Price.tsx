@@ -98,7 +98,10 @@ export function Summary({ config, onAdd, renting }: { config: Config; onAdd: () 
           <ShareButton config={config} />
         </span>
       </div>
-      <OrderButton config={config} onAdd={onAdd} renting={renting} />
+      {/* phones use MobileBar */}
+      <div className="max-lg:hidden">
+        <OrderButton config={config} onAdd={onAdd} renting={renting} />
+      </div>
       <div className="mt-2.5 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 text-[13px] tabular-nums">
         {renting ? (
           <>
@@ -118,9 +121,10 @@ export function Summary({ config, onAdd, renting }: { config: Config; onAdd: () 
   )
 }
 
+// sticky so it docks at the end
 export function MobileBar({ config, onAdd, renting }: { config: Config; onAdd: () => void; renting?: Renting }) {
   return (
-    <div className="fixed inset-x-0 bottom-0 z-30 bg-surface p-3 lg:hidden">
+    <div className="sticky bottom-0 z-30 bg-surface p-3 lg:hidden">
       <OrderButton config={config} onAdd={onAdd} renting={renting} />
     </div>
   )

@@ -3,9 +3,10 @@ import { COLORS, ITEMS, MATERIALS, PRODUCT_NAME, SEATS, byId } from '../data/sof
 import { G, looseSize } from '../lib/geometry'
 import { useI18n } from '../lib/i18n'
 import { loosePrice } from '../lib/pricing'
+import { useWishes } from '../lib/shop'
 import { useArrived } from '../lib/useArrived'
 import type { Config, ItemId, Line, Loose, MaterialId } from '../types'
-import { useDescribe } from './Basket'
+import { WishButton, useDescribe } from './Basket'
 import { Caption, Choice, Step, Swatch } from './Configurator'
 import { ItemPic } from './ItemPic'
 import { Link } from './Link'
@@ -25,6 +26,9 @@ export const lineFor = (id: ItemId, material: MaterialId, color: string, seats: 
   const item = byId(ITEMS, id)
   return { item: id, ...(item.fabric ? { material, color } : {}), ...(id === 'zitdeel' ? { seats } : {}) }
 }
+
+// the verlanglijst links to #onderdeel/armleuning/luxe/wijnrood
+export const partPath = (line: Loose) => [line.item, line.material, line.color, line.seats].filter((v) => v !== undefined).join('/')
 
 export function PartsPage() {
   const { t, pick } = useI18n()
@@ -57,14 +61,21 @@ export function PartsPage() {
 
 function ItemCard({ id }: { id: ItemId }) {
   const { t, pick, money } = useI18n()
+  const wishes = useWishes()
   const item = byId(ITEMS, id)
   const from = loosePrice({ item: id, material: 'basis', seats: 2 })
+  const look = lineFor(id, LOOK[id].material, LOOK[id].color, 2)
+  // the heart saves what the card shows
+  const shown = [
+    ...(id === 'zitdeel' ? [pick(byId(SEATS, 2).label)] : []),
+    ...(item.fabric ? [pick(byId(MATERIALS, LOOK[id].material).label), pick(byId(COLORS, LOOK[id].color).label).toLowerCase()] : []),
+  ].join(' · ')
   return (
     <li>
       <Link to="onderdeel" item={id} className="group block">
         <span className="arch relative block aspect-[4/5] overflow-hidden bg-surface">
           <span className="absolute inset-x-[8%] bottom-[8%] top-[22%] transition-transform duration-700 ease-out group-hover:scale-[1.04]">
-            <ItemPic line={lineFor(id, LOOK[id].material, LOOK[id].color, 2)} className="h-full w-full" />
+            <ItemPic line={look} className="h-full w-full" />
           </span>
         </span>
         <span className="mt-4 flex flex-col gap-x-4 sm:flex-row sm:items-baseline sm:justify-between">
@@ -72,6 +83,10 @@ function ItemCard({ id }: { id: ItemId }) {
           <span className="font-bold tabular-nums">{item.fabric ? t('los.vanaf', { prijs: money(from) }) : money(from)}</span>
         </span>
       </Link>
+      <div className="mt-1 flex items-center justify-between gap-4 text-[15px]">
+        <span className="text-ink-soft">{shown}</span>
+        <WishButton saved={wishes.has(look)} onToggle={() => wishes.toggle(look)} className="-my-2.5 -mr-3" />
+      </div>
     </li>
   )
 }
@@ -80,10 +95,12 @@ function ItemCard({ id }: { id: ItemId }) {
 export function ItemPage({ id, config, onAdd }: { id: string | null; config: Config; onAdd: (line: Line) => void }) {
   const { t, pick, signed } = useI18n()
   const describe = useDescribe()
-  const item = ITEMS.find((i) => i.id === id) ?? ITEMS[0]
-  const [material, setMaterial] = useState(config.material)
-  const [color, setColor] = useState(config.color)
-  const [seats, setSeats] = useState(config.seats)
+  const wishes = useWishes()
+  const [itemId, start, startColor, startSeats] = (id ?? '').split('/')
+  const item = ITEMS.find((i) => i.id === itemId) ?? ITEMS[0]
+  const [material, setMaterial] = useState(MATERIALS.find((m) => m.id === start)?.id ?? config.material)
+  const [color, setColor] = useState(COLORS.find((c) => c.id === startColor)?.id ?? config.color)
+  const [seats, setSeats] = useState(SEATS.find((s) => String(s.id) === startSeats)?.id ?? config.seats)
   const line = lineFor(item.id, material, color, seats)
   const price = loosePrice(line)
   const s = describe(line)
@@ -120,7 +137,7 @@ export function ItemPage({ id, config, onAdd }: { id: string | null; config: Con
           </div>
         </div>
 
-        <div className="pb-24 lg:flex lg:flex-col lg:pb-0">
+        <div className="lg:flex lg:flex-col">
           <section className="px-6 pb-4 pt-9 lg:px-10 lg:pt-12">
             <Link to="onderdelen" className="link text-[15px]">{t('los.titel')}</Link>
             <h1 className="heading mt-6 text-[3.6rem] leading-none lg:text-[4.6rem]">{pick(item.label)}</h1>
@@ -183,18 +200,24 @@ export function ItemPage({ id, config, onAdd }: { id: string | null; config: Con
 
           {/* mt-auto for short parts */}
           <section aria-label={pick(item.label)} className="mt-6 bg-surface px-6 pb-6 pt-4 lg:sticky lg:bottom-0 lg:z-10 lg:mt-auto lg:px-10">
-            <p className="mb-3 text-[14px] tabular-nums">
-              <span className="font-bold">{s.line}</span>
-              <span className="block text-ink-soft">{s.size}</span>
-            </p>
-            <AddButton price={price} onAdd={() => onAdd(line)} />
+            <div className="mb-3 flex items-baseline justify-between gap-4 text-[14px]">
+              <p className="min-w-0 tabular-nums">
+                <span className="font-bold">{s.line}</span>
+                <span className="block text-ink-soft">{s.size}</span>
+              </p>
+              <WishButton saved={wishes.has(line)} onToggle={() => wishes.toggle(line)} className="-my-2.5 -mr-3 self-center" />
+            </div>
+            <div className="max-lg:hidden">
+              <AddButton price={price} onAdd={() => onAdd(line)} />
+            </div>
             <p className="mt-2.5 text-[13px] text-ink-soft">{t('prijs.btw')} · {t('feit.levering.kort')}</p>
           </section>
+          {/* sticky: one button at the bottom */}
+          <div className="sticky bottom-0 z-30 bg-surface p-3 lg:hidden">
+            <AddButton price={price} onAdd={() => onAdd(line)} />
+          </div>
         </div>
       </main>
-      <div className="fixed inset-x-0 bottom-0 z-30 bg-surface p-3 lg:hidden">
-        <AddButton price={price} onAdd={() => onAdd(line)} />
-      </div>
     </>
   )
 }

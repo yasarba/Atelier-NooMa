@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from 'react'
 import { COLORS, ENDS, MATERIALS, PRESETS, PRODUCT_NAME, SEATS, byId } from '../data/sofa'
 import { sameModules } from '../lib/config'
-import { G, endWidth } from '../lib/geometry'
+import { G, dimensions, endWidth } from '../lib/geometry'
 import { useI18n } from '../lib/i18n'
 import { priceLines, totalPrice } from '../lib/pricing'
 import type { Config, EndId, MaterialId, Modules } from '../types'
@@ -297,6 +297,7 @@ export function Breakdown({ config }: { config: Config }) {
           </div>
         </dl>
       </details>
+      <Specs config={config} />
       <ul className="mt-6 flex flex-wrap gap-x-6 gap-y-2 text-[15px]">
         {trust.map(([item, anchor]) => (
           <li key={item}>
@@ -308,5 +309,43 @@ export function Breakdown({ config }: { config: Config }) {
         <Link to="zakelijk" className="link">{t('zakelijk')}</Link>
       </p>
     </section>
+  )
+}
+
+// the title block is hidden on phones
+function Specs({ config }: { config: Config }) {
+  const { t, pick } = useI18n()
+  const d = dimensions(config)
+  const material = byId(MATERIALS, config.material)
+  const rows: [string, string][] = [
+    [t('stap.zit'), pick(byId(SEATS, config.seats).label)],
+    [t('stap.links'), pick(byId(ENDS, config.left).label)],
+    [t('stap.rechts'), pick(byId(ENDS, config.right).label)],
+    [t('stap.voetenbank'), config.stool ? `${t('shop.met')}, ${G.stool.w} × ${G.stool.d} × ${G.stool.h} cm` : t('optie.zonder')],
+    [t('maten.breedte'), `${d.width} cm`],
+    [t('maten.diepte'), `${d.depth} cm`],
+    [t('maten.hoogte'), `${d.height} cm`],
+    [t('maten.zithoogte'), `${d.seatHeight} cm`],
+    [t('stap.stof'), `${pick(material.label)}, ${pick(material.fabric).toLowerCase()}`],
+    [t('stap.kleur'), pick(byId(COLORS, config.color).label)],
+    [t('feit.onderstel'), t('feit.onderstel.tekst')],
+    [t('los.onderhoud'), pick(material.care)],
+  ]
+
+  return (
+    <details className="group mt-6">
+      <summary className="flex min-h-10 list-none items-center justify-between gap-4">
+        <span className="heading text-[2rem]">{t('maten.titel')}</span>
+        <PlusIcon className="text-ink-soft" />
+      </summary>
+      <dl className="mt-4 bg-surface px-4 py-2 text-[15px]">
+        {rows.map(([term, text]) => (
+          <div key={term} className="grid grid-cols-[7rem_1fr] gap-4 py-1.5">
+            <dt className="text-ink-soft">{term}</dt>
+            <dd className="tabular-nums">{text}</dd>
+          </div>
+        ))}
+      </dl>
+    </details>
   )
 }

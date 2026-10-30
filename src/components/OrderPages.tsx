@@ -7,8 +7,10 @@ import {
   STATUSES, findOrder, fromIso, loadOrders, loadRecent, orderStatus, orderTotal, useWishes,
   type Country, type Order, type Status,
 } from '../lib/shop'
-import type { Config } from '../types'
+import type { Config, Line, Loose } from '../types'
 import { LinePic, SofaArch, WishButton, useDescribe, useLineLabel } from './Basket'
+import { ItemPic } from './ItemPic'
+import { partPath } from './Parts'
 import { Mark } from './Brand'
 import { LANDS } from './Checkout'
 import { Link, Placeholder } from './Link'
@@ -242,7 +244,26 @@ export function Orders() {
   )
 }
 
-export function Wishlist({ onAdd }: { onAdd: (config: Config) => void }) {
+function PartCard({ line, children }: { line: Loose; children?: ReactNode }) {
+  const { money } = useI18n()
+  const describe = useDescribe()
+  return (
+    <li>
+      <Link to="onderdeel" item={partPath(line)} className="group block">
+        <span className="arch relative block aspect-[4/5] overflow-hidden bg-surface">
+          <span className="absolute inset-x-[8%] bottom-[8%] top-[22%]">
+            <ItemPic line={line} className="h-full w-full" />
+          </span>
+        </span>
+        <span className="mt-3 block text-[14px] font-bold">{describe(line).line}</span>
+        <span className="block text-[14px] tabular-nums text-ink-soft">{money(linePrice(line))}</span>
+      </Link>
+      {children}
+    </li>
+  )
+}
+
+export function Wishlist({ onAdd }: { onAdd: (line: Line) => void }) {
   const { t } = useI18n()
   const { wishes, toggle } = useWishes()
 
@@ -251,14 +272,17 @@ export function Wishlist({ onAdd }: { onAdd: (config: Config) => void }) {
       <h1 className="heading text-[2.8rem] lg:text-[4rem]">{t('wens.titel')}</h1>
       {wishes.length ? (
         <ul data-lijst className="mt-8 grid grid-cols-2 gap-x-4 gap-y-10 sm:grid-cols-3 lg:grid-cols-4 lg:gap-x-8">
-          {wishes.map((c) => (
-            <DesignCard key={JSON.stringify(c)} config={c}>
+          {wishes.map((w) => {
+            const actions = (
               <div className="mt-2 flex items-center justify-between gap-4 text-[14px]">
-                <button type="button" onClick={() => onAdd(c)} className="link font-bold">{t('prijs.mand')}</button>
-                <WishButton saved onToggle={() => rearrange(() => toggle(c))} className="-my-2.5 -mr-3" />
+                <button type="button" onClick={() => onAdd(w)} className="link font-bold">{t('prijs.mand')}</button>
+                <WishButton saved onToggle={() => rearrange(() => toggle(w))} className="-my-2.5 -mr-3" />
               </div>
-            </DesignCard>
-          ))}
+            )
+            return isLoose(w)
+              ? <PartCard key={JSON.stringify(w)} line={w}>{actions}</PartCard>
+              : <DesignCard key={JSON.stringify(w)} config={w}>{actions}</DesignCard>
+          })}
         </ul>
       ) : (
         <div className="mt-8 max-w-[40rem] bg-surface p-6">

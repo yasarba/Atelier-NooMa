@@ -99,6 +99,11 @@ const nl = {
   'deel.apps': 'Instagram en andere apps',
   'deel.kopieer': 'Link kopiëren',
   'prijs.opbouw': 'Zo is de prijs opgebouwd',
+  'maten.titel': 'Maten en gegevens',
+  'maten.breedte': 'Breedte',
+  'maten.diepte': 'Diepte',
+  'maten.hoogte': 'Hoogte',
+  'maten.zithoogte': 'Zithoogte',
 
   'regel.base': 'Onderstel',
   'regel.seats': 'Zitdeel, {zit}',
@@ -343,7 +348,7 @@ const nl = {
   'los.inhoud': 'Inhoud',
   'los.onderhoud': 'Onderhoud',
   'los.stalen.aantal': '{n} stalen',
-  'wens.leeg': { je: 'Nog niets bewaard. Met het hartje bij een bank zet je hem hier.', u: 'Nog niets bewaard. Met het hartje bij een bank zet u hem hier.' },
+  'wens.leeg': { je: 'Nog niets bewaard. Met het hartje bij een bank of onderdeel zet je het hier.', u: 'Nog niets bewaard. Met het hartje bij een bank of onderdeel zet u het hier.' },
 
   'shop.titel': 'Alle opstellingen',
   'shop.filters': 'Filters',
@@ -507,6 +512,11 @@ const en: Record<Key, string> = {
   'deel.apps': 'Instagram and other apps',
   'deel.kopieer': 'Copy link',
   'prijs.opbouw': 'How the price is built up',
+  'maten.titel': 'Dimensions and details',
+  'maten.breedte': 'Width',
+  'maten.diepte': 'Depth',
+  'maten.hoogte': 'Height',
+  'maten.zithoogte': 'Seat height',
 
   'regel.base': 'Base',
   'regel.seats': 'Seats, {zit}',
@@ -723,7 +733,7 @@ const en: Record<Key, string> = {
   'los.inhoud': 'Contents',
   'los.onderhoud': 'Care',
   'los.stalen.aantal': '{n} swatches',
-  'wens.leeg': 'Nothing saved yet. Tap the heart on a sofa to keep it here.',
+  'wens.leeg': 'Nothing saved yet. Tap the heart on a sofa or part to keep it here.',
 
   'shop.titel': 'All layouts',
   'shop.filters': 'Filters',
