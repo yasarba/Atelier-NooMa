@@ -9,6 +9,8 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
+use Illuminate\Support\Facades\Log;
+use Mollie\Api\Exceptions\ApiException;
 use Mollie\Api\MollieApiClient;
 
 class BetalingController extends Controller
@@ -50,7 +52,14 @@ class BetalingController extends Controller
             $gegevens['webhookUrl'] = config('services.mollie.webhook_url');
         }
 
-        $payment = $this->mollie()->payments->create($gegevens);
+        try {
+            $payment = $this->mollie()->payments->create($gegevens);
+        } catch (ApiException $e) {
+            Log::error('Mollie checkout mislukt', ['order' => $order->id, 'fout' => $e->getMessage()]);
+            $order->update(['status' => 'failed']);
+
+            return response()->json(['message' => 'Betalen is nu niet mogelijk. Probeer het later opnieuw.'], 502);
+        }
 
         $order->update(['mollie_payment_id' => $payment->id]);
 
@@ -68,10 +77,17 @@ class BetalingController extends Controller
             return response('', 200);
         }
 
-        $payment = $this->mollie()->payments->get($id);
+        try {
+            $payment = $this->mollie()->payments->get($id);
+        } catch (ApiException $e) {
+            if ($e->getCode() === 404) {
+                return response('', 200);
+            }
+            throw $e;
+        }
 
         $order = Order::where('mollie_payment_id', $payment->id)->first();
-        if (! $order) {
+        if (! $order || $order->status === 'paid') {
             return response('', 200);
         }
 

@@ -16,7 +16,7 @@ function readReviews(productId: string): Review[] {
   }
 }
 
-// Product reviews for the shop prototype. Shared, moderated reviews need a server endpoint.
+// Product reviews for the shop prototype. Shared, moderated reviews need a server endpoint. gemaakt door Thierry C/DigiMinds
 export function ProductReviews({ productId }: { productId: string }) {
   const { lang } = useI18n()
   const [reviews, setReviews] = useState(() => readReviews(productId))
