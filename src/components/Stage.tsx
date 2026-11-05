@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { COLORS, ENDS, INTERIORS, MATERIALS, PRODUCT_NAME, SEATS, byId } from '../data/sofa'
 import { DEFAULT_INTERIOR, configCode } from '../lib/config'
 import { dimensions } from '../lib/geometry'
@@ -6,18 +6,20 @@ import { useI18n } from '../lib/i18n'
 import type { Config } from '../types'
 import { Mark } from './Brand'
 import { FrontDims, TopDims } from './Dimensions'
+import { Draai360, modelFor } from './Draai360' // NIEUW
 import { RenderedSofa, useRender } from './Render'
 import { RoomBack, RoomFront } from './Rooms'
 import { SofaFront } from './SofaFront'
 import { SofaTop } from './SofaTop'
 
-type View = 'room' | 'drawing' | 'top'
+type View = 'room' | 'drawing' | 'top' | 'draai' // NIEUW: 'draai'
 
 // has to fit (cm)
 const BOX: Record<View, { cx: number; cy: number; w: number; h: number }> = {
   room: { cx: 0, cy: -68, w: 360, h: 290 },
   drawing: { cx: 0, cy: -45, w: 360, h: 200 },
   top: { cx: 0, cy: -18, w: 370, h: 260 },
+  draai: { cx: 0, cy: -68, w: 360, h: 290 }, // NIEUW
 }
 
 function fit(view: View, width: number, height: number, pad: { top: number; bottom: number; side: number }) {
@@ -30,7 +32,7 @@ function fit(view: View, width: number, height: number, pad: { top: number; bott
 }
 
 function padding(view: View) {
-  if (view === 'room') return { top: 0, bottom: 0, side: 0 }
+  if (view === 'room' || view === 'draai') return { top: 0, bottom: 0, side: 0 } // NIEUW: draai
   const titleBlock = window.matchMedia('(min-width: 768px)').matches
   // side: room for the px dim numbers on phones
   return { top: 24, bottom: titleBlock ? 180 : 24, side: 20 }
@@ -53,6 +55,11 @@ export function Stage({ config, room = DEFAULT_INTERIOR }: { config: Config; roo
     return () => observer.disconnect()
   }, [])
 
+  // NIEUW: terug naar interieur als er geen 3D-model is voor deze opstelling
+  useEffect(() => {
+    if (view === 'draai' && !modelFor(config)) setView('room')
+  }, [config, view])
+
   const vb = size.w > 0 && size.h > 0 ? fit(view, size.w, size.h, padding(view)) : null
   const k = vb ? 1 / vb.scale : 1
   const activeRoom = INTERIORS[interior].id
@@ -73,13 +80,15 @@ export function Stage({ config, room = DEFAULT_INTERIOR }: { config: Config; roo
     ['room', t('podium.interieur'), t('podium.interieur')],
     ['drawing', t('podium.tekening'), t('podium.tekening')],
     ['top', t('podium.boven'), t('podium.boven.kort')],
+    // NIEUW: 360-knop alleen als er een model is
+    ...(modelFor(config) ? [['draai', '360°', '360°'] as [View, string, string]] : []),
   ]
 
   return (
     <div className="flex h-full flex-col">
       {/* see sharePodium */}
       <div ref={ref} data-podium className={`stage relative isolate min-h-0 flex-1 overflow-hidden ${view === 'room' ? 'bg-wall' : 'bg-paper'}`}>
-        {vb && (view !== 'room' || photo === null) && (
+        {vb && view !== 'draai' && (view !== 'room' || photo === null) && ( // NIEUW: view !== 'draai'
           <svg key={view} className="view-in absolute inset-0 h-full w-full" viewBox={`${vb.x} ${vb.y} ${vb.w} ${vb.h}`}
             role="img" aria-label={description}>
             {view === 'room' && (
@@ -121,7 +130,9 @@ export function Stage({ config, room = DEFAULT_INTERIOR }: { config: Config; roo
           </div>
         ))}
         {view === 'room' && photo === null && <div className="grain pointer-events-none absolute inset-0" aria-hidden="true" />}
-        {view !== 'room' && <TitleBlock config={config} view={view} />}
+        {/* NIEUW: 3D-weergave + titelblok alleen bij tekening/boven */}
+        {view === 'draai' && <Draai360 config={config} />}
+        {(view === 'drawing' || view === 'top') && <TitleBlock config={config} view={view} />}
       </div>
 
       <div className="flex h-14 shrink-0 items-center gap-3 bg-paper px-4 text-[14px] lg:px-8 lg:text-[15px]">
