@@ -766,6 +766,26 @@ dialog.fold::backdrop {
   transition: opacity 500ms ease, translate 800ms cubic-bezier(0.2, 0.75, 0.15, 1);
 }
 
+/* only the clip thats playing or just played, they swap on the same frame */
+.bouw-clip {
+  opacity: 0;
+}
+
+.bouw-clip[data-aan] {
+  opacity: 1;
+}
+
+/* the sharp still where it stops. 300ms is FADE in BuildRender */
+.bouw-scherp {
+  opacity: 0;
+  transition: opacity 100ms ease;
+}
+
+.bouw-scherp[data-aan] {
+  opacity: 1;
+  transition: opacity 300ms ease;
+}
+
 /* quick out, the camera starts moving */
 .bouw-stof {
   opacity: 0;
