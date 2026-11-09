@@ -44,6 +44,25 @@ export function MinusIcon() {
   )
 }
 
+export function GlobeIcon({ className = '' }: { className?: string }) {
+  return (
+    <Icon className={className}>
+      <circle cx="12" cy="12" r="8.5" />
+      <path d="M3.5 12h17" />
+      <path d="M12 3.5c2.2 2.35 3.35 5.2 3.35 8.5S14.2 18.15 12 20.5C9.8 18.15 8.65 15.3 8.65 12S9.8 5.85 12 3.5Z" />
+    </Icon>
+  )
+}
+
+export function UserIcon({ className = '' }: { className?: string }) {
+  return (
+    <Icon className={className}>
+      <circle cx="12" cy="8.25" r="3.75" />
+      <path d="M4.75 20.25c0-3.2 3.15-5.5 7.25-5.5s7.25 2.3 7.25 5.5" />
+    </Icon>
+  )
+}
+
 export function ChevronIcon({ className = '' }: { className?: string }) {
   return (
     <Icon className={className}>
@@ -53,9 +72,9 @@ export function ChevronIcon({ className = '' }: { className?: string }) {
 }
 
 // a bin looked like the bag
-export function CrossIcon() {
+export function CrossIcon({ className = '' }: { className?: string }) {
   return (
-    <Icon>
+    <Icon className={className}>
       <path d={BAR} transform="rotate(45 12 12)" />
       <path d={BAR} transform="rotate(-45 12 12)" />
     </Icon>
@@ -77,9 +96,9 @@ export function BagIcon({ count = 0, bump = false }: { count?: number; bump?: bo
 }
 
 // dont round these
-export function SearchIcon() {
+export function SearchIcon({ className = '' }: { className?: string }) {
   return (
-    <Icon>
+    <Icon className={className}>
       <circle cx="9.94" cy="10.06" r="6.31" />
       <path d="M14.4 14.52L20.6 20.72" />
     </Icon>

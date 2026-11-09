@@ -39,6 +39,8 @@ export interface Preset {
 export interface CatalogItem {
   id: string
   label: Text
+  detail: Text
+  code: string
   config: Config
   wall: string
 }
@@ -142,15 +144,51 @@ export const PRESETS: Preset[] = [
 
 // compact, familie and lounge match the homepage
 export const CATALOG: CatalogItem[] = [
-  { id: 'compact', label: { nl: 'Compact', en: 'Compact' }, wall: '#eadbd2', config: { seats: 2, left: 'arm', right: 'arm', stool: false, material: 'basis', color: 'koper' } },
-  { id: 'studio', label: { nl: 'Studio', en: 'Studio' }, wall: '#e9e1d3', config: { seats: 2, left: 'open', right: 'open', stool: false, material: 'basis', color: 'ivoor' } },
-  { id: 'duo', label: { nl: 'Duo', en: 'Duo' }, wall: '#dfe0d0', config: { seats: 2, left: 'open', right: 'arm', stool: false, material: 'comfort', color: 'mosgroen' } },
-  { id: 'familie', label: { nl: 'Familie', en: 'Family' }, wall: '#ebe3d5', config: { seats: 3, left: 'arm', right: 'arm', stool: true, material: 'basis', color: 'mosgroen' } },
-  { id: 'arc', label: { nl: 'Arc', en: 'Arc' }, wall: '#e9d9d3', config: { seats: 3, left: 'head', right: 'open', stool: false, material: 'basis', color: 'oudroze' } },
-  { id: 'lounge', label: { nl: 'Lounge', en: 'Lounge' }, wall: '#5e2c37', config: { seats: 3, left: 'head', right: 'arm', stool: true, material: 'basis', color: 'oudroze' } },
-  { id: 'galerie', label: { nl: 'Galerie', en: 'Gallery' }, wall: '#e4cfc9', config: { seats: 3, left: 'open', right: 'head', stool: false, material: 'exclusief', color: 'wijnrood' } },
-  { id: 'noir', label: { nl: 'Noir', en: 'Noir' }, wall: '#d9d2c6', config: { seats: 3, left: 'arm', right: 'head', stool: true, material: 'exclusief', color: 'ink' } },
-  { id: 'atelier', label: { nl: 'Atelier', en: 'Atelier' }, wall: '#e5d6c8', config: { seats: 3, left: 'open', right: 'open', stool: true, material: 'luxe', color: 'koper' } },
+  {
+    id: 'compact', label: { nl: 'Compact', en: 'Compact' }, code: 'A-2-A', wall: '#eadbd2',
+    detail: { nl: 'Een rustige tweezitter voor kleinere ruimtes.', en: 'A calm two-seater for smaller rooms.' },
+    config: { seats: 2, left: 'arm', right: 'arm', stool: false, material: 'basis', color: 'koper' },
+  },
+  {
+    id: 'studio', label: { nl: 'Studio', en: 'Studio' }, code: 'O-2-O', wall: '#e9e1d3',
+    detail: { nl: 'Open aan beide kanten, licht en flexibel.', en: 'Open on both sides, light and flexible.' },
+    config: { seats: 2, left: 'open', right: 'open', stool: false, material: 'basis', color: 'ivoor' },
+  },
+  {
+    id: 'duo', label: { nl: 'Duo', en: 'Duo' }, code: 'O-2-A', wall: '#dfe0d0',
+    detail: { nl: 'Een tweezitter met één open zijde en zachte wolmix.', en: 'A two-seater with one open side and soft wool blend.' },
+    config: { seats: 2, left: 'open', right: 'arm', stool: false, material: 'comfort', color: 'mosgroen' },
+  },
+  {
+    id: 'familie', label: { nl: 'Familie', en: 'Family' }, code: 'A-3-V', wall: '#ebe3d5',
+    detail: { nl: 'Ruimte voor drie, met een losse voetenbank.', en: 'Room for three, with a loose footstool.' },
+    config: { seats: 3, left: 'arm', right: 'arm', stool: true, material: 'basis', color: 'mosgroen' },
+  },
+  {
+    id: 'arc', label: { nl: 'Arc', en: 'Arc' }, code: 'H-3-O', wall: '#e9d9d3',
+    detail: { nl: 'Een open drieezitter met hoge hoofdsteun.', en: 'An open three-seater with a high headrest.' },
+    config: { seats: 3, left: 'head', right: 'open', stool: false, material: 'basis', color: 'oudroze' },
+  },
+  {
+    id: 'lounge', label: { nl: 'Lounge', en: 'Lounge' }, code: 'H-3-V', wall: '#5e2c37',
+    detail: { nl: 'Drie zitplaatsen, hoofdsteun en voetenbank.', en: 'Three seats, headrest and footstool.' },
+    config: { seats: 3, left: 'head', right: 'arm', stool: true, material: 'basis', color: 'oudroze' },
+  },
+  {
+    id: 'galerie', label: { nl: 'Galerie', en: 'Gallery' }, code: 'O-3-H', wall: '#e4cfc9',
+    detail: { nl: 'Een brede bank met hoofdsteun in velours.', en: 'A wide sofa with headrest in velvet.' },
+    config: { seats: 3, left: 'open', right: 'head', stool: false, material: 'exclusief', color: 'wijnrood' },
+  },
+  {
+    id: 'noir', label: { nl: 'Noir', en: 'Noir' }, code: 'A-3-V', wall: '#d9d2c6',
+    detail: { nl: 'Donkere velours, hoofdsteun en voetenbank.', en: 'Dark velvet, headrest and footstool.' },
+    config: { seats: 3, left: 'arm', right: 'head', stool: true, material: 'exclusief', color: 'ink' },
+  },
+  {
+    id: 'atelier', label: { nl: 'Atelier', en: 'Atelier' }, code: 'O-3-V', wall: '#e5d6c8',
+    detail: { nl: 'Ruim en zacht, met een losse voetenbank.', en: 'Spacious and soft, with a loose footstool.' },
+    config: { seats: 3, left: 'open', right: 'open', stool: true, material: 'luxe', color: 'koper' },
+  },
 ]
 
 // zitdeel takes its price from SEATS

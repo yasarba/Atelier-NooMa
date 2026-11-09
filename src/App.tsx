@@ -1,9 +1,9 @@
-import { useEffect, useState, type CSSProperties } from 'react'
+import { lazy, Suspense, useEffect, useState, type CSSProperties } from 'react'
 import { flushSync } from 'react-dom'
 import { CartDialog } from './components/Basket'
 import { BusinessPage } from './components/Business'
 import { CartPage } from './components/Cart'
-import { CatalogPage } from './components/Catalog'
+import { CatalogPage, SofaPage } from './components/Catalog'
 import { Checkout, noDetails, type CheckoutDetails } from './components/Checkout'
 import { Header } from './components/Chrome'
 import { Breakdown, Intro, Presets, Steps } from './components/Configurator'
@@ -17,7 +17,7 @@ import { RentPage } from './components/Rent'
 import { Stage } from './components/Stage'
 import { StoryPage } from './components/Story'
 import { SupportPage } from './components/Support'
-import { COLORS, ITEMS, PRODUCT_NAME, byId } from './data/sofa'
+import { CATALOG, COLORS, ITEMS, PRODUCT_NAME, byId } from './data/sofa'
 import { accentFrom } from './lib/color'
 import { DEFAULT_INTERIOR, readRent, readState, writeState, type HouseStyle, type PageState } from './lib/config'
 import { I18nContext, text, useI18n } from './lib/i18n'
@@ -25,6 +25,8 @@ import { monthlyPrice, rentShare, totalPrice } from './lib/pricing'
 import { NavContext, pageHash, readItem, readOrder, readPage, trackTransition, type GoOptions, type Page } from './lib/route'
 import { HOLD_MS, loadBasket, newId, nextOrderId, rememberViewed, saveBasket, saveOrder } from './lib/shop'
 import type { Config, Line } from './types'
+
+const ModelPage = lazy(() => import('./components/Model3D').then((module) => ({ default: module.ModelPage })))
 
 // same hexes as neutraal in index.css
 const NEUTRAAL = { paper: '#f4f0ea', surface: '#e9e3da', ink: '#1f1c19' }
@@ -59,6 +61,7 @@ export default function App() {
     const title: Partial<Record<Page, string>> = {
       kiezen: PRODUCT_NAME[lang],
       kopen: text(lang, address, 'shop.titel'),
+      bank: CATALOG.find((sofa) => sofa.id === item)?.label[lang] ?? text(lang, address, 'shop.titel'),
       huren: text(lang, address, 'nav.huren'),
       service: text(lang, address, 'serv.titel'),
       mand: text(lang, address, 'mand.pagina'),
@@ -71,6 +74,7 @@ export default function App() {
       verlanglijst: text(lang, address, 'wens.titel'),
       onderdelen: text(lang, address, 'los.titel'),
       onderdeel: ITEMS.find((i) => i.id === item)?.label[lang] ?? text(lang, address, 'los.titel'),
+      '3d': text(lang, address, 'nav.model'),
     }
     document.title = title[page] ? `${title[page]} · Atelier NooMaa` : 'Atelier NooMaa'
   }, [state, page, order, item, lang, address, renting])
@@ -199,6 +203,7 @@ export default function App() {
               </div>
             )}
             {page === 'kopen' && <CatalogPage onAdd={addToBasket} />}
+            {page === 'bank' && <SofaPage key={item ?? 'default'} id={item} onAdd={addToBasket} />}
             {page === 'huren' && <RentPage config={config} months={rentMonths} onMonths={setRentMonths} />}
             {page === 'service' && <SupportPage color={config.color} />}
             {page === 'mand' && <CartPage items={basket} expired={expired} config={config} onAdd={addToBasket} onRemove={removeFromBasket} />}
@@ -208,6 +213,11 @@ export default function App() {
             {page === 'verlanglijst' && <Wishlist onAdd={addToBasket} />}
             {page === 'onderdelen' && <PartsPage />}
             {page === 'onderdeel' && <ItemPage key={item} id={item} config={config} onAdd={addToBasket} />}
+            {page === '3d' && (
+              <Suspense fallback={<ModelLoading label={text(lang, address, 'model.laden')} />}>
+                <ModelPage />
+              </Suspense>
+            )}
             {page === 'factuur' && <Invoice key={order} id={order} />}
             {page === 'zakelijk' && <BusinessPage />}
             {page === 'verhaal' && <StoryPage />}
@@ -218,6 +228,14 @@ export default function App() {
         </div>
       </NavContext.Provider>
     </I18nContext.Provider>
+  )
+}
+
+function ModelLoading({ label }: { label: string }) {
+  return (
+    <main className="grid min-h-[calc(100dvh-var(--kop))] place-items-center bg-surface px-6" aria-busy="true">
+      <p role="status" className="animate-pulse bg-paper px-4 py-2 text-[14px] font-bold">{label}</p>
+    </main>
   )
 }
 
@@ -245,7 +263,7 @@ function Shop({ config, room, onChange, onAdd, renting }: {
   return (
     <>
       <main className="lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(26rem,32rem)]">
-        <div className="sticky top-(--kop) z-20 h-[46svh] min-h-72 transition-[top] duration-300 motion-reduce:transition-none lg:h-[calc(100svh-4rem)]">
+        <div className="sticky top-(--kop) z-20 h-[46svh] min-h-72 transition-[top] duration-300 motion-reduce:transition-none lg:h-[calc(100svh-var(--kop))]">
           <Stage config={config} room={room} />
         </div>
         <div>

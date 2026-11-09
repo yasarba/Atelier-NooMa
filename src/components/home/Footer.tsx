@@ -16,6 +16,7 @@ export function Footer() {
       items: [
         { label: pick(PRODUCT_NAME), to: 'kiezen' },
         { label: t('voet.opstellingen'), to: 'kopen' },
+        { label: t('nav.model'), to: '3d' },
         { label: t('nav.huren'), to: 'huren' },
         { label: t('nav.onderdelen'), to: 'onderdelen' },
         { label: t('voet.stoffen'), to: 'home', anchor: 'stoffen' },

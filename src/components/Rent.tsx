@@ -56,7 +56,7 @@ export function RentPage({ config, months, onMonths }: { config: Config; months:
   }
 
   return (
-    <main className="lg:grid lg:min-h-[calc(100dvh-4rem)] lg:grid-cols-[minmax(0,1fr)_30rem] xl:grid-cols-2">
+    <main className="lg:grid lg:min-h-[calc(100dvh-var(--kop))] lg:grid-cols-[minmax(0,1fr)_30rem] xl:grid-cols-2">
       <div className="px-6 pb-16 pt-10 lg:px-10 lg:pt-14">
         <div className="max-w-[40rem] lg:ml-auto">
           <h1 className="heading text-[2.8rem] lg:text-[4rem]">{t('huur.titel')}</h1>

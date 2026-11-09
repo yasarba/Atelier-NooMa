@@ -218,7 +218,7 @@ export function ItemPage({ id, config, onAdd }: { id: string | null; config: Con
   return (
     <>
       <main className="lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(26rem,32rem)]">
-        <div className="sticky top-(--kop) z-20 h-[46svh] min-h-72 bg-surface transition-[top] duration-300 motion-reduce:transition-none lg:h-[calc(100svh-4rem)]">
+        <div className="sticky top-(--kop) z-20 h-[46svh] min-h-72 bg-surface transition-[top] duration-300 motion-reduce:transition-none lg:h-[calc(100svh-var(--kop))]">
           <div key={JSON.stringify(line)} className="view-in absolute inset-[8%] lg:inset-[12%]">
             <ItemPic line={line} className="h-full w-full" />
           </div>

@@ -257,7 +257,7 @@ export function BuildUp() {
       <div ref={track} className="relative" style={{ height: `${(1 + END) * 100}svh` }}>
         {/* footer links here */}
         <span id="stoffen" className="absolute" style={{ top: `${((STEPS.length - 1) * STEP + 0.1) * 100}svh` }} />
-        <div ref={stage} className="sticky top-0 h-lvh overflow-hidden bg-wall lg:top-16 lg:h-[calc(100svh-4rem)]">
+        <div ref={stage} className="sticky top-0 h-lvh overflow-hidden bg-wall lg:top-(--kop) lg:h-[calc(100svh-var(--kop))]">
           {build === null && <BuildDrawing step={step} config={config} />}
           {build && (
             <BuildRender build={build} portrait={portrait} target={target} wake={wake} moving={moving} onStop={setStopped} calm={calm}

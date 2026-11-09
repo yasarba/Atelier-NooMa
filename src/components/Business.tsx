@@ -78,7 +78,7 @@ export function BusinessPage() {
   }
 
   return (
-    <main className="lg:grid lg:min-h-[calc(100dvh-4rem)] lg:grid-cols-[minmax(0,1fr)_30rem] xl:grid-cols-2">
+    <main className="lg:grid lg:min-h-[calc(100dvh-var(--kop))] lg:grid-cols-[minmax(0,1fr)_30rem] xl:grid-cols-2">
       <div className="px-6 pb-16 pt-10 lg:px-10 lg:pt-14">
         <div className="max-w-[40rem] lg:ml-auto">
           <p className="text-[14px] text-ink-soft">{t('balk.zakelijk')}</p>

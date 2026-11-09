@@ -1,7 +1,7 @@
 import { createContext, useContext } from 'react'
 import type { Config } from '../types'
 
-export type Page = 'home' | 'kiezen' | 'kopen' | 'huren' | 'service' | 'mand' | 'afrekenen' | 'bestelling' | 'bestellingen' | 'factuur' | 'zakelijk' | 'verhaal' | 'verlanglijst' | 'onderdelen' | 'onderdeel'
+export type Page = 'home' | 'kiezen' | 'kopen' | 'bank' | 'huren' | 'service' | 'mand' | 'afrekenen' | 'bestelling' | 'bestellingen' | 'factuur' | 'zakelijk' | 'verhaal' | 'verlanglijst' | 'onderdelen' | 'onderdeel' | '3d'
 
 export interface GoOptions {
   anchor?: string
@@ -20,7 +20,7 @@ export interface Nav {
 }
 
 const CHOICES = ['zit', 'links', 'rechts', 'voetenbank', 'stof', 'kleur']
-const PAGES: Page[] = ['kiezen', 'kopen', 'huren', 'service', 'mand', 'afrekenen', 'bestelling', 'bestellingen', 'factuur', 'zakelijk', 'verhaal', 'verlanglijst', 'onderdelen', 'onderdeel']
+const PAGES: Page[] = ['kiezen', 'kopen', 'bank', 'huren', 'service', 'mand', 'afrekenen', 'bestelling', 'bestellingen', 'factuur', 'zakelijk', 'verhaal', 'verlanglijst', 'onderdelen', 'onderdeel', '3d']
 // order number in the hash (#bestelling/NM-1042)
 const WITH_ORDER: Page[] = ['bestelling', 'factuur']
 
@@ -38,13 +38,14 @@ export function readOrder(hash: string) {
 }
 
 export function readItem(hash: string) {
-  const match = /^#onderdeel\/(.+)$/.exec(hash)
+  const match = /^#(?:onderdeel|bank)\/(.+)$/.exec(hash)
   return match ? decodeURIComponent(match[1]) : null
 }
 
 export function pageHash(page: Page, order?: string | null, item?: string | null) {
   if (page === 'home') return ''
   if (page === 'onderdeel') return `#onderdeel/${item ?? ''}`
+  if (page === 'bank') return `#bank/${item ?? ''}`
   return WITH_ORDER.includes(page) ? `#${page}/${order ?? ''}` : `#${page}`
 }
 

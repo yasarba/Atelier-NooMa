@@ -48,7 +48,7 @@ export function Hero({ onRoom }: { onRoom: (room: string) => void }) {
   }, [])
 
   return (
-    <section data-klaar={open || undefined} aria-labelledby="held-titel" className="relative -mt-16 h-svh min-h-[36rem]">
+    <section data-klaar={open || undefined} aria-labelledby="held-titel" className="relative h-svh min-h-[36rem] -mt-[calc(4rem+1px)] lg:-mt-[calc(7.5rem+2px)]">
       {splash && <Splash leaving={open} onGone={() => setSplash(false)} />}
       {/* with the video this looked like shaking */}
       <HeroImage onRoom={onRoom} settle={firstVisit && !video} start={open} portrait={portrait} />
