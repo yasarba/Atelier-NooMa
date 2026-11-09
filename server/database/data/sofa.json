@@ -1,0 +1,196 @@
+{
+  "basePrice": 450,
+  "stoolPrice": 490,
+  "seats": [
+    {
+      "id": 2,
+      "label": {
+        "nl": "2-persoons",
+        "en": "2-seater"
+      },
+      "price": 1290
+    },
+    {
+      "id": 3,
+      "label": {
+        "nl": "3-persoons",
+        "en": "3-seater"
+      },
+      "price": 1790
+    }
+  ],
+  "ends": [
+    {
+      "id": "open",
+      "label": {
+        "nl": "Open",
+        "en": "Open"
+      },
+      "price": 0
+    },
+    {
+      "id": "arm",
+      "label": {
+        "nl": "Armleuning",
+        "en": "Armrest"
+      },
+      "price": 290
+    },
+    {
+      "id": "head",
+      "label": {
+        "nl": "Hoofdsteun",
+        "en": "Headrest"
+      },
+      "price": 420
+    }
+  ],
+  "materials": [
+    {
+      "id": "basis",
+      "no": "01",
+      "label": {
+        "nl": "Basis",
+        "en": "Basic"
+      },
+      "fabric": {
+        "nl": "Katoen",
+        "en": "Cotton"
+      },
+      "factor": 1,
+      "texture": "weave",
+      "care": {
+        "nl": "Elke week stofzuigen met een zachte borstel. Vlekken meteen deppen met lauw water, niet wrijven.",
+        "en": "Vacuum weekly with a soft brush. Dab stains straight away with lukewarm water, never rub."
+      }
+    },
+    {
+      "id": "comfort",
+      "no": "02",
+      "label": {
+        "nl": "Comfort",
+        "en": "Comfort"
+      },
+      "fabric": {
+        "nl": "Wolmix",
+        "en": "Wool blend"
+      },
+      "factor": 1.2,
+      "texture": "melange",
+      "care": {
+        "nl": "Af en toe luchten en uitborstelen. Wol houdt vuil buiten, vaak is een vochtige doek genoeg.",
+        "en": "Air and brush it now and then. Wool keeps dirt out, a damp cloth is often enough."
+      }
+    },
+    {
+      "id": "luxe",
+      "no": "03",
+      "label": {
+        "nl": "Luxe",
+        "en": "Luxury"
+      },
+      "fabric": {
+        "nl": "Bouclé",
+        "en": "Bouclé"
+      },
+      "factor": 1.45,
+      "texture": "boucle",
+      "care": {
+        "nl": "Stofzuigen zonder borstel, zo blijven de lusjes heel. Een losse lus afknippen, nooit trekken.",
+        "en": "Vacuum without a brush so the loops stay intact. Snip a loose loop, never pull it."
+      }
+    },
+    {
+      "id": "exclusief",
+      "no": "04",
+      "label": {
+        "nl": "Exclusief",
+        "en": "Exclusive"
+      },
+      "fabric": {
+        "nl": "Velours",
+        "en": "Velvet"
+      },
+      "factor": 1.8,
+      "texture": "velvet",
+      "care": {
+        "nl": "Met de vleug mee borstelen. Drukplekken verdwijnen met wat stoom van een afstand.",
+        "en": "Brush with the pile. Pressure marks fade with a little steam from a distance."
+      }
+    }
+  ],
+  "colors": [
+    {
+      "id": "wijnrood",
+      "label": {
+        "nl": "Wijnrood",
+        "en": "Wine red"
+      },
+      "hex": "#612b36"
+    },
+    {
+      "id": "oudroze",
+      "label": {
+        "nl": "Oudroze",
+        "en": "Old rose"
+      },
+      "hex": "#d8b6b0"
+    },
+    {
+      "id": "koper",
+      "label": {
+        "nl": "Koper",
+        "en": "Copper"
+      },
+      "hex": "#9a5d3b"
+    },
+    {
+      "id": "ivoor",
+      "label": {
+        "nl": "Ivoor",
+        "en": "Ivory"
+      },
+      "hex": "#e6ddcf"
+    },
+    {
+      "id": "ink",
+      "label": {
+        "nl": "Ink",
+        "en": "Ink"
+      },
+      "hex": "#35312c"
+    },
+    {
+      "id": "mosgroen",
+      "label": {
+        "nl": "Mosgroen",
+        "en": "Moss green"
+      },
+      "hex": "#5d5f3b"
+    }
+  ],
+  "rent": [
+    {
+      "months": 3,
+      "share": 0.06
+    },
+    {
+      "months": 6,
+      "share": 0.05
+    },
+    {
+      "months": 12,
+      "share": 0.04
+    },
+    {
+      "months": 24,
+      "share": 0.03
+    }
+  ],
+  "sizes": {
+    "seat": 89,
+    "open": 0,
+    "arm": 18,
+    "head": 28
+  }
+}

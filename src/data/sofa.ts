@@ -62,8 +62,9 @@ export interface Interior {
 
 export const PRODUCT_NAME: Text = { nl: 'Bank nr. 1', en: 'Sofa no. 1' }
 
-export const BASE_PRICE = 450
-export const STOOL_PRICE = 490
+// let, so the prices from laravel reach every import (see applyServer)
+export let BASE_PRICE = 450
+export let STOOL_PRICE = 490
 
 export const SEATS: SeatOption[] = [
   { id: 2, label: { nl: '2-persoons', en: '2-seater' }, price: 1290 },
@@ -249,6 +250,32 @@ export const RENT = [
 export const INTERIORS: Interior[] = [
   { id: 'jaren2020', label: { nl: 'Modern', en: 'Modern' } },
 ]
+
+export interface ServerData {
+  basePrice: number | null
+  stoolPrice: number | null
+  seats: SeatOption[]
+  ends: EndOption[]
+  materials: Material[]
+  colors: FabricColor[]
+  rent: { months: number; share: number }[]
+}
+
+// what the admin changed in laravel, before the first render. the lists keep their identity, so imports see it too
+export function applyServer(data: ServerData) {
+  const replace = <T,>(list: T[], next?: T[]) => {
+    if (next?.length) list.splice(0, list.length, ...next)
+  }
+  if (data.basePrice != null) BASE_PRICE = data.basePrice
+  if (data.stoolPrice != null) STOOL_PRICE = data.stoolPrice
+  replace(SEATS, data.seats)
+  replace(ENDS, data.ends)
+  replace(MATERIALS, data.materials)
+  replace(COLORS, data.colors)
+  replace(RENT, data.rent)
+  // the loose footstool costs what the stool in the configurator costs
+  byId(ITEMS, 'voetenbank').price = STOOL_PRICE
+}
 
 export function byId<T extends { id: string | number }>(list: T[], id: T['id']): T {
   return list.find((item) => item.id === id) ?? list[0]

@@ -8,7 +8,8 @@
     "build": "vite build",
     "build:los": "vite build --mode los",
     "check": "tsc --noEmit",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "api": "cd server && php artisan serve --host=127.0.0.1 --port=8001"
   },
   "dependencies": {
     "@fontsource-variable/nunito": "^5.3.0",
