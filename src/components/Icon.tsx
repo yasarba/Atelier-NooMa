@@ -86,6 +86,14 @@ export function SearchIcon() {
   )
 }
 
+export function PlayIcon() {
+  return (
+    <Icon>
+      <path d="M8 5.5v13l10-6.5z" fill="currentColor" stroke="none" />
+    </Icon>
+  )
+}
+
 export function ShareIcon() {
   return (
     <Icon>

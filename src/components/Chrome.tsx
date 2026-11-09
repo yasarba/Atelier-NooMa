@@ -5,7 +5,7 @@ import { useNav, type Page } from '../lib/route'
 import { useWishes } from '../lib/shop'
 import type { Lang } from '../types'
 import { Mark } from './Brand'
-import { BagIcon, HeartIcon, MenuIcon, SearchIcon } from './Icon'
+import { BagIcon, HeartIcon, MenuIcon, PlayIcon, SearchIcon } from './Icon'
 import { Link } from './Link'
 import { MenuArch } from './MenuArch'
 import { SearchPanel } from './Search'
@@ -106,6 +106,7 @@ export function Header({ cartCount, lang, onLang, onBasket }: {
   const onPhoto = useOnPhoto(page === 'home')
   const [menu, setMenu] = useState(false)
   const [search, setSearch] = useState(false)
+  const [film, setFilm] = useState(false)
   const [top, setTop] = useState(0)
   const [closed, setClosed] = useState(0)
   const [away, setAway] = useScrollAway()
@@ -132,6 +133,10 @@ export function Header({ cartCount, lang, onLang, onBasket }: {
         <div className={`-mr-2.5 ml-auto flex transition-colors duration-300 ${onPhoto ? 'lg:bg-paper' : ''}`}>
           <PageButtons bump onSearch={show(setSearch)} />
           <BasketButton count={cartCount} bump onClick={onBasket} />
+          <button type="button" aria-haspopup="dialog" aria-expanded={film} aria-label={t('nav.film')}
+            onClick={() => setFilm(true)} className={`${iconButton} ${film ? 'bg-surface' : ''}`}>
+            <PlayIcon />
+          </button>
           <button type="button" aria-haspopup="dialog" aria-label={t('nav.menu')} onClick={show(setMenu)} className={iconButton}>
             <MenuIcon key={closed} turn={closed > 0} />
           </button>
@@ -150,7 +155,41 @@ export function Header({ cartCount, lang, onLang, onBasket }: {
           </div>
         )}
       </Sheet>
+      <PromoDialog open={film} onClose={() => setFilm(false)} />
     </header>
+  )
+}
+
+function PromoDialog({ open, onClose }: { open: boolean; onClose: () => void }) {
+  const { t } = useI18n()
+  const ref = useRef<HTMLDialogElement>(null)
+
+  useEffect(() => {
+    const dialog = ref.current
+    if (!dialog) return
+    if (open && !dialog.open) dialog.showModal()
+    if (!open && dialog.open) dialog.close()
+  }, [open])
+
+  return (
+    <dialog ref={ref} aria-labelledby="promo-title" onClose={onClose}
+      onClick={(event) => event.target === ref.current && ref.current?.close()}
+      className="m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-3xl border-0 bg-paper p-0 text-ink shadow-2xl backdrop:bg-black/60">
+      <div className="flex items-center justify-between gap-4 px-4 py-3 sm:px-6">
+        <h2 id="promo-title" className="heading text-2xl">{t('film.titel')}</h2>
+        <button type="button" aria-label={t('nav.sluiten')} onClick={() => ref.current?.close()}
+          className="grid size-11 shrink-0 place-items-center text-2xl leading-none transition-colors hover:bg-surface">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      {open && (
+        <video autoPlay muted controls playsInline poster="./renders/modern/video/breed.webp"
+          className="block aspect-video w-full bg-black">
+          <source src="./renders/modern/video/breed-av1.mp4" type='video/mp4; codecs="av01.0.08M.10"' />
+          <source src="./renders/modern/video/breed.mp4" type="video/mp4" />
+        </video>
+      )}
+    </dialog>
   )
 }
 

@@ -33,8 +33,10 @@ const nl = {
   'col.twee': 'Nieuwe collectie 2',
   'col.timer': 'Te koop over',
   'col.verkoop': 'Nu te koop',
+  'nav.film': 'Promotiefilm bekijken',
   'nav.menu': 'Menu',
   'nav.sluiten': 'Sluiten',
+  'film.titel': 'Atelier NooMaa in beeld',
 
   'intro.soort': 'Modulaire bank',
   'intro.lead': {
@@ -463,8 +465,10 @@ const en: Record<Key, string> = {
   'col.twee': 'New collection 2',
   'col.timer': 'On sale in',
   'col.verkoop': 'On sale now',
+  'nav.film': 'Watch our film',
   'nav.menu': 'Menu',
   'nav.sluiten': 'Close',
+  'film.titel': 'Atelier NooMaa in motion',
 
   'intro.soort': 'Modular sofa',
   'intro.lead': 'One fixed base. On it, you build the sofa that suits you.',
