@@ -232,10 +232,11 @@ function frameModel(root: THREE.Object3D, camera: THREE.PerspectiveCamera, contr
   const hFov = 2 * Math.atan(Math.tan(vFov / 2) * camera.aspect)
   const fit = sphere.radius / Math.sin(Math.min(vFov, hFov) / 2)
   const distance = Math.max(4, Math.min(4.7, fit * 1.15))
-  const direction = new THREE.Vector3(0.14, 0.26, 0.95).normalize()
+  const direction = new THREE.Vector3(-0.966, 0.26, 0).normalize()
+  const target = sphere.center.clone().add(new THREE.Vector3(1.5, 0.3, 0))
 
-  camera.position.copy(sphere.center).addScaledVector(direction, distance)
-  controls.target.copy(sphere.center)
+  camera.position.copy(target).addScaledVector(direction, distance)
+  controls.target.copy(target)
   controls.minDistance = Math.max(3, distance * 0.78)
   controls.maxDistance = distance * 1.1
   controls.update()
@@ -385,7 +386,7 @@ function disposeGroup(group: THREE.Object3D) {
   })
 }
 
-// a complete, calm living room: four walls, a ceiling, oak floor, rug, art, window, plant and lamp
+// a complete living room: oak floor, rug, wall decor, window, television, storage, plants and side table
 function buildRoom() {
   const group = new THREE.Group()
   const height = 3.6
@@ -480,44 +481,102 @@ function buildRoom() {
 
   const frameMaterial = new THREE.MeshStandardMaterial({ color: '#3f3a33', roughness: 0.62 })
   const frame = new THREE.Mesh(new THREE.BoxGeometry(1.52, 1.12, 0.07), frameMaterial)
-  frame.position.set(-1.8, 1.75, -4.955)
+  frame.position.set(-4.955, 1.75, -0.5)
+  frame.rotation.y = Math.PI / 2
   frame.castShadow = true
   group.add(frame)
 
   const artMaterial = new THREE.MeshStandardMaterial({ map: artTexture(), roughness: 0.9 })
   const art = new THREE.Mesh(new THREE.PlaneGeometry(1.36, 0.96), artMaterial)
-  art.position.set(-1.8, 1.75, -4.915)
+  art.position.set(-4.915, 1.75, -0.5)
+  art.rotation.y = Math.PI / 2
   group.add(art)
+
+  // The sofa faces +X, so the TV belongs centered on the opposite right wall.
+  const tv = new THREE.Group()
+  const tvFrame = new THREE.Mesh(
+    new THREE.BoxGeometry(1.55, 0.96, 0.07),
+    new THREE.MeshStandardMaterial({ color: '#242321', roughness: 0.42, metalness: 0.12 }),
+  )
+  tvFrame.castShadow = true
+  tv.add(tvFrame)
+  const tvScreen = new THREE.Mesh(
+    new THREE.PlaneGeometry(1.45, 0.86),
+    new THREE.MeshStandardMaterial({ color: '#101315', roughness: 0.28, metalness: 0.08 }),
+  )
+  tvScreen.position.z = 0.036
+  tv.add(tvScreen)
+  const standbyLight = new THREE.Mesh(
+    new THREE.SphereGeometry(0.012, 8, 6),
+    new THREE.MeshBasicMaterial({ color: '#684538' }),
+  )
+  standbyLight.position.set(0.68, -0.445, 0.04)
+  tv.add(standbyLight)
+  tv.position.set(4.88, 1.55, 0)
+  tv.rotation.y = -Math.PI / 2
+  group.add(tv)
+
+  const console = new THREE.Group()
+  const consoleMaterial = new THREE.MeshStandardMaterial({ color: '#76573c', roughness: 0.68 })
+  const consoleTop = new THREE.Mesh(new THREE.BoxGeometry(1.76, 0.08, 0.48), consoleMaterial)
+  consoleTop.position.y = 0.66
+  consoleTop.castShadow = true
+  console.add(consoleTop)
+  const consoleBody = new THREE.Mesh(new THREE.BoxGeometry(1.68, 0.42, 0.42), consoleMaterial)
+  consoleBody.position.set(0, 0.41, 0)
+  consoleBody.castShadow = true
+  console.add(consoleBody)
+  const consoleFront = new THREE.MeshStandardMaterial({ color: '#846344', roughness: 0.72 })
+  for (const x of [-0.42, 0.42]) {
+    const door = new THREE.Mesh(new THREE.BoxGeometry(0.78, 0.34, 0.025), consoleFront)
+    door.position.set(x, 0.41, 0.222)
+    console.add(door)
+    const handle = new THREE.Mesh(
+      new THREE.BoxGeometry(0.12, 0.018, 0.018),
+      new THREE.MeshStandardMaterial({ color: '#b59a72', metalness: 0.65, roughness: 0.38 }),
+    )
+    handle.position.set(x, 0.42, 0.245)
+    console.add(handle)
+  }
+  const consoleLegMaterial = new THREE.MeshStandardMaterial({ color: '#3e3329', roughness: 0.55, metalness: 0.12 })
+  for (const x of [-0.72, 0.72]) {
+    const leg = new THREE.Mesh(new THREE.BoxGeometry(0.045, 0.16, 0.045), consoleLegMaterial)
+    leg.position.set(x, 0.08, 0.13)
+    console.add(leg)
+  }
+  console.rotation.y = -Math.PI / 2
+  console.position.set(4.7, 0, 0)
+  group.add(console)
 
   // a window on the back wall, warm daylight
   const paneMaterial = new THREE.MeshStandardMaterial({
     color: '#f2f2ed', emissive: '#e8eceb', emissiveIntensity: 0.35, roughness: 0.65,
   })
   const pane = new THREE.Mesh(new THREE.PlaneGeometry(1.4, 1.5), paneMaterial)
-  pane.position.set(1.8, 1.55, -4.99)
+  pane.position.set(2.75, 1.55, -4.99)
   group.add(pane)
 
   const windowFrame = new THREE.Group()
   const topBar = new THREE.Mesh(new THREE.BoxGeometry(1.54, 0.06, 0.07), trimMaterial)
-  topBar.position.set(1.8, 2.33, -4.955)
+  topBar.position.set(2.75, 2.33, -4.955)
   windowFrame.add(topBar)
   const bottomBar = new THREE.Mesh(new THREE.BoxGeometry(1.54, 0.06, 0.07), trimMaterial)
-  bottomBar.position.set(1.8, 0.77, -4.955)
+  bottomBar.position.set(2.75, 0.77, -4.955)
   windowFrame.add(bottomBar)
   const leftBar = new THREE.Mesh(new THREE.BoxGeometry(0.06, 1.62, 0.07), trimMaterial)
-  leftBar.position.set(1.06, 1.55, -4.955)
+  leftBar.position.set(2.01, 1.55, -4.955)
   windowFrame.add(leftBar)
   const rightBar = new THREE.Mesh(new THREE.BoxGeometry(0.06, 1.62, 0.07), trimMaterial)
-  rightBar.position.set(2.54, 1.55, -4.955)
+  rightBar.position.set(3.49, 1.55, -4.955)
   windowFrame.add(rightBar)
   const mullion = new THREE.Mesh(new THREE.BoxGeometry(0.035, 1.5, 0.06), trimMaterial)
-  mullion.position.set(1.8, 1.55, -4.96)
+  mullion.position.set(2.75, 1.55, -4.96)
   windowFrame.add(mullion)
   const crossBar = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.035, 0.06), trimMaterial)
-  crossBar.position.set(1.8, 1.55, -4.96)
+  crossBar.position.set(2.75, 1.55, -4.96)
   windowFrame.add(crossBar)
   const sill = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.06, 0.18), trimMaterial)
-  sill.position.set(1.8, 0.74, -4.91)
+  sill.position.set(2.75, 0.74, -4.91)
   windowFrame.add(sill)
   group.add(windowFrame)
 
@@ -525,7 +584,7 @@ function buildRoom() {
   const curtainMaterial = new THREE.MeshStandardMaterial({
     color: '#d8d0c5', roughness: 0.96, metalness: 0, side: THREE.DoubleSide,
   })
-  for (const x of [0.88, 2.72]) {
+  for (const x of [1.83, 3.67]) {
     const geometry = new THREE.PlaneGeometry(0.4, 2.15, 12, 1)
     const position = geometry.attributes.position
     for (let i = 0; i < position.count; i++) {
@@ -542,7 +601,7 @@ function buildRoom() {
   const rodMaterial = new THREE.MeshStandardMaterial({ color: '#4c4a45', roughness: 0.5, metalness: 0.45 })
   const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 2.4, 12), rodMaterial)
   rod.rotation.z = Math.PI / 2
-  rod.position.set(1.8, 2.33, -4.88)
+  rod.position.set(2.75, 2.33, -4.88)
   group.add(rod)
 
   const plant = new THREE.Group()
@@ -567,7 +626,7 @@ function buildRoom() {
     leaf.castShadow = true
     plant.add(leaf)
   }
-  plant.position.set(-3.7, 0, -3)
+  plant.position.set(-4.79, 0, -4.79)
   group.add(plant)
 
   // a sculptural floor vase with dried branches instead of the lamp
@@ -600,9 +659,85 @@ function buildRoom() {
     vase.add(branch)
   }
 
-  vase.position.set(1.85, 0, -1.15)
+  vase.position.set(-4.79, 0, 4.79)
   vase.scale.setScalar(0.85)
   group.add(vase)
+
+  const bookcase = new THREE.Group()
+  bookcase.rotation.y = Math.PI
+  const caseMaterial = new THREE.MeshStandardMaterial({ color: '#76573c', roughness: 0.74 })
+  const caseSide = new THREE.Mesh(new THREE.BoxGeometry(0.1, 2.12, 0.34), caseMaterial)
+  for (const x of [-0.69, 0.69]) {
+    const side = caseSide.clone()
+    side.position.set(x, 1.06, 0)
+    side.castShadow = true
+    bookcase.add(side)
+  }
+  const caseBack = new THREE.Mesh(new THREE.BoxGeometry(1.38, 2.12, 0.055), caseMaterial)
+  caseBack.position.set(0, 1.06, -0.14)
+  bookcase.add(caseBack)
+  const shelfMaterial = new THREE.MeshStandardMaterial({ color: '#987451', roughness: 0.66 })
+  for (const y of [0.08, 0.62, 1.16, 1.7, 2.08]) {
+    const shelf = new THREE.Mesh(new THREE.BoxGeometry(1.48, 0.07, 0.38), shelfMaterial)
+    shelf.position.set(0, y, 0)
+    shelf.castShadow = true
+    bookcase.add(shelf)
+  }
+  const bookColors = ['#7a4b3b', '#d2bd9c', '#59634d', '#a16b4b', '#dbd0bc']
+  const shelfBooks = [
+    { x: -0.48, y: 0.4, w: 0.11, h: 0.36, color: 0 },
+    { x: -0.35, y: 0.38, w: 0.13, h: 0.32, color: 1 },
+    { x: -0.2, y: 0.42, w: 0.12, h: 0.4, color: 2 },
+    { x: 0.28, y: 0.92, w: 0.12, h: 0.42, color: 3 },
+    { x: 0.42, y: 0.9, w: 0.13, h: 0.38, color: 4 },
+    { x: -0.45, y: 1.45, w: 0.13, h: 0.38, color: 4 },
+    { x: -0.3, y: 1.43, w: 0.12, h: 0.34, color: 0 },
+  ]
+  for (const { x, y, w, h, color } of shelfBooks) {
+    const book = new THREE.Mesh(
+      new THREE.BoxGeometry(w, h, 0.22),
+      new THREE.MeshStandardMaterial({ color: bookColors[color], roughness: 0.9 }),
+    )
+    book.position.set(x, y, 0.01)
+    bookcase.add(book)
+  }
+  const shelfPot = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.11, 0.09, 0.18, 16),
+    new THREE.MeshStandardMaterial({ color: '#b88463', roughness: 0.86 }),
+  )
+  shelfPot.position.set(0.38, 1.84, 0.03)
+  bookcase.add(shelfPot)
+  const shelfPlant = new THREE.Mesh(
+    new THREE.SphereGeometry(0.18, 12, 8),
+    new THREE.MeshStandardMaterial({ color: '#69714e', roughness: 0.92 }),
+  )
+  shelfPlant.scale.set(1, 0.8, 0.8)
+  shelfPlant.position.set(0.38, 2.03, 0.03)
+  bookcase.add(shelfPlant)
+  bookcase.position.set(0, 0, 4.78)
+  group.add(bookcase)
+
+  // Extra framed prints fill the remaining stretches of the left wall.
+  const smallFrameMaterial = new THREE.MeshStandardMaterial({ color: '#5a4b3e', roughness: 0.65 })
+  const printMaterial = new THREE.MeshStandardMaterial({ color: '#e5ddd0', roughness: 0.94 })
+  for (const z of [-3, 2.2]) {
+    const printFrame = new THREE.Mesh(new THREE.BoxGeometry(0.92, 1.18, 0.065), smallFrameMaterial)
+    printFrame.position.set(-4.955, 2.35, z)
+    printFrame.rotation.y = Math.PI / 2
+    printFrame.castShadow = true
+    group.add(printFrame)
+    const print = new THREE.Mesh(new THREE.PlaneGeometry(0.8, 1.06), printMaterial)
+    print.position.set(-4.915, 2.35, z)
+    print.rotation.y = Math.PI / 2
+    group.add(print)
+    const motif = new THREE.Mesh(
+      new THREE.SphereGeometry(0.24, 16, 12),
+      new THREE.MeshStandardMaterial({ color: z < 0 ? '#75806b' : '#bc8b6a', roughness: 0.88 }),
+    )
+    motif.scale.set(1, 1.25, 0.08)
+    motif.position.set(-4.86, 2.35, z)
+    group.add(motif)
+  }
 
   return group
 }
