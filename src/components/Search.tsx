@@ -37,7 +37,7 @@ const PAGES: { to: Page; anchor?: string; title: Key; words: string }[] = [
   { to: 'service', anchor: 'levering', title: 'zoek.levering', words: 'bezorgen bezorging levertijd leveren verzenden verzendkosten retourneren terugsturen bedenktijd betalen ideal creditcard paypal klarna achteraf delivery shipping returns payment' },
   { to: 'service', anchor: 'onderhoud', title: 'serv.onderhoud', words: 'schoonmaken vlek vlekken wassen verzorgen stofzuigen reinigen cleaning stain care' },
   { to: 'service', anchor: 'garantie', title: 'vertrouwen.garantie', words: 'kapot stuk defect klacht broken warranty' },
-  { to: 'service', anchor: 'contact', title: 'voet.contact', words: 'mail bellen telefoon bericht formulier adres email phone message address' },
+  { to: 'contact', title: 'contact.titel', words: 'mail bellen telefoon bericht formulier adres contact email phone message address' },
   { to: 'zakelijk', title: 'balk.zakelijk', words: 'bedrijf hotel kantoor zorg horeca offerte business office quote huur huurbank per maand abonnement lease rent monthly' },
   { to: 'verhaal', title: 'verhaal.titel', words: 'over ons wie annemarie qiqoo ontwerper about designer' },
   { to: 'bestellingen', title: 'nav.bestellingen', words: 'bestelling bestelnummer status factuur bezorgd nm order invoice' },

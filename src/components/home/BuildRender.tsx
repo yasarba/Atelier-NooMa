@@ -31,7 +31,7 @@ const FOCUS = { breed: [0.6, 0.5], smal: [0.5, 0.4] }
 // frames per second of a move
 const FPS = 30
 // s, skipping a few steps at once plays faster
-const CATCH_UP = 1.5
+const CATCH_UP = 0.9
 // frames before a stop, the text comes in
 const LEAD = 6
 // µs per frame, only to find the frame back

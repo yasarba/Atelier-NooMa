@@ -31,7 +31,7 @@ export function Footer() {
         { label: t('serv.onderhoud.kort'), to: 'service', anchor: 'onderhoud' },
         { label: t('vertrouwen.faq'), to: 'service', anchor: 'vragen' },
         { label: t('best.lijst'), to: 'bestellingen' },
-        { label: t('voet.contact'), to: 'service', anchor: 'contact' },
+        { label: t('voet.contact'), to: 'contact' },
       ],
     },
     {

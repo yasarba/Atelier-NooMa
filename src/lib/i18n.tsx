@@ -512,6 +512,29 @@ const nl = {
   'voet.privacy': 'Privacy',
   'voet.voorwaarden': 'Voorwaarden',
   'voet.cookies': 'Cookies',
+
+  'contact.eyebrow': 'We staan voor je klaar',
+  'contact.titel': 'Neem contact op',
+  'contact.lead': {
+    je: 'Vragen over een bank, een bestelling of een stof? Stuur ons een bericht en we reageren binnen één werkdag.',
+    u: 'Vragen over een bank, een bestelling of een stof? Stuur ons een bericht en we reageren binnen één werkdag.',
+  },
+  'contact.form': 'Stuur een bericht',
+  'contact.gegevens': 'Contactgegevens',
+  'contact.email': 'E-mail',
+  'contact.telefoon': 'Telefoon',
+  'contact.studio': 'Studio',
+  'contact.studio.waarde': 'Herengracht 302, 1016 BL Amsterdam',
+  'contact.uren': 'Openingstijden',
+  'contact.uren.waarde': 'Maandag t/m vrijdag, 09:00–18:00',
+  'contact.faq': 'Snel antwoord nodig?',
+  'contact.faq.link': 'Bekijk de veelgestelde vragen',
+  'contact.dank': { je: 'Bedankt voor je bericht', u: 'Bedankt voor uw bericht' },
+  'contact.dank.tekst': {
+    je: 'We nemen binnen één werkdag contact met je op.',
+    u: 'We nemen binnen één werkdag contact met u op.',
+  },
+  'serv.contact.cta': 'Staat je vraag er niet bij?',
 } satisfies Record<string, Entry>
 
 export type Key = keyof typeof nl
@@ -974,6 +997,23 @@ const en: Record<Key, string> = {
   'voet.privacy': 'Privacy',
   'voet.voorwaarden': 'Terms',
   'voet.cookies': 'Cookies',
+
+  'contact.eyebrow': "We're here to help",
+  'contact.titel': 'Contact us',
+  'contact.lead': "Questions about a sofa, an order or a fabric? Send us a message and we'll get back to you within one working day.",
+  'contact.form': 'Send a message',
+  'contact.gegevens': 'Contact details',
+  'contact.email': 'Email',
+  'contact.telefoon': 'Phone',
+  'contact.studio': 'Studio',
+  'contact.studio.waarde': 'Herengracht 302, 1016 BL Amsterdam',
+  'contact.uren': 'Opening hours',
+  'contact.uren.waarde': 'Monday to Friday, 09:00–18:00',
+  'contact.faq': 'Need a quick answer?',
+  'contact.faq.link': 'Read the FAQ',
+  'contact.dank': 'Thank you for your message',
+  'contact.dank.tekst': "We'll get back to you within one working day.",
+  'serv.contact.cta': "Can't find your answer?",
 }
 
 const LOCALE: Record<Lang, string> = { nl: 'nl-NL', en: 'en-GB' }

@@ -27,9 +27,9 @@ const STEPS: { key: StepKey; title: Key; text: Key; show: Group[] }[] = [
 const GROUPS: Group[] = ['seats', 'left', 'right', 'stool']
 
 // screen heights of scrolling per step. the camera plays the move on its own once u get there
-const STEP = 0.6
+const STEP = 0.45
 // longer, thats where u try colours
-const END = (STEPS.length - 1) * STEP + 0.8
+const END = (STEPS.length - 1) * STEP + 0.55
 // step 0 starts this far before the stage sticks
 const EARLY = 0.3
 // ms without wheel events before the next burst counts as a new step

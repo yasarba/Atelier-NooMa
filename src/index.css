@@ -795,7 +795,7 @@ dialog.fold::backdrop {
   opacity: 1;
   translate: none;
   pointer-events: auto;
-  transition: opacity 500ms ease, translate 800ms cubic-bezier(0.2, 0.75, 0.15, 1);
+  transition: opacity 320ms ease, translate 520ms cubic-bezier(0.2, 0.75, 0.15, 1);
 }
 
 /* quick out, the camera starts moving */
@@ -806,12 +806,12 @@ dialog.fold::backdrop {
 
 .bouw-stof[data-aan] {
   opacity: 1;
-  transition: opacity 900ms ease 100ms;
+  transition: opacity 2s ease;
 }
 
 /* a new colour over the old one */
 .bouw-stof img:not(:first-child) {
-  animation: view-in 450ms ease both;
+  animation: view-in 2s ease both;
 }
 
 /* starts on data-klaar or data-shown */
@@ -979,6 +979,13 @@ dialog.fold::backdrop {
   .bouw-tekst,
   .bouw-tekst[aria-current] {
     translate: none;
+  }
+
+  .bouw-stof,
+  .bouw-stof[data-aan],
+  .bouw-stof img:not(:first-child) {
+    transition: none;
+    animation: none;
   }
 
   ::view-transition-group(*),
