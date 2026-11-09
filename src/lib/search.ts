@@ -43,7 +43,7 @@ function fits(typed: string, word: string, typos: boolean) {
 }
 
 // name counts double and can have a typo
-export interface Findable {
+interface Findable {
   name: string
   words: string
 }

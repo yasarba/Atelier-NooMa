@@ -58,7 +58,7 @@ function Unknown() {
   )
 }
 
-export function StatusArches({ status }: { status: Status }) {
+function StatusArches({ status }: { status: Status }) {
   const { t } = useI18n()
   const at = STATUSES.indexOf(status)
   return (

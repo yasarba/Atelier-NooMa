@@ -11,7 +11,7 @@ const TOPICS: [Topic, Key][] = [
   ['garantie', 'vertrouwen.garantie'],
 ]
 
-export const CONTACT_EMAIL = 'care@noomaa.com'
+const CONTACT_EMAIL = 'care@noomaa.com'
 const PHONE = '+31 20 240 1180'
 
 export function ContactPage() {

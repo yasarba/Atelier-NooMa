@@ -13,6 +13,5 @@
     "noUnusedParameters": true,
     "types": ["vite/client"]
   },
-  "include": ["src", "vite.config.ts"],
-  "exclude": ["src/_REMOVED"]
+  "include": ["src", "vite.config.ts"]
 }

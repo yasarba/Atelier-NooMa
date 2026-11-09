@@ -13,7 +13,7 @@ export interface GoOptions {
   rent?: boolean
 }
 
-export interface Nav {
+interface Nav {
   page: Page
   go: (to: Page, options?: GoOptions) => void
   href: (to: Page, options?: GoOptions) => string

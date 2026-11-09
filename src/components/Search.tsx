@@ -1,10 +1,8 @@
-import { useEffect, useRef, useState, type FormEvent, type ReactNode, type RefObject } from 'react'
+import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { CATALOG, COLORS, ENDS, ITEMS, MATERIALS, PRODUCT_NAME, SEATS, byId } from '../data/sofa'
 import { useI18n, type Key } from '../lib/i18n'
-import { rearrange } from '../lib/rearrange'
 import { useNav, type GoOptions, type Page } from '../lib/route'
 import { find } from '../lib/search'
-import { loadRecent } from '../lib/shop'
 import type { Text } from '../types'
 import { SofaArch } from './Basket'
 import { Swatch } from './Configurator'
@@ -68,14 +66,6 @@ const ASKED: Partial<Record<Key, string>> = {
   'vraag.retour': 'retour retourneren return',
   'vraag.betalen': 'betalen betaling paypal klarna achteraf payment',
 }
-
-const GROUPS: [Kind, Key][] = [
-  ['opstelling', 'voet.opstellingen'],
-  ['onderdeel', 'nav.onderdelen'],
-  ['stof', 'zoek.stoffen'],
-  ['pagina', 'zoek.paginas'],
-  ['vraag', 'vertrouwen.faq'],
-]
 
 function useEntries() {
   const { t, pick } = useI18n()
@@ -249,155 +239,5 @@ export function SearchInline({ dropdown = false, panel = false, autoFocus = fals
         </div>
       )}
     </form>
-  )
-}
-
-export function SearchPanel({ input, onLeave }: { input: RefObject<HTMLInputElement | null>; onLeave: (to: Page) => () => void }) {
-  const { t, pick } = useI18n()
-  const { go } = useNav()
-  const entries = useEntries()
-  const [query, setQuery] = useState('')
-  const hits = find(entries, query)
-  // best hit first, enter opens it
-  const groups = GROUPS.filter(([kind]) => hits.some((hit) => hit.kind === kind))
-    .sort(([a], [b]) => hits.findIndex((hit) => hit.kind === a) - hits.findIndex((hit) => hit.kind === b))
-  const recent: Entry[] = query.trim() ? [] : loadRecent().map((c, i) => ({
-    kind: 'opstelling', key: String(i), title: pick(byId(SEATS, c.seats).label), name: '',
-    meta: `${pick(byId(MATERIALS, c.material).label)} · ${pick(byId(COLORS, c.color).label).toLowerCase()}`,
-    words: '', to: 'kiezen', go: { config: c }, pic: <SofaArch config={c} />,
-  }))
-  const examples = [
-    pick(byId(CATALOG, 'lounge').label), pick(byId(ITEMS, 'voetenbank').label), pick(byId(COLORS, 'ivoor').label),
-    t('nav.huren'), t('vertrouwen.levering'),
-  ]
-
-  const results = useRef<HTMLDivElement>(null)
-  const typing = useRef(0)
-
-  const change = (value: string) => rearrange(() => setQuery(value), results.current)
-
-  const typeIn = (value: string) => {
-    const run = ++typing.current
-    input.current?.focus()
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return change(value)
-    Array.from(value).forEach((_, i) => {
-      window.setTimeout(() => run === typing.current && change(value.slice(0, i + 1)), (i + 1) * 60)
-    })
-  }
-
-  const clear = () => {
-    typing.current++
-    change('')
-    input.current?.focus()
-  }
-
-  const submit = (e: FormEvent) => {
-    e.preventDefault()
-    const first = hits[0]
-    if (!first) return
-    onLeave(first.to)()
-    go(first.to, first.go)
-  }
-
-  return (
-    <div className="pb-8">
-      <form role="search" onSubmit={submit} className="sticky top-0 z-10 bg-paper pb-3 pt-4 lg:pt-6">
-        <div className="flex items-center gap-3 border border-line bg-surface px-4 transition-colors focus-within:border-ink focus-within:bg-chosen">
-          <SearchIcon className="size-5 shrink-0 text-ink-soft" />
-          <label className="min-w-0 flex-1">
-            <span className="sr-only">{t('nav.zoeken')}</span>
-            <input ref={input} type="search" enterKeyHint="search" autoComplete="off" spellCheck={false}
-              value={query} onChange={(e) => {
-                typing.current++
-                change(e.target.value)
-              }} placeholder={t('zoek.vraag')}
-              className="heading w-full min-w-0 bg-transparent py-3.5 text-[clamp(1.35rem,3vw,2.1rem)] leading-tight outline-none placeholder:text-ink-soft" />
-          </label>
-          {query && (
-            <button type="button" onClick={clear} aria-label={t('zoek.wis')}
-              className="grid size-10 shrink-0 place-items-center transition-colors hover:bg-paper">
-              <CrossIcon />
-            </button>
-          )}
-        </div>
-        <div className="mt-2 flex items-center justify-between gap-4 text-[12.5px] text-ink-soft">
-          <span aria-live="polite">
-            {query.trim()
-              ? hits.length === 1 ? t('zoek.een') : t('zoek.aantal', { n: hits.length })
-              : t('zoek.hint')}
-          </span>
-          <span className="hidden shrink-0 sm:inline">{t('zoek.enter')}</span>
-        </div>
-      </form>
-
-      {/* flow-root for the copy in rearrange */}
-      <div ref={results} className="flow-root">
-        {!query.trim() && (
-          <div className="mt-6 flex flex-wrap items-baseline gap-x-5 gap-y-2">
-            <span className="text-ink-soft">{t('zoek.bijv')}</span>
-            {examples.map((example) => (
-              <button key={example} type="button" onClick={() => typeIn(example)}
-              className="bg-surface px-3.5 py-1.5 text-[14px] transition-colors hover:bg-chosen">
-              {example}
-            </button>
-            ))}
-          </div>
-        )}
-
-        {recent.length > 0 && (
-          <section aria-labelledby="zoek-laatst" className="mt-10">
-            <h2 id="zoek-laatst" className="heading text-[2rem]">{t('lijst.laatst')}</h2>
-            <Cards list={recent} onLeave={onLeave} />
-          </section>
-        )}
-
-        {query.trim() && !hits.length && (
-          <div className="mt-6 max-w-[40rem] bg-surface p-6">
-            <p>{t('zoek.niets', { q: query.trim() })}</p>
-            <Link to="kopen" onClick={onLeave('kopen')} className="link mt-3 inline-block font-bold">{t('shop.titel')} →</Link>
-          </div>
-        )}
-
-        {groups.map(([kind, title]) => {
-          const list = hits.filter((hit) => hit.kind === kind)
-          const pics = kind === 'opstelling' || kind === 'onderdeel' || kind === 'stof'
-          return (
-            <section key={kind} aria-labelledby={`zoek-${kind}`} className="mt-10">
-              <h2 id={`zoek-${kind}`} className="heading text-[2rem]">{t(title)}</h2>
-              {pics ? (
-                <Cards list={list} small={kind === 'stof'} onLeave={onLeave} />
-              ) : (
-                <ul className="mt-4 grid gap-1.5 lg:grid-cols-2">
-                  {list.map((hit) => (
-                    <li key={hit.key}>
-                      <Link to={hit.to} {...hit.go} onClick={onLeave(hit.to)} className="block h-full bg-surface px-5 py-4 transition-colors hover:bg-chosen">
-                        <span className="block font-bold">{hit.title}</span>
-                        {hit.meta && <span className="block text-[14px] text-ink-soft">{hit.meta}</span>}
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </section>
-          )
-        })}
-      </div>
-    </div>
-  )
-}
-
-function Cards({ list, small = false, onLeave }: { list: Entry[]; small?: boolean; onLeave: (to: Page) => () => void }) {
-  return (
-    <ul className={`mt-4 grid gap-x-3 gap-y-5 lg:gap-x-5 ${small ? 'grid-cols-4 sm:grid-cols-6 lg:grid-cols-10' : 'grid-cols-3 sm:grid-cols-4 lg:grid-cols-6'}`}>
-      {list.map((hit) => (
-        <li key={hit.key}>
-          <Link to={hit.to} {...hit.go} onClick={onLeave(hit.to)} className="block">
-            {hit.pic}
-            <span className="mt-2 block text-[15px] font-bold leading-tight">{hit.title}</span>
-            {hit.meta && <span className="block text-[13px] text-ink-soft">{hit.meta}</span>}
-          </Link>
-        </li>
-      ))}
-    </ul>
   )
 }

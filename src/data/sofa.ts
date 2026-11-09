@@ -2,13 +2,13 @@ import type { Config, EndId, ItemId, MaterialId, Modules, SeatCount, Text, Textu
 
 // fictional product for now, prices incl vat
 
-export interface SeatOption {
+interface SeatOption {
   id: SeatCount
   label: Text
   price: number
 }
 
-export interface EndOption {
+interface EndOption {
   id: EndId
   label: Text
   price: number
@@ -24,7 +24,7 @@ export interface Material {
   care: Text
 }
 
-export interface FabricColor {
+interface FabricColor {
   id: string
   label: Text
   hex: string

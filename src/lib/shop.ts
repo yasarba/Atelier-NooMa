@@ -144,7 +144,7 @@ export function useWishes() {
   return { wishes, has, toggle }
 }
 
-export function addWorkingDays(from: Date, n: number) {
+function addWorkingDays(from: Date, n: number) {
   const d = new Date(from)
   d.setHours(12, 0, 0, 0)
   for (let left = n; left > 0; ) {
@@ -164,7 +164,7 @@ export const isoDay = (d: Date) =>
   `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
 export const fromIso = (day: string) => new Date(`${day}T12:00:00`)
 
-export const PART_HOURS: Record<DayPart, [number, number]> = { ochtend: [9, 13], middag: [13, 18] }
+const PART_HOURS: Record<DayPart, [number, number]> = { ochtend: [9, 13], middag: [13, 18] }
 
 // made up until a real carrier sends updates
 export function orderStatus(order: Order, now = Date.now()): Status {

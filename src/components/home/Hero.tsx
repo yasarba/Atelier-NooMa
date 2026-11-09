@@ -13,7 +13,7 @@ import { Rise } from '../Rise'
 import { RoomBack, RoomFront } from '../Rooms'
 import { SofaFront } from '../SofaFront'
 
-export const SOFA: Config = { seats: 2, left: 'arm', right: 'arm', stool: false, material: 'luxe', color: 'ink' }
+const SOFA: Config = { seats: 2, left: 'arm', right: 'arm', stool: false, material: 'luxe', color: 'ink' }
 
 const DWELL = 7000 // ms per room
 
