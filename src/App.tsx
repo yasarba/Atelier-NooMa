@@ -6,6 +6,7 @@ import { CartPage } from './components/Cart'
 import { CatalogPage } from './components/Catalog'
 import { Checkout, noDetails, type CheckoutDetails } from './components/Checkout'
 import { Header } from './components/Chrome'
+import { CollectiesPage } from './components/Collecties'
 import { Breakdown, Intro, Presets, Steps } from './components/Configurator'
 import { FabricDefs } from './components/FabricDefs'
 import { Footer } from './components/home/Footer'
@@ -59,6 +60,7 @@ export default function App() {
     const title: Partial<Record<Page, string>> = {
       kiezen: PRODUCT_NAME[lang],
       kopen: text(lang, address, 'shop.titel'),
+      collecties: text(lang, address, 'col.titel'),
       huren: text(lang, address, 'nav.huren'),
       service: text(lang, address, 'serv.titel'),
       mand: text(lang, address, 'mand.pagina'),
@@ -199,6 +201,7 @@ export default function App() {
               </div>
             )}
             {page === 'kopen' && <CatalogPage onAdd={addToBasket} />}
+            {page === 'collecties' && <CollectiesPage />}
             {page === 'huren' && <RentPage config={config} months={rentMonths} onMonths={setRentMonths} />}
             {page === 'service' && <SupportPage color={config.color} />}
             {page === 'mand' && <CartPage items={basket} expired={expired} config={config} onAdd={addToBasket} onRemove={removeFromBasket} />}
