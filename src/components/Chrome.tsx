@@ -430,7 +430,7 @@ function MenuLinks({ open, lang, onLang, leave }: {
     { label: pick(PRODUCT_NAME), to: 'kiezen' },
     { label: t('nav.kopen'), to: 'kopen' },
     { label: t('nav.model'), to: '3d' },
-    { label: t('nav.huren'), to: 'huren' },
+    { label: t('balk.zakelijk'), to: 'zakelijk' },
     { label: t('nav.onderdelen'), to: 'onderdelen' },
     { label: t('nav.overons'), to: 'verhaal' },
   ]
@@ -438,7 +438,6 @@ function MenuLinks({ open, lang, onLang, leave }: {
     { label: t('serv.titel'), to: 'service' },
     { label: t('nav.bestellingen'), to: 'bestellingen' },
     { label: wishes.length ? t('wens.link', { n: wishes.length }) : t('wens.titel'), to: 'verlanglijst' },
-    { label: t('balk.zakelijk'), to: 'huren' },
   ]
 
   useEffect(() => {

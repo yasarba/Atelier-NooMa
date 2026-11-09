@@ -69,6 +69,9 @@ export function RentPage({ config, months, onMonths }: { config: Config; months:
           ) : (
             <>
               <p className="mt-5 max-w-[36ch] text-[1.2rem] leading-snug">{t('zak.huren.tekst')}</p>
+              <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-3">
+                <Link to="3d" className="link font-bold">{t('ways.model.link')} →</Link>
+              </div>
               <form className="mt-10" onSubmit={send}>
                 <fieldset>
                   <legend className="heading text-[2rem]">{t('huur.welke')}</legend>

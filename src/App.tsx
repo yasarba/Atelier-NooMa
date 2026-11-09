@@ -1,7 +1,6 @@
 import { lazy, Suspense, useEffect, useState, type CSSProperties } from 'react'
 import { flushSync } from 'react-dom'
 import { CartDialog } from './components/Basket'
-import { BusinessPage } from './components/Business'
 import { CartPage } from './components/Cart'
 import { CatalogPage, SofaPage } from './components/Catalog'
 import { Checkout, noDetails, type CheckoutDetails } from './components/Checkout'
@@ -219,7 +218,7 @@ export default function App() {
               </Suspense>
             )}
             {page === 'factuur' && <Invoice key={order} id={order} />}
-            {page === 'zakelijk' && <BusinessPage />}
+            {page === 'zakelijk' && <RentPage config={config} months={rentMonths} onMonths={setRentMonths} />}
             {page === 'verhaal' && <StoryPage />}
             {!shop && page !== 'afrekenen' && <Footer />}
           </div>

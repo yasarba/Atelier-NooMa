@@ -27,15 +27,15 @@ export function Ways() {
     <section ref={reveal} id="meer" aria-labelledby="meer-titel" className="px-6 pb-16 lg:px-10 lg:pb-24">
       <h2 id="meer-titel" className="heading rise-next max-w-[18ch] text-[clamp(2.4rem,4vw,4rem)]">{t('ways.titel')}</h2>
       <div className="rise-next mt-10 grid gap-12 lg:mt-14 lg:grid-cols-2 lg:gap-8">
-        <Link to="huren" className="group block">
+        <Link to="zakelijk" className="group block">
           <span className="arch block aspect-[4/3] overflow-hidden bg-surface lg:aspect-[16/10]">
             <RentPicture />
           </span>
-          <span className="heading mt-5 block text-[2.5rem]">{t('nav.huren')}</span>
+          <span className="heading mt-5 block text-[2.5rem]">{t('balk.zakelijk')}</span>
           <span className="mt-2 block max-w-[42ch] text-[15px] leading-snug text-ink-soft">
             {t('ways.huren.tekst', { prijs: money(from) })}
           </span>
-          <span className="link mt-3 inline-block text-[15px] group-hover:decoration-current">{t('ways.huren.link')} →</span>
+          <span className="link mt-3 inline-block text-[15px] group-hover:decoration-current">{t('ways.zakelijk.link')} →</span>
         </Link>
 
         <Link to="onderdelen" className="group block">
