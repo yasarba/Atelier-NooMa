@@ -23,7 +23,7 @@ const nl = {
   'zoek.paginas': "Pagina's",
   'zoek.levering': 'Levering, betalen en retour',
   'nav.bestellingen': 'Bestellingen',
-  'nav.huren': 'Huren',
+  'nav.huren': 'Zakelijk',
   'nav.onderdelen': 'Onderdelen',
   'nav.menu': 'Menu',
   'nav.sluiten': 'Sluiten',
