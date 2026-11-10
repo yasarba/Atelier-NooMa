@@ -81,17 +81,23 @@ export function CrossIcon({ className = '' }: { className?: string }) {
   )
 }
 
-export function BagIcon({ count = 0, bump = false }: { count?: number; bump?: boolean }) {
+export function BagIcon() {
   return (
-    <Icon className={count ? `text-accent ${bump ? 'bump' : ''}` : ''}>
+    <Icon>
       <path d={ARCH} />
-      <path d={BLOCK} fill={count ? 'currentColor' : 'none'} />
-      {count > 0 && (
-        <text x="12" y="17.8" textAnchor="middle" fontSize="9.5" fontWeight="800" fill="var(--on-accent)" stroke="none">
-          {count > 9 ? '9+' : count}
-        </text>
-      )}
+      <path d={BLOCK} />
     </Icon>
+  )
+}
+
+// small red counter that sits on the corner of the bag or heart
+export function CountBadge({ count = 0, bump = false }: { count?: number; bump?: boolean }) {
+  if (count <= 0) return null
+  return (
+    <span aria-hidden="true"
+      className={`pointer-events-none absolute right-0.5 top-0.5 grid h-[1.1rem] min-w-[1.1rem] place-items-center rounded-full bg-[#b3261e] px-1 text-[10px] font-extrabold leading-none tabular-nums text-white shadow-[0_1px_3px_rgba(31,28,25,0.3)] ${bump ? 'bump' : ''}`}>
+      {count > 9 ? '9+' : count}
+    </span>
   )
 }
 
@@ -131,17 +137,10 @@ export function TickIcon() {
   )
 }
 
-export function HeartIcon({ filled = false, count = 0, bump = false }: { filled?: boolean; count?: number; bump?: boolean }) {
-  const full = filled || count > 0
+export function HeartIcon({ filled = false, bump = false }: { filled?: boolean; bump?: boolean }) {
   return (
-    <Icon className={full ? `text-accent ${bump ? 'bump' : ''}` : ''}>
-      <path d={HEART} fill={full ? 'currentColor' : 'none'} />
-      {count > 0 && (
-        <text x="12" y={count > 9 ? 13.3 : 13.6} textAnchor="middle" fontSize="9.5" fontWeight="800"
-          fill="var(--on-accent)" stroke="none">
-          {count > 9 ? '9+' : count}
-        </text>
-      )}
+    <Icon className={filled ? `text-accent ${bump ? 'bump' : ''}` : ''}>
+      <path d={HEART} fill={filled ? 'currentColor' : 'none'} stroke={filled ? 'none' : undefined} />
     </Icon>
   )
 }

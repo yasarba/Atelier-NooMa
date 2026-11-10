@@ -1,8 +1,8 @@
 # atelier noomaa prototype
 
-klikbaar prototype van de homepage, de 2d configurator en het bestellen van bank nr. 1. team 7 doet het ontwerp, de features zijn per onderdeel verdeeld tussen team 7 en team 03 (digiminds).
+klikbaar prototype van de homepage, de 2d configurator en het bestellen van bank nr. 1. Team 1 doet het ontwerp, de features zijn per onderdeel verdeeld tussen Team 1 en Team 3.
 
-de echte site wordt laravel, filament, mollie en mysql. de vormen in `src/lib/shop.ts` (mand, bestelling) liggen daar al dicht bij.
+de laravel-backend staat in `server/` (laravel 13, filament 5, mollie). de databaseconfiguratie ondersteunt mysql; zonder `.env` is de code-default sqlite. de react-app is nog niet gekoppeld aan de laravel-checkout of de service-endpoints. de vormen in `src/lib/shop.ts` (mand, bestelling) liggen daar al dicht bij.
 
 privé houden, het logo en een deel van de teksten zijn van annemarie.
 
@@ -15,7 +15,18 @@ npm run dev
 
 homepage op `/`, configurator op `/#kiezen`, alle opstellingen op `/#kopen`, huren op `/#huren`, klantenservice op `/#service`, mand op `/#mand`, bestellingen op `/#bestellingen`, zakelijk op `/#zakelijk`, ons verhaal op `/#verhaal`, verlanglijst op `/#verlanglijst`, onderdelen en accessoires op `/#onderdelen`.
 
-bestellen is nep: er wordt niet echt betaald, je kiest zelf of de testbetaling lukt. de formulieren (zakelijk, huren, klantenservice) versturen ook nog niks. de mand, bestellingen, laatst bekeken en de verlanglijst staan alleen in je browser (localStorage), tot de backend er is.
+bestellen is in de react-app nog nep: er wordt niet echt betaald, je kiest zelf of de testbetaling lukt. de formulieren (zakelijk, huren, klantenservice) versturen ook nog niks. de mand, bestellingen, laatst bekeken en de verlanglijst staan alleen in je browser (localStorage). de laravel-api heeft wel endpoints voor checkout en serviceaanvragen, maar deze app roept die niet aan. `/api/site` wordt bij het opstarten gebruikt voor een deel van de productdata.
+
+## status
+
+- de react-checkout is lokaal en niet gekoppeld aan laravel of mollie.
+- de laravel-checkout (`POST /api/checkout`) bestaat, maar de react-app roept hem niet aan. zonder `MOLLIE_KEY` geeft die route een 503.
+- de backend stuurt `method: ideal`; 'iDEAL | Wero' is de ui-naam, geen aparte `wero`-backendmethode.
+- filament beheert kleuren, stoffen, onderdelen/prijzen en huurprijzen. orders en serviceaanvragen staan niet in filament.
+- productdata staat deels in `src/data/sofa.ts`, deels in `server/database/data/sofa.json` en de database. `/api/site` vervangt alleen de configuratorgegevens: basisprijs, voetenbankprijs, zitplaatsen, uiteinden, stoffen, kleuren en huurprijzen.
+- de 3d-foutweergave toont een melding, geen statische modelweergave.
+- de meeste teksten staan in `src/lib/i18n.tsx`; enkele teksten staan nog hardcoded in `Rent.tsx` en `Footer.tsx`.
+- `server/.env.example` zet mysql; `server/config/database.php` valt zonder `.env` terug op sqlite.
 
 `npm run build:los` maakt `dist-los/index.html`, de hele site in 1 file.
 
@@ -34,8 +45,8 @@ bestellen is nep: er wordt niet echt betaald, je kiest zelf of de testbetaling l
 | maten van de bank (cm) | `src/lib/geometry.ts` |
 | hoe de bank getekend wordt | `src/lib/parts.ts`, `src/components/SofaFront.tsx`, `src/components/FabricDefs.tsx` |
 | prijs (alleen voor op het scherm, de backend rekent hem opnieuw uit) | `src/lib/pricing.ts` |
-| kop en menu | `src/components/Chrome.tsx` |
-| zoeken (vergrootglas in de kop) | `src/components/Search.tsx`, `src/lib/search.ts`. in de echte site doet laravel scout dit op de server |
+| kop en menu | `src/components/Header.tsx` |
+| zoeken (vergrootglas in de kop) | `src/components/Search.tsx`, `src/lib/search.ts`. server-side zoeken is nog niet gebouwd; laravel scout staat niet in de dependencies |
 | icons | `src/components/Icon.tsx` |
 | mand (modal en pagina), afrekenen, testbetaling | `src/components/Basket.tsx`, `src/components/Cart.tsx`, `src/components/Checkout.tsx` |
 | bestelstatus, bestellingen, factuur, verlanglijst | `src/components/OrderPages.tsx`, `src/lib/shop.ts` |
@@ -46,7 +57,7 @@ bestellen is nep: er wordt niet echt betaald, je kiest zelf of de testbetaling l
 | zakelijk, offerte aanvragen | `src/components/Business.tsx` |
 | ons verhaal (over ons) | `src/components/Story.tsx` |
 | invulvelden en keuzeblokken | `src/components/Fields.tsx` |
-| alle teksten, nl en en, je en u | `src/lib/i18n.tsx` |
+| de meeste teksten, nl en en, je en u | `src/lib/i18n.tsx`; enkele teksten staan nog hardcoded in `src/components/Rent.tsx` en `src/components/home/Footer.tsx` |
 | kleuren en fonts | `src/index.css` |
 | getekende interieurs | `src/components/Rooms.tsx` |
 | homepage | `src/components/home/` |
@@ -59,7 +70,7 @@ bestellen is nep: er wordt niet echt betaald, je kiest zelf of de testbetaling l
 - comments alleen waar het helpt, een paar per file max. kort, kleine letters, in het engels
 - titels nooit in caps, geen stapnummers, controls onder het beeld, 1 duidelijke bestelknop
 - zo min mogelijk lijnen, geen randen naast tekst. wat gekozen is krijgt een vol vlak (`--chosen`), geen streepje of tekentje
-- alle tekst in `src/lib/i18n.tsx`, met je en u
+- de meeste tekst in `src/lib/i18n.tsx`, met je en u; een paar teksten staan nog hardcoded in `src/components/Rent.tsx` en `src/components/home/Footer.tsx`
 - elke animatie respecteert reduced motion
 
 ## foto's

@@ -7,6 +7,7 @@ import { Mark, Wordmark } from './Brand'
 import {
   BagIcon,
   ChevronIcon,
+  CountBadge,
   CrossIcon,
   GlobeIcon,
   HeartIcon,
@@ -257,11 +258,13 @@ export default function Header({ cartCount, lang, onLang, onBasket }: {
             <Link to="verlanglijst"
               aria-label={wishes.length ? t('wens.link', { n: wishes.length }) : t('wens.titel')}
               className={iconButton}>
-              <HeartIcon key={wishes.length} count={wishes.length} bump />
+              <HeartIcon />
+              <CountBadge key={wishes.length} count={wishes.length} bump />
             </Link>
 
             <button type="button" onClick={onBasket} aria-label={`${t('nav.mand')} (${cartCount})`} className={iconButton}>
-              <BagIcon key={cartCount} count={cartCount} bump />
+              <BagIcon />
+              <CountBadge key={cartCount} count={cartCount} bump />
             </button>
 
             <button type="button" aria-haspopup="dialog" aria-expanded={film} aria-label={t('nav.film')}

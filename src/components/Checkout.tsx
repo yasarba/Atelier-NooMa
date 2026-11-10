@@ -7,6 +7,7 @@ import {
 } from '../lib/shop'
 import { EmptyBasket, LinePic, StepBar, useDescribe } from './Basket'
 import { Field, Option, Select } from './Fields'
+import { Link } from './Link'
 
 export interface CheckoutDetails {
   customer: Customer
@@ -21,6 +22,8 @@ const EMPTY: Customer = { name: '', email: '', phone: '', street: '', postcode: 
 // in App so the form survives going back to the mand
 export const noDetails = (): CheckoutDetails => ({ customer: EMPTY, day: '', part: 'ochtend', method: 'ideal' })
 type Outcome = 'geannuleerd' | 'mislukt' | 'verlopen'
+type FieldName = 'name' | 'email' | 'phone' | 'street' | 'postcode' | 'city'
+type Errors = Partial<Record<FieldName, string>>
 const BACK: Record<Outcome, Key> = {
   geannuleerd: 'test.terug.geannuleerd',
   mislukt: 'test.terug.mislukt',
@@ -43,16 +46,36 @@ export function Checkout({ items, expired, details, onDetails, onPaid, onBasket 
   const day = days.some((d) => isoDay(d) === details.day) ? details.day : isoDay(days[0])
   const [testing, setTesting] = useState(false)
   const [notice, setNotice] = useState<Outcome | null>(null)
+  const [errors, setErrors] = useState<Errors>({})
   const total = items.reduce((sum, item) => sum + linePrice(item.line), 0)
   // nothing to deliver
   const gifts = items.every((item) => isGift(item.line))
   const country = customer.country ?? 'NL'
   const pick = (patch: Partial<CheckoutDetails>) => onDetails((d) => ({ ...d, ...patch }))
+  const clearError = (name: keyof Customer) => {
+    if (name === 'country') setErrors((prev) => ({ ...prev, postcode: undefined }))
+    else setErrors((prev) => ({ ...prev, [name]: undefined }))
+  }
   const field = (name: keyof Customer) => ({
     name,
     value: customer[name],
-    onChange: (e: { target: { value: string } }) => onDetails((d) => ({ ...d, customer: { ...d.customer, [name]: e.target.value } })),
+    onChange: (e: { target: { value: string } }) => {
+      onDetails((d) => ({ ...d, customer: { ...d.customer, [name]: e.target.value } }))
+      clearError(name)
+    },
   })
+  const validate = () => {
+    const next: Errors = {}
+    if (!customer.name.trim()) next.name = t('kassa.fout.verplicht')
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(customer.email.trim())) next.email = t('kassa.fout.email')
+    if (!customer.phone.trim()) next.phone = t('kassa.fout.verplicht')
+    if (!customer.street.trim()) next.street = t('kassa.fout.verplicht')
+    if (!customer.postcode.trim()) next.postcode = t('kassa.fout.verplicht')
+    else if (!new RegExp(`^(?:${POSTCODES[country].pattern})$`, 'i').test(customer.postcode.trim())) next.postcode = t('kassa.fout.postcode')
+    if (!customer.city.trim()) next.city = t('kassa.fout.verplicht')
+    setErrors(next)
+    return Object.keys(next).length === 0
+  }
   const toStep = (s: 1 | 2) => {
     setStep(s)
     window.scrollTo({ top: 0 })
@@ -67,15 +90,15 @@ export function Checkout({ items, expired, details, onDetails, onPaid, onBasket 
           <StepBar at={step} onBack={(s) => (s === 0 ? onBasket() : toStep(1))} />
 
           {step === 1 ? (
-            <form className="mt-10" onSubmit={(e) => {
+            <form noValidate className="mt-10" onSubmit={(e) => {
               e.preventDefault()
-              toStep(2)
+              if (validate()) toStep(2)
             }}>
               <h1 className="heading text-[2.8rem] lg:text-[3.4rem]">{t('kassa.gegevens')}</h1>
               <div className="mt-6 grid gap-4 sm:grid-cols-2">
-                <Field label={t('kassa.naam')} autoComplete="name" required className="sm:col-span-2" {...field('name')} />
-                <Field label={t('kassa.email')} type="email" autoComplete="email" required {...field('email')} />
-                <Field label={t('kassa.telefoon')} hint={t('kassa.telefoon.uitleg')} type="tel" autoComplete="tel" required {...field('phone')} />
+                <Field label={t('kassa.naam')} autoComplete="name" required className="sm:col-span-2" error={errors.name} {...field('name')} />
+                <Field label={t('kassa.email')} type="email" autoComplete="email" required error={errors.email} {...field('email')} />
+                <Field label={t('kassa.telefoon')} hint={t('kassa.telefoon.uitleg')} type="tel" autoComplete="tel" required error={errors.phone} {...field('phone')} />
               </div>
 
               <h2 className="heading mt-12 text-[2rem]">{t('kassa.adres')}</h2>
@@ -84,10 +107,10 @@ export function Checkout({ items, expired, details, onDetails, onPaid, onBasket 
                 <Select label={t('kassa.land')} autoComplete="country" className="sm:col-span-2" {...field('country')}>
                   {COUNTRIES.map((c) => <option key={c} value={c}>{t(LANDS[c])}</option>)}
                 </Select>
-                <Field label={t('kassa.straat')} autoComplete="street-address" required className="sm:col-span-2" {...field('street')} />
+                <Field label={t('kassa.straat')} autoComplete="street-address" required className="sm:col-span-2" error={errors.street} {...field('street')} />
                 <Field label={t('kassa.postcode')} autoComplete="postal-code" required pattern={POSTCODES[country].pattern}
-                  placeholder={POSTCODES[country].example} {...field('postcode')} />
-                <Field label={t('kassa.plaats')} autoComplete="address-level2" required {...field('city')} />
+                  placeholder={POSTCODES[country].example} error={errors.postcode} {...field('postcode')} />
+                <Field label={t('kassa.plaats')} autoComplete="address-level2" required error={errors.city} {...field('city')} />
               </div>
 
               {!gifts && (
@@ -147,17 +170,32 @@ export function Checkout({ items, expired, details, onDetails, onPaid, onBasket 
                 ))}
               </div>
 
+              <div className="mt-4 flex flex-wrap items-center gap-2 text-[12px] font-bold">
+                <span className="border border-line bg-surface px-3 py-1.5">{t('kassa.ideal')}</span>
+                <span className="border border-line bg-surface px-3 py-1.5">{t('kassa.trust.veilig')}</span>
+                <span className="bg-chosen px-3 py-1.5 text-accent">{t('kassa.test.titel')}</span>
+              </div>
+
               <button type="button" onClick={() => {
                 setNotice(null)
                 setTesting(true)
-              }} className="order mt-10">
+              }} disabled={testing} aria-busy={testing} className="order mt-10">
                 <span className="flex items-center gap-3">
                   {t('kassa.betaal')}
                   <span className="arrow" aria-hidden="true">→</span>
                 </span>
                 <span className="order-price">{money(total)}</span>
               </button>
-              <p className="mt-3 text-[14px] text-ink-soft">{t('kassa.test')}</p>
+
+              <div role="status" className="mt-4 bg-chosen px-4 py-3 text-[13px] leading-snug">
+                <span className="font-bold">{t('kassa.test.titel')}</span> {t('kassa.test')}
+              </div>
+
+              <p className="mt-3 text-[13px] text-ink-soft">
+                <Link to="service" anchor="privacy" className="link">{t('voet.privacy')}</Link>
+                <span aria-hidden="true"> · </span>
+                <Link to="service" anchor="voorwaarden" className="link">{t('voet.voorwaarden')}</Link>
+              </p>
             </div>
           )}
         </div>
@@ -253,7 +291,7 @@ function TestPayment({ open, total, method, onPaid, onStop }: {
         <h2 id="test-titel" className="heading mt-1 text-[2.6rem] text-paper">{t('test.titel')}</h2>
         <p className="mt-4 text-[2rem] font-extrabold tabular-nums">{money(total)}</p>
         {busy ? (
-          <p role="status" className="mt-8 bg-paper/10 px-4 py-4 font-bold">{t('test.bezig')}</p>
+          <p role="status" aria-live="polite" className="mt-8 bg-paper/10 px-4 py-4 font-bold">{t('test.bezig')}</p>
         ) : (
           <>
             <p className="mt-8 font-bold">{t('test.vraag')}</p>

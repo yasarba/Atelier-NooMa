@@ -16,12 +16,14 @@ function Label({ id, label, hint }: Labelled & { id: string }) {
   )
 }
 
-export function Field({ label, hint, className = '', ...input }: Labelled & InputHTMLAttributes<HTMLInputElement>) {
+export function Field({ label, hint, error, className = '', ...input }: Labelled & InputHTMLAttributes<HTMLInputElement> & { error?: string }) {
   const id = useId()
+  const errorId = `${id}-error`
   return (
     <div className={className}>
       <Label id={id} label={label} hint={hint} />
-      <input id={id} {...input} className={BOX} />
+      <input id={id} {...input} aria-invalid={error ? true : undefined} aria-describedby={error ? errorId : undefined} className={BOX} />
+      {error && <p id={errorId} role="alert" className="mt-1 text-[13px] leading-snug text-accent">{error}</p>}
     </div>
   )
 }

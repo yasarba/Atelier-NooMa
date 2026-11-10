@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { useI18n } from '../lib/i18n'
 import { isoDay } from '../lib/shop'
 import { Field, Select } from './Fields'
+import { Link } from './Link'
 
 interface Request {
   company: string
@@ -87,6 +88,12 @@ export function RentPage() {
                   <span className="arrow" aria-hidden="true">→</span>
                 </span>
               </button>
+              <p className="mt-3 text-[13px] leading-snug text-ink-soft">{t('huur.privacy')}</p>
+              <p className="mt-2 text-[13px] text-ink-soft">
+                <Link to="service" anchor="privacy" className="link">{t('voet.privacy')}</Link>
+                <span aria-hidden="true"> · </span>
+                <Link to="service" anchor="voorwaarden" className="link">{t('voet.voorwaarden')}</Link>
+              </p>
             </form>
           </>
         )}
