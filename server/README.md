@@ -17,10 +17,11 @@ in de map erboven `npm run dev`, vite stuurt `/api` door naar :8001. het beheer 
 
 ## wat erin zit
 
-- `database/migrations/` admins, stoffen (`fabrics`), kleuren (`colors`), onderdelen met prijs en breedte (`modules`) en huurprijzen (`rental_prices`)
+- `database/migrations/` admins, stoffen (`fabrics`), kleuren (`colors`), onderdelen met prijs en breedte (`modules`), huurprijzen (`rental_prices`) en bestanden (`documents`)
 - `database/data/sofa.json` de begindata, dezelfde waardes als `src/data/sofa.ts`
 - `app/Http/Controllers/Api/SiteController.php` geeft alles terug in de vorm van sofa.ts, prijzen in euro
 - `app/Filament/` het beheer, in het nederlands. nieuwe stoffen, kleuren of onderdelen kunnen nog niet, daar horen eerst renders en tekeningen bij
+- bestanden (pdf, jpg, png tot 10 MB) upload je in het beheer onder Bestanden. ze staan privé in `storage/app/private/documents`, in de database alleen het pad. vervang of verwijder je er een, dan gaat het oude file ook van de schijf
 
 ## mollie
 

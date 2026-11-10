@@ -9,7 +9,13 @@ class SiteTest extends TestCase
 {
     use RefreshDatabase;
 
-    protected $seed = true;
+    // $seed only works when this class migrates first
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->seed();
+    }
 
     public function test_the_start_page_goes_to_the_beheer(): void
     {
