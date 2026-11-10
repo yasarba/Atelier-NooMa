@@ -58,7 +58,7 @@ function useOnPhoto(home: boolean, ref: RefObject<HTMLElement | null>) {
   return home && onPhoto
 }
 
-const navLink = 'flex h-full items-center gap-1.5 border-b-2 border-transparent text-[12.5px] font-bold uppercase tracking-[0.16em] opacity-75 transition-[opacity,border-color] hover:opacity-100 aria-[current=page]:border-current aria-[current=page]:opacity-100'
+const navLink = 'flex h-full items-center gap-1.5 border-b-2 border-transparent text-[12.5px] font-bold uppercase tracking-[0.16em] opacity-75 transition-[opacity,border-color] duration-300 hover:opacity-100 aria-[current=page]:border-current aria-[current=page]:opacity-100'
 
 export default function Header({ cartCount, lang, onLang, onBasket }: {
   cartCount: number
@@ -80,7 +80,7 @@ export default function Header({ cartCount, lang, onLang, onBasket }: {
   const transparent = onPhoto && !hovered && !menuOpen && !searchOpen && !langOpen && !group
 
   const current = LANGS.find((l) => l.code === lang) ?? LANGS[0]
-  const iconButton = `icon-button relative grid size-10 place-items-center transition-colors sm:size-11 ${transparent ? 'hover:bg-white/15' : 'hover:bg-surface'}`
+  const iconButton = `icon-button relative grid size-10 place-items-center transition-[background-color] sm:size-11 ${transparent ? 'hover:bg-white/15' : 'hover:bg-surface'}`
 
   const groups: { id: Group; label: string; to: Page; active: boolean; items: NavItem[] }[] = [
     {
@@ -239,7 +239,7 @@ export default function Header({ cartCount, lang, onLang, onBasket }: {
             </Link>
           </div>
 
-          <div className="-mr-1 flex items-center justify-end gap-0.5 lg:mr-0">
+          <div className={`-mr-1 flex items-center justify-end gap-0.5 lg:mr-0 ${transparent ? 'text-white' : 'text-ink'}`}>
             <Link to="bestellingen" aria-label={t('nav.bestellingen')}
               className={`${iconButton} hidden lg:grid`}>
               <UserIcon />
@@ -266,7 +266,8 @@ export default function Header({ cartCount, lang, onLang, onBasket }: {
       {/* Main navigation */}
       <div ref={nav} onMouseLeave={() => setGroup(null)}
         className={`hidden border-t transition-colors duration-300 lg:block ${transparent ? 'border-transparent' : 'border-line'}`}>
-        <nav aria-label={t('nav.label')} className="mx-auto flex h-14 items-center justify-center gap-8 xl:gap-12">
+        <nav aria-label={t('nav.label')}
+          className={`mx-auto flex h-14 items-center justify-center gap-8 transition-none xl:gap-12 ${transparent ? 'text-white' : 'text-ink'}`}>
           <Link to="home" aria-current={page === 'home' ? 'page' : undefined} className={navLink}>
             {t('nav.home.kort')}
           </Link>
