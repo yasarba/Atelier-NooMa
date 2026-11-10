@@ -150,7 +150,7 @@ const nl = {
   'mand.minder': 'Eén minder',
   'mand.meer': 'Eén meer',
   'mand.erbij': 'Past erbij',
-  'mand.betaalwijze': 'Betalen met iDEAL, Visa of Mastercard.',
+  'mand.betaalwijze': 'Betalen met iDEAL | Wero, Visa of Mastercard.',
 
   'kassa.gegevens': { je: 'Je gegevens', u: 'Uw gegevens' },
   'kassa.naam': 'Naam',
@@ -178,7 +178,7 @@ const nl = {
   },
   'kassa.verder': 'Verder naar betalen',
   'kassa.methode': { je: 'Hoe wil je betalen?', u: 'Hoe wilt u betalen?' },
-  'kassa.ideal': 'iDEAL',
+  'kassa.ideal': 'iDEAL | Wero',
   'kassa.ideal.tekst': { je: 'Met de app van je bank.', u: 'Met de app van uw bank.' },
   'kassa.creditcard': 'Creditcard',
   'kassa.creditcard.tekst': 'Visa of Mastercard.',
@@ -335,7 +335,7 @@ const nl = {
   'kopen.titel': 'Goed geregeld.',
   'kopen.levering': 'Binnen 2 werkdagen in Nederland, als alles op voorraad is. Daarbuiten iets langer.',
   'kopen.betalen': 'Betalen',
-  'kopen.betalen.tekst': 'Veilig met iDEAL of creditcard.',
+  'kopen.betalen.tekst': 'Veilig met iDEAL | Wero of creditcard.',
   'kopen.retour': '14 dagen bedenktijd na levering.',
 
   'vraag.onderstel': 'Wat is het onderstel precies?',
@@ -352,7 +352,7 @@ const nl = {
   'vraag.retour': 'Kan ik mijn bank terugsturen?',
   'antwoord.retour': { je: 'Ja, je hebt 14 dagen bedenktijd na levering.', u: 'Ja, u heeft 14 dagen bedenktijd na levering.' },
   'vraag.betalen': 'Hoe betaal ik?',
-  'antwoord.betalen': 'Met iDEAL of creditcard, in een beveiligde betaalomgeving.',
+  'antwoord.betalen': 'Met iDEAL | Wero of creditcard, in een beveiligde betaalomgeving.',
   'vraag.zakelijk': 'Bestellen voor een hotel, kantoor of zorginstelling?',
   'antwoord.zakelijk': 'Daarvoor is er ons zakelijke kanaal, los van de webshop. Neem daar contact met ons op.',
 
@@ -681,7 +681,7 @@ const en: Record<Key, string> = {
   'mand.minder': 'One less',
   'mand.meer': 'One more',
   'mand.erbij': 'Goes with it',
-  'mand.betaalwijze': 'Pay with iDEAL, Visa or Mastercard.',
+  'mand.betaalwijze': 'Pay with iDEAL | Wero, Visa or Mastercard.',
 
   'kassa.gegevens': 'Your details',
   'kassa.naam': 'Name',
@@ -706,7 +706,7 @@ const en: Record<Key, string> = {
   'kassa.persoonlijk.tekst': 'The driver hands your order to you only. You sign at the door.',
   'kassa.verder': 'Continue to payment',
   'kassa.methode': 'How would you like to pay?',
-  'kassa.ideal': 'iDEAL',
+  'kassa.ideal': 'iDEAL | Wero',
   'kassa.ideal.tekst': 'With your banking app.',
   'kassa.creditcard': 'Credit card',
   'kassa.creditcard.tekst': 'Visa or Mastercard.',
@@ -845,7 +845,7 @@ const en: Record<Key, string> = {
   'kopen.titel': 'All taken care of.',
   'kopen.levering': 'Within 2 working days in the Netherlands, when everything is in stock. A little longer elsewhere.',
   'kopen.betalen': 'Payment',
-  'kopen.betalen.tekst': 'Safely with iDEAL or credit card.',
+  'kopen.betalen.tekst': 'Safely with iDEAL | Wero or credit card.',
   'kopen.retour': '14 days to change your mind after delivery.',
 
   'vraag.onderstel': 'What exactly is the base?',
@@ -858,7 +858,7 @@ const en: Record<Key, string> = {
   'vraag.retour': 'Can I send my sofa back?',
   'antwoord.retour': 'Yes, you have 14 days to change your mind after delivery.',
   'vraag.betalen': 'How do I pay?',
-  'antwoord.betalen': 'With iDEAL or credit card, in a secure payment environment.',
+  'antwoord.betalen': 'With iDEAL | Wero or credit card, in a secure payment environment.',
   'vraag.zakelijk': 'Ordering for a hotel, office or care home?',
   'antwoord.zakelijk': 'For that we have our business channel, separate from the shop. Get in touch with us there.',
 

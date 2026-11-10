@@ -27,5 +27,6 @@ in de map erboven `npm run dev`, vite stuurt `/api` door naar :8001. het beheer 
 de mollie code van digiminds zit erin: `BetalingController` (checkout, webhook, status), `PrijsBerekening` en de tabellen `orders` en `service_requests`. de prijzen komen nu uit de database (`App\Services\Prijzen`), dus de checkout rekent wat de site laat zien. in `config/prijzen.php` staat alleen nog de formule.
 
 - zet in `.env` een test key van mollie (`MOLLIE_KEY=test_...`), nooit een live key en nooit op github
+- de checkout maakt iDEAL | Wero aan; de Mollie API-methode heet nog steeds `ideal`. Zonder `MOLLIE_KEY` geeft `POST /api/checkout` een nette 503 met uitleg in plaats van een crash
 - lokaal bereikt mollie de webhook niet, laat `MOLLIE_WEBHOOK_URL` dan leeg. online wordt het `https://<domein>/api/mollie/webhook`
 - routes: `POST /api/checkout`, `POST /api/mollie/webhook`, `GET /api/orders/{publicId}`, `POST /api/service/maintenance` en `POST /api/service/support`

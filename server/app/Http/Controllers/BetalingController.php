@@ -22,6 +22,17 @@ class BetalingController extends Controller
      */
     public function checkout(Request $request): JsonResponse
     {
+        // Zonder sleutel kan er geen betaling worden aangemaakt; geef een nette melding
+        // in plaats van een 500. Zo blijft de checkout lokaal bruikbaar.
+        $sleutel = config('services.mollie.key');
+        if (! is_string($sleutel) || trim($sleutel) === '') {
+            Log::warning('Mollie checkout zonder MOLLIE_KEY');
+
+            return response()->json([
+                'message' => 'Betalen is nog niet geconfigureerd. Neem contact op met de beheerder.',
+            ], 503);
+        }
+
         $prijzen = Prijzen::uitDatabase();
         $config = $request->validate([
             'config' => ['required', 'array'],
@@ -43,6 +54,8 @@ class BetalingController extends Controller
         ]);
 
         $gegevens = [
+            // iDEAL heet nu iDEAL | Wero; de Mollie API-methode blijft 'ideal'.
+            'method' => 'ideal',
             'amount' => ['currency' => 'EUR', 'value' => $this->bedrag($order->amount_cents)],
             'description' => $berekening['beschrijving'] . ' (bestelling ' . $order->id . ')',
             'redirectUrl' => rtrim(config('services.mollie.frontend_url'), '/') . '/?order=' . $order->public_id,
