@@ -1,7 +1,7 @@
 import { createContext, useContext } from 'react'
 import type { Config } from '../types'
 
-export type Page = 'home' | 'kiezen' | 'kopen' | 'bank' | 'huren' | 'service' | 'contact' | 'mand' | 'afrekenen' | 'bestelling' | 'bestellingen' | 'factuur' | 'zakelijk' | 'verhaal' | 'verlanglijst' | 'onderdelen' | 'onderdeel' | '3d' | 'collecties'
+export type Page = 'home' | 'kiezen' | 'kopen' | 'bank' | 'huren' | 'service' | 'contact' | 'mand' | 'afrekenen' | 'bestelling' | 'bestellingen' | 'factuur' | 'zakelijk' | 'verhaal' | 'verlanglijst' | 'onderdelen' | 'onderdeel' | '3d' | 'collecties' | 'cadeaubon'
 
 export interface GoOptions {
   anchor?: string
@@ -20,7 +20,7 @@ interface Nav {
 }
 
 const CHOICES = ['zit', 'links', 'rechts', 'voetenbank', 'stof', 'kleur']
-const PAGES: Page[] = ['kiezen', 'kopen', 'bank', 'huren', 'service', 'contact', 'mand', 'afrekenen', 'bestelling', 'bestellingen', 'factuur', 'zakelijk', 'verhaal', 'verlanglijst', 'onderdelen', 'onderdeel', '3d', 'collecties']
+const PAGES: Page[] = ['kiezen', 'kopen', 'bank', 'huren', 'service', 'contact', 'mand', 'afrekenen', 'bestelling', 'bestellingen', 'factuur', 'zakelijk', 'verhaal', 'verlanglijst', 'onderdelen', 'onderdeel', '3d', 'collecties', 'cadeaubon']
 // order number in the hash (#bestelling/NM-1042)
 const WITH_ORDER: Page[] = ['bestelling', 'factuur']
 

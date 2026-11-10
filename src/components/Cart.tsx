@@ -1,6 +1,6 @@
 import { useRef, type ComponentProps } from 'react'
 import { useI18n } from '../lib/i18n'
-import { isLoose, linePrice, withoutVat } from '../lib/pricing'
+import { isGift, isLoose, linePrice, vatOf } from '../lib/pricing'
 import { rearrange } from '../lib/rearrange'
 import { basketLines, sameLine, useWishes, type BasketItem, type BasketLine } from '../lib/shop'
 import type { Config, ItemId, Line, Loose } from '../types'
@@ -86,6 +86,7 @@ export function CartPage({ items, expired, config, onAdd, onRemove }: {
 }
 
 function LineLink({ line, ...rest }: { line: Line } & Omit<ComponentProps<'a'>, 'href'>) {
+  if (isGift(line)) return <Link to="cadeaubon" {...rest} />
   return isLoose(line)
     ? <Link to="onderdeel" item={partPath(line)} {...rest} />
     : <Link to="kiezen" config={line} {...rest} />
@@ -128,7 +129,7 @@ function CartRow({ row: { line, ids }, onAdd, onRemove, onDrop }: {
           </button>
         </div>
         <span className="-mr-2 flex">
-          <WishButton saved={wishes.has(line)} onToggle={() => wishes.toggle(line)} />
+          {!isGift(line) && <WishButton saved={wishes.has(line)} onToggle={() => wishes.toggle(line)} />}
           <button type="button" aria-label={`${t('mand.weg')}: ${s.line}`} onClick={(e) => onDrop(e.currentTarget.closest('li')!, ids)}
             className={`${button} text-ink-soft hover:bg-paper hover:text-ink`}>
             <CrossIcon />
@@ -151,7 +152,7 @@ function CartSummary({ items }: { items: BasketItem[] }) {
         <h2 id="overzicht-titel" className="heading text-[2rem]">{t('kassa.overzicht')}</h2>
         <p className="mt-5 flex items-baseline justify-between text-[15px] tabular-nums text-ink-soft">
           <span>{t('fact.btw')}</span>
-          <span>{cents(total - withoutVat(total))}</span>
+          <span>{cents(vatOf(items.map((item) => item.line)))}</span>
         </p>
         <p className="mt-1 flex items-baseline justify-between">
           <span className="text-ink-soft">
@@ -160,7 +161,7 @@ function CartSummary({ items }: { items: BasketItem[] }) {
           <span className="text-[1.6rem] font-extrabold tabular-nums">{money(shown)}</span>
         </p>
         <p className="sr-only" aria-live="polite">{t('prijs.totaal')} {money(total)}</p>
-        <p className="mt-2 text-[14px] text-ink-soft">{t('feit.levering.tekst')}</p>
+        {!items.every((item) => isGift(item.line)) && <p className="mt-2 text-[14px] text-ink-soft">{t('feit.levering.tekst')}</p>}
         <Link to="afrekenen" className="order mt-6">
           <span>{t('mand.afrekenen')}</span>
           <span className="arrow" aria-hidden="true">→</span>

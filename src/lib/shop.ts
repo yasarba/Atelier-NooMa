@@ -97,7 +97,7 @@ export const rememberViewed = (c: Config) => write(RECENT, [c, ...loadRecent().f
 
 export const sameLine = (a: Line, b: Line) =>
   isLoose(a) || isLoose(b)
-    ? isLoose(a) && isLoose(b) && a.item === b.item && a.material === b.material && a.color === b.color && a.seats === b.seats
+    ? isLoose(a) && isLoose(b) && a.item === b.item && a.material === b.material && a.color === b.color && a.seats === b.seats && a.amount === b.amount
     : same(a, b)
 
 export interface BasketLine {

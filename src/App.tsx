@@ -4,6 +4,7 @@ import { CartPage } from './components/Cart'
 import { CatalogPage, SofaPage } from './components/Catalog'
 import { Checkout, noDetails, type CheckoutDetails } from './components/Checkout'
 import { CollectiesPage } from './components/Collecties'
+import { GiftPage } from './components/Gift'
 import { Breakdown, Intro, Presets, Steps } from './components/Configurator'
 import { ContactPage } from './components/Contact'
 import { FabricDefs } from './components/FabricDefs'
@@ -61,6 +62,7 @@ export default function App() {
       kiezen: PRODUCT_NAME[lang],
       kopen: text(lang, address, 'shop.titel'),
       collecties: text(lang, address, 'col.titel'),
+      cadeaubon: text(lang, address, 'bon.titel'),
       bank: CATALOG.find((sofa) => sofa.id === item)?.label[lang] ?? text(lang, address, 'shop.titel'),
       huren: text(lang, address, 'nav.huren'),
       service: text(lang, address, 'serv.titel'),
@@ -209,6 +211,7 @@ export default function App() {
             )}
             {page === 'kopen' && <CatalogPage onAdd={addToBasket} />}
             {page === 'collecties' && <CollectiesPage />}
+            {page === 'cadeaubon' && <GiftPage onAdd={addToBasket} />}
             {page === 'bank' && <SofaPage key={item ?? 'default'} id={item} onAdd={addToBasket} />}
             {page === 'huren' && <RentPage />}
             {page === 'service' && <SupportPage color={config.color} />}

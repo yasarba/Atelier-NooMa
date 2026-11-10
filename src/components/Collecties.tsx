@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { PRESETS } from '../data/sofa'
+import { PRESETS, SALE_START } from '../data/sofa'
 import { useI18n, type Key } from '../lib/i18n'
 import { totalPrice } from '../lib/pricing'
 import { SofaPic } from './Basket'
@@ -8,37 +8,30 @@ import { Link } from './Link'
 
 type Preset = (typeof PRESETS)[number]
 
-// hours until the sale starts, counted from the first visit in this browser
-const HOURS = 24
-const STORAGE = 'collectie-start'
+// a timer that restarts per visitor is fake urgency (acm)
+const END = new Date(SALE_START).getTime()
 
 function useCountdown() {
-  const [end] = useState(() => {
-    const total = HOURS * 3600 * 1000
-    try {
-      const saved = Number(localStorage.getItem(STORAGE))
-      if (saved) return saved + total
-      const now = Date.now()
-      localStorage.setItem(STORAGE, String(now))
-      return now + total
-    } catch {
-      return Date.now() + total
-    }
-  })
   const [now, setNow] = useState(Date.now())
 
   useEffect(() => {
+    if (now >= END) return
     const id = window.setInterval(() => setNow(Date.now()), 1000)
     return () => window.clearInterval(id)
-  }, [])
+  }, [now >= END])
 
-  return Math.max(0, end - now)
+  return Math.max(0, END - now)
 }
 
-function clock(ms: number) {
-  const s = Math.floor(ms / 1000)
-  const part = (n: number) => String(n).padStart(2, '0')
-  return `${part(Math.floor(s / 3600))}:${part(Math.floor((s % 3600) / 60))}:${part(s % 60)}`
+function useClock() {
+  const { t } = useI18n()
+  return (ms: number) => {
+    const s = Math.floor(ms / 1000)
+    const days = Math.floor(s / 86400)
+    const part = (n: number) => String(n).padStart(2, '0')
+    const time = `${part(Math.floor((s % 86400) / 3600))}:${part(Math.floor((s % 3600) / 60))}:${part(s % 60)}`
+    return days ? `${days === 1 ? t('col.dag') : t('col.dagen', { n: days })} ${time}` : time
+  }
 }
 
 function Chevron({ dir }: { dir: 'left' | 'right' }) {
@@ -133,6 +126,7 @@ function Carousel({ title, presets, open }: { title: Key; presets: Preset[]; ope
 export function CollectiesPage() {
   const { t } = useI18n()
   const left = useCountdown()
+  const clock = useClock()
   const open = left === 0
 
   return (
@@ -143,7 +137,7 @@ export function CollectiesPage() {
           <p className="text-[14px] font-bold tracking-wide text-ink-soft">
             {open ? t('col.verkoop') : t('col.timer')}
           </p>
-          {!open && <p className="heading mt-1 text-[2.6rem] tabular-nums lg:text-[3.2rem]">{clock(left)}</p>}
+          {!open && <p className="mt-1 text-[2rem] font-extrabold tabular-nums lg:text-[2.6rem]">{clock(left)}</p>}
         </div>
       </header>
       <Carousel title="col.een" presets={PRESETS} open={open} />

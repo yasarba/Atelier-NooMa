@@ -1,7 +1,19 @@
 import { useState } from 'react'
 import { COLORS, MATERIALS } from '../data/sofa'
+import { useI18n } from '../lib/i18n'
 import type { Loose } from '../types'
+import { Mark } from './Brand'
 import { Swatch } from './Configurator'
+
+export function GiftCard({ amount, className = '' }: { amount: number; className?: string }) {
+  const { money } = useI18n()
+  return (
+    <span className={`@container flex aspect-[8/5] flex-col justify-between bg-accent p-[7%] text-on-accent ${className}`} aria-hidden="true">
+      <Mark className="h-[18%] self-start" />
+      <span className="self-end text-[13cqw] font-extrabold leading-none tabular-nums">{money(amount)}</span>
+    </span>
+  )
+}
 
 const folder = ({ item, seats = 2 }: Loose) => (item === 'zitdeel' ? `zit-${seats}` : item)
 
@@ -14,6 +26,14 @@ export function ItemPic({ line, className = '' }: { line: Loose; className?: str
   const [failed, setFailed] = useState('')
   const material = line.material ?? 'basis'
   const color = line.color ?? 'ivoor'
+
+  if (line.item === 'cadeaubon') {
+    return (
+      <span className={`flex items-center justify-center ${className}`}>
+        <GiftCard amount={line.amount ?? 0} className="max-h-full w-[78%]" />
+      </span>
+    )
+  }
 
   if (line.item === 'stalen') {
     return (

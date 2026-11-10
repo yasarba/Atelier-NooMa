@@ -89,11 +89,13 @@ export default function Header({ cartCount, lang, onLang, onBasket }: {
       id: 'kopen',
       label: t('nav.kopen'),
       to: 'kopen',
-      active: ['kopen', 'kiezen', 'onderdelen', 'bank'].includes(page),
+      active: ['kopen', 'kiezen', 'onderdelen', 'bank', 'collecties', 'cadeaubon'].includes(page),
       items: [
         { label: t('nav.kopen.banken'), to: 'kopen' },
         { label: t('nav.kopen.samen'), to: 'kiezen' },
         { label: t('nav.kopen.accessoires'), to: 'onderdelen' },
+        { label: t('nav.collecties'), to: 'collecties' },
+        { label: t('bon.titel'), to: 'cadeaubon' },
       ],
     },
     {

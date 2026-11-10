@@ -193,6 +193,12 @@ export const CATALOG: CatalogItem[] = [
 ]
 
 // zitdeel takes its price from SEATS
+// annemarie, 9 nov
+export const GIFT_AMOUNTS = [50, 100, 150, 200, 400]
+
+// placeholder, same for everyone
+export const SALE_START = '2026-12-01T00:00:00+01:00'
+
 export const ITEMS: Item[] = [
   {
     id: 'armleuning', group: 'deel', label: { nl: 'Armleuning', en: 'Armrest' }, price: 290, fabric: true,

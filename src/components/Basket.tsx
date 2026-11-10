@@ -14,11 +14,12 @@ import { SofaCutout } from './Render'
 import { Thumb } from './SofaFront'
 
 export function useDescribe() {
-  const { t, pick } = useI18n()
+  const { t, pick, money } = useI18n()
   const fabric = (material: string, color: string) =>
     `${pick(byId(MATERIALS, material as Config['material']).label)} · ${pick(byId(COLORS, color).label).toLowerCase()}`
   return (line: Line) => {
     if (isLoose(line)) {
+      if (line.item === 'cadeaubon') return { line: `${t('bon.titel')} · ${money(line.amount ?? 0)}`, size: t('bon.mail') }
       const item = byId(ITEMS, line.item)
       const size = looseSize(line)
       const name = `${pick(item.label)}${line.item === 'zitdeel' ? ` ${pick(byId(SEATS, line.seats ?? 2).label)}` : ''}`

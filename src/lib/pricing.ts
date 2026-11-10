@@ -27,7 +27,8 @@ export function priceLines(c: Config): PriceLine[] {
 export const totalPrice = (c: Config) => priceLines(c).reduce((sum, line) => sum + line.amount, 0)
 
 // same fabric factor as the sofa
-export function loosePrice({ item, material, seats }: Loose) {
+export function loosePrice({ item, material, seats, amount }: Loose) {
+  if (item === 'cadeaubon') return amount ?? 0
   const it = byId(ITEMS, item)
   const base = item === 'zitdeel' ? byId(SEATS, seats ?? 2).price : it.price
   const factor = it.fabric ? byId(MATERIALS, material ?? 'basis').factor : 1
@@ -36,9 +37,17 @@ export function loosePrice({ item, material, seats }: Loose) {
 
 export const isLoose = (line: Line): line is Loose => 'item' in line
 
+export const isGift = (line: Line) => isLoose(line) && line.item === 'cadeaubon'
+
 export const linePrice = (line: Line) => (isLoose(line) ? loosePrice(line) : totalPrice(line))
 
 export const withoutVat = (total: number) => Math.round((total / 1.21) * 100) / 100
+
+// gift cards get vat when theyre spent, not when sold
+export function vatOf(lines: Line[]) {
+  const taxed = lines.filter((line) => !isGift(line)).reduce((sum, line) => sum + linePrice(line), 0)
+  return taxed - withoutVat(taxed)
+}
 
 export const monthlyPrice = (c: Config, share: number) => Math.round(totalPrice(c) * share)
 

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type Dispatch, type SetStateAction } from 'react'
 import { useI18n, type Key } from '../lib/i18n'
-import { linePrice } from '../lib/pricing'
+import { isGift, linePrice } from '../lib/pricing'
 import {
   COUNTRIES, POSTCODES, basketLines, deliveryDays, fromIso, isoDay,
   type BasketItem, type Country, type Customer, type DayPart, type PayMethod,
@@ -44,6 +44,8 @@ export function Checkout({ items, expired, details, onDetails, onPaid, onBasket 
   const [testing, setTesting] = useState(false)
   const [notice, setNotice] = useState<Outcome | null>(null)
   const total = items.reduce((sum, item) => sum + linePrice(item.line), 0)
+  // nothing to deliver
+  const gifts = items.every((item) => isGift(item.line))
   const country = customer.country ?? 'NL'
   const pick = (patch: Partial<CheckoutDetails>) => onDetails((d) => ({ ...d, ...patch }))
   const field = (name: keyof Customer) => ({
@@ -88,25 +90,29 @@ export function Checkout({ items, expired, details, onDetails, onPaid, onBasket 
                 <Field label={t('kassa.plaats')} autoComplete="address-level2" required {...field('city')} />
               </div>
 
-              <h2 className="heading mt-12 text-[2rem]">{t('kassa.dag')}</h2>
-              <div role="radiogroup" aria-label={t('kassa.dag')} className="mt-5 grid grid-cols-2 gap-2 sm:grid-cols-5">
-                {days.map((d) => (
-                  <Option key={isoDay(d)} name="dag" checked={day === isoDay(d)} onSelect={() => pick({ day: isoDay(d) })}>
-                    <span className="block first-letter:uppercase">{dayName(d)}</span>
-                  </Option>
-                ))}
-              </div>
-              <div role="radiogroup" aria-label={t('kassa.dagdeel')} className="mt-2 grid gap-2 sm:grid-cols-2">
-                {(['ochtend', 'middag'] as const).map((p) => (
-                  <Option key={p} name="dagdeel" checked={part === p} onSelect={() => pick({ part: p })}>
-                    {t(p === 'ochtend' ? 'kassa.ochtend' : 'kassa.middag')}
-                  </Option>
-                ))}
-              </div>
-              <div className="mt-6 bg-surface p-5">
-                <p className="font-bold">{t('kassa.persoonlijk')}</p>
-                <p className="mt-1 text-ink-soft">{t('kassa.persoonlijk.tekst')}</p>
-              </div>
+              {!gifts && (
+                <>
+                  <h2 className="heading mt-12 text-[2rem]">{t('kassa.dag')}</h2>
+                  <div role="radiogroup" aria-label={t('kassa.dag')} className="mt-5 grid grid-cols-2 gap-2 sm:grid-cols-5">
+                    {days.map((d) => (
+                      <Option key={isoDay(d)} name="dag" checked={day === isoDay(d)} onSelect={() => pick({ day: isoDay(d) })}>
+                        <span className="block first-letter:uppercase">{dayName(d)}</span>
+                      </Option>
+                    ))}
+                  </div>
+                  <div role="radiogroup" aria-label={t('kassa.dagdeel')} className="mt-2 grid gap-2 sm:grid-cols-2">
+                    {(['ochtend', 'middag'] as const).map((p) => (
+                      <Option key={p} name="dagdeel" checked={part === p} onSelect={() => pick({ part: p })}>
+                        {t(p === 'ochtend' ? 'kassa.ochtend' : 'kassa.middag')}
+                      </Option>
+                    ))}
+                  </div>
+                  <div className="mt-6 bg-surface p-5">
+                    <p className="font-bold">{t('kassa.persoonlijk')}</p>
+                    <p className="mt-1 text-ink-soft">{t('kassa.persoonlijk.tekst')}</p>
+                  </div>
+                </>
+              )}
 
               <button type="submit" className="order mt-10">
                 <span>{t('kassa.verder')}</span>
@@ -124,7 +130,9 @@ export function Checkout({ items, expired, details, onDetails, onPaid, onBasket 
                 </p>
                 <p className="text-ink-soft">{customer.email}</p>
                 <p className="mt-3">
-                  {t('kassa.bezorgen', { dag: dayName(fromIso(day)), dagdeel: t(part === 'ochtend' ? 'kassa.ochtend.kort' : 'kassa.middag.kort') })}
+                  {gifts
+                    ? t('bon.mail')
+                    : t('kassa.bezorgen', { dag: dayName(fromIso(day)), dagdeel: t(part === 'ochtend' ? 'kassa.ochtend.kort' : 'kassa.middag.kort') })}
                 </p>
                 <button type="button" onClick={() => toStep(1)} className="link mt-3 text-[15px]">{t('kassa.wijzig')}</button>
               </div>

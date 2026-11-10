@@ -31,6 +31,8 @@ const PAGES: { to: Page; anchor?: string; title: Key; words: string }[] = [
   { to: 'kopen', title: 'shop.titel', words: 'kopen overzicht filters banken prijs prijzen kost kosten goedkoop collectie buy shop price' },
   { to: '3d', title: 'nav.model', words: '3d 360 model draaien rond bank bekijken view rotate' },
   { to: 'onderdelen', title: 'los.titel', words: 'los onderdelen accessoires extra parts spare' },
+  { to: 'collecties', title: 'col.titel', words: 'collectie collecties nieuw nieuwe binnenkort verkoop new collection soon' },
+  { to: 'cadeaubon', title: 'bon.titel', words: 'cadeaubon cadeau kado kadobon bon tegoed geven gift card voucher present' },
   { to: 'service', title: 'serv.titel', words: 'hulp help vraag klantenservice service support' },
   { to: 'service', anchor: 'levering', title: 'zoek.levering', words: 'bezorgen bezorging levertijd leveren verzenden verzendkosten retourneren terugsturen bedenktijd betalen ideal creditcard paypal klarna achteraf delivery shipping returns payment' },
   { to: 'service', anchor: 'onderhoud', title: 'serv.onderhoud', words: 'schoonmaken vlek vlekken wassen verzorgen stofzuigen reinigen cleaning stain care' },

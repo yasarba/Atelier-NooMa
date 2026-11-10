@@ -19,12 +19,13 @@ export type Modules = Pick<Config, 'seats' | 'left' | 'right' | 'stool'>
 
 export type ItemId = 'armleuning' | 'hoofdsteun' | 'zitdeel' | 'voetenbank' | 'sierkussen' | 'stalen'
 
-// fabric only when it has one, seats only for the zitdeel
+// fabric only when it has one, seats only for the zitdeel, amount only for the cadeaubon
 export interface Loose {
-  item: ItemId
+  item: ItemId | 'cadeaubon'
   material?: MaterialId
   color?: string
   seats?: SeatCount
+  amount?: number
 }
 
 // old orders are plain configs

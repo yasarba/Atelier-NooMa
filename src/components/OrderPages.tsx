@@ -1,7 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { PRODUCT_NAME } from '../data/sofa'
 import { useI18n, type Key } from '../lib/i18n'
-import { isLoose, linePrice, priceLines, totalPrice, withoutVat } from '../lib/pricing'
+import { isGift, isLoose, linePrice, priceLines, totalPrice, vatOf } from '../lib/pricing'
 import { rearrange } from '../lib/rearrange'
 import {
   STATUSES, findOrder, fromIso, loadOrders, loadRecent, orderStatus, orderTotal, useWishes,
@@ -87,6 +87,7 @@ export function OrderStatus({ id }: { id: string | null }) {
   const total = orderTotal(order)
   const slot = t(order.part === 'ochtend' ? 'kassa.ochtend' : 'kassa.middag').toLowerCase()
   const sofas = order.items.every((line) => !isLoose(line))
+  const gifts = order.items.every(isGift)
 
   return (
     <main className="lg:grid lg:grid-cols-[minmax(0,1fr)_30rem] xl:grid-cols-2">
@@ -111,23 +112,29 @@ export function OrderStatus({ id }: { id: string | null }) {
             </div>
           </dl>
 
-          <section aria-labelledby="waar-titel" className="mt-14">
-            <h2 id="waar-titel" className="heading text-[2.2rem]">{t(sofas ? 'best.waar' : 'best.waar.los')}</h2>
-            <div className="mt-6">
-              <StatusArches status={status} />
-            </div>
-            <p className="mt-5">
-              {status === 'bezorgd'
-                ? t('best.bezorgd', { dag: day(fromIso(order.day)) })
-                : t('best.verwacht', { dag: day(fromIso(order.day)), dagdeel: slot })}
-            </p>
-            {status === 'onderweg' && <Placeholder className="link mt-3 inline-block">{t('best.volgen')}</Placeholder>}
-          </section>
+          {gifts ? (
+            <p className="mt-10 bg-surface p-6">{t('bon.mail.lang')}</p>
+          ) : (
+            <>
+              <section aria-labelledby="waar-titel" className="mt-14">
+                <h2 id="waar-titel" className="heading text-[2.2rem]">{t(sofas ? 'best.waar' : 'best.waar.los')}</h2>
+                <div className="mt-6">
+                  <StatusArches status={status} />
+                </div>
+                <p className="mt-5">
+                  {status === 'bezorgd'
+                    ? t('best.bezorgd', { dag: day(fromIso(order.day)) })
+                    : t('best.verwacht', { dag: day(fromIso(order.day)), dagdeel: slot })}
+                </p>
+                {status === 'onderweg' && <Placeholder className="link mt-3 inline-block">{t('best.volgen')}</Placeholder>}
+              </section>
 
-          <section className="mt-10 bg-surface p-6">
-            <h2 className="heading text-[1.9rem]">{t('kassa.persoonlijk')}</h2>
-            <p className="mt-2">{t('kassa.persoonlijk.tekst')}</p>
-          </section>
+              <section className="mt-10 bg-surface p-6">
+                <h2 className="heading text-[1.9rem]">{t('kassa.persoonlijk')}</h2>
+                <p className="mt-2">{t('kassa.persoonlijk.tekst')}</p>
+              </section>
+            </>
+          )}
 
           <Link to="bestellingen" className="link mt-10 inline-block">{t('best.lijst')}</Link>
         </div>
@@ -213,7 +220,7 @@ export function Orders() {
                 <p className="text-[14px] text-ink-soft">{order.id} · {date(order.paidAt)}</p>
                 <p className="font-bold">{order.items.map((c) => describe(c).line).join(', ')}</p>
               </div>
-              <p className="font-bold sm:w-32">{t(STATUS_KEY[orderStatus(order, now)])}</p>
+              <p className="font-bold sm:w-32">{t(order.items.every(isGift) ? 'bon.status' : STATUS_KEY[orderStatus(order, now)])}</p>
               <p className="font-bold tabular-nums sm:w-24 sm:text-right">{money(orderTotal(order))}</p>
               <p className="flex gap-5 text-[15px]">
                 <Link to="bestelling" order={order.id} className="link">{t('lijst.bekijken')}</Link>
@@ -249,7 +256,7 @@ export function PartCard({ line, children }: { line: Loose; children?: ReactNode
   const describe = useDescribe()
   return (
     <li className="flex flex-col">
-      <Link to="onderdeel" item={partPath(line)} className="group block">
+      <Link to={isGift(line) ? 'cadeaubon' : 'onderdeel'} item={isGift(line) ? undefined : partPath(line)} className="group block">
         <span className="arch relative block aspect-[4/5] overflow-hidden bg-surface">
           <span className="absolute inset-x-[8%] bottom-[8%] top-[22%]">
             <ItemPic line={line} className="h-full w-full" />
@@ -303,7 +310,7 @@ export function Invoice({ id }: { id: string | null }) {
   if (!order) return <Unknown />
 
   const total = orderTotal(order)
-  const excl = withoutVat(total)
+  const excl = total - vatOf(order.items)
 
   return (
     <main className="px-6 pb-24 pt-10 lg:px-10 lg:pt-14 print:p-0">
@@ -348,10 +355,13 @@ export function Invoice({ id }: { id: string | null }) {
           {order.items.map((line, i) => (
             <section key={i} className="mt-10">
               {isLoose(line) ? (
-                <p className="flex justify-between gap-4 font-bold tabular-nums">
-                  <span>{describe(line).line}</span>
-                  <span>{cents(linePrice(line))}</span>
-                </p>
+                <>
+                  <p className="flex justify-between gap-4 font-bold tabular-nums">
+                    <span>{describe(line).line}</span>
+                    <span>{cents(linePrice(line))}</span>
+                  </p>
+                  {isGift(line) && <p className="mt-1 text-[15px] text-ink-soft">{t('bon.btw')}</p>}
+                </>
               ) : (
                 <>
                   <h2 className="font-bold">{pick(PRODUCT_NAME)} · {describe(line).line}</h2>
