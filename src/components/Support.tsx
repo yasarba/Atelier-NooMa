@@ -88,6 +88,17 @@ export function SupportPage({ color }: { color: string }) {
         </div>
       </section>
 
+      <div className="mt-16 grid gap-3 lg:grid-cols-2">
+        <section id="privacy" aria-labelledby="privacy-titel" className="bg-surface p-6">
+          <h2 id="privacy-titel" className="heading text-[2rem]">{t('serv.privacy.titel')}</h2>
+          <p className="mt-2 max-w-[60ch]">{t('serv.privacy.tekst')}</p>
+        </section>
+        <section id="voorwaarden" aria-labelledby="voorwaarden-titel" className="bg-surface p-6">
+          <h2 id="voorwaarden-titel" className="heading text-[2rem]">{t('serv.voorwaarden.titel')}</h2>
+          <p className="mt-2 max-w-[60ch]">{t('serv.voorwaarden.tekst')}</p>
+        </section>
+      </div>
+
       <p className="mt-8 text-ink-soft">
         {t('serv.contact.cta')}{' '}
         <Link to="contact" className="link font-bold">{t('nav.contact')}</Link>

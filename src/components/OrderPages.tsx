@@ -95,6 +95,7 @@ export function OrderStatus({ id }: { id: string | null }) {
           <p className="text-[15px] text-ink-soft">{t('best.nummer', { nr: order.id })}</p>
           <h1 className="heading mt-2 text-[2.8rem] lg:text-[4rem]">{t(!sofas ? 'best.titel.los' : order.items.length > 1 ? 'best.titel.meer' : 'best.titel')}</h1>
           <p className="mt-4 text-[1.2rem] text-ink-soft">{t('best.dank')}</p>
+          <p className="mt-4 bg-chosen px-4 py-3 text-[13px] leading-snug">{t('best.test')}</p>
 
           <dl className="mt-10 bg-surface px-4 py-2 text-[15px]">
             <div className="grid grid-cols-[7rem_1fr] gap-4 py-2">
@@ -168,6 +169,8 @@ export function OrderStatus({ id }: { id: string | null }) {
               <br />
               {order.customer.postcode.toUpperCase()} {order.customer.city}
               <CountryLine country={order.customer.country} />
+              <br />
+              {order.customer.email}
             </p>
           </div>
         </div>

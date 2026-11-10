@@ -87,8 +87,8 @@ export function Footer() {
         <span>© 2026 Atelier NooMaa, by QIQOO</span>
         <span>{t('voet.btw')}</span>
         <span className="flex gap-5 sm:ml-auto">
-          {link({ label: t('voet.privacy') }, 'underline-offset-4 hover:underline')}
-          {link({ label: t('voet.voorwaarden') }, 'underline-offset-4 hover:underline')}
+          {link({ label: t('voet.privacy'), to: 'service', anchor: 'privacy' }, 'underline-offset-4 hover:underline')}
+          {link({ label: t('voet.voorwaarden'), to: 'service', anchor: 'voorwaarden' }, 'underline-offset-4 hover:underline')}
           {link({ label: t('voet.cookies') }, 'underline-offset-4 hover:underline')}
         </span>
       </div>

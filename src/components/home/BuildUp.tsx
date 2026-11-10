@@ -65,7 +65,7 @@ export function BuildUp() {
   const label = t('bouw.render', { stap: t(STEPS[step].title).toLowerCase() })
 
   return (
-    <section id="bouw" aria-labelledby="bouw-titel" className="relative isolate flex h-[calc(100svh-var(--kop))] flex-col overflow-hidden bg-wall">
+    <section id="bouw" aria-labelledby="bouw-titel" className="relative isolate flex min-h-[calc(100svh-var(--kop))] flex-col overflow-hidden bg-wall lg:min-h-[calc(140svh-var(--kop))]">
       <header className="relative z-10 shrink-0 bg-paper px-6 pb-10 pt-16 lg:px-10 lg:pb-14 lg:pt-24">
         <h2 id="bouw-titel" data-shown className="heading max-w-[16ch] text-[clamp(2.7rem,4.6vw,4.8rem)]">
           <Rise text={t('bouw.titel')} />
