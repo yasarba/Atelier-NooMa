@@ -268,6 +268,9 @@ const nl = {
   'bouw.verder': 'Verder in de configurator',
   'bouw.beeld': 'Tekening van Bank nr. 1 in opbouw. Nu: {stap}.',
   'bouw.render': 'Bank nr. 1 wordt in de woonkamer opgebouwd. Nu: {stap}.',
+  'bouw.bediening': 'Opbouw bedienen',
+  'bouw.vorige': 'Vorige stap',
+  'bouw.volgende': 'Volgende stap',
 
   'opst.sub': 'Neem hem zoals hij is, of pas hem aan in de configurator.',
   'opst.compact': '2-persoons, twee armleuningen',
@@ -784,6 +787,9 @@ const en: Record<Key, string> = {
   'bouw.verder': 'Continue in the configurator',
   'bouw.beeld': 'Drawing of Sofa no. 1 being built up. Now: {stap}.',
   'bouw.render': 'Sofa no. 1 being built up in the living room. Now: {stap}.',
+  'bouw.bediening': 'Build controls',
+  'bouw.vorige': 'Previous step',
+  'bouw.volgende': 'Next step',
 
   'opst.sub': 'Take it as it is, or adjust it in the configurator.',
   'opst.compact': '2-seater, two armrests',
