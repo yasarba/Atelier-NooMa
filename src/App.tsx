@@ -1,15 +1,13 @@
-import { useEffect, useState, type CSSProperties } from 'react'
+import { lazy, Suspense, useEffect, useState, type CSSProperties } from 'react'
 import { flushSync } from 'react-dom'
-import { CartDialog } from './components/Basket'
-import { BusinessPage } from './components/Business'
 import { CartPage } from './components/Cart'
-import { CatalogPage } from './components/Catalog'
+import { CatalogPage, SofaPage } from './components/Catalog'
 import { Checkout, noDetails, type CheckoutDetails } from './components/Checkout'
-import { Header } from './components/Chrome'
 import { CollectiesPage } from './components/Collecties'
 import { Breakdown, Intro, Presets, Steps } from './components/Configurator'
+import { ContactPage } from './components/Contact'
 import { FabricDefs } from './components/FabricDefs'
-import { Footer } from './components/home/Footer'
+import Layout from './components/Layout'
 import { Home } from './components/home/Home'
 import { Invoice, OrderStatus, Orders, Wishlist } from './components/OrderPages'
 import { ItemPage, PartsPage } from './components/Parts'
@@ -18,7 +16,7 @@ import { RentPage } from './components/Rent'
 import { Stage } from './components/Stage'
 import { StoryPage } from './components/Story'
 import { SupportPage } from './components/Support'
-import { COLORS, ITEMS, PRODUCT_NAME, byId } from './data/sofa'
+import { CATALOG, COLORS, ITEMS, PRODUCT_NAME, byId } from './data/sofa'
 import { accentFrom } from './lib/color'
 import { DEFAULT_INTERIOR, readRent, readState, writeState, type HouseStyle, type PageState } from './lib/config'
 import { I18nContext, text, useI18n } from './lib/i18n'
@@ -26,6 +24,8 @@ import { monthlyPrice, rentShare, totalPrice } from './lib/pricing'
 import { NavContext, pageHash, readItem, readOrder, readPage, trackTransition, type GoOptions, type Page } from './lib/route'
 import { HOLD_MS, loadBasket, newId, nextOrderId, rememberViewed, saveBasket, saveOrder } from './lib/shop'
 import type { Config, Line } from './types'
+
+const ModelPage = lazy(() => import('./components/Model3D').then((module) => ({ default: module.ModelPage })))
 
 // same hexes as neutraal in index.css
 const NEUTRAAL = { paper: '#f4f0ea', surface: '#e9e3da', ink: '#1f1c19' }
@@ -44,7 +44,7 @@ export default function App() {
   // same room as the homepage
   const [room, setRoom] = useState(DEFAULT_INTERIOR)
   const [renting, setRenting] = useState(() => readPage(window.location) === 'kiezen' && readRent(window.location.search))
-  const [rentMonths, setRentMonths] = useState(12)
+  const [rentMonths] = useState(12)
   const { config, style, lang, address } = state
   const set = (patch: Partial<PageState>) => setState((s) => ({ ...s, ...patch }))
 
@@ -61,8 +61,10 @@ export default function App() {
       kiezen: PRODUCT_NAME[lang],
       kopen: text(lang, address, 'shop.titel'),
       collecties: text(lang, address, 'col.titel'),
+      bank: CATALOG.find((sofa) => sofa.id === item)?.label[lang] ?? text(lang, address, 'shop.titel'),
       huren: text(lang, address, 'nav.huren'),
       service: text(lang, address, 'serv.titel'),
+      contact: text(lang, address, 'contact.titel'),
       mand: text(lang, address, 'mand.pagina'),
       afrekenen: text(lang, address, 'mand.afrekenen'),
       bestelling: text(lang, address, 'best.nummer', { nr: order ?? '' }),
@@ -73,6 +75,7 @@ export default function App() {
       verlanglijst: text(lang, address, 'wens.titel'),
       onderdelen: text(lang, address, 'los.titel'),
       onderdeel: ITEMS.find((i) => i.id === item)?.label[lang] ?? text(lang, address, 'los.titel'),
+      '3d': text(lang, address, 'nav.model'),
     }
     document.title = title[page] ? `${title[page]} · Atelier NooMaa` : 'Atelier NooMaa'
   }, [state, page, order, item, lang, address, renting])
@@ -176,10 +179,6 @@ export default function App() {
     go('bestelling', { order: id })
   }
 
-  // own order bar at the bottom
-  const shop = page === 'home' || page === 'kiezen' || page === 'onderdeel'
-  // kiezen has its own morph
-  const fade = !['home', 'kiezen', 'kopen', 'verhaal', 'onderdelen'].includes(page)
   // accent from the sofa only in the configurator
   const accent = NEUTRAAL_STYLES.includes(style)
     ? ({ '--accent': accentFrom(byId(COLORS, config.color).hex, NEUTRAAL) } as CSSProperties)
@@ -190,9 +189,17 @@ export default function App() {
       <NavContext.Provider value={{ page, go, href }}>
         <div data-huisstijl={style} className="min-h-dvh bg-paper text-ink">
           <FabricDefs hex={byId(COLORS, config.color).hex} />
-          <Header cartCount={basket.length} lang={lang} onLang={(l) => set({ lang: l })}
-            onBasket={() => (page === 'mand' ? window.scrollTo({ top: 0 }) : setBasketOpen(true))} />
-          <div key={page} className={fade ? 'page-in' : 'contents'}>
+          <Layout
+            lang={lang}
+            onLang={(l) => set({ lang: l })}
+            cartCount={basket.length}
+            items={basket}
+            expired={expired}
+            basketOpen={basketOpen}
+            onOpenBasket={() => setBasketOpen(true)}
+            onCloseBasket={() => setBasketOpen(false)}
+            onRemove={removeFromBasket}
+          >
             {page === 'home' && <Home onRoom={setRoom} />}
             {page === 'kiezen' && (
               <div style={accent} className="contents">
@@ -202,8 +209,10 @@ export default function App() {
             )}
             {page === 'kopen' && <CatalogPage onAdd={addToBasket} />}
             {page === 'collecties' && <CollectiesPage />}
-            {page === 'huren' && <RentPage config={config} months={rentMonths} onMonths={setRentMonths} />}
+            {page === 'bank' && <SofaPage key={item ?? 'default'} id={item} onAdd={addToBasket} />}
+            {page === 'huren' && <RentPage />}
             {page === 'service' && <SupportPage color={config.color} />}
+            {page === 'contact' && <ContactPage />}
             {page === 'mand' && <CartPage items={basket} expired={expired} config={config} onAdd={addToBasket} onRemove={removeFromBasket} />}
             {page === 'afrekenen' && <Checkout items={basket} expired={expired} details={checkout} onDetails={setCheckout} onPaid={pay} onBasket={() => go('mand')} />}
             {page === 'bestelling' && <OrderStatus key={order} id={order} />}
@@ -211,16 +220,26 @@ export default function App() {
             {page === 'verlanglijst' && <Wishlist onAdd={addToBasket} />}
             {page === 'onderdelen' && <PartsPage />}
             {page === 'onderdeel' && <ItemPage key={item} id={item} config={config} onAdd={addToBasket} />}
+            {page === '3d' && (
+              <Suspense fallback={<ModelLoading label={text(lang, address, 'model.laden')} />}>
+                <ModelPage />
+              </Suspense>
+            )}
             {page === 'factuur' && <Invoice key={order} id={order} />}
-            {page === 'zakelijk' && <BusinessPage />}
+            {page === 'zakelijk' && <RentPage />}
             {page === 'verhaal' && <StoryPage />}
-            {!shop && page !== 'afrekenen' && <Footer />}
-          </div>
-          <CartDialog open={basketOpen} items={basket} expired={expired}
-            onClose={() => setBasketOpen(false)} onRemove={removeFromBasket} />
+          </Layout>
         </div>
       </NavContext.Provider>
     </I18nContext.Provider>
+  )
+}
+
+function ModelLoading({ label }: { label: string }) {
+  return (
+    <main className="grid min-h-[calc(100dvh-var(--kop))] place-items-center bg-surface px-6" aria-busy="true">
+      <p role="status" className="animate-pulse bg-paper px-4 py-2 text-[14px] font-bold">{label}</p>
+    </main>
   )
 }
 
@@ -248,7 +267,7 @@ function Shop({ config, room, onChange, onAdd, renting }: {
   return (
     <>
       <main className="lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(26rem,32rem)]">
-        <div className="sticky top-(--kop) z-20 h-[46svh] min-h-72 transition-[top] duration-300 motion-reduce:transition-none lg:h-[calc(100svh-4rem)]">
+        <div className="sticky top-(--kop) z-20 h-[46svh] min-h-72 transition-[top] duration-300 motion-reduce:transition-none lg:h-[calc(100svh-var(--kop))]">
           <Stage config={config} room={room} />
         </div>
         <div>

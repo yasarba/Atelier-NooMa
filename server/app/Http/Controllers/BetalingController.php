@@ -1,0 +1,134 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Order;
+use App\Services\PrijsBerekening;
+use App\Services\Prijzen;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Illuminate\Http\Response;
+use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
+use Illuminate\Support\Facades\Log;
+use Mollie\Api\Exceptions\ApiException;
+use Mollie\Api\MollieApiClient;
+
+class BetalingController extends Controller
+{
+    /**
+     * POST /api/checkout
+     * De browser stuurt ALLEEN de keuzes. Het bedrag wordt hier uitgerekend.
+     */
+    public function checkout(Request $request): JsonResponse
+    {
+        $prijzen = Prijzen::uitDatabase();
+        $config = $request->validate([
+            'config' => ['required', 'array'],
+            'config.seats' => ['required', 'integer', Rule::in([2, 3])],
+            'config.left' => ['required', Rule::in(['open', 'arm', 'head'])],
+            'config.right' => ['required', Rule::in(['open', 'arm', 'head'])],
+            'config.stool' => ['required', 'boolean'],
+            'config.material' => ['required', Rule::in(array_keys($prijzen['materials']))],
+            'config.color' => ['required', Rule::in(array_keys($prijzen['colors']))],
+        ])['config'];
+
+        $berekening = (new PrijsBerekening($prijzen))->bereken($config);
+
+        $order = Order::create([
+            'public_id' => (string) Str::uuid(),
+            'status' => 'open',
+            'config' => $config,
+            'amount_cents' => $berekening['totaal_cent'],
+        ]);
+
+        $gegevens = [
+            'amount' => ['currency' => 'EUR', 'value' => $this->bedrag($order->amount_cents)],
+            'description' => $berekening['beschrijving'] . ' (bestelling ' . $order->id . ')',
+            'redirectUrl' => rtrim(config('services.mollie.frontend_url'), '/') . '/?order=' . $order->public_id,
+            'metadata' => ['order_id' => $order->id],
+        ];
+
+        // Mollie moet de webhook kunnen bereiken. Lokaal (localhost) laat je MOLLIE_WEBHOOK_URL leeg.
+        if (config('services.mollie.webhook_url')) {
+            $gegevens['webhookUrl'] = config('services.mollie.webhook_url');
+        }
+
+        try {
+            $payment = $this->mollie()->payments->create($gegevens);
+        } catch (ApiException $e) {
+            Log::error('Mollie checkout mislukt', ['order' => $order->id, 'fout' => $e->getMessage()]);
+            $order->update(['status' => 'failed']);
+
+            return response()->json(['message' => 'Betalen is nu niet mogelijk. Probeer het later opnieuw.'], 502);
+        }
+
+        $order->update(['mollie_payment_id' => $payment->id]);
+
+        return response()->json(['url' => $payment->getCheckoutUrl()]);
+    }
+
+    /**
+     * POST /api/mollie/webhook
+     * Mollie stuurt alleen een id. We vragen de echte status zelf op bij Mollie.
+     */
+    public function webhook(Request $request): Response
+    {
+        $id = $request->input('id');
+        if (! is_string($id) || $id === '') {
+            return response('', 200);
+        }
+
+        try {
+            $payment = $this->mollie()->payments->get($id);
+        } catch (ApiException $e) {
+            if ($e->getCode() === 404) {
+                return response('', 200);
+            }
+            throw $e;
+        }
+
+        $order = Order::where('mollie_payment_id', $payment->id)->first();
+        if (! $order || $order->status === 'paid') {
+            return response('', 200);
+        }
+
+        $status = $payment->status; // open, paid, failed, canceled, expired ...
+
+        // extra controle: het betaalde bedrag moet gelijk zijn aan onze berekening
+        if ($payment->isPaid() && $payment->amount->value !== $this->bedrag($order->amount_cents)) {
+            $status = 'bedrag_afwijking';
+        }
+
+        $order->update([
+            'status' => $status,
+            'paid_at' => $payment->isPaid() ? ($order->paid_at ?? now()) : $order->paid_at,
+        ]);
+
+        return response('', 200);
+    }
+
+    /**
+     * GET /api/orders/{publicId}
+     * De webshop vraagt hiermee de status op nadat de klant terugkomt van Mollie.
+     */
+    public function status(string $publicId): JsonResponse
+    {
+        $order = Order::where('public_id', $publicId)->firstOrFail();
+
+        return response()->json(['status' => $order->status]);
+    }
+
+    private function mollie(): MollieApiClient
+    {
+        $client = new MollieApiClient();
+        $client->setApiKey(config('services.mollie.key'));
+
+        return $client;
+    }
+
+    private function bedrag(int $cent): string
+    {
+        return number_format($cent / 100, 2, '.', '');
+    }
+}

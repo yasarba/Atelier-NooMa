@@ -4,11 +4,11 @@ import { useI18n } from '../lib/i18n'
 import { useNav, type Page } from '../lib/route'
 import { useWishes } from '../lib/shop'
 import type { Lang } from '../types'
-import { Mark } from './Brand'
-import { BagIcon, HeartIcon, MenuIcon, PlayIcon, SearchIcon } from './Icon'
+import { Mark, Wordmark } from './Brand'
+import { BagIcon, ChevronIcon, GlobeIcon, HeartIcon, MenuIcon, SearchIcon, UserIcon } from './Icon'
 import { Link } from './Link'
 import { MenuArch } from './MenuArch'
-import { SearchPanel } from './Search'
+import { SearchInline } from './Search'
 
 type Item = { label: string; to: Page; anchor?: string }
 
@@ -25,7 +25,7 @@ function Languages({ lang, onLang }: { lang: Lang; onLang: (lang: Lang) => void 
   )
 }
 
-const iconButton = 'grid size-11 place-items-center transition-colors hover:bg-surface'
+const iconButton = 'icon-button grid size-11 place-items-center transition-colors hover:bg-surface'
 
 function BasketButton({ count, bump = false, onClick }: { count: number; bump?: boolean; onClick: () => void }) {
   const { t } = useI18n()
@@ -77,12 +77,19 @@ function useScrollAway() {
   return [away, setAway] as const
 }
 
-function useOnPhoto(home: boolean) {
-  const [onPhoto, setOnPhoto] = useState(true)
+// both header rows lie over the photo while the hero fills the screen
+function useOnPhoto(home: boolean, ref: RefObject<HTMLElement | null>) {
+  const [onPhoto, setOnPhoto] = useState(home)
 
-  useEffect(() => {
-    if (!home) return
-    const update = () => setOnPhoto(window.scrollY < window.innerHeight - 64)
+  useLayoutEffect(() => {
+    if (!home) {
+      setOnPhoto(false)
+      return
+    }
+    const update = () => {
+      const height = ref.current?.offsetHeight ?? 65
+      setOnPhoto(window.scrollY < Math.max(0, window.innerHeight - height))
+    }
     update()
     window.addEventListener('scroll', update, { passive: true })
     window.addEventListener('resize', update)
@@ -90,10 +97,12 @@ function useOnPhoto(home: boolean) {
       window.removeEventListener('scroll', update)
       window.removeEventListener('resize', update)
     }
-  }, [home])
+  }, [home, ref])
 
   return home && onPhoto
 }
+
+const navLink = 'kop-content flex h-full items-center border-b-2 border-transparent transition-colors hover:border-accent hover:text-accent aria-[current=page]:border-current'
 
 export function Header({ cartCount, lang, onLang, onBasket }: {
   cartCount: number
@@ -103,15 +112,14 @@ export function Header({ cartCount, lang, onLang, onBasket }: {
 }) {
   const { t } = useI18n()
   const { page } = useNav()
-  const onPhoto = useOnPhoto(page === 'home')
+  const { wishes } = useWishes()
   const [menu, setMenu] = useState(false)
-  const [search, setSearch] = useState(false)
-  const [film, setFilm] = useState(false)
+  const [searchOpen, setSearchOpen] = useState(false)
   const [top, setTop] = useState(0)
   const [closed, setClosed] = useState(0)
   const [away, setAway] = useScrollAway()
   const ref = useRef<HTMLElement>(null)
-  const input = useRef<HTMLInputElement>(null)
+  const onPhoto = useOnPhoto(page === 'home', ref)
 
   // show the bag fill up
   useEffect(() => setAway(false), [cartCount, setAway])
@@ -123,73 +131,201 @@ export function Header({ cartCount, lang, onLang, onBasket }: {
   const shut = () => setClosed((n) => n + 1)
 
   return (
-    <header ref={ref} data-weg={away || undefined} style={{ viewTransitionName: 'kop' }}
-      className={`kop sticky top-0 z-40 transition-colors duration-300 print:hidden ${onPhoto ? 'bg-transparent' : 'bg-paper'}`}>
-      <div className="flex h-16 items-center px-4 lg:px-8">
-        <Link to="home" aria-label={t('nav.home')} className="text-ink">
-          <Mark className="h-9 lg:h-10" />
+    <header ref={ref} data-weg={away || undefined} data-foto={onPhoto || undefined} style={{ viewTransitionName: 'kop' }}
+      className={`kop sticky top-0 z-40 border-b transition-colors duration-300 print:hidden ${
+        onPhoto ? 'border-transparent bg-transparent text-white' : 'border-line bg-paper text-ink'
+      }`}>
+      {onPhoto && (
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10"
+          style={{ background: 'linear-gradient(to bottom, rgba(31,28,25,0.42), rgba(31,28,25,0.18) 60%, rgba(31,28,25,0.08))' }} />
+      )}
+      <div className="kop-content flex h-16 items-center px-4 lg:grid lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] lg:px-8">
+        <div className="hidden items-center gap-6 text-[13.5px] lg:flex">
+          <LanguageMenu lang={lang} onLang={onLang} />
+          <Link to="service" anchor="contact" className="transition-opacity hover:opacity-70">{t('nav.contact')}</Link>
+        </div>
+
+        <Link to="home" aria-label={t('nav.home')} className="flex items-center gap-2 lg:justify-self-center">
+          <Mark className="h-9" />
+          <Wordmark className="h-4" />
         </Link>
-        {/* dark doorway behind the icons on desktop */}
-        <div className={`-mr-2.5 ml-auto flex transition-colors duration-300 ${onPhoto ? 'lg:bg-paper' : ''}`}>
-          <PageButtons bump onSearch={show(setSearch)} />
-          <BasketButton count={cartCount} bump onClick={onBasket} />
-          <button type="button" aria-haspopup="dialog" aria-expanded={film} aria-label={t('nav.film')}
-            onClick={() => setFilm(true)} className={`${iconButton} ${film ? 'bg-surface' : ''}`}>
-            <PlayIcon />
+
+        <div className="-mr-2.5 ml-auto flex items-center lg:mr-0 lg:ml-0 lg:justify-self-end">
+          <Link to="bestellingen" aria-label={t('nav.bestellingen')} className={`${iconButton} hidden lg:grid`}>
+            <UserIcon />
+          </Link>
+          <button type="button" aria-haspopup="dialog" aria-expanded={searchOpen}
+            onClick={() => setSearchOpen((on) => !on)}
+            aria-label={t('nav.zoeken')} className={`${iconButton} lg:hidden`}>
+            <SearchIcon />
           </button>
-          <button type="button" aria-haspopup="dialog" aria-label={t('nav.menu')} onClick={show(setMenu)} className={iconButton}>
+          <Link to="verlanglijst" aria-label={wishes.length ? t('wens.link', { n: wishes.length }) : t('wens.titel')} className={iconButton}>
+            <HeartIcon count={wishes.length} />
+          </Link>
+          <BasketButton count={cartCount} bump onClick={onBasket} />
+          <button type="button" aria-haspopup="dialog" aria-label={t('nav.menu')} onClick={show(setMenu)}
+            className={`${iconButton} lg:hidden`}>
             <MenuIcon key={closed} turn={closed > 0} />
           </button>
         </div>
       </div>
+
+      <DesktopNav onPhoto={onPhoto} />
+
+      {searchOpen && (
+        <div className="absolute inset-x-0 top-full z-50 max-h-[min(70svh,32rem)] overflow-y-auto border-b border-line bg-paper/85 px-4 py-4 text-ink shadow-[0_18px_45px_rgba(31,28,25,0.12)] backdrop-blur-md lg:hidden">
+          <SearchInline panel autoFocus onDone={() => setSearchOpen(false)} />
+        </div>
+      )}
+
       <Sheet open={menu} top={top} label={t('nav.menu')} cartCount={cartCount} onBasket={onBasket}
-        onSearch={show(setSearch)} onShut={shut} onClose={() => setMenu(false)}>
+        onSearch={() => {
+          setMenu(false)
+          setSearchOpen(true)
+        }}
+        onShut={shut} onClose={() => setMenu(false)}>
         {(leave) => <MenuLinks open={menu} lang={lang} onLang={onLang} leave={leave} />}
       </Sheet>
-      {/* already a cross over the menu */}
-      <Sheet open={search} top={top} label={t('nav.zoeken')} cartCount={cartCount} onBasket={onBasket} searching turn={!menu}
-        focus={input} onShut={shut} onClose={() => setSearch(false)}>
-        {(leave) => (
-          <div className="relative flex-1 overflow-y-auto overscroll-contain bg-paper px-4 lg:px-8">
-            <SearchPanel input={input} onLeave={leave} />
-          </div>
-        )}
-      </Sheet>
-      <PromoDialog open={film} onClose={() => setFilm(false)} />
     </header>
   )
 }
 
-function PromoDialog({ open, onClose }: { open: boolean; onClose: () => void }) {
+function DesktopNav({ onPhoto }: { onPhoto: boolean }) {
   const { t } = useI18n()
-  const ref = useRef<HTMLDialogElement>(null)
+  const { page } = useNav()
+  const [openGroup, setOpenGroup] = useState<'kopen' | 'over' | null>(null)
+  const nav = useRef<HTMLElement>(null)
+
+  useEffect(() => setOpenGroup(null), [page])
 
   useEffect(() => {
-    const dialog = ref.current
-    if (!dialog) return
-    if (open && !dialog.open) dialog.showModal()
-    if (!open && dialog.open) dialog.close()
-  }, [open])
+    if (!openGroup) return
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setOpenGroup(null)
+    }
+    const onDown = (e: PointerEvent) => {
+      if (nav.current && !nav.current.contains(e.target as Node)) setOpenGroup(null)
+    }
+    document.addEventListener('keydown', onKey)
+    document.addEventListener('pointerdown', onDown)
+    return () => {
+      document.removeEventListener('keydown', onKey)
+      document.removeEventListener('pointerdown', onDown)
+    }
+  }, [openGroup])
+
+  const shop = page === 'kopen' || page === 'kiezen' || page === 'onderdelen' || page === 'bank'
+  const shopItems = [
+    { label: t('nav.kopen.banken'), to: 'kopen' as Page },
+    { label: t('nav.kopen.samen'), to: 'kiezen' as Page },
+    { label: t('nav.kopen.accessoires'), to: 'onderdelen' as Page },
+  ]
+  const overItems = [
+    { label: t('nav.over'), to: 'verhaal' as Page },
+    { label: t('nav.over.faq'), to: 'service' as Page },
+  ]
 
   return (
-    <dialog ref={ref} aria-labelledby="promo-title" onClose={onClose}
-      onClick={(event) => event.target === ref.current && ref.current?.close()}
-      className="m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-3xl border-0 bg-paper p-0 text-ink shadow-2xl backdrop:bg-black/60">
-      <div className="flex items-center justify-between gap-4 px-4 py-3 sm:px-6">
-        <h2 id="promo-title" className="heading text-2xl">{t('film.titel')}</h2>
-        <button type="button" aria-label={t('nav.sluiten')} onClick={() => ref.current?.close()}
-          className="grid size-11 shrink-0 place-items-center text-2xl leading-none transition-colors hover:bg-surface">
-          <span aria-hidden="true">&times;</span>
+    <nav ref={nav} aria-label={t('nav.label')} onMouseLeave={() => setOpenGroup(null)}
+      className={`hidden border-t transition-colors duration-300 lg:block ${onPhoto ? 'border-transparent' : 'border-line'}`}>
+      <ul className="flex h-14 items-center justify-center gap-9 text-[12.5px] font-bold uppercase tracking-[0.16em] xl:gap-12">
+        <li className="h-full">
+          <Link to="home" aria-current={page === 'home' ? 'page' : undefined} className={navLink}>
+            {t('nav.home.kort')}
+          </Link>
+        </li>
+
+        <NavGroup id="nav-kopen" label={t('nav.kopen')} to="kopen" active={shop}
+          open={openGroup === 'kopen'} onOpen={() => setOpenGroup('kopen')}
+          onClose={() => setOpenGroup(null)}
+          onToggle={() => setOpenGroup((g) => (g === 'kopen' ? null : 'kopen'))} items={shopItems} />
+
+        <NavGroup id="nav-over" label={t('nav.over')} to="verhaal" active={page === 'verhaal' || page === 'service'}
+          open={openGroup === 'over'} onOpen={() => setOpenGroup('over')}
+          onClose={() => setOpenGroup(null)}
+          onToggle={() => setOpenGroup((g) => (g === 'over' ? null : 'over'))} items={overItems} />
+
+        <li className="h-full">
+          <Link to="zakelijk" aria-current={page === 'zakelijk' ? 'page' : undefined} className={navLink}>
+            {t('balk.zakelijk')}
+          </Link>
+        </li>
+
+        <li className="h-full">
+          <SearchInline dropdown />
+        </li>
+      </ul>
+    </nav>
+  )
+}
+
+function NavGroup({ id, label, to, active, open, items, onOpen, onToggle, onClose }: {
+  id: string
+  label: string
+  to: Page
+  active: boolean
+  open: boolean
+  items: { label: string; to: Page }[]
+  onOpen: () => void
+  onToggle: () => void
+  onClose: () => void
+}) {
+  return (
+    <li className="relative flex h-full items-center" onMouseEnter={onOpen}>
+      <div className="flex h-full items-center gap-1">
+        <Link to={to} aria-current={active ? 'page' : undefined} className={navLink}>{label}</Link>
+        <button type="button" aria-expanded={open} aria-controls={id} aria-label={`${label} menu`}
+          onClick={onToggle} className="grid size-6 place-items-center">
+          <ChevronIcon className={`size-3.5 transition-transform ${open ? 'rotate-180' : ''}`} />
         </button>
       </div>
+
       {open && (
-        <video autoPlay muted controls playsInline poster="./renders/modern/video/breed.webp"
-          className="block aspect-video w-full bg-black">
-          <source src="./renders/modern/video/breed-av1.mp4" type='video/mp4; codecs="av01.0.08M.10"' />
-          <source src="./renders/modern/video/breed.mp4" type="video/mp4" />
-        </video>
+        <div id={id} className="nav-drop absolute left-1/2 top-full z-50 -translate-x-1/2 pt-2 text-ink">
+          <ul className="min-w-[15rem] rounded-xl border border-line bg-paper p-2 shadow-[0_18px_45px_rgba(31,28,25,0.12)]">
+            {items.map((item) => (
+              <li key={item.to}>
+                <Link to={item.to} onClick={onClose}
+                  className="block rounded-lg px-4 py-3 text-[13px] font-bold normal-case tracking-normal transition-colors hover:bg-surface">
+                  {item.label}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
       )}
-    </dialog>
+    </li>
+  )
+}
+
+function LanguageMenu({ lang, onLang }: { lang: Lang; onLang: (lang: Lang) => void }) {
+  const options: { id: Lang; label: string }[] = [
+    { id: 'nl', label: 'Nederlands' },
+    { id: 'en', label: 'English' },
+  ]
+  const current = options.find((option) => option.id === lang) ?? options[0]
+
+  return (
+    <details className="relative">
+      <summary className="flex cursor-pointer list-none items-center gap-1.5 transition-opacity hover:opacity-70 [&::-webkit-details-marker]:hidden">
+        <GlobeIcon className="size-4" />
+        {current.label}
+        <ChevronIcon className="size-3.5" />
+      </summary>
+      <div className="nav-drop absolute left-0 top-full z-50 mt-2 w-36 rounded-xl border border-line bg-paper p-1 text-ink shadow-[0_18px_45px_rgba(31,28,25,0.12)]">
+        {options.map((option) => (
+          <button key={option.id} type="button" aria-pressed={lang === option.id}
+            onClick={(e) => {
+              onLang(option.id)
+              const details = e.currentTarget.closest('details')
+              if (details) details.open = false
+            }}
+            className="block w-full rounded-lg px-3 py-2 text-left text-[14px] transition-colors hover:bg-surface aria-pressed:font-bold">
+            {option.label}
+          </button>
+        ))}
+      </div>
+    </details>
   )
 }
 
@@ -292,8 +428,9 @@ function MenuLinks({ open, lang, onLang, leave }: {
   const [hover, setHover] = useState<Page | null>(null)
   const big: Item[] = [
     { label: pick(PRODUCT_NAME), to: 'kiezen' },
-    { label: t('voet.opstellingen'), to: 'kopen' },
-    { label: t('nav.huren'), to: 'huren' },
+    { label: t('nav.kopen'), to: 'kopen' },
+    { label: t('nav.model'), to: '3d' },
+    { label: t('balk.zakelijk'), to: 'zakelijk' },
     { label: t('nav.onderdelen'), to: 'onderdelen' },
     { label: t('nav.overons'), to: 'verhaal' },
   ]
@@ -301,7 +438,6 @@ function MenuLinks({ open, lang, onLang, leave }: {
     { label: t('serv.titel'), to: 'service' },
     { label: t('nav.bestellingen'), to: 'bestellingen' },
     { label: wishes.length ? t('wens.link', { n: wishes.length }) : t('wens.titel'), to: 'verlanglijst' },
-    { label: t('balk.zakelijk'), to: 'zakelijk' },
   ]
 
   useEffect(() => {
@@ -309,7 +445,7 @@ function MenuLinks({ open, lang, onLang, leave }: {
   }, [open])
 
   const delay = (i: number) => ({ animationDelay: `${120 + i * 40}ms` })
-  const current = (item: Item) => (page === item.to && !item.anchor ? 'page' : undefined)
+  const current = (item: Item) => ((page === 'bank' ? 'kopen' : page) === item.to && !item.anchor ? 'page' : undefined)
 
   return (
     <div className="grid flex-1 overflow-y-auto overscroll-contain bg-paper px-4 pb-8 pt-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.75fr)] lg:gap-16 lg:px-8 lg:pt-6">

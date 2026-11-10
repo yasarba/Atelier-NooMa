@@ -3,7 +3,7 @@ import type { Config, Line, Loose } from '../types'
 
 export type LineKey = 'base' | 'seats' | 'left' | 'right' | 'stool' | 'fabric'
 
-export interface PriceLine {
+interface PriceLine {
   key: LineKey
   amount: number
 }

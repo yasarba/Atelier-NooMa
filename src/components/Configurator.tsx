@@ -69,7 +69,7 @@ export function Presets({ config, onPick }: { config: Config; onPick: (modules: 
   )
 }
 
-export function PresetImage({ id, config }: { id: string; config: Config }) {
+function PresetImage({ id, config }: { id: string; config: Config }) {
   const [drawn, setDrawn] = useState(false)
   if (drawn) {
     return (

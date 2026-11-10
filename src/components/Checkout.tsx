@@ -59,7 +59,7 @@ export function Checkout({ items, expired, details, onDetails, onPaid, onBasket 
   if (!items.length) return <EmptyBasket expired={expired} />
 
   return (
-    <main className="lg:grid lg:min-h-[calc(100dvh-4rem)] lg:grid-cols-[minmax(0,1fr)_30rem] xl:grid-cols-2">
+    <main className="lg:grid lg:min-h-[calc(100dvh-var(--kop))] lg:grid-cols-[minmax(0,1fr)_30rem] xl:grid-cols-2">
       <div className="px-6 pb-16 pt-8 lg:px-10 lg:pt-12">
         <div className="max-w-[40rem] lg:ml-auto">
           <StepBar at={step} onBack={(s) => (s === 0 ? onBasket() : toStep(1))} />

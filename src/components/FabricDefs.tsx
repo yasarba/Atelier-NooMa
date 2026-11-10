@@ -108,9 +108,6 @@ export function FabricDefs({ hex }: { hex: string }) {
           <stop offset="1" stopColor="#000" stopOpacity="0" />
         </radialGradient>
 
-        <pattern id="hatch" width="2.6" height="2.6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-          <line x1="0" y1="0" x2="0" y2="2.6" style={{ stroke: 'var(--ink)' }} strokeWidth=".45" />
-        </pattern>
         <pattern id="grid" width="10" height="10" patternUnits="userSpaceOnUse">
           <path d="M10 0H0V10" fill="none" style={{ stroke: 'var(--ink)' }} strokeOpacity=".06" strokeWidth=".3" />
         </pattern>

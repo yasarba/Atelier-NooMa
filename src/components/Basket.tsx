@@ -83,7 +83,7 @@ export function WishButton({ saved, onToggle, className = '' }: { saved: boolean
   )
 }
 
-export type StepIndex = 0 | 1 | 2 | 3
+type StepIndex = 0 | 1 | 2 | 3
 
 export function StepBar({ at, onBack }: { at: StepIndex; onBack?: (step: StepIndex) => void }) {
   const { t } = useI18n()

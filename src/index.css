@@ -49,9 +49,16 @@
   --inkt: #292622;
   --oudroze: #d8b6b0;
   --koper: #9a5d3b;
-  --kop: 4rem;
+  --kop: calc(4rem + 1px);
   /* the render wall while loading */
   --wall: #c4b9ad;
+}
+
+/* top row + nav row on desktop */
+@media (width >= 64rem) {
+  :root {
+    --kop: calc(7.5rem + 2px);
+  }
 }
 
 /* sticky things follow the header with --kop */
@@ -68,6 +75,15 @@
   :root:has(.kop[data-weg]):not(:has(.kop :focus-visible)) {
     --kop: 0px;
   }
+}
+
+/* white header content over the photo needs a light hover */
+.kop[data-foto] .icon-button:hover {
+  background: rgb(255 255 255 / 0.16);
+}
+
+.kop[data-foto] .kop-content {
+  filter: drop-shadow(0 1px 4px rgb(20 18 16 / 0.38));
 }
 
 [data-huisstijl] {
@@ -195,6 +211,11 @@
 
   .arch {
     border-radius: 999px 999px 2px 2px;
+  }
+
+  /* a shallower arch for the shop cards */
+  .arch-klein {
+    border-radius: 50% 50% 2px 2px / 28% 28% 2px 2px;
   }
 
   /* w = 1 swatch (3:4), gap w/5 */
@@ -421,10 +442,6 @@
   stroke: var(--ink);
   stroke-width: 1.25px;
   stroke-linejoin: round;
-}
-
-.ln-hatch {
-  fill: url(#hatch);
 }
 
 .ln-detail {
@@ -669,28 +686,21 @@ dialog.fold::backdrop {
   animation: menu-item 560ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
 }
 
+.nav-drop {
+  animation: nav-drop 180ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+@keyframes nav-drop {
+  from {
+    opacity: 0;
+    translate: 0 -0.35rem;
+  }
+}
+
 @keyframes menu-item {
   from {
     opacity: 0;
     transform: translateY(-0.6rem);
-  }
-}
-
-.arch-in {
-  animation:
-    arch-fade 450ms ease-out both,
-    arch-settle 1400ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
-}
-
-@keyframes arch-fade {
-  from {
-    opacity: 0;
-  }
-}
-
-@keyframes arch-settle {
-  from {
-    scale: 1.05;
   }
 }
 
@@ -763,7 +773,7 @@ dialog.fold::backdrop {
   opacity: 1;
   translate: none;
   pointer-events: auto;
-  transition: opacity 500ms ease, translate 800ms cubic-bezier(0.2, 0.75, 0.15, 1);
+  transition: opacity 320ms ease, translate 520ms cubic-bezier(0.2, 0.75, 0.15, 1);
 }
 
 /* only the clip thats playing or just played, they swap on the same frame */
@@ -794,12 +804,12 @@ dialog.fold::backdrop {
 
 .bouw-stof[data-aan] {
   opacity: 1;
-  transition: opacity 900ms ease 100ms;
+  transition: opacity 2s ease;
 }
 
 /* a new colour over the old one */
 .bouw-stof img:not(:first-child) {
-  animation: view-in 450ms ease both;
+  animation: view-in 2s ease both;
 }
 
 /* starts on data-klaar or data-shown */
@@ -931,13 +941,9 @@ dialog.fold::backdrop {
   .bump,
   .unfold,
   dialog.unfold::backdrop,
-  .menu-item {
+  .menu-item,
+  .nav-drop {
     animation: none;
-  }
-
-  /* MenuArch waits for its end */
-  .arch-in {
-    animation-duration: 1ms;
   }
 
   .kop {
@@ -966,6 +972,13 @@ dialog.fold::backdrop {
   .bouw-tekst,
   .bouw-tekst[aria-current] {
     translate: none;
+  }
+
+  .bouw-stof,
+  .bouw-stof[data-aan],
+  .bouw-stof img:not(:first-child) {
+    transition: none;
+    animation: none;
   }
 
   ::view-transition-group(*),

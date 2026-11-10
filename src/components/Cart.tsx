@@ -44,7 +44,7 @@ export function CartPage({ items, expired, config, onAdd, onRemove }: {
 
   return (
     // same columns as afrekenen so nothing jumps
-    <main className="lg:grid lg:min-h-[calc(100dvh-4rem)] lg:grid-cols-[minmax(0,1fr)_30rem] lg:grid-rows-[auto_1fr] xl:grid-cols-2">
+    <main className="lg:grid lg:min-h-[calc(100dvh-var(--kop))] lg:grid-cols-[minmax(0,1fr)_30rem] lg:grid-rows-[auto_1fr] xl:grid-cols-2">
       <div className="px-6 pb-8 pt-8 lg:px-10 lg:pt-12">
         <div className="max-w-[40rem] lg:ml-auto">
           <StepBar at={0} />

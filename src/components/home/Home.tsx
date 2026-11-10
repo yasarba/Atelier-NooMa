@@ -5,6 +5,7 @@ import { BuildUp } from './BuildUp'
 import { Footer } from './Footer'
 import { Hero } from './Hero'
 import { Layouts } from './Layouts'
+import { Ways } from './Ways'
 
 export function Home({ onRoom }: { onRoom: (room: string) => void }) {
   return (
@@ -20,6 +21,7 @@ export function Home({ onRoom }: { onRoom: (room: string) => void }) {
         <Hero onRoom={onRoom} />
         <BuildUp />
         <Layouts />
+        <Ways />
         <About />
       </main>
       <Footer />

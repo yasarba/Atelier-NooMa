@@ -1,8 +1,9 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { COLORS, ITEMS, MATERIALS, PRODUCT_NAME, SEATS, byId } from '../data/sofa'
 import { G, looseSize } from '../lib/geometry'
 import { useI18n } from '../lib/i18n'
 import { loosePrice } from '../lib/pricing'
+import { rearrange } from '../lib/rearrange'
 import { useWishes } from '../lib/shop'
 import { useArrived } from '../lib/useArrived'
 import type { Config, ItemId, Line, Loose, MaterialId } from '../types'
@@ -30,13 +31,39 @@ export const lineFor = (id: ItemId, material: MaterialId, color: string, seats: 
 // the verlanglijst links to #onderdeel/armleuning/luxe/wijnrood
 export const partPath = (line: Loose) => [line.item, line.material, line.color, line.seats].filter((v) => v !== undefined).join('/')
 
+type PartGroup = 'deel' | 'extra'
+
+interface PartFilters {
+  group: PartGroup | null
+  material: MaterialId | null
+  color: string | null
+}
+
+const NO_PART_FILTERS: PartFilters = { group: null, material: null, color: null }
+
 export function PartsPage() {
   const { t, pick } = useI18n()
   const arrived = useArrived()
+  const [filters, setFilters] = useState(NO_PART_FILTERS)
+  const [open, setOpen] = useState(false)
+  const list = useRef<HTMLDivElement>(null)
   const groups = [
     { id: 'deel', title: t('los.delen') },
     { id: 'extra', title: t('los.extra') },
   ] as const
+  const change = (update: (f: PartFilters) => PartFilters) => {
+    rearrange(() => setFilters(update))
+    if (list.current && list.current.getBoundingClientRect().top < 0) {
+      list.current.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
+    }
+  }
+  const set = (patch: Partial<PartFilters>) => change((f) => ({ ...f, ...patch }))
+  const { group, material, color } = filters
+  const shown = ITEMS.filter((item) =>
+    (group === null || item.group === group)
+    && (material === null || (item.fabric && LOOK[item.id].material === material))
+    && (color === null || (item.fabric && LOOK[item.id].color === color)))
+  const hasFilters = Object.values(filters).some((value) => value !== null)
 
   return (
     <main data-klaar={arrived || undefined} className="px-6 pb-24 pt-10 lg:px-10 lg:pt-14">
@@ -44,27 +71,87 @@ export function PartsPage() {
       <p className="rise-next mt-4 max-w-[40ch] text-[1.2rem] leading-snug" style={{ animationDelay: '150ms' }}>
         {t('los.intro', { bank: pick(PRODUCT_NAME) })}
       </p>
-      {/* all at once */}
-      <div className="rise-next">
-        {groups.map((group) => (
-          <section key={group.id} aria-labelledby={`los-${group.id}`} className="mt-14 lg:mt-20">
-            <h2 id={`los-${group.id}`} className="heading text-[2.2rem]"><Rise text={group.title} delay={650} /></h2>
-            <ul className="mt-6 grid grid-cols-2 gap-x-4 gap-y-10 lg:grid-cols-4 lg:gap-x-8">
-              {ITEMS.filter((item) => item.group === group.id).map((item) => <ItemCard key={item.id} id={item.id} />)}
-            </ul>
-          </section>
-        ))}
+
+      <div className="lg:mt-10 lg:grid lg:grid-cols-[15rem_minmax(0,1fr)] lg:items-start lg:gap-x-12">
+        <div className="rise-next lg:sticky lg:top-[calc(var(--kop)+1rem)] lg:-mx-4 lg:-my-2 lg:flex lg:max-h-[calc(100svh-var(--kop)-2rem)] lg:flex-col lg:overflow-y-auto lg:px-4 lg:py-2" style={{ animationDelay: '150ms' }}>
+          <button type="button" aria-expanded={open} aria-controls="part-filters" onClick={() => setOpen((value) => !value)}
+            className="mt-6 bg-surface px-4 py-3 text-[15px] font-bold aria-expanded:bg-chosen lg:hidden">
+            {t('shop.filters')}
+          </button>
+          <div id="part-filters" className={`mt-6 flex-wrap gap-x-8 gap-y-5 lg:mt-5 lg:flex lg:flex-col lg:flex-nowrap lg:gap-y-6 ${open ? 'flex' : 'hidden'}`}>
+            <PartFilter label={t('los.filter.groep')} value={group} onPick={(value) => set({ group: value })}
+              options={groups.map((item) => [item.id, item.title])} />
+            <PartFilter label={t('stap.stof')} value={material} onPick={(value) => set({ material: value })}
+              options={MATERIALS.map((item) => [item.id, pick(item.label)])} />
+            <PartFilter label={t('stap.kleur')} value={color} onPick={(value) => set({ color: value })}
+              options={COLORS.map((item) => [item.id, (
+                <span className="flex items-center gap-2">
+                  <span aria-hidden="true" className="arch block h-3.5 w-2.5" style={{ background: item.hex }} />
+                  {pick(item.label)}
+                </span>
+              )])} />
+          </div>
+          <div className="mt-10 flex items-baseline justify-between gap-4 text-[15px] lg:order-first lg:mt-0">
+            <p aria-live="polite" className="text-ink-soft">
+              {shown.length === 1 ? t('los.aantal.een') : t('los.aantal', { n: shown.length })}
+            </p>
+            {hasFilters && (
+              <button type="button" onClick={() => change(() => NO_PART_FILTERS)} className="link">{t('shop.wis')}</button>
+            )}
+          </div>
+        </div>
+
+        <div ref={list} data-lijst className="rise-next mt-4 scroll-mt-[calc(var(--kop)+1rem)] lg:mt-0 lg:scroll-mt-[calc(var(--kop)+1.5rem)]">
+          {shown.length ? groups.map((itemGroup) => {
+            const items = shown.filter((item) => item.group === itemGroup.id)
+            if (!items.length) return null
+            return (
+              <section key={itemGroup.id} aria-labelledby={`los-${itemGroup.id}`} className="mt-14 first:mt-10 lg:mt-20 lg:first:mt-10">
+                <h2 id={`los-${itemGroup.id}`} className="heading text-[2.2rem]"><Rise text={itemGroup.title} delay={650} /></h2>
+                <ul className="mt-7 grid grid-cols-2 gap-x-6 gap-y-14 lg:gap-x-8 lg:gap-y-16 xl:grid-cols-3 2xl:grid-cols-4 2xl:gap-x-10">
+                  {items.map((item) => <ItemCard key={item.id} id={item.id} material={material} color={color} />)}
+                </ul>
+              </section>
+            )
+          }) : (
+            <div className="mt-10 max-w-[40rem] bg-surface p-6">
+              <p>{t('los.leeg')}</p>
+              <button type="button" onClick={() => change(() => NO_PART_FILTERS)} className="link mt-3">{t('shop.wis')}</button>
+            </div>
+          )}
+        </div>
       </div>
     </main>
   )
 }
 
-function ItemCard({ id }: { id: ItemId }) {
+function PartFilter<T extends string>({ label, value, options, onPick }: {
+  label: string
+  value: T | null
+  options: [T, ReactNode][]
+  onPick: (value: T | null) => void
+}) {
+  return (
+    <fieldset>
+      <legend className="text-[14px] font-bold">{label}</legend>
+      <div className="mt-1.5 flex flex-wrap gap-1.5 lg:-mx-2.5 lg:grid lg:grid-cols-2 lg:gap-0.5">
+        {options.map(([option, text]) => (
+          <button key={String(option)} type="button" aria-pressed={value === option} onClick={() => onPick(value === option ? null : option)}
+            className="bg-surface px-4 py-3 text-left text-[15px] leading-snug aria-pressed:bg-chosen aria-pressed:font-bold lg:bg-transparent lg:px-2.5 lg:py-1.5 lg:not-aria-pressed:hover:bg-surface">
+            {text}
+          </button>
+        ))}
+      </div>
+    </fieldset>
+  )
+}
+
+function ItemCard({ id, material, color }: { id: ItemId; material: MaterialId | null; color: string | null }) {
   const { t, pick, money } = useI18n()
   const wishes = useWishes()
   const item = byId(ITEMS, id)
   const from = loosePrice({ item: id, material: 'basis', seats: 2 })
-  const look = lineFor(id, LOOK[id].material, LOOK[id].color, 2)
+  const look = lineFor(id, material ?? LOOK[id].material, color ?? LOOK[id].color, 2)
   // the heart saves what the card shows
   const shown = [
     ...(id === 'zitdeel' ? [pick(byId(SEATS, 2).label)] : []),
@@ -78,14 +165,14 @@ function ItemCard({ id }: { id: ItemId }) {
             <ItemPic line={look} className="h-full w-full" />
           </span>
         </span>
-        <span className="mt-4 flex flex-col gap-x-4 sm:flex-row sm:items-baseline sm:justify-between">
-          <span className="heading text-[1.9rem] lg:text-[2.3rem]">{pick(item.label)}</span>
-          <span className="font-bold tabular-nums">{item.fabric ? t('los.vanaf', { prijs: money(from) }) : money(from)}</span>
+        <span className="mt-4 flex flex-wrap items-baseline gap-x-3 gap-y-1">
+          <span className="min-w-0 heading text-[1.9rem] lg:text-[2.3rem]">{pick(item.label)}</span>
+          <span className="shrink-0 font-bold tabular-nums">{item.fabric ? t('los.vanaf', { prijs: money(from) }) : money(from)}</span>
         </span>
       </Link>
-      <div className="mt-1 flex items-center justify-between gap-4 text-[15px]">
-        <span className="text-ink-soft">{shown}</span>
-        <WishButton saved={wishes.has(look)} onToggle={() => wishes.toggle(look)} className="-my-2.5 -mr-3" />
+      <div className="mt-2 flex items-start justify-between gap-4 text-[15px]">
+        <span className="min-w-0 text-ink-soft">{shown}</span>
+        <WishButton saved={wishes.has(look)} onToggle={() => wishes.toggle(look)} className="-my-2.5 -mr-3 shrink-0" />
       </div>
     </li>
   )
@@ -131,7 +218,7 @@ export function ItemPage({ id, config, onAdd }: { id: string | null; config: Con
   return (
     <>
       <main className="lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(26rem,32rem)]">
-        <div className="sticky top-(--kop) z-20 h-[46svh] min-h-72 bg-surface transition-[top] duration-300 motion-reduce:transition-none lg:h-[calc(100svh-4rem)]">
+        <div className="sticky top-(--kop) z-20 h-[46svh] min-h-72 bg-surface transition-[top] duration-300 motion-reduce:transition-none lg:h-[calc(100svh-var(--kop))]">
           <div key={JSON.stringify(line)} className="view-in absolute inset-[8%] lg:inset-[12%]">
             <ItemPic line={line} className="h-full w-full" />
           </div>

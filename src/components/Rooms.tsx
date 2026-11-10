@@ -3,7 +3,7 @@ import { INTERIORS, type Interior } from '../data/sofa'
 
 // decoration past 150 both sides (sofa max 292)
 
-export const RoomExtent = createContext(1500)
+const RoomExtent = createContext(1500)
 
 function Wall({ fill }: { fill: string }) {
   const BIG = useContext(RoomExtent)
@@ -255,7 +255,7 @@ function TwentiesFront() {
   )
 }
 
-export const DRAWN: Record<string, { back: () => ReactNode; front: () => ReactNode }> = {
+const DRAWN: Record<string, { back: () => ReactNode; front: () => ReactNode }> = {
   jaren70: { back: Seventies, front: SeventiesFront },
   jaren2020: { back: Twenties, front: TwentiesFront },
 }

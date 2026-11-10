@@ -27,9 +27,9 @@ const STEPS: { key: StepKey; title: Key; text: Key; show: Group[] }[] = [
 const GROUPS: Group[] = ['seats', 'left', 'right', 'stool']
 
 // screen heights of scrolling per step. the camera plays the move on its own once u get there
-const STEP = 0.6
+const STEP = 0.45
 // longer, thats where u try colours
-const END = (STEPS.length - 1) * STEP + 0.8
+const END = (STEPS.length - 1) * STEP + 0.55
 // step 0 starts this far before the stage sticks
 const EARLY = 0.3
 // ms without wheel events before the next burst counts as a new step
@@ -257,7 +257,7 @@ export function BuildUp() {
       <div ref={track} className="relative" style={{ height: `${(1 + END) * 100}svh` }}>
         {/* footer links here */}
         <span id="stoffen" className="absolute" style={{ top: `${((STEPS.length - 1) * STEP + 0.1) * 100}svh` }} />
-        <div ref={stage} className="sticky top-0 h-lvh overflow-hidden bg-wall lg:top-16 lg:h-[calc(100svh-4rem)]">
+        <div ref={stage} className="sticky top-0 h-lvh overflow-hidden bg-wall lg:top-(--kop) lg:h-[calc(100svh-var(--kop))]">
           {build === null && <BuildDrawing step={step} config={config} />}
           {build && (
             <BuildRender build={build} portrait={portrait} target={target} wake={wake} moving={moving} onStop={setStopped} calm={calm}
