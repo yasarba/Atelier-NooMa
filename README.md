@@ -13,7 +13,7 @@ npm install
 npm run dev
 ```
 
-homepage op `/`, configurator op `/#kiezen`, alle opstellingen op `/#kopen`, huren op `/#huren`, klantenservice op `/#service`, mand op `/#mand`, bestellingen op `/#bestellingen`, zakelijk op `/#zakelijk`, ons verhaal op `/#verhaal`, verlanglijst op `/#verlanglijst`, onderdelen en accessoires op `/#onderdelen`.
+homepage op `/`, configurator op `/#/kiezen`, alle opstellingen op `/#/kopen`, huren op `/#/huren`, klantenservice op `/#/service`, mand op `/#/mand`, bestellingen op `/#/bestellingen`, zakelijk op `/#/zakelijk`, ons verhaal op `/#/verhaal`, verlanglijst op `/#/verlanglijst`, onderdelen en accessoires op `/#/onderdelen`. de routing is react router (`HashRouter`), alle adressen staan in `src/lib/route.ts`. oude links (`/#kiezen`, `?zit=2#kiezen`) worden bij het openen omgezet.
 
 bestellen is in de react-app nog nep: er wordt niet echt betaald, je kiest zelf of de testbetaling lukt. de formulieren (zakelijk, huren, klantenservice) versturen ook nog niks. de mand, bestellingen, laatst bekeken en de verlanglijst staan alleen in je browser (localStorage). de laravel-api heeft wel endpoints voor checkout en serviceaanvragen, maar deze app roept die niet aan. `/api/site` wordt bij het opstarten gebruikt voor een deel van de productdata.
 

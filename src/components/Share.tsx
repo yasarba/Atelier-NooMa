@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { PRODUCT_NAME } from '../data/sofa'
 import { useI18n } from '../lib/i18n'
-import { useNav } from '../lib/route'
+import { usePage } from '../lib/route'
 import type { Config } from '../types'
 import { SofaPic, useDescribe } from './Basket'
 import { CrossIcon, ShareIcon, TickIcon } from './Icon'
@@ -25,7 +25,7 @@ const row = 'flex w-full items-center justify-between gap-4 px-5 py-4 text-left 
 // instagram has no share link
 function ShareDialog({ open, config, onClose }: { open: boolean; config: Config; onClose: () => void }) {
   const { t, pick } = useI18n()
-  const { page } = useNav()
+  const page = usePage()
   const s = useDescribe()(config)
   const ref = useRef<HTMLDialogElement>(null)
   const firstRef = useRef<HTMLAnchorElement>(null)

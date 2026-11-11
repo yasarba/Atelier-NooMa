@@ -1,14 +1,60 @@
-import { useState, type ReactNode } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { COLORS, ENDS, MATERIALS, PRESETS, PRODUCT_NAME, SEATS, byId } from '../data/sofa'
-import { sameModules } from '../lib/config'
+import { rememberDesign, sameModules } from '../lib/config'
 import { G, dimensions, endWidth } from '../lib/geometry'
 import { useI18n } from '../lib/i18n'
-import { priceLines, totalPrice } from '../lib/pricing'
+import { monthlyPrice, priceLines, rentShare, totalPrice } from '../lib/pricing'
+import { rememberViewed } from '../lib/shop'
 import type { Config, EndId, MaterialId, Modules } from '../types'
 import { LOOK } from './home/Layouts'
 import { PlusIcon } from './Icon'
 import { Link } from './Link'
+import { MobileBar, Summary, type Renting } from './Price'
 import { Thumb, type Highlight } from './SofaFront'
+import { Stage } from './Stage'
+
+export function ConfiguratorPage({ config, room, onChange, onAdd, renting }: {
+  config: Config
+  room: string
+  onChange: (config: Config) => void
+  onAdd: (config: Config) => void
+  renting?: Renting
+}) {
+  const { t, money } = useI18n()
+  const update = (patch: Partial<Config>) => onChange({ ...config, ...patch })
+  const add = () => onAdd(config)
+  const price = renting
+    ? `${money(monthlyPrice(config, rentShare(renting.months)))} ${t('huur.permaand')}`
+    : money(totalPrice(config))
+
+  // other pages start from this design
+  useEffect(() => rememberDesign(config), [config])
+
+  // laatst bekeken after 1.5 s on screen
+  useEffect(() => {
+    const timer = window.setTimeout(() => rememberViewed(config), 1500)
+    return () => window.clearTimeout(timer)
+  }, [config])
+
+  return (
+    <>
+      <main className="lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(26rem,32rem)]">
+        <div className="sticky top-(--kop) z-20 h-[46svh] min-h-72 transition-[top] duration-300 motion-reduce:transition-none lg:h-[calc(100svh-var(--kop))]">
+          <Stage config={config} room={room} />
+        </div>
+        <div>
+          <Intro />
+          <Presets config={config} onPick={update} />
+          <Steps config={config} update={update} />
+          <Breakdown config={config} />
+          <Summary config={config} onAdd={add} renting={renting} />
+          <MobileBar config={config} onAdd={add} renting={renting} />
+        </div>
+      </main>
+      <p className="sr-only" aria-live="polite">{t('prijs.totaal')} {price}</p>
+    </>
+  )
+}
 
 export function Intro() {
   const { t, pick } = useI18n()

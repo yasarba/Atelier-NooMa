@@ -3,7 +3,7 @@ import { COLORS, ENDS, ITEMS, MATERIALS, SEATS, byId } from '../data/sofa'
 import { DEFAULT_INTERIOR } from '../lib/config'
 import { dimensions, looseSize } from '../lib/geometry'
 import { useI18n } from '../lib/i18n'
-import { useNav } from '../lib/route'
+import { usePage } from '../lib/route'
 import { isLoose, linePrice, type LineKey } from '../lib/pricing'
 import { basketLines, type BasketItem } from '../lib/shop'
 import type { Config, Line } from '../types'
@@ -146,7 +146,7 @@ export function CartDialog({ open, items, expired, onClose, onRemove }: {
   onRemove: (ids: string[]) => void
 }) {
   const { t, money, time } = useI18n()
-  const { page } = useNav()
+  const page = usePage()
   const describe = useDescribe()
   const ref = useRef<HTMLDialogElement>(null)
   const viewRef = useRef<HTMLAnchorElement>(null)

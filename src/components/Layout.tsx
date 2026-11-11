@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { useNav } from '../lib/route'
+import { usePage } from '../lib/route'
 import type { BasketItem } from '../lib/shop'
 import type { Lang } from '../types'
 import { CartDialog } from './Basket'
@@ -23,7 +23,7 @@ export default function Layout({ children, lang, onLang, cartCount, items, expir
   onCloseBasket: () => void
   onRemove: (ids: string[]) => void
 }) {
-  const { page } = useNav()
+  const page = usePage()
 
   // the bag button scrolls the bag page to the top instead of opening the dialog
   const onBasket = () => {

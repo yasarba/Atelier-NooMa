@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type RefObject } from 'react'
 import { useI18n } from '../lib/i18n'
-import { useNav, type Page } from '../lib/route'
+import { usePage, type Page } from '../lib/route'
 import { useWishes } from '../lib/shop'
 import type { Lang } from '../types'
 import { Mark, Wordmark } from './Brand'
@@ -69,7 +69,7 @@ export default function Header({ cartCount, lang, onLang, onBasket }: {
   onBasket: () => void
 }) {
   const { t } = useI18n()
-  const { page } = useNav()
+  const page = usePage()
   const { wishes } = useWishes()
   const [menuOpen, setMenuOpen] = useState(false)
   const [searchOpen, setSearchOpen] = useState(false)

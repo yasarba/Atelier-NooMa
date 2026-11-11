@@ -1,3 +1,4 @@
+import { useSyncExternalStore } from 'react'
 import { COLORS, MATERIALS } from '../data/sofa'
 import type { Config, EndId, Lang, Modules } from '../types'
 import { loadRecent } from './shop'
@@ -7,7 +8,7 @@ export type HouseStyle = 'neutraal' | 'roest' | 'blauw' | 'olijf' | 'wijnrood' |
 const STYLES: HouseStyle[] = ['neutraal', 'roest', 'blauw', 'olijf', 'wijnrood', 'rustig', 'koper']
 export type Address = 'je' | 'u'
 
-const DEFAULT_CONFIG: Config = {
+export const DEFAULT_CONFIG: Config = {
   seats: 2,
   left: 'arm',
   right: 'arm',
@@ -17,6 +18,9 @@ const DEFAULT_CONFIG: Config = {
 }
 
 export const DEFAULT_INTERIOR = 'jaren2020' // modern
+
+// the url keys of a design, also what makes an old link without a page a share link
+export const DESIGN_KEYS = ['zit', 'links', 'rechts', 'voetenbank', 'stof', 'kleur']
 
 const END_PARAM: Record<EndId, string> = { open: 'open', arm: 'armleuning', head: 'hoofdsteun' }
 const END_CODE: Record<EndId, string> = { open: 'O', arm: 'A', head: 'H' }
@@ -46,27 +50,27 @@ function lastViewed(): Config | undefined {
   return known ? c : undefined
 }
 
-export function readState(search: string): PageState {
-  const p = new URLSearchParams(search)
-  // a link without a design opens the one they had
-  const d = lastViewed() ?? DEFAULT_CONFIG
+const SEAT_COUNTS = [2, 3] as const
+
+// a link without a design opens the one they had
+export function readState(params: URLSearchParams, fallback: Config): PageState {
   return {
     config: {
-      seats: p.get('zit') === '3' ? 3 : p.get('zit') === '2' ? 2 : d.seats,
-      left: endFromParam(p.get('links'), d.left),
-      right: endFromParam(p.get('rechts'), d.right),
-      stool: p.has('voetenbank') ? p.get('voetenbank') === 'ja' : d.stool,
-      material: MATERIALS.find((m) => m.id === p.get('stof'))?.id ?? d.material,
-      color: COLORS.find((c) => c.id === p.get('kleur'))?.id ?? d.color,
+      seats: SEAT_COUNTS.find((count) => String(count) === params.get('zit')) ?? fallback.seats,
+      left: endFromParam(params.get('links'), fallback.left),
+      right: endFromParam(params.get('rechts'), fallback.right),
+      stool: params.has('voetenbank') ? params.get('voetenbank') === 'ja' : fallback.stool,
+      material: MATERIALS.find((material) => material.id === params.get('stof'))?.id ?? fallback.material,
+      color: COLORS.find((color) => color.id === params.get('kleur'))?.id ?? fallback.color,
     },
-    style: STYLES.find((s) => s === p.get('huisstijl')) ?? 'neutraal',
-    lang: p.get('taal') === 'en' ? 'en' : 'nl',
+    style: STYLES.find((style) => style === params.get('huisstijl')) ?? 'neutraal',
+    lang: params.get('taal') === 'en' ? 'en' : 'nl',
     // u until the customer says je is fine
-    address: p.get('aanspreek') === 'je' ? 'je' : 'u',
+    address: params.get('aanspreek') === 'je' ? 'je' : 'u',
   }
 }
 
-export const readRent = (search: string) => new URLSearchParams(search).has('huur')
+export const isRenting = (params: URLSearchParams) => params.has('huur')
 
 export function writeState({ config: c, style, lang, address }: PageState, withChoices = true, rent = false) {
   const p = new URLSearchParams(
@@ -88,3 +92,23 @@ export function writeState({ config: c, style, lang, address }: PageState, withC
   const query = p.toString()
   return query ? `?${query}` : ''
 }
+
+// the design they were last working on, for pages that have none in the url
+let rememberedDesign: Config | null = null
+const listeners = new Set<() => void>()
+
+const getRememberedDesign = () => (rememberedDesign ??= lastViewed() ?? DEFAULT_CONFIG)
+
+export function rememberDesign(config: Config) {
+  const current = getRememberedDesign()
+  if (sameModules(current, config) && current.material === config.material && current.color === config.color) return
+  rememberedDesign = config
+  listeners.forEach((listener) => listener())
+}
+
+function subscribe(listener: () => void) {
+  listeners.add(listener)
+  return () => listeners.delete(listener)
+}
+
+export const useRememberedDesign = () => useSyncExternalStore(subscribe, getRememberedDesign)
