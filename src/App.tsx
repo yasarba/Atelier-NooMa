@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useState, type CSSProperties } from 'react'
+import { lazy, Suspense, useEffect, useMemo, useState, type CSSProperties } from 'react'
 import { matchPath, Navigate, Route, Routes, useLocation, useParams, useSearchParams, type Params } from 'react-router'
 import { CartPage } from './components/Cart'
 import { CatalogPage, SofaPage } from './components/Catalog'
@@ -14,6 +14,7 @@ import { Invoice, OrderStatus, Orders, Wishlist } from './components/OrderPages'
 import { ItemPage, PartsPage } from './components/Parts'
 import { RentPage } from './components/Rent'
 import { StoryPage } from './components/Story'
+import { NotFoundPage } from './pages/NotFoundPage'
 import { SupportPage } from './components/Support'
 import { CATALOG, COLORS, ITEMS, PRODUCT_NAME, byId } from './data/sofa'
 import { useBasket } from './hooks/useBasket'
@@ -37,6 +38,7 @@ export default function App() {
   const { config, style, lang, address, renting, update } = usePageState()
   const { go } = useNav()
   const basket = useBasket()
+  const i18n = useMemo(() => ({ lang, address }), [lang, address])
   const [checkout, setCheckout] = useState(noDetails)
   // same room as the homepage
   const [room, setRoom] = useState(DEFAULT_INTERIOR)
@@ -63,10 +65,9 @@ export default function App() {
     : undefined
 
   const urlParams = matchPath(PATHS[page], location.pathname)?.params ?? {}
-  const home = <Home onRoom={setRoom} />
 
   return (
-    <I18nContext.Provider value={{ lang, address }}>
+    <I18nContext.Provider value={i18n}>
       <title>{pageTitle(page, urlParams, lang, address)}</title>
       <div data-huisstijl={style} className="min-h-dvh bg-paper text-ink">
         <FabricDefs hex={byId(COLORS, config.color).hex} />
@@ -82,7 +83,7 @@ export default function App() {
           onRemove={basket.remove}
         >
           <Routes>
-            <Route path={PATHS.home} element={home} />
+            <Route path={PATHS.home} element={<Home onRoom={setRoom} />} />
             <Route path={PATHS.kiezen} element={
               <div style={accent} className="contents">
                 <ConfiguratorRoute config={config} room={room} renting={renting}
@@ -116,7 +117,7 @@ export default function App() {
               </Suspense>
             } />
             <Route path={PATHS.verhaal} element={<StoryPage />} />
-            <Route path="*" element={home} />
+            <Route path={PATHS.onbekend} element={<NotFoundPage />} />
           </Routes>
         </Layout>
       </div>
@@ -194,6 +195,7 @@ function pageTitle(page: Page, urlParams: Params, lang: Lang, address: Address) 
     onderdelen: say('los.titel'),
     onderdeel: part?.label[lang] ?? say('los.titel'),
     '3d': say('nav.model'),
+    onbekend: say('nietgevonden.titel'),
   }
   const title = titles[page]
   return title ? `${title} · Atelier NooMaa` : 'Atelier NooMaa'

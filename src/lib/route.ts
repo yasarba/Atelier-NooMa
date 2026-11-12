@@ -6,7 +6,7 @@ import { DESIGN_KEYS, isRenting, readState, useRememberedDesign, writeState, typ
 
 export type Page = 'home' | 'kiezen' | 'kopen' | 'bank' | 'huren' | 'service' | 'contact' | 'mand' | 'afrekenen'
   | 'bestelling' | 'bestellingen' | 'factuur' | 'zakelijk' | 'verhaal' | 'verlanglijst' | 'onderdelen' | 'onderdeel'
-  | '3d' | 'collecties' | 'cadeaubon'
+  | '3d' | 'collecties' | 'cadeaubon' | 'onbekend'
 
 // the only place the shape of each url lives
 export const PATHS: Record<Page, string> = {
@@ -31,6 +31,8 @@ export const PATHS: Record<Page, string> = {
   '3d': '/3d',
   collecties: '/collecties',
   cadeaubon: '/cadeaubon',
+  // last because it matches everything
+  onbekend: '*',
 }
 
 const PAGES = Object.keys(PATHS) as Page[]
@@ -47,7 +49,7 @@ export interface GoOptions {
 }
 
 function pageOf(pathname: string): Page {
-  return PAGES.find((page) => page !== 'home' && matchPath(PATHS[page], pathname)) ?? 'home'
+  return PAGES.find((page) => matchPath(PATHS[page], pathname)) ?? 'onbekend'
 }
 
 // links from before react router: ?design#kiezen, ?design without a hash, #bestelling/NM-1042
@@ -55,7 +57,8 @@ function routerPath({ hash, search }: { hash: string; search: string }) {
   if (hash.startsWith('#/')) return hash.slice(1)
 
   const oldPath = `/${hash.slice(1)}`
-  const isOldPage = pageOf(oldPath) !== 'home'
+  // #stoffen was an anchor on the homepage
+  const isOldPage = !['home', 'onbekend'].includes(pageOf(oldPath))
   const isOldShareLink = !hash && DESIGN_KEYS.some((key) => new URLSearchParams(search).has(key))
 
   if (isOldPage) return `${oldPath}${search}`

@@ -1,4 +1,4 @@
-import { createContext, useContext } from 'react'
+import { createContext, useContext, useMemo } from 'react'
 import type { Lang, Text } from '../types'
 import type { Address } from './config'
 
@@ -246,6 +246,8 @@ const nl = {
   'best.volgen': 'Volg de bezorger',
   'best.lijst': { je: 'Je bestellingen', u: 'Uw bestellingen' },
   'best.onbekend': 'Deze bestelling staat niet in deze browser.',
+  'nietgevonden.titel': 'Deze pagina bestaat niet',
+  'nietgevonden.home': 'Naar de homepage',
   'status.betaald': 'Betaald',
   'status.klaargezet': 'Klaargezet',
   'status.onderweg': 'Onderweg',
@@ -801,6 +803,8 @@ const en: Record<Key, string> = {
   'best.volgen': 'Follow the driver',
   'best.lijst': 'Your orders',
   'best.onbekend': 'This order is not saved in this browser.',
+  'nietgevonden.titel': 'This page does not exist',
+  'nietgevonden.home': 'To the homepage',
   'status.betaald': 'Paid',
   'status.klaargezet': 'Ready',
   'status.onderweg': 'On its way',
@@ -1098,19 +1102,26 @@ export function text(lang: Lang, address: Address, key: Key, vars: Record<string
 
 export function useI18n() {
   const { lang, address } = useContext(I18nContext)
-  const format = (options: Intl.DateTimeFormatOptions) => (d: Date | number) => new Intl.DateTimeFormat(LOCALE[lang], options).format(d)
-  const formatMoney = (n: number) => money[lang].format(n)
 
-  return {
-    t: (key: Key, vars?: Record<string, string | number>) => text(lang, address, key, vars),
-    lang,
-    pick: (t: Text) => t[lang],
-    money: formatMoney,
+  return useMemo(() => {
+    const dateFormat = (options: Intl.DateTimeFormatOptions) => {
+      const formatter = new Intl.DateTimeFormat(LOCALE[lang], options)
+      return (date: Date | number) => formatter.format(date)
+    }
+    const formatMoney = (amount: number) => money[lang].format(amount)
     // invoices need the cents
-    cents: (n: number) => new Intl.NumberFormat(LOCALE[lang], { style: 'currency', currency: 'EUR' }).format(n),
-    signed: (n: number) => `${n < 0 ? '−' : '+'} ${formatMoney(Math.abs(n))}`,
-    day: format({ weekday: 'long', day: 'numeric', month: 'long' }),
-    date: format({ day: 'numeric', month: 'long', year: 'numeric' }),
-    time: format({ hour: '2-digit', minute: '2-digit' }),
-  }
+    const withCents = new Intl.NumberFormat(LOCALE[lang], { style: 'currency', currency: 'EUR' })
+
+    return {
+      t: (key: Key, vars?: Record<string, string | number>) => text(lang, address, key, vars),
+      lang,
+      pick: (translations: Text) => translations[lang],
+      money: formatMoney,
+      cents: (amount: number) => withCents.format(amount),
+      signed: (amount: number) => `${amount < 0 ? '−' : '+'} ${formatMoney(Math.abs(amount))}`,
+      day: dateFormat({ weekday: 'long', day: 'numeric', month: 'long' }),
+      date: dateFormat({ day: 'numeric', month: 'long', year: 'numeric' }),
+      time: dateFormat({ hour: '2-digit', minute: '2-digit' }),
+    }
+  }, [lang, address])
 }

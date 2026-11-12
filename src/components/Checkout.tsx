@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type Dispatch, type SetStateAction } from 'react'
+import { useEffect, useRef, useState, type Dispatch, type SetStateAction } from 'react'
 import { useI18n, type Key } from '../lib/i18n'
 import { isGift, linePrice } from '../lib/pricing'
 import {
@@ -40,7 +40,7 @@ export function Checkout({ items, expired, details, onDetails, onPaid, onBasket 
 }) {
   const { t, money, day: dayName } = useI18n()
   const [step, setStep] = useState<1 | 2>(1)
-  const days = useMemo(() => deliveryDays(), [])
+  const days = deliveryDays()
   const { customer, part, method } = details
   // an old pick can have passed
   const day = days.some((d) => isoDay(d) === details.day) ? details.day : isoDay(days[0])
@@ -263,6 +263,10 @@ function TestPayment({ open, total, method, onPaid, onStop }: {
   const { t, money } = useI18n()
   const ref = useRef<HTMLDialogElement>(null)
   const [busy, setBusy] = useState(false)
+  const payTimer = useRef<number | undefined>(undefined)
+
+  // no order when they leave mid payment
+  useEffect(() => () => window.clearTimeout(payTimer.current), [])
 
   useEffect(() => {
     const dialog = ref.current
@@ -276,7 +280,7 @@ function TestPayment({ open, total, method, onPaid, onStop }: {
 
   const pay = () => {
     setBusy(true)
-    window.setTimeout(onPaid, 1200)
+    payTimer.current = window.setTimeout(onPaid, 1200)
   }
 
   return (

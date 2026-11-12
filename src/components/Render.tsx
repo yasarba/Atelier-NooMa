@@ -73,20 +73,25 @@ export function useRenderLoaded(interior: string, config: Config, extra?: string
   const m = useRender(interior)
   const srcs = m ? [...files(interior, m, config), ...(extra ? [extra] : [])] : []
   const key = srcs.join(' ')
-  const [, setLoaded] = useState('')
+  const [loadedKey, setLoadedKey] = useState('')
   useEffect(() => {
     const todo = key ? key.split(' ').filter((src) => !loadedPhotos.has(src)) : []
+    let live = true
     let left = todo.length
     for (const src of todo) {
       const img = new Image()
       img.onload = img.onerror = () => {
         loadedPhotos.add(src)
-        if (--left === 0) setLoaded(key)
+        if (--left === 0 && live) setLoadedKey(key)
       }
       img.src = src
     }
+    return () => {
+      live = false
+    }
   }, [key])
-  return m === null || (m !== undefined && srcs.every((src) => loadedPhotos.has(src)))
+  const allLoaded = loadedKey === key || srcs.every((src) => loadedPhotos.has(src))
+  return m === null || (m !== undefined && allLoaded)
 }
 
 // all layers at once when loaded (one by one mixed two colours)

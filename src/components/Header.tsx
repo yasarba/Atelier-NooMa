@@ -20,6 +20,8 @@ import { Link } from './Link'
 import { SearchInline } from './Search'
 
 type Group = 'kopen' | 'over'
+// only one open at a time
+type Panel = 'menu' | 'search' | 'lang'
 
 interface NavItem {
   label: string
@@ -71,16 +73,25 @@ export default function Header({ cartCount, lang, onLang, onBasket }: {
   const { t } = useI18n()
   const page = usePage()
   const { wishes } = useWishes()
-  const [menuOpen, setMenuOpen] = useState(false)
-  const [searchOpen, setSearchOpen] = useState(false)
-  const [langOpen, setLangOpen] = useState(false)
+  const [openPanel, setOpenPanel] = useState<Panel | null>(null)
+  const [panelPage, setPanelPage] = useState(page)
   const [film, setFilm] = useState(false)
   const [group, setGroup] = useState<Group | null>(null)
   const [hovered, setHovered] = useState(false)
   const ref = useRef<HTMLElement>(null)
   const nav = useRef<HTMLDivElement>(null)
   const onPhoto = useOnPhoto(page === 'home', ref)
-  const transparent = onPhoto && !hovered && !menuOpen && !searchOpen && !langOpen && !group
+  const menuOpen = openPanel === 'menu'
+  const searchOpen = openPanel === 'search'
+  const langOpen = openPanel === 'lang'
+  const transparent = onPhoto && !hovered && !openPanel && !group
+
+  // new page closes everything (react.dev: adjusting state when a prop changes)
+  if (page !== panelPage) {
+    setPanelPage(page)
+    setOpenPanel(null)
+    setGroup(null)
+  }
 
   const current = LANGS.find((l) => l.code === lang) ?? LANGS[0]
   const iconButton = `icon-button relative grid size-10 place-items-center transition-[background-color] sm:size-11 ${transparent ? 'hover:bg-white/15' : 'hover:bg-surface'}`
@@ -120,18 +131,9 @@ export default function Header({ cartCount, lang, onLang, onBasket }: {
   ]
 
   useEffect(() => {
-    setMenuOpen(false)
-    setSearchOpen(false)
-    setLangOpen(false)
-    setGroup(null)
-  }, [page])
-
-  useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== 'Escape') return
-      setMenuOpen(false)
-      setSearchOpen(false)
-      setLangOpen(false)
+      setOpenPanel(null)
       setGroup(null)
     }
     window.addEventListener('keydown', onKey)
@@ -147,17 +149,8 @@ export default function Header({ cartCount, lang, onLang, onBasket }: {
     return () => document.removeEventListener('pointerdown', onDown)
   }, [group])
 
-  const toggleSearch = () => {
-    setSearchOpen((v) => !v)
-    setMenuOpen(false)
-    setLangOpen(false)
-    setGroup(null)
-  }
-
-  const toggleMenu = () => {
-    setMenuOpen((v) => !v)
-    setSearchOpen(false)
-    setLangOpen(false)
+  const togglePanel = (panel: Panel) => {
+    setOpenPanel((current) => (current === panel ? null : panel))
     setGroup(null)
   }
 
@@ -181,7 +174,7 @@ export default function Header({ cartCount, lang, onLang, onBasket }: {
               className={`${iconButton} lg:hidden`}
               aria-label={menuOpen ? t('nav.sluiten') : t('nav.menu')}
               aria-expanded={menuOpen}
-              onClick={toggleMenu}
+              onClick={() => togglePanel('menu')}
             >
               {menuOpen ? <CrossIcon /> : <MenuIcon />}
             </button>
@@ -193,10 +186,7 @@ export default function Header({ cartCount, lang, onLang, onBasket }: {
                 aria-haspopup="listbox"
                 aria-expanded={langOpen}
                 aria-label={t('nav.taal')}
-                onClick={() => {
-                  setLangOpen((v) => !v)
-                  setGroup(null)
-                }}
+                onClick={() => togglePanel('lang')}
               >
                 <GlobeIcon className="size-3.5 sm:size-4" />
                 <span className="hidden sm:inline">{current.label}</span>
@@ -206,7 +196,7 @@ export default function Header({ cartCount, lang, onLang, onBasket }: {
 
               {langOpen && (
                 <>
-                  <div className="fixed inset-0 z-40" aria-hidden="true" onClick={() => setLangOpen(false)} />
+                  <div className="fixed inset-0 z-40" aria-hidden="true" onClick={() => setOpenPanel(null)} />
                   <ul role="listbox" aria-label={t('nav.taal')}
                     className="nav-drop absolute left-0 top-full z-50 mt-2 w-48 border border-line bg-paper p-1 text-ink shadow-[0_18px_45px_rgba(31,28,25,0.14)]">
                     {LANGS.map((l) => (
@@ -217,7 +207,7 @@ export default function Header({ cartCount, lang, onLang, onBasket }: {
                           aria-selected={l.code === lang}
                           onClick={() => {
                             onLang(l.code)
-                            setLangOpen(false)
+                            setOpenPanel(null)
                           }}
                           className={`flex w-full items-center gap-3 px-3 py-2.5 text-left text-[14px] transition-colors hover:bg-surface ${l.code === lang ? 'font-bold' : 'text-ink-soft'}`}
                         >
@@ -251,7 +241,7 @@ export default function Header({ cartCount, lang, onLang, onBasket }: {
             </Link>
 
             <button type="button" aria-label={t('nav.zoeken')} aria-expanded={searchOpen}
-              onClick={toggleSearch} className={`${iconButton} lg:hidden`}>
+              onClick={() => togglePanel('search')} className={`${iconButton} lg:hidden`}>
               <SearchIcon />
             </button>
 
@@ -325,7 +315,7 @@ export default function Header({ cartCount, lang, onLang, onBasket }: {
             {t('balk.zakelijk')}
           </Link>
 
-          <button type="button" aria-expanded={searchOpen} onClick={toggleSearch}
+          <button type="button" aria-expanded={searchOpen} onClick={() => togglePanel('search')}
             className={`${navLink} normal-case tracking-[0.16em]`}>
             {t('nav.zoeken')}
             <SearchIcon className="size-4 opacity-70" />
@@ -337,7 +327,7 @@ export default function Header({ cartCount, lang, onLang, onBasket }: {
       {searchOpen && (
         <div className="nav-drop absolute inset-x-0 top-full z-50 border-b border-line bg-paper px-4 py-4 text-ink shadow-[0_18px_45px_rgba(31,28,25,0.12)] lg:px-8">
           <div className="mx-auto w-full max-w-[110rem]">
-            <SearchInline panel autoFocus onDone={() => setSearchOpen(false)} />
+            <SearchInline panel autoFocus onDone={() => setOpenPanel(null)} />
           </div>
         </div>
       )}
@@ -351,7 +341,7 @@ export default function Header({ cartCount, lang, onLang, onBasket }: {
                 key={`${item.to}-${i}`}
                 to={item.to}
                 aria-current={page === item.to ? 'page' : undefined}
-                onClick={() => setMenuOpen(false)}
+                onClick={() => setOpenPanel(null)}
                 style={{ animationDelay: `${40 + i * 35}ms` }}
                 className="menu-item block border-b border-line py-3 font-display text-[1.6rem] leading-tight transition-colors hover:text-accent aria-[current=page]:text-accent"
               >

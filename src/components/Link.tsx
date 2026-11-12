@@ -1,4 +1,4 @@
-import type { AnchorHTMLAttributes, ComponentPropsWithRef, MouseEvent } from 'react'
+import type { ComponentPropsWithRef, HTMLAttributes, MouseEvent } from 'react'
 import { Link as RouterLink } from 'react-router'
 import { useNav, type GoOptions, type Page } from '../lib/route'
 
@@ -20,6 +20,7 @@ export function Link({ to, anchor, config, order, item, rent, onClick, ...rest }
   return <RouterLink to={target(to, options)} onClick={click} {...rest} />
 }
 
-export function Placeholder(props: Omit<AnchorHTMLAttributes<HTMLAnchorElement>, 'href'>) {
-  return <a href="#" {...props} onClick={(event) => event.preventDefault()} />
+// looks like a link for a page that doesnt exist yet
+export function Placeholder(props: HTMLAttributes<HTMLSpanElement>) {
+  return <span {...props} />
 }
