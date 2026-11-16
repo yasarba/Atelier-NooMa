@@ -30,14 +30,12 @@ de mollie code zit erin: `BetalingController` (checkout, webhook, status), `Prij
 - zet in `.env` een test key van mollie (`MOLLIE_KEY=test_...`), nooit een live key en nooit op github
 - de laravel-checkout stuurt `method: ideal`; 'iDEAL | Wero' is de ui-naam, geen aparte `wero`-methode in de backend. zonder `MOLLIE_KEY` geeft `POST /api/checkout` een nette 503 met uitleg in plaats van een crash. de react-app roept deze route niet aan.
 - lokaal bereikt mollie de webhook niet, laat `MOLLIE_WEBHOOK_URL` dan leeg. online wordt het `https://<domein>/api/mollie/webhook`
-- de checkout vraagt ook naam, mail en adres met land (NL, BE, LU). is een order betaald, dan krijgt hij in de webhook een factuurnummer en mailt `App\Services\Invoices` de factuur. de pdf zelf maakt `App\Services\InvoicePdf` (dompdf, `resources/views/pdf/invoice.blade.php`). nummers gaan pas bij betalen, dus geen gaten van orders die nooit betaald zijn. de regels en prijzen worden bij de checkout vastgelegd, dus een latere prijswijziging verandert de factuur niet
-- bedrijfsgegevens op de factuur komen uit `INVOICE_*` in `.env`, lege blijven weg. zonder `live_` key staat er testbetaling op
 - routes: `POST /api/checkout`, `POST /api/mollie/webhook`, `GET /api/orders/{publicId}`, `POST /api/service/maintenance` en `POST /api/service/support`
 
 ## wat nog niet is aangesloten
 
 - de react-checkout en de react-formulieren sturen niets naar laravel; ze blijven lokaal.
-- een factuurmail die mislukt wordt gelogd maar nog niet opnieuw geprobeerd, dat komt met de queue. lokaal staat `MAIL_MAILER=log`, de mail komt dan in `storage/logs/laravel.log`.
+- de laravel-checkout slaat configuratie, bedrag en status op, geen klantgegevens.
 - serviceaanvragen kunnen via de api worden opgeslagen, maar de react-formulieren roepen die endpoints niet aan.
 - filament beheert geen orders of serviceaanvragen.
 - productdata staat deels in `src/data/sofa.ts`, deels in `database/data/sofa.json` en de database; `/api/site` vervangt alleen de configuratorgegevens.
