@@ -54,7 +54,7 @@ export function BuildUp() {
   }, [text])
 
   const selectStep = (i: number) => {
-    const next = Math.min(LAST, Math.max(0, i))
+    const next = i > LAST ? 0 : Math.max(0, i)
     setStep(next)
     if (holds) {
       target.current = holds[next]
@@ -95,7 +95,7 @@ export function BuildUp() {
             className="pointer-events-auto grid size-16 place-items-center rounded-full bg-[rgb(31_28_25/0.4)] text-white transition-colors hover:bg-[rgb(31_28_25/0.6)] disabled:cursor-not-allowed disabled:opacity-45">
             <svg aria-hidden="true" viewBox="0 0 24 24" className="size-9 fill-none stroke-current stroke-[2]"><path d="m15 18-6-6 6-6" /></svg>
           </button>
-          <button type="button" aria-label={t('bouw.volgende')} disabled={step === LAST} onClick={() => selectStep(step + 1)}
+          <button type="button" aria-label={t('bouw.volgende')} onClick={() => selectStep(step + 1)}
             className="pointer-events-auto grid size-16 place-items-center rounded-full bg-[rgb(31_28_25/0.4)] text-white transition-colors hover:bg-[rgb(31_28_25/0.6)] disabled:cursor-not-allowed disabled:opacity-45">
             <svg aria-hidden="true" viewBox="0 0 24 24" className="size-9 fill-none stroke-current stroke-[2]"><path d="m9 18 6-6-6-6" /></svg>
           </button>
