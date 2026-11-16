@@ -3,16 +3,16 @@ import { INTERIORS, type Interior } from '../data/sofa'
 
 // decoration past 150 both sides (sofa max 292)
 
-const RoomExtent = createContext(1500)
+const RoomExtentContext = createContext(1500)
 
 function Wall({ fill }: { fill: string }) {
-  const BIG = useContext(RoomExtent)
-  return <rect x={-BIG} y={-BIG} width={BIG * 2} height={BIG} fill={fill} />
+  const extent = useContext(RoomExtentContext)
+  return <rect x={-extent} y={-extent} width={extent * 2} height={extent} fill={fill} />
 }
 
 function Floor({ fill }: { fill: string }) {
-  const BIG = useContext(RoomExtent)
-  return <rect x={-BIG} y={0} width={BIG * 2} height={BIG} fill={fill} />
+  const extent = useContext(RoomExtentContext)
+  return <rect x={-extent} y={0} width={extent * 2} height={extent} fill={fill} />
 }
 
 function Sunburst() {
@@ -66,7 +66,7 @@ function Monstera() {
 }
 
 function Seventies() {
-  const BIG = useContext(RoomExtent)
+  const extent = useContext(RoomExtentContext)
   return (
     <g>
       <defs>
@@ -107,15 +107,15 @@ function Seventies() {
         </radialGradient>
       </defs>
       <Wall fill="url(#r70-teak)" />
-      <rect x={-BIG} y={-BIG} width={BIG - 120} height={BIG} fill="url(#r70-paper)" />
-      <rect x={-121} y={-BIG} width={3.5} height={BIG} fill="#3b2111" />
-      <rect x={-BIG} y={-6} width={BIG * 2} height={6} fill="#33200f" />
+      <rect x={-extent} y={-extent} width={extent - 120} height={extent} fill="url(#r70-paper)" />
+      <rect x={-121} y={-extent} width={3.5} height={extent} fill="#3b2111" />
+      <rect x={-extent} y={-6} width={extent * 2} height={6} fill="#33200f" />
       <Sunburst />
       <Monstera />
       <Floor fill="url(#r70-floor)" />
       <path d="M-160 7H160L198 66H-198Z" fill="url(#r70-rug)" />
       <path d="M-198 66L-160 7H160L198 66" fill="none" stroke="#e7c9a0" strokeWidth="1.2" strokeDasharray="0.8 1.4" opacity=".6" />
-      <rect x={-BIG} y={-BIG} width={BIG * 2} height={BIG * 2} fill="url(#r70-glow)" className="light-drift" />
+      <rect x={-extent} y={-extent} width={extent * 2} height={extent * 2} fill="url(#r70-glow)" className="light-drift" />
     </g>
   )
 }
@@ -131,7 +131,7 @@ function SeventiesFront() {
   )
 }
 
-function Art() {
+function WallArt() {
   return (
     <g>
       <rect x={-56} y={-202} width={112} height={74} fill="#b89169" />
@@ -158,7 +158,7 @@ function Niche({ x, children }: { x: number; children: ReactNode }) {
   )
 }
 
-function NicheRight() {
+function ModernNicheRight() {
   return (
     <Niche x={154}>
       <path d="M18 -120C12 -128 14 -140 20 -144H25C31 -140 33 -128 27 -120Z" fill="#e8ddcc" />
@@ -177,7 +177,7 @@ function NicheRight() {
   )
 }
 
-function NicheLeft() {
+function ModernNicheLeft() {
   return (
     <Niche x={-222}>
       <rect x={40} y={-128} width={12} height={8} fill="#d9cbb3" />
@@ -193,8 +193,8 @@ function NicheLeft() {
   )
 }
 
-function Twenties() {
-  const BIG = useContext(RoomExtent)
+function Modern() {
+  const extent = useContext(RoomExtentContext)
   return (
     <g>
       <defs>
@@ -229,10 +229,10 @@ function Twenties() {
         <path d="M40 -300L98 -300L22 0L-36 0Z" fill="url(#r20-shaft)" />
         <path d="M118 -300L146 -300L76 0L48 0Z" fill="url(#r20-shaft)" />
       </g>
-      <Art />
-      <NicheLeft />
-      <NicheRight />
-      <rect x={-BIG} y={-3} width={BIG * 2} height={3} fill="#a87063" opacity={0.45} />
+      <WallArt />
+      <ModernNicheLeft />
+      <ModernNicheRight />
+      <rect x={-extent} y={-3} width={extent * 2} height={3} fill="#a87063" opacity={0.45} />
       <Floor fill="url(#r20-floor)" />
       <path d="M-160 6H160L200 68H-200Z" fill="url(#r20-rug)" />
       <path d="M36 8L118 8L150 62L52 62Z" fill="#fff6ec" opacity={0.18} className="light-drift" />
@@ -240,7 +240,7 @@ function Twenties() {
   )
 }
 
-function TwentiesFront() {
+function ModernFront() {
   return (
     <g>
       <ellipse cx={196} cy={80} rx={50} ry={8} fill="#000" opacity={0.18} />
@@ -255,12 +255,12 @@ function TwentiesFront() {
   )
 }
 
-const DRAWN: Record<string, { back: () => ReactNode; front: () => ReactNode }> = {
+const DRAWN_ROOMS: Record<string, { back: () => ReactNode; front: () => ReactNode }> = {
   jaren70: { back: Seventies, front: SeventiesFront },
-  jaren2020: { back: Twenties, front: TwentiesFront },
+  jaren2020: { back: Modern, front: ModernFront },
 }
 
-function Photo({ photo }: { photo: NonNullable<Interior['photo']> }) {
+function RoomPhoto({ photo }: { photo: NonNullable<Interior['photo']> }) {
   const height = photo.widthCm / photo.aspect
   return (
     <image href={photo.src} x={-photo.widthCm / 2} y={-photo.floorAt * height} width={photo.widthCm} height={height}
@@ -269,25 +269,25 @@ function Photo({ photo }: { photo: NonNullable<Interior['photo']> }) {
 }
 
 // all mounted so they can cross-fade
-export function RoomBack({ active }: { active: string }) {
+export function RoomBack({ activeId }: { activeId: string }) {
   return (
     <g>
       {INTERIORS.map((room) => (
-        <g key={room.id} className="room" style={{ opacity: room.id === active ? 1 : 0 }}>
-          {room.photo ? <Photo photo={room.photo} /> : DRAWN[room.id]?.back()}
+        <g key={room.id} className="room" style={{ opacity: room.id === activeId ? 1 : 0 }}>
+          {room.photo ? <RoomPhoto photo={room.photo} /> : DRAWN_ROOMS[room.id]?.back()}
         </g>
       ))}
     </g>
   )
 }
 
-export function RoomFront({ active }: { active: string }) {
+export function RoomFront({ activeId }: { activeId: string }) {
   return (
     <g>
       {INTERIORS.map((room) =>
         room.photo ? null : (
-          <g key={room.id} className="room" style={{ opacity: room.id === active ? 1 : 0 }}>
-            {DRAWN[room.id]?.front()}
+          <g key={room.id} className="room" style={{ opacity: room.id === activeId ? 1 : 0 }}>
+            {DRAWN_ROOMS[room.id]?.front()}
           </g>
         ),
       )}

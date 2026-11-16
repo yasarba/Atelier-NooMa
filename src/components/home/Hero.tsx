@@ -129,9 +129,9 @@ function HeroImage({ onRoom, settle, start, portrait }: {
           {vb && photo === null && (
             <svg className="absolute inset-0 h-full w-full" viewBox={`${vb.x} ${vb.y} ${vb.w} ${vb.h}`} role="img"
               aria-label={t('held.beeld', { kamer: pick(room.label).toLowerCase() })}>
-              <RoomBack active={room.id} />
+              <RoomBack activeId={room.id} />
               <SofaFront config={SOFA} mode="room" tone={`fab-${SOFA.color}`} />
-              <RoomFront active={room.id} />
+              <RoomFront activeId={room.id} />
               <defs>
                 <radialGradient id="held-vignet" cx="50%" cy="42%" r="75%">
                   <stop offset=".55" stopColor="#000" stopOpacity="0" />

@@ -84,9 +84,9 @@ export function Stage({ config, room = DEFAULT_INTERIOR }: { config: Config; roo
             role="img" aria-label={description}>
             {view === 'room' && (
               <>
-                <RoomBack active={activeRoom} />
+                <RoomBack activeId={activeRoom} />
                 <SofaFront config={config} mode="room" animate />
-                <RoomFront active={activeRoom} />
+                <RoomFront activeId={activeRoom} />
                 <defs>
                   <radialGradient id="vignette" cx="50%" cy="42%" r="75%">
                     <stop offset=".55" stopColor="#000" stopOpacity="0" />
