@@ -4,7 +4,7 @@ import { useI18n } from '../lib/i18n'
 import { monthlyPrice, rentShare, totalPrice } from '../lib/pricing'
 import { useWishes } from '../lib/shop'
 import type { Config } from '../types'
-import { WishButton, useDescribe } from './Basket'
+import { WishButton, useLineDescription } from './Basket'
 import { Link } from './Link'
 import { ShareButton } from './Share'
 
@@ -82,7 +82,7 @@ function OrderButton({ config, onAdd, renting }: { config: Config; onAdd: () => 
 
 export function Summary({ config, onAdd, renting }: { config: Config; onAdd: () => void; renting?: Renting }) {
   const { t, money } = useI18n()
-  const description = useDescribe()(config)
+  const description = useLineDescription()(config)
   const wishes = useWishes()
   return (
     <section aria-label={t('prijs.jouwbank')}
@@ -121,7 +121,7 @@ export function Summary({ config, onAdd, renting }: { config: Config; onAdd: () 
   )
 }
 
-// sticky so it docks at the end
+// sticky not fixed, so it docks at the end of the page
 export function MobileBar({ config, onAdd, renting }: { config: Config; onAdd: () => void; renting?: Renting }) {
   return (
     <div className="sticky bottom-0 z-30 bg-surface p-3 lg:hidden">

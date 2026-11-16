@@ -7,7 +7,7 @@ import { rearrange } from '../lib/rearrange'
 import { useWishes } from '../lib/shop'
 import { useArrived } from '../lib/useArrived'
 import type { Config, ItemId, Line, Loose, MaterialId } from '../types'
-import { WishButton, useDescribe } from './Basket'
+import { WishButton, useLineDescription } from './Basket'
 import { Caption, Choice, Step, Swatch } from './Configurator'
 import { ItemPic } from './ItemPic'
 import { Link } from './Link'
@@ -181,7 +181,7 @@ function ItemCard({ id, material, color }: { id: ItemId; material: MaterialId | 
 // starts on the sofas fabric so a new arm matches
 export function ItemPage({ id, config, onAdd }: { id: string | null; config: Config; onAdd: (line: Line) => void }) {
   const { t, pick, signed } = useI18n()
-  const describe = useDescribe()
+  const describe = useLineDescription()
   const wishes = useWishes()
   const [itemId, start, startColor, startSeats] = (id ?? '').split('/')
   const item = ITEMS.find((i) => i.id === itemId) ?? ITEMS[0]
@@ -285,7 +285,7 @@ export function ItemPage({ id, config, onAdd }: { id: string | null; config: Con
             </>
           )}
 
-          {/* mt-auto for short parts */}
+          {/* mt-auto keeps the buy block at the bottom when the text is short */}
           <section aria-label={pick(item.label)} className="mt-6 bg-surface px-6 pb-6 pt-4 lg:sticky lg:bottom-0 lg:z-10 lg:mt-auto lg:px-10">
             <div className="mb-3 flex items-baseline justify-between gap-4 text-[14px]">
               <p className="min-w-0 tabular-nums">
@@ -299,7 +299,6 @@ export function ItemPage({ id, config, onAdd }: { id: string | null; config: Con
             </div>
             <p className="mt-2.5 text-[13px] text-ink-soft">{t('prijs.btw')} · {t('feit.levering.kort')}</p>
           </section>
-          {/* sticky: one button at the bottom */}
           <div className="sticky bottom-0 z-30 bg-surface p-3 lg:hidden">
             <AddButton price={price} onAdd={() => onAdd(line)} />
           </div>

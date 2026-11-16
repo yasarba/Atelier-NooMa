@@ -3,7 +3,7 @@ import { PRODUCT_NAME } from '../data/sofa'
 import { useI18n } from '../lib/i18n'
 import { usePage } from '../lib/route'
 import type { Config } from '../types'
-import { SofaPic, useDescribe } from './Basket'
+import { SofaPic, useLineDescription } from './Basket'
 import { CrossIcon, ShareIcon, TickIcon } from './Icon'
 
 export function ShareButton({ config }: { config: Config }) {
@@ -26,12 +26,12 @@ const row = 'flex w-full items-center justify-between gap-4 px-5 py-4 text-left 
 function ShareDialog({ open, config, onClose }: { open: boolean; config: Config; onClose: () => void }) {
   const { t, pick } = useI18n()
   const page = usePage()
-  const description = useDescribe()(config)
+  const description = useLineDescription()(config)
   const ref = useRef<HTMLDialogElement>(null)
   const firstRef = useRef<HTMLAnchorElement>(null)
   const [folding, setFolding] = useState(false)
   const [copied, setCopied] = useState(false)
-  // read on open
+  // the url is only right once the design is in it, so its read on open
   const [url, setUrl] = useState('')
   const text = t('deel.tekst', { bank: pick(PRODUCT_NAME) })
   const apps = typeof navigator.share === 'function'

@@ -7,7 +7,7 @@ import { Mark } from './Brand'
 import { RoomArch } from './Render'
 import { Rise } from './Rise'
 
-// 3 seats got its arms cut off
+// 2 seats, a 3 seater is too wide for a standing arch
 const ROOM: Config = { seats: 2, left: 'arm', right: 'arm', stool: true, material: 'comfort', color: 'ivoor' }
 
 export function StoryPage() {
@@ -39,11 +39,11 @@ export function StoryPage() {
             <Mark className="h-24 lg:h-32" />
           </div>
         </div>
-        {/* own trigger */}
+        {/* the quote has its own trigger, on a phone its a long way under her name */}
         <div className="flex flex-col justify-center px-6 pb-16 pt-10 lg:px-12 lg:py-24">
           <div ref={maker}>
             <p className="rise-next text-[15px] text-ink-soft" style={{ animationDelay: '150ms' }}>{t('verhaal.rol')}</p>
-            {/* never breaks at the hyphen */}
+            {/* each word is one block, so it never breaks at the hyphen */}
             <h2 id="annemarie" className="heading mt-3 text-[clamp(2.5rem,4.8vw,5rem)]">
               <Rise text="Annemarie Hogeboom-Schop" delay={250} />
             </h2>

@@ -18,7 +18,7 @@ export interface Build {
 const DIR = './renders/modern/bouw'
 // sofa spot in the frame (0 to 1)
 const FOCUS = { breed: [0.6, 0.5], smal: [0.5, 0.4] }
-// s before a stop, the text comes in
+// seconds before a stop that the text comes in
 const LEAD = 0.2
 // ms, keep in step with .bouw-scherp
 const FADE = 300
@@ -66,9 +66,9 @@ function coverFrame(frameWidth: number, frameHeight: number, imageWidth: number,
   }
 }
 
-// target is a frame (a stop, or 0 before the first one). each step is its own short video that plays to its end,
-// a plain video tag so the gpu does the work (decoding it ourselves lagged on phones). call wake after changing target.
-// onStop gets the step its about to stop at, -1 while moving
+// target is a frame: a stop, or 0 before the first one. call wake after changing it
+// one clip per step in a plain video tag, decoding them ourselves lagged on phones
+// onStop gets the coming stop, -1 while moving
 export function BuildRender({ build, portrait, target, wake, moving, onStop, calm, config, label }: {
   build: Build
   portrait: boolean
@@ -98,7 +98,7 @@ export function BuildRender({ build, portrait, target, wake, moving, onStop, cal
     return () => observer.disconnect()
   }, [])
 
-  // once u scroll, not together with the hero video
+  // loads on the first scroll, not together with the hero video
   useEffect(() => {
     const el = ref.current
     if (!el) return

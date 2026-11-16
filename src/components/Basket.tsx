@@ -13,7 +13,7 @@ import { Link } from './Link'
 import { SofaCutout } from './Render'
 import { Thumb } from './SofaFront'
 
-export function useDescribe() {
+export function useLineDescription() {
   const { t, pick, money } = useI18n()
   const fabric = (material: string, color: string) =>
     `${pick(byId(MATERIALS, material as Config['material']).label)} · ${pick(byId(COLORS, color).label).toLowerCase()}`
@@ -29,7 +29,7 @@ export function useDescribe() {
       }
     }
     const sofaSize = measureSofa(line)
-    // the code is only for the drawing
+    // words, the A·2·A code is only for the drawings
     return {
       line: `${pick(byId(SEATS, line.seats).label)} · ${fabric(line.material, line.color)}`,
       size: formatSize([sofaSize.width, sofaSize.depth, sofaSize.height]),
@@ -73,7 +73,7 @@ export function SofaArch({ config, wall = 'var(--surface)', className = '' }: { 
 
 export function WishButton({ saved, onToggle, className = '' }: { saved: boolean; onToggle: () => void; className?: string }) {
   const { t } = useI18n()
-  // only bump on click
+  // only bump when u click it, not every saved heart on the list at once
   const [clicked, setClicked] = useState(false)
   return (
     <button type="button" aria-pressed={saved} aria-label={t('wens.bewaar')} title={t(saved ? 'wens.bewaard' : 'wens.bewaar')}
@@ -93,7 +93,7 @@ export function StepBar({ at, onBack }: { at: StepIndex; onBack?: (step: StepInd
   const { t } = useI18n()
   const steps = [t('mand.stap.mand'), t('mand.stap.gegevens'), t('mand.stap.betalen'), t('mand.stap.bevestiging')]
   return (
-    // 2 by 2 read like 4 buttons
+    // no 2 by 2 grid on phones, it read like 4 buttons
     <ol aria-label={t('mand.stappen')} className="flex flex-wrap gap-1 text-[12px] sm:grid sm:grid-cols-4 sm:gap-1.5 sm:text-[12.5px]">
       {steps.map((step, i) => {
         const look = i === at ? 'bg-accent font-bold text-on-accent' : i < at ? 'bg-chosen text-ink' : 'bg-surface text-ink-soft'
@@ -113,7 +113,7 @@ export function StepBar({ at, onBack }: { at: StepIndex; onBack?: (step: StepInd
   )
 }
 
-// no view transition in a scrolling dialog
+// not a view transition, it draws the lines outside the dialog when it scrolls
 export function foldLine(line: HTMLElement, done: () => void) {
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return done()
   line.style.overflow = 'hidden'
@@ -150,7 +150,7 @@ export function CartDialog({ open, items, expired, onClose, onRemove }: {
 }) {
   const { t, money, time } = useI18n()
   const page = usePage()
-  const describe = useDescribe()
+  const describe = useLineDescription()
   const ref = useRef<HTMLDialogElement>(null)
   const viewRef = useRef<HTMLAnchorElement>(null)
   const [folding, setFolding] = useState(false)
@@ -173,7 +173,7 @@ export function CartDialog({ open, items, expired, onClose, onRemove }: {
     }
   }, [open])
 
-  // gone before the page transition takes its picture
+  // layout effect, so its gone before the page transition takes its picture
   useLayoutEffect(() => {
     ref.current?.close()
   }, [page])
@@ -199,7 +199,7 @@ export function CartDialog({ open, items, expired, onClose, onRemove }: {
 
         {items.length > 0 ? (
           <>
-            {/* mb not gap for the fold */}
+            {/* margins not gap, a folding line has to take its space with it */}
             <ul className="mt-6 grid">
               {basketLines(items).map(({ line, ids }) => {
                 const description = describe(line)

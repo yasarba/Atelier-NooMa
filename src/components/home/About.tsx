@@ -72,7 +72,7 @@ function PlanDrawing() {
       {viewBox && (
         <svg className="solid absolute inset-0 h-full w-full [--cut:var(--surface)]" viewBox={`${viewBox.x} ${viewBox.y} ${viewBox.width} ${viewBox.height}`} aria-hidden="true" focusable="false">
           <SofaTop config={LOUNGE} />
-          <TopDimensions config={LOUNGE} unitsPerPx={1 / scale} brief />
+          <TopDimensions config={LOUNGE} unitsPerPx={1 / scale} widthAndDepthOnly />
         </svg>
       )}
       <div className="absolute bottom-6 right-6 hidden w-[17rem] bg-paper text-[12.5px] leading-snug sm:block">

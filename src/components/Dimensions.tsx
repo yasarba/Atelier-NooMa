@@ -72,7 +72,7 @@ export function FrontDimensions({ config, unitsPerPx }: { config: Config; unitsP
   const frame = measureFrame(config)
   const xs = getChainStops(config)
   const seatLabel = unitsPerPx < 0.45 ? `${t('podium.zithoogte')} ${SIZES.seatTop}` : String(SIZES.seatTop)
-  // height on the headrest side
+  // height on the headrest side, thats the highest point
   const headLeft = config.left === 'head' && config.right !== 'head'
   const tall = headLeft
     ? { at: frame.x0 - 18, edge: frame.x0, back: frame.seatsX, head: config.left === 'head' }
@@ -92,20 +92,24 @@ export function FrontDimensions({ config, unitsPerPx }: { config: Config; unitsP
   )
 }
 
-// brief: width and depth only
-export function TopDimensions({ config, unitsPerPx, brief = false }: { config: Config; unitsPerPx: number; brief?: boolean }) {
+export function TopDimensions({ config, unitsPerPx, widthAndDepthOnly = false }: {
+  config: Config
+  unitsPerPx: number
+  widthAndDepthOnly?: boolean
+}) {
   const frame = measureFrame(config)
   const xs = getChainStops(config)
   const { width, depth, gap } = SIZES.stool
 
   return (
     <g>
-      {!brief && xs.slice(1).map((x, i) => (
+      {!widthAndDepthOnly && xs.slice(1).map((x, i) => (
         <HorizontalDimension key={x} start={xs[i]} end={x} at={-SIZES.depth - 16} from={-SIZES.depth} label={String(Math.round(x - xs[i]))} unitsPerPx={unitsPerPx} />
       ))}
-      <HorizontalDimension start={frame.x0} end={frame.x1} at={-SIZES.depth - (brief ? 22 : 36)} from={-SIZES.depth} label={String(frame.width)} unitsPerPx={unitsPerPx} />
+      <HorizontalDimension start={frame.x0} end={frame.x1} at={-SIZES.depth - (widthAndDepthOnly ? 22 : 36)} from={-SIZES.depth}
+        label={String(frame.width)} unitsPerPx={unitsPerPx} />
       <VerticalDimension start={0} end={-SIZES.depth} at={frame.x1 + 18} from={frame.x1} label={String(SIZES.depth)} unitsPerPx={unitsPerPx} />
-      {config.stool && !brief && (
+      {config.stool && !widthAndDepthOnly && (
         <>
           <HorizontalDimension start={-width / 2} end={width / 2} at={gap + depth + 16} from={gap + depth} label={String(width)} unitsPerPx={unitsPerPx} />
           <VerticalDimension start={gap + depth} end={gap} at={width / 2 + 16} from={width / 2} label={String(depth)} unitsPerPx={unitsPerPx} />

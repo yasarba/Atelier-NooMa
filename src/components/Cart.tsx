@@ -4,7 +4,7 @@ import { isGift, isLoose, linePrice, vatOf } from '../lib/pricing'
 import { rearrange } from '../lib/rearrange'
 import { basketLines, isSameLine, useWishes, type BasketItem, type BasketLine } from '../lib/shop'
 import type { Config, ItemId, Line, Loose } from '../types'
-import { EmptyBasket, LinePic, StepBar, WishButton, foldLine, useDescribe } from './Basket'
+import { EmptyBasket, LinePic, StepBar, WishButton, foldLine, useLineDescription } from './Basket'
 import { CrossIcon, MinusIcon, PlusIcon } from './Icon'
 import { Link } from './Link'
 import { PartCard } from './OrderPages'
@@ -13,7 +13,7 @@ import { useTweened } from './Price'
 
 const EXTRAS: ItemId[] = ['sierkussen', 'voetenbank', 'stalen']
 
-// match the sofa in the mand
+// in the fabric of the sofa in the basket
 function extrasFor(items: BasketItem[], config: Config) {
   const lines = items.map((item) => item.line)
   const sofa = lines.find((line): line is Config => !isLoose(line))
@@ -38,7 +38,7 @@ export function CartPage({ items, expired, config, onAdd, onRemove }: {
   if (!items.length) return <EmptyBasket expired={expired} />
 
   const extras = extrasFor(items, config)
-  // both lists change
+  // adding changes both lists, so both fade
   const addExtra = (line: Loose) => rearrange(() => rearrange(() => onAdd(line), more.current), rows.current)
   const drop = (row: HTMLElement, ids: string[]) => foldLine(row, () => rearrange(() => onRemove(ids), more.current))
 
@@ -50,7 +50,7 @@ export function CartPage({ items, expired, config, onAdd, onRemove }: {
           <StepBar at={0} />
           {expired && <p role="status" className="mt-6 bg-chosen px-4 py-3">{t('mand.verlopen')}</p>}
           <h1 className="heading mt-10 text-[2.8rem] lg:text-[3.4rem]">{t('mand.pagina')}</h1>
-          {/* mb not gap for the fold */}
+          {/* margins not gap, a folding line has to take its space with it */}
           <ul ref={rows} className="mt-6 grid">
             {basketLines(items).map((row) => (
               <CartRow key={row.ids[0]} row={row} onAdd={onAdd} onRemove={onRemove} onDrop={drop} />
@@ -61,7 +61,7 @@ export function CartPage({ items, expired, config, onAdd, onRemove }: {
 
       <CartSummary items={items} />
 
-      {/* stays for the fade when the last one goes in */}
+      {/* stays when empty, so the last suggestion can still fade out */}
       <div ref={more}>
         {extras.length > 0 && (
           <section aria-labelledby="erbij-titel" className="px-6 pb-16 pt-10 lg:px-10 lg:pt-4">
@@ -99,7 +99,7 @@ function CartRow({ row: { line, ids }, onAdd, onRemove, onDrop }: {
   onDrop: (row: HTMLElement, ids: string[]) => void
 }) {
   const { t, money } = useI18n()
-  const describe = useDescribe()
+  const describe = useLineDescription()
   const wishes = useWishes()
   const description = describe(line)
   const one = ids.length === 1

@@ -10,7 +10,7 @@ interface PriceLine {
 
 const roundTo5 = (amount: number) => Math.round(amount / 5) * 5
 
-// display only
+// display only, the server works the price out again
 export function priceLines(config: Config): PriceLine[] {
   const upholstered: PriceLine[] = [{ key: 'seats', amount: byId(SEATS, config.seats).price }]
   if (config.left !== 'open') upholstered.push({ key: 'left', amount: byId(ENDS, config.left).price })

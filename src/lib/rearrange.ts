@@ -14,10 +14,10 @@ export function rearrange(update: () => void, list = document.querySelector<HTML
     width: `${box.width}px`, height: `${box.height}px`,
   })
   flushSync(update)
-  // else new rows pop in
+  // as tall as the new list too, else the extra rows pop in
   ghost.style.height = `${Math.max(box.height, list.getBoundingClientRect().height)}px`
 
-  // under older copies
+  // right after the list, so its under copies that are still fading
   list.after(ghost)
   const base = ghost.offsetParent ?? document.body
   const at = base.getBoundingClientRect()

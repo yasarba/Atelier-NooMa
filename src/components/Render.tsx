@@ -68,10 +68,9 @@ export function useVideo(interior: string, portrait: boolean): Video | null {
   return { poster: `${base}.webp`, av1: `${base}-av1.mp4`, h264: `${base}.mp4` }
 }
 
-// extra: the video poster
-export function useRenderLoaded(interior: string, config: Config, extra?: string) {
+export function useRenderLoaded(interior: string, config: Config, poster?: string) {
   const manifest = useRender(interior)
-  const srcs = manifest ? [...files(interior, manifest, config), ...(extra ? [extra] : [])] : []
+  const srcs = manifest ? [...files(interior, manifest, config), ...(poster ? [poster] : [])] : []
   const key = srcs.join(' ')
   const [loadedKey, setLoadedKey] = useState('')
   useEffect(() => {
@@ -127,8 +126,7 @@ function Layer({ src, box, size, className = '' }: { src: string; box: Box; size
   )
 }
 
-// back to front
-function layers(config: Config) {
+function layersBackToFront(config: Config) {
   const seats = config.seats
   return [
     config.left !== 'open' && `links-${config.left}-${seats}`,
@@ -146,7 +144,7 @@ function pieces(interior: string, manifest: Manifest, config: Config) {
   return {
     bg: `${dir}/${manifest.bg}`,
     shadow: manifest.schaduw[shadow] ? { src: `${dir}/schaduw/${shadow}.webp`, box: manifest.schaduw[shadow] } : null,
-    parts: layers(config).flatMap((layer) => {
+    parts: layersBackToFront(config).flatMap((layer) => {
       const box = manifest.lagen[`${fabric}/${layer}`]
       return box ? [{ key: layer, src: `${dir}/${fabric}/${layer}.webp`, box }] : []
     }),
@@ -191,12 +189,12 @@ export function RenderedSofa({ interior, config, frame, label, focus = FOCUS }: 
 
 export function SofaCutout({ interior, config, aspect, fallback }: { interior: string; config: Config; aspect: number; fallback: ReactNode }) {
   const manifest = useRender(interior)
-  // drawing only without renders
+  // the drawing only when there are no renders, never while they load
   if (manifest === null) return <>{fallback}</>
   if (!manifest) return null
   const dir = `./renders/${RENDERED[interior]}`
   const fabric = `${config.material}/${config.color}`
-  const parts = layers(config).filter((layer) => manifest.lagen[`${fabric}/${layer}`])
+  const parts = layersBackToFront(config).filter((layer) => manifest.lagen[`${fabric}/${layer}`])
   const boxes = parts.map((layer) => manifest.lagen[`${fabric}/${layer}`])
   const x0 = Math.min(...boxes.map((box) => box[0]))
   const y0 = Math.min(...boxes.map((box) => box[1]))
@@ -206,7 +204,7 @@ export function SofaCutout({ interior, config, aspect, fallback }: { interior: s
   return (
     <div className="flex h-full w-full items-center justify-center">
       <div className="relative" style={{ aspectRatio: `${width} / ${height}`, ...(width / height >= aspect ? { width: '100%' } : { height: '100%' }) }}>
-        {/* sync or cards flash after a filter */}
+        {/* decoding sync, async made the cards flash after a filter */}
         {parts.map((layer, i) => (
           <img key={layer} src={`${dir}/${fabric}/${layer}.webp`} alt="" draggable={false} decoding="sync" className="absolute block max-w-none"
             style={{ left: `${((boxes[i][0] - x0) / width) * 100}%`, top: `${((boxes[i][1] - y0) / height) * 100}%`, width: `${(boxes[i][2] / width) * 100}%` }} />

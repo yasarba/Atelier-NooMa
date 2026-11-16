@@ -80,7 +80,7 @@ function useEntries() {
     const material = byId(MATERIALS, config.material)
     const color = byId(COLORS, config.color)
     entries.push({
-      // its a bank too
+      // product name in the name, so bank finds the layouts first
       kind: 'opstelling', key: item.id, title: pick(item.label), name: say(item.label, PRODUCT_NAME),
       meta: `${pick(material.label)} · ${pick(color.label).toLowerCase()}`,
       words: `${say(material.label, material.fabric, color.label, byId(SEATS, config.seats).label, byId(ENDS, config.left).label, byId(ENDS, config.right).label)} ${ALSO[config.color] ?? ''} ${ALSO[config.material] ?? ''} ${ALSO[config.seats]} opstelling layout ${config.stool ? ALSO.voetenbank : ''}`,

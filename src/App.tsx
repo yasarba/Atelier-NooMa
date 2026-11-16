@@ -40,17 +40,17 @@ export default function App() {
   const basket = useBasket()
   const i18n = useMemo(() => ({ lang, address }), [lang, address])
   const [checkout, setCheckout] = useState(noDetails)
-  // same room as the homepage
+  // lives here so home and configurator show the same room
   const [room, setRoom] = useState(DEFAULT_INTERIOR)
 
   useEffect(() => {
     document.documentElement.lang = lang
   }, [lang])
 
-  // the basket page already shows it
+  // no dialog on the basket page, the new line shows up there
   const addToBasket = (line: Line) => basket.add(line, { showDialog: page !== 'mand' })
 
-  // no real payment yet
+  // test payment only, mollie comes with laravel
   const pay = (details: CheckoutDetails) => {
     const id = nextOrderId()
     saveOrder({ id, paidAt: Date.now(), items: basket.items.map((item) => item.line), ...details })
@@ -59,7 +59,7 @@ export default function App() {
     go('bestelling', { order: id })
   }
 
-  // accent from the sofa only in the configurator
+  // sofa colour as accent only in the configurator, the header keeps the house one
   const accent = NEUTRAAL_STYLES.includes(style)
     ? ({ '--accent': accentFrom(byId(COLORS, config.color).hex, NEUTRAAL) } as CSSProperties)
     : undefined

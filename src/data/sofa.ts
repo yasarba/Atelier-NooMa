@@ -192,8 +192,7 @@ export const CATALOG: CatalogItem[] = [
   },
 ]
 
-// zitdeel takes its price from SEATS
-// annemarie, 9 nov
+// amounts from annemarie, 9 nov
 export const GIFT_AMOUNTS = [50, 100, 150, 200, 400]
 
 // placeholder, same for everyone
@@ -215,6 +214,7 @@ export const ITEMS: Item[] = [
     },
   },
   {
+    // price 0, the zitdeel takes its price from SEATS
     id: 'zitdeel', group: 'deel', label: { nl: 'Zitdeel', en: 'Seat' }, price: 0, fabric: true,
     text: {
       nl: 'Nieuwe zit- en rugkussens op hetzelfde onderstel. Zo krijgt de bank een andere stof of kleur.',
@@ -279,7 +279,6 @@ export function applyServer(data: ServerData) {
   replace(MATERIALS, data.materials)
   replace(COLORS, data.colors)
   replace(RENT, data.rent)
-  // the loose footstool costs what the stool in the configurator costs
   byId(ITEMS, 'voetenbank').price = STOOL_PRICE
 }
 

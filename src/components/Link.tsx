@@ -4,7 +4,7 @@ import { useNav, type GoOptions, type Page } from '../lib/route'
 
 type Props = Omit<ComponentPropsWithRef<'a'>, 'href'> & GoOptions & { to: Page }
 
-// keeps language and house style and plays the page transition
+// not react routers own link: this one carries language and house style along
 export function Link({ to, anchor, config, order, item, rent, onClick, ...rest }: Props) {
   const { go, target } = useNav()
   const options = { anchor, config, order, item, rent }
