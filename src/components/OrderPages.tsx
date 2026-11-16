@@ -48,7 +48,7 @@ function CountryLine({ country }: { country?: Country }) {
   )
 }
 
-function Unknown() {
+function OrderNotFound() {
   const { t } = useI18n()
   return (
     <main className="px-6 pb-24 pt-10 lg:px-10 lg:pt-14">
@@ -58,7 +58,7 @@ function Unknown() {
   )
 }
 
-function StatusArches({ status }: { status: Status }) {
+function OrderProgress({ status }: { status: Status }) {
   const { t } = useI18n()
   const at = STATUSES.indexOf(status)
   return (
@@ -81,7 +81,7 @@ export function OrderStatus({ id }: { id: string | null }) {
   const method = useMethod()
   const now = useNow()
   const [order] = useState(() => findOrder(id))
-  if (!order) return <Unknown />
+  if (!order) return <OrderNotFound />
 
   const status = orderStatus(order, now)
   const total = orderTotal(order)
@@ -120,7 +120,7 @@ export function OrderStatus({ id }: { id: string | null }) {
               <section aria-labelledby="waar-titel" className="mt-14">
                 <h2 id="waar-titel" className="heading text-[2.2rem]">{t(sofas ? 'best.waar' : 'best.waar.los')}</h2>
                 <div className="mt-6">
-                  <StatusArches status={status} />
+                  <OrderProgress status={status} />
                 </div>
                 <p className="mt-5">
                   {status === 'bezorgd'
@@ -310,7 +310,7 @@ export function Invoice({ id }: { id: string | null }) {
   const label = useLineLabel()
   const method = useMethod()
   const [order] = useState(() => findOrder(id))
-  if (!order) return <Unknown />
+  if (!order) return <OrderNotFound />
 
   const total = orderTotal(order)
   const excl = total - vatOf(order.items)
