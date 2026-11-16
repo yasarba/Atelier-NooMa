@@ -19,16 +19,16 @@ class PrijsBerekening
      * @param  array  $c  ['seats'=>2, 'left'=>'arm', 'right'=>'arm', 'stool'=>false, 'material'=>'basis', 'color'=>'ink']
      * @return array{regels: array<int, array{naam: string, cent: int}>, subtotaal_cent: int, totaal_cent: int, beschrijving: string}
      */
-    public function bereken(array $c): array
+    public function calculate(array $c): array
     {
         $p = $this->prijzen;
 
         $seats = is_numeric($c['seats'] ?? null) ? (int) $c['seats'] : 0;
-        $left = $this->tekst($c['left'] ?? null);
-        $right = $this->tekst($c['right'] ?? null);
+        $left = $this->stringValue($c['left'] ?? null);
+        $right = $this->stringValue($c['right'] ?? null);
         $stool = filter_var($c['stool'] ?? false, FILTER_VALIDATE_BOOLEAN);
-        $kleurKey = $this->tekst($c['color'] ?? null);
-        $mat = $p['materials'][$this->tekst($c['material'] ?? null)] ?? null;
+        $kleurKey = $this->stringValue($c['color'] ?? null);
+        $mat = $p['materials'][$this->stringValue($c['material'] ?? null)] ?? null;
         $kleur = $p['colors'][$kleurKey] ?? null;
 
         if (! isset($p['seats'][$seats]) || ! isset($p['ends'][$left]) || ! isset($p['ends'][$right]) || ! $mat || ! $kleur) {
@@ -87,7 +87,7 @@ class PrijsBerekening
         ];
     }
 
-    private function tekst(mixed $waarde): string
+    private function stringValue(mixed $waarde): string
     {
         return is_string($waarde) ? $waarde : '';
     }

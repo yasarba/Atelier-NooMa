@@ -16,14 +16,14 @@ class Welkomstkorting
     /**
      * @return array{customer_email: string, discount_code: string, subtotal_cents: int, discount_cents: int}
      */
-    public function bereken(string $code, string $email, int $subtotaalCent): array
+    public function calculate(string $code, string $email, int $subtotaalCent): array
     {
         if (strtoupper(trim($code)) !== self::CODE) {
-            $this->ongeldig('De kortingscode is ongeldig.');
+            $this->reject('De kortingscode is ongeldig.');
         }
 
         if ($subtotaalCent < self::MINIMUM_SUBTOTAAL_CENT) {
-            $this->ongeldig('De kortingscode geldt vanaf €149 aan artikelen.');
+            $this->reject('De kortingscode geldt vanaf €149 aan artikelen.');
         }
 
         $email = strtolower(trim($email));
@@ -37,7 +37,7 @@ class Welkomstkorting
             ->exists();
 
         if ($heeftBetaaldeBestelling) {
-            $this->ongeldig('De welkomstkorting geldt alleen voor je eerste betaalde bestelling.');
+            $this->reject('De welkomstkorting geldt alleen voor je eerste betaalde bestelling.');
         }
 
         return [
@@ -48,7 +48,7 @@ class Welkomstkorting
         ];
     }
 
-    private function ongeldig(string $message): never
+    private function reject(string $message): never
     {
         throw ValidationException::withMessages([
             'discount_code' => [$message],

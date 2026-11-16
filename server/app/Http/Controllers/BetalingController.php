@@ -39,9 +39,9 @@ class BetalingController extends Controller
             'customer_email' => ['required', 'string', 'email', 'max:255'],
             'discount_code' => ['nullable', 'string', 'max:50'],
         ]);
-        $config = $this->valideerConfig($request, $prijzen);
+        $config = $this->validateConfig($request, $prijzen);
 
-        $berekening = (new PrijsBerekening($prijzen))->bereken($config);
+        $berekening = (new PrijsBerekening($prijzen))->calculate($config);
         $email = strtolower(trim($gegevens['customer_email']));
         $korting = [
             'customer_email' => $email,
@@ -51,7 +51,7 @@ class BetalingController extends Controller
         ];
 
         if (isset($gegevens['discount_code'])) {
-            $korting = app(Welkomstkorting::class)->bereken(
+            $korting = app(Welkomstkorting::class)->calculate(
                 $gegevens['discount_code'],
                 $email,
                 $berekening['subtotaal_cent']
@@ -70,7 +70,7 @@ class BetalingController extends Controller
         $gegevens = [
             // iDEAL heet nu iDEAL | Wero; de Mollie API-methode blijft 'ideal'.
             'method' => 'ideal',
-            'amount' => ['currency' => 'EUR', 'value' => $this->bedrag($order->amount_cents)],
+            'amount' => ['currency' => 'EUR', 'value' => $this->formatAmount($order->amount_cents)],
             'description' => $berekening['beschrijving'] . ' (bestelling ' . $order->id . ')',
             'redirectUrl' => rtrim(config('services.mollie.frontend_url'), '/') . '/?order=' . $order->public_id,
             'metadata' => ['order_id' => $order->id],
@@ -106,9 +106,9 @@ class BetalingController extends Controller
             'customer_email' => ['required', 'string', 'email', 'max:255'],
             'discount_code' => ['required', 'string', 'max:50'],
         ]);
-        $config = $this->valideerConfig($request, $prijzen);
-        $berekening = (new PrijsBerekening($prijzen))->bereken($config);
-        $korting = app(Welkomstkorting::class)->bereken(
+        $config = $this->validateConfig($request, $prijzen);
+        $berekening = (new PrijsBerekening($prijzen))->calculate($config);
+        $korting = app(Welkomstkorting::class)->calculate(
             $gegevens['discount_code'],
             $gegevens['customer_email'],
             $berekening['subtotaal_cent']
@@ -150,7 +150,7 @@ class BetalingController extends Controller
         $status = $payment->status; // open, paid, failed, canceled, expired ...
 
         // extra controle: het betaalde bedrag moet gelijk zijn aan onze berekening
-        if ($payment->isPaid() && $payment->amount->value !== $this->bedrag($order->amount_cents)) {
+        if ($payment->isPaid() && $payment->amount->value !== $this->formatAmount($order->amount_cents)) {
             $status = 'bedrag_afwijking';
         }
 
@@ -181,12 +181,12 @@ class BetalingController extends Controller
         return $client;
     }
 
-    private function bedrag(int $cent): string
+    private function formatAmount(int $cent): string
     {
         return number_format($cent / 100, 2, '.', '');
     }
 
-    private function valideerConfig(Request $request, array $prijzen): array
+    private function validateConfig(Request $request, array $prijzen): array
     {
         return $request->validate([
             'config' => ['required', 'array'],
