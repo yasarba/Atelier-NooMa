@@ -34,7 +34,7 @@ function useClock() {
   }
 }
 
-function Chevron({ dir }: { dir: 'left' | 'right' }) {
+function CarouselArrow({ dir }: { dir: 'left' | 'right' }) {
   return (
     <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6"
       strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -60,7 +60,7 @@ function Carousel({ title, presets, open }: { title: Key; presets: Preset[]; ope
 
       <div className="mt-8 flex items-center gap-2 sm:gap-6">
         <button type="button" aria-label={t('col.vorige')} onClick={() => go(index - 1)} className={arrow}>
-          <Chevron dir="left" />
+          <CarouselArrow dir="left" />
         </button>
 
         <div className="relative aspect-[4/3] min-w-0 flex-1 overflow-hidden sm:aspect-[2/1]">
@@ -104,7 +104,7 @@ function Carousel({ title, presets, open }: { title: Key; presets: Preset[]; ope
         </div>
 
         <button type="button" aria-label={t('col.volgende')} onClick={() => go(index + 1)} className={arrow}>
-          <Chevron dir="right" />
+          <CarouselArrow dir="right" />
         </button>
       </div>
 
