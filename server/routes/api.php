@@ -7,6 +7,7 @@ use Illuminate\Support\Facades\Route;
 
 Route::get('/site', SiteController::class);
 
+Route::post('/discounts/validate', [BetalingController::class, 'validateDiscount'])->middleware('throttle:10,1');
 Route::post('/checkout', [BetalingController::class, 'checkout'])->middleware('throttle:10,1');
 Route::post('/mollie/webhook', [BetalingController::class, 'webhook']);
 Route::get('/orders/{publicId}', [BetalingController::class, 'status']);

@@ -17,7 +17,7 @@ class PrijsBerekening
 
     /**
      * @param  array  $c  ['seats'=>2, 'left'=>'arm', 'right'=>'arm', 'stool'=>false, 'material'=>'basis', 'color'=>'ink']
-     * @return array{regels: array<int, array{naam: string, cent: int}>, totaal_cent: int, beschrijving: string}
+     * @return array{regels: array<int, array{naam: string, cent: int}>, subtotaal_cent: int, totaal_cent: int, beschrijving: string}
      */
     public function bereken(array $c): array
     {
@@ -67,7 +67,9 @@ class PrijsBerekening
             $subtotaal = array_sum(array_column($delen, 1));
             $delen[] = ['Opslag ' . $f['opslag_percentage'] . '%', $subtotaal * $f['opslag_percentage'] / 100];
         }
+        $leveringCent = 0;
         if (($f['levering'] ?? 0) > 0) {
+            $leveringCent = (int) round($f['levering'] * 100);
             $delen[] = ['Levering', $f['levering']];
         }
 
@@ -75,10 +77,12 @@ class PrijsBerekening
             fn (array $d) => ['naam' => $d[0], 'cent' => (int) round($d[1] * 100)],
             $delen
         );
+        $totaalCent = (int) array_sum(array_column($regels, 'cent'));
 
         return [
             'regels' => $regels,
-            'totaal_cent' => (int) array_sum(array_column($regels, 'cent')),
+            'subtotaal_cent' => $totaalCent - $leveringCent,
+            'totaal_cent' => $totaalCent,
             'beschrijving' => 'Bank nr. 1, ' . $mat['naam'] . ', ' . strtolower($kleur),
         ];
     }

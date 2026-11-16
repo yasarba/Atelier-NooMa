@@ -30,12 +30,13 @@ de mollie code zit erin: `BetalingController` (checkout, webhook, status), `Prij
 - zet in `.env` een test key van mollie (`MOLLIE_KEY=test_...`), nooit een live key en nooit op github
 - de laravel-checkout stuurt `method: ideal`; 'iDEAL | Wero' is de ui-naam, geen aparte `wero`-methode in de backend. zonder `MOLLIE_KEY` geeft `POST /api/checkout` een nette 503 met uitleg in plaats van een crash. de react-app roept deze route niet aan.
 - lokaal bereikt mollie de webhook niet, laat `MOLLIE_WEBHOOK_URL` dan leeg. online wordt het `https://<domein>/api/mollie/webhook`
-- routes: `POST /api/checkout`, `POST /api/mollie/webhook`, `GET /api/orders/{publicId}`, `POST /api/service/maintenance` en `POST /api/service/support`
+- `POST /api/discounts/validate` controleert `WELKOM10` server-side voor een bankconfiguratie; stuur `config`, `customer_email` en `discount_code`. De server rekent subtotaal en korting opnieuw uit en geeft bedragen in centen terug. `/api/checkout` vereist `customer_email` en accepteert optioneel `discount_code`; ook daar worden bedrag en korting opnieuw berekend. De korting geldt vanaf €149 aan artikelen, exclusief levering, voor de eerste betaalde bestelling per e-mailadres.
+- routes: `POST /api/discounts/validate`, `POST /api/checkout`, `POST /api/mollie/webhook`, `GET /api/orders/{publicId}`, `POST /api/service/maintenance` en `POST /api/service/support`
 
 ## wat nog niet is aangesloten
 
-- de react-checkout en de react-formulieren sturen niets naar laravel; ze blijven lokaal.
-- de laravel-checkout slaat configuratie, bedrag en status op, geen klantgegevens.
+- de react-checkout en de react-formulieren sturen niets naar laravel; ze blijven lokaal. De kortings-API ondersteunt op dit moment alleen één bankconfiguratie, niet de volledige mand.
+- de laravel-checkout slaat configuratie, bedrag, status en e-mailadres op; naam- en bezorggegevens worden nog niet opgeslagen.
 - serviceaanvragen kunnen via de api worden opgeslagen, maar de react-formulieren roepen die endpoints niet aan.
 - filament beheert geen orders of serviceaanvragen.
 - productdata staat deels in `src/data/sofa.ts`, deels in `database/data/sofa.json` en de database; `/api/site` vervangt alleen de configuratorgegevens.

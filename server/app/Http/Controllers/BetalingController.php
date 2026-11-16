@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Order;
 use App\Services\PrijsBerekening;
 use App\Services\Prijzen;
+use App\Services\Welkomstkorting;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -34,23 +35,36 @@ class BetalingController extends Controller
         }
 
         $prijzen = Prijzen::uitDatabase();
-        $config = $request->validate([
-            'config' => ['required', 'array'],
-            'config.seats' => ['required', 'integer', Rule::in([2, 3])],
-            'config.left' => ['required', Rule::in(['open', 'arm', 'head'])],
-            'config.right' => ['required', Rule::in(['open', 'arm', 'head'])],
-            'config.stool' => ['required', 'boolean'],
-            'config.material' => ['required', Rule::in(array_keys($prijzen['materials']))],
-            'config.color' => ['required', Rule::in(array_keys($prijzen['colors']))],
-        ])['config'];
+        $gegevens = $request->validate([
+            'customer_email' => ['required', 'string', 'email', 'max:255'],
+            'discount_code' => ['nullable', 'string', 'max:50'],
+        ]);
+        $config = $this->valideerConfig($request, $prijzen);
 
         $berekening = (new PrijsBerekening($prijzen))->bereken($config);
+        $email = strtolower(trim($gegevens['customer_email']));
+        $korting = [
+            'customer_email' => $email,
+            'subtotal_cents' => $berekening['subtotaal_cent'],
+            'discount_code' => null,
+            'discount_cents' => 0,
+        ];
+
+        if (isset($gegevens['discount_code'])) {
+            $korting = app(Welkomstkorting::class)->bereken(
+                $gegevens['discount_code'],
+                $email,
+                $berekening['subtotaal_cent']
+            );
+        }
+        $bedragCent = $berekening['totaal_cent'] - $korting['discount_cents'];
 
         $order = Order::create([
             'public_id' => (string) Str::uuid(),
             'status' => 'open',
             'config' => $config,
-            'amount_cents' => $berekening['totaal_cent'],
+            'amount_cents' => $bedragCent,
+            ...$korting,
         ]);
 
         $gegevens = [
@@ -79,6 +93,33 @@ class BetalingController extends Controller
         $order->update(['mollie_payment_id' => $payment->id]);
 
         return response()->json(['url' => $payment->getCheckoutUrl()]);
+    }
+
+    /**
+     * POST /api/discounts/validate
+     * Geeft een serverberekende korting voor één bankconfiguratie terug.
+     */
+    public function validateDiscount(Request $request): JsonResponse
+    {
+        $prijzen = Prijzen::uitDatabase();
+        $gegevens = $request->validate([
+            'customer_email' => ['required', 'string', 'email', 'max:255'],
+            'discount_code' => ['required', 'string', 'max:50'],
+        ]);
+        $config = $this->valideerConfig($request, $prijzen);
+        $berekening = (new PrijsBerekening($prijzen))->bereken($config);
+        $korting = app(Welkomstkorting::class)->bereken(
+            $gegevens['discount_code'],
+            $gegevens['customer_email'],
+            $berekening['subtotaal_cent']
+        );
+
+        return response()->json([
+            'discount_code' => $korting['discount_code'],
+            'subtotal_cents' => $korting['subtotal_cents'],
+            'discount_cents' => $korting['discount_cents'],
+            'amount_cents' => $berekening['totaal_cent'] - $korting['discount_cents'],
+        ]);
     }
 
     /**
@@ -143,5 +184,18 @@ class BetalingController extends Controller
     private function bedrag(int $cent): string
     {
         return number_format($cent / 100, 2, '.', '');
+    }
+
+    private function valideerConfig(Request $request, array $prijzen): array
+    {
+        return $request->validate([
+            'config' => ['required', 'array'],
+            'config.seats' => ['required', 'integer', Rule::in([2, 3])],
+            'config.left' => ['required', Rule::in(['open', 'arm', 'head'])],
+            'config.right' => ['required', Rule::in(['open', 'arm', 'head'])],
+            'config.stool' => ['required', 'boolean'],
+            'config.material' => ['required', Rule::in(array_keys($prijzen['materials']))],
+            'config.color' => ['required', Rule::in(array_keys($prijzen['colors']))],
+        ])['config'];
     }
 }

@@ -12,12 +12,18 @@ class Order extends Model
         'status',
         'config',
         'amount_cents',
+        'customer_email',
+        'subtotal_cents',
+        'discount_code',
+        'discount_cents',
         'paid_at',
     ];
 
     protected $casts = [
         'config' => 'array',
         'amount_cents' => 'integer',
+        'subtotal_cents' => 'integer',
+        'discount_cents' => 'integer',
         'paid_at' => 'datetime',
     ];
 }
