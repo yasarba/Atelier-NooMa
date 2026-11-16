@@ -43,7 +43,8 @@ dit houden we aan in alle code, de site en de server. doel: iemand die het proje
 ## comments
 
 - engels, kort, lowercase.
-- alleen als het iets toevoegt: waarom iets zo is, een valkuil, een raar getal.
+- weinig comments. alleen als het iets toevoegt: waarom iets zo is, een valkuil, een raar getal.
+- kort, maar iemand die het project niet kent moet de reden snappen. `// own trigger` is te kort, `// the quote has its own trigger, on a phone its a long way under her name` zegt waarom.
 - nooit wat de code al zegt. heeft code een comment nodig om uit te leggen wat het doet, geef het een betere naam of splits het.
 - geen banners, geen jsdoc op props.
 

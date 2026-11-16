@@ -141,11 +141,11 @@ export function useNav() {
     }
 
     // no morph from an open dialog
-    const covered = !!document.querySelector('dialog[open]')
-    sharePodium(covered)
+    const dialogOpen = !!document.querySelector('dialog[open]')
+    sharePodium(dialogOpen)
     const transition = document.startViewTransition(() => {
       changePage()
-      sharePodium(covered)
+      sharePodium(dialogOpen)
     })
     trackTransition(transition.finished)
   }
@@ -162,13 +162,12 @@ function scrollTo(anchor: string | undefined, smooth: boolean) {
 }
 
 // only when mostly on screen
-// covered: a dialog is open
-function sharePodium(covered: boolean) {
+function sharePodium(dialogOpen: boolean) {
   const podium = document.querySelector<HTMLElement>('[data-podium]')
   if (!podium) return
   const box = podium.getBoundingClientRect()
   const visible = Math.min(box.bottom, window.innerHeight) - Math.max(box.top, 0)
-  podium.style.viewTransitionName = !covered && visible > box.height / 2 ? 'podium' : ''
+  podium.style.viewTransitionName = !dialogOpen && visible > box.height / 2 ? 'podium' : ''
 }
 
 // the hero title waits for this

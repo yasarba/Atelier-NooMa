@@ -8,7 +8,7 @@ import {
   type Country, type Order, type Status,
 } from '../lib/shop'
 import type { Config, Line, Loose } from '../types'
-import { LinePic, SofaArch, WishButton, useDescribe, useLineLabel } from './Basket'
+import { LinePic, SofaArch, WishButton, useLineDescription, useLineLabel } from './Basket'
 import { ItemPic } from './ItemPic'
 import { partPath } from './Parts'
 import { Mark } from './Brand'
@@ -22,7 +22,7 @@ const STATUS_KEY: Record<Status, Key> = {
   bezorgd: 'status.bezorgd',
 }
 
-function useNow() {
+function useMinuteClock() {
   const [now, setNow] = useState(() => Date.now())
   useEffect(() => {
     const timer = window.setInterval(() => setNow(Date.now()), 60_000)
@@ -31,12 +31,11 @@ function useNow() {
   return now
 }
 
-function useMethod() {
+function usePaymentMethodName() {
   const { t } = useI18n()
   return (order: Order) => t(order.method === 'ideal' ? 'kassa.ideal' : 'kassa.creditcard')
 }
 
-// only abroad
 function CountryLine({ country }: { country?: Country }) {
   const { t } = useI18n()
   if (!country || country === 'NL') return null
@@ -77,9 +76,9 @@ function StatusArches({ status }: { status: Status }) {
 
 export function OrderStatus({ id }: { id: string | null }) {
   const { t, money, day, date, time } = useI18n()
-  const describe = useDescribe()
-  const method = useMethod()
-  const now = useNow()
+  const describe = useLineDescription()
+  const method = usePaymentMethodName()
+  const now = useMinuteClock()
   const [order] = useState(() => findOrder(id))
   if (!order) return <Unknown />
 
@@ -188,7 +187,7 @@ export function OrderStatus({ id }: { id: string | null }) {
 
 function DesignCard({ config, children }: { config: Config; children?: ReactNode }) {
   const { money, pick } = useI18n()
-  const describe = useDescribe()
+  const describe = useLineDescription()
   return (
     <li>
       <Link to="kiezen" config={config} className="group block">
@@ -203,8 +202,8 @@ function DesignCard({ config, children }: { config: Config; children?: ReactNode
 
 export function Orders() {
   const { t, money, date } = useI18n()
-  const describe = useDescribe()
-  const now = useNow()
+  const describe = useLineDescription()
+  const now = useMinuteClock()
   const [orders] = useState(loadOrders)
   const [recent] = useState(loadRecent)
 
@@ -256,7 +255,7 @@ export function Orders() {
 
 export function PartCard({ line, children }: { line: Loose; children?: ReactNode }) {
   const { money } = useI18n()
-  const describe = useDescribe()
+  const describe = useLineDescription()
   return (
     <li className="flex flex-col">
       <Link to={isGift(line) ? 'cadeaubon' : 'onderdeel'} item={isGift(line) ? undefined : partPath(line)} className="group block">
@@ -306,9 +305,9 @@ export function Wishlist({ onAdd }: { onAdd: (line: Line) => void }) {
 
 export function Invoice({ id }: { id: string | null }) {
   const { t, pick, cents, date } = useI18n()
-  const describe = useDescribe()
+  const describe = useLineDescription()
   const label = useLineLabel()
-  const method = useMethod()
+  const method = usePaymentMethodName()
   const [order] = useState(() => findOrder(id))
   if (!order) return <Unknown />
 

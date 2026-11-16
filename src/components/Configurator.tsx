@@ -30,7 +30,7 @@ export function ConfiguratorPage({ config, room, onChange, onAdd, renting }: {
   // other pages start from this design
   useEffect(() => rememberDesign(config), [config])
 
-  // laatst bekeken after 1.5 s on screen
+  // counts as viewed after 1.5 s, not on every click
   useEffect(() => {
     const timer = window.setTimeout(() => rememberViewed(config), 1500)
     return () => window.clearTimeout(timer)
@@ -154,7 +154,7 @@ export function Step({ name, title, question, value, children }: {
   )
 }
 
-// no fade on the block
+// no fade on the block, it lagged behind the bold text and flashed on fast clicks
 export function Choice({ name, checked, onSelect, children }: {
   name: string
   checked: boolean
@@ -358,7 +358,7 @@ export function Breakdown({ config }: { config: Config }) {
   )
 }
 
-// the title block is hidden on phones
+// as a list too, the drawings title block with these is hidden on phones
 function Specs({ config }: { config: Config }) {
   const { t, pick } = useI18n()
   const size = measureSofa(config)

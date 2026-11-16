@@ -26,7 +26,7 @@ function fitViewBox(width: number, height: number) {
   return { x: BOX.cx - viewWidth / 2, y: BOX.cy - viewHeight / 2, width: viewWidth, height: viewHeight }
 }
 
-// only when the site opens here
+// the splash only when the site opens on the home
 let splashLeft = readPage(window.location) === 'home'
 
 export function Hero({ onRoom }: { onRoom: (room: string) => void }) {
@@ -42,7 +42,7 @@ export function Hero({ onRoom }: { onRoom: (room: string) => void }) {
   useEffect(() => {
     splashLeft = false
     if (!splash) return
-    // min time for the mark
+    // the mark stays at least 1 s so it can fade in
     const timer = window.setTimeout(() => setWaited(true), 1000)
     return () => window.clearTimeout(timer)
   }, [])
@@ -54,7 +54,7 @@ export function Hero({ onRoom }: { onRoom: (room: string) => void }) {
       <HeroImage onRoom={onRoom} settle={firstVisit && !video} start={open} portrait={portrait} />
       <div className="pointer-events-none absolute inset-0 flex flex-col justify-between px-6 pb-6 pt-24 lg:flex-row lg:items-end lg:gap-10 lg:px-10 lg:pb-8">
         <h1 id="held-titel" className="heading text-[clamp(3.2rem,13vw,4.4rem)] lg:whitespace-nowrap lg:text-[min(6.2vw,8rem)] lg:leading-[0.9]">
-          <Rise text={t('held.titel')} brClass="lg:hidden" />
+          <Rise text={t('held.titel')} lineBreakClass="lg:hidden" />
         </h1>
         <div className="rise-next flex gap-2 sm:max-w-[23rem] lg:mb-2 lg:max-w-none lg:shrink-0">
           <Link to="kiezen" config={SOFA} className="order pointer-events-auto lg:w-auto lg:gap-10">
@@ -104,7 +104,6 @@ function HeroImage({ onRoom, settle, start, portrait }: {
     const el = ref.current
     if (!el) return
     let onScreen = true
-    // only when visible
     const update = () => setSeen(onScreen && document.visibilityState === 'visible')
     const observer = new IntersectionObserver(([entry]) => {
       onScreen = entry.isIntersecting

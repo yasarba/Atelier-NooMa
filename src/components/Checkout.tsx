@@ -5,7 +5,7 @@ import {
   COUNTRIES, POSTCODES, basketLines, deliveryDays, fromIso, isoDay,
   type BasketItem, type Country, type Customer, type DayPart, type PayMethod,
 } from '../lib/shop'
-import { EmptyBasket, LinePic, StepBar, useDescribe } from './Basket'
+import { EmptyBasket, LinePic, StepBar, useLineDescription } from './Basket'
 import { Field, Option, Select } from './Fields'
 import { Link } from './Link'
 
@@ -42,13 +42,13 @@ export function Checkout({ items, expired, details, onDetails, onPaid, onBasket 
   const [step, setStep] = useState<1 | 2>(1)
   const days = deliveryDays()
   const { customer, part, method } = details
-  // an old pick can have passed
+  // a day picked earlier can be in the past by now
   const day = days.some((date) => isoDay(date) === details.day) ? details.day : isoDay(days[0])
   const [testing, setTesting] = useState(false)
   const [notice, setNotice] = useState<Outcome | null>(null)
   const [errors, setErrors] = useState<Errors>({})
   const total = items.reduce((sum, item) => sum + linePrice(item.line), 0)
-  // nothing to deliver
+  // gift cards only: nothing to deliver, so no day
   const gifts = items.every((item) => isGift(item.line))
   const country = customer.country ?? 'NL'
   const pick = (patch: Partial<CheckoutDetails>) => onDetails((current) => ({ ...current, ...patch }))
@@ -103,7 +103,7 @@ export function Checkout({ items, expired, details, onDetails, onPaid, onBasket 
 
               <h2 className="heading mt-12 text-[2rem]">{t('kassa.adres')}</h2>
               <div className="mt-5 grid gap-4 sm:grid-cols-[10rem_1fr]">
-                {/* the postcode follows it */}
+                {/* country first, the postcode check depends on it */}
                 <Select label={t('kassa.land')} autoComplete="country" className="sm:col-span-2" {...field('country')}>
                   {COUNTRIES.map((country) => <option key={country} value={country}>{t(LANDS[country])}</option>)}
                 </Select>
@@ -215,7 +215,7 @@ export function Checkout({ items, expired, details, onDetails, onPaid, onBasket 
 
 function OrderAside({ items, total }: { items: BasketItem[]; total: number }) {
   const { t, money, time } = useI18n()
-  const describe = useDescribe()
+  const describe = useLineDescription()
   const held = Math.min(...items.map((item) => item.heldUntil))
   return (
     <aside aria-labelledby="overzicht-titel" className="bg-surface px-6 py-10 lg:px-10 lg:py-12">
@@ -252,7 +252,7 @@ function OrderAside({ items, total }: { items: BasketItem[]; total: number }) {
   )
 }
 
-// fake mollie test mode page
+// the same four outcomes as mollies test mode
 function TestPayment({ open, total, method, onPaid, onStop }: {
   open: boolean
   total: number
@@ -265,7 +265,7 @@ function TestPayment({ open, total, method, onPaid, onStop }: {
   const [busy, setBusy] = useState(false)
   const payTimer = useRef<number | undefined>(undefined)
 
-  // no order when they leave mid payment
+  // leaving mid payment must not place the order
   useEffect(() => () => window.clearTimeout(payTimer.current), [])
 
   useEffect(() => {

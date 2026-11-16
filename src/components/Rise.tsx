@@ -1,7 +1,6 @@
 import { Fragment } from 'react'
 
-// brClass goes on the <br>
-export function Rise({ text, delay = 150, brClass }: { text: string; delay?: number; brClass?: string }) {
+export function Rise({ text, delay = 150, lineBreakClass }: { text: string; delay?: number; lineBreakClass?: string }) {
   let wordCount = 0
   return (
     <>
@@ -9,7 +8,7 @@ export function Rise({ text, delay = 150, brClass }: { text: string; delay?: num
       <span aria-hidden="true">
         {text.split('\n').map((line, i) => (
           <Fragment key={i}>
-            {i > 0 && <><br className={brClass} /> </>}
+            {i > 0 && <><br className={lineBreakClass} /> </>}
             {line.split(' ').map((word, j) => (
               <Fragment key={j}>
                 {j > 0 && ' '}

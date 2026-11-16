@@ -1,10 +1,9 @@
 import type { ReactNode } from 'react'
 
-// every icon is made of these parts
+// shared strokes, so every icon matches
 const BAR = 'M4 12H20'
 const ARCH = 'M8.75 10.25V7a3.25 3.25 0 0 1 6.5 0v3.25'
 const BLOCK = 'M5 8h14v12.5H5z'
-// two arches running into a point
 const HEART = 'M12 20.04L4.38 10.4A4.45 4.45 0 1 1 12 5.99A4.45 4.45 0 1 1 19.62 10.4Z'
 
 function Icon({ className = '', children }: { className?: string; children: ReactNode }) {
@@ -16,7 +15,7 @@ function Icon({ className = '', children }: { className?: string; children: Reac
   )
 }
 
-// close is the same two bars turned
+// close is the same two bars turned, so the menu icon can turn into it
 export function MenuIcon({ cross = false, turn = false }: { cross?: boolean; turn?: boolean }) {
   return (
     <Icon className={`bars ${cross ? 'cross' : ''} ${turn ? 'turn' : ''}`}>
@@ -71,7 +70,7 @@ export function ChevronIcon({ className = '' }: { className?: string }) {
   )
 }
 
-// a bin looked like the bag
+// remove is a cross, a bin looked like the bag
 export function CrossIcon({ className = '' }: { className?: string }) {
   return (
     <Icon className={className}>
@@ -101,7 +100,7 @@ export function CountBadge({ count = 0, bump = false }: { count?: number; bump?:
   )
 }
 
-// dont round these
+// lined up with the heart on a render, rounding throws it off
 export function SearchIcon({ className = '' }: { className?: string }) {
   return (
     <Icon className={className}>

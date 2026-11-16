@@ -48,7 +48,7 @@ export interface Order {
 export type Status = 'betaald' | 'klaargezet' | 'onderweg' | 'bezorgd'
 export const STATUSES: Status[] = ['betaald', 'klaargezet', 'onderweg', 'bezorgd']
 
-// has to be real (acm)
+// held this long, then it really goes back (acm: only if its true)
 export const HOLD_MS = 30 * 60 * 1000
 
 // randomUUID needs https
@@ -154,7 +154,7 @@ function addWorkingDays(from: Date, count: number) {
   return date
 }
 
-// 2 working days out
+// the first day is 2 working days out
 export function deliveryDays(now = new Date()) {
   const first = addWorkingDays(now, 2)
   return [0, 1, 2, 3, 4].map((i) => addWorkingDays(first, i))

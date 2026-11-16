@@ -13,7 +13,7 @@ import { SofaTop } from './SofaTop'
 
 type View = 'room' | 'drawing' | 'top'
 
-// has to fit (cm)
+// what always has to fit on screen, in cm. extra space shows more room
 const BOX: Record<View, { cx: number; cy: number; width: number; height: number }> = {
   room: { cx: 0, cy: -68, width: 360, height: 290 },
   drawing: { cx: 0, cy: -45, width: 360, height: 200 },
@@ -32,7 +32,7 @@ function fitViewBox(view: View, width: number, height: number, pad: { top: numbe
 function padding(view: View) {
   if (view === 'room') return { top: 0, bottom: 0, side: 0 }
   const titleBlock = window.matchMedia('(min-width: 768px)').matches
-  // side: room for the px dim numbers on phones
+  // side: the dim numbers are px not cm, the box cant fit them on a phone
   return { top: 24, bottom: titleBlock ? 180 : 24, side: 20 }
 }
 
