@@ -1,3 +1,4 @@
+import shopSettings from '../../server/resources/shop.json'
 import { BASE_PRICE, ENDS, ITEMS, MATERIALS, RENT, SEATS, STOOL_PRICE, byId } from '../data/sofa'
 import type { Config, Line, Loose } from '../types'
 
@@ -41,7 +42,9 @@ export const isGift = (line: Line) => isLoose(line) && line.item === 'cadeaubon'
 
 export const linePrice = (line: Line) => (isLoose(line) ? loosePrice(line) : totalPrice(line))
 
-export const withoutVat = (total: number) => Math.round((total / 1.21) * 100) / 100
+const VAT_FACTOR = 1 + shopSettings.vatPercent / 100
+
+export const withoutVat = (total: number) => Math.round((total / VAT_FACTOR) * 100) / 100
 
 // gift cards get vat when theyre spent, not when sold
 export function vatOf(lines: Line[]) {

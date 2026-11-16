@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import shopSettings from '../../server/resources/shop.json'
 import type { Config, Line } from '../types'
 import { isLoose, linePrice } from './pricing'
 
@@ -13,9 +14,9 @@ export interface BasketItem {
 export type DayPart = 'ochtend' | 'middag'
 export type PayMethod = 'ideal' | 'creditcard'
 
-// benelux for now (annemarie)
-export type Country = 'NL' | 'BE' | 'LU'
-export const COUNTRIES: Country[] = ['NL', 'BE', 'LU']
+// benelux for now (annemarie). laravel reads the same json
+export type Country = keyof typeof shopSettings.countries
+export const COUNTRIES = Object.keys(shopSettings.countries) as Country[]
 
 // the backend checks it again
 export const POSTCODES: Record<Country, { pattern: string; example: string }> = {

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Order;
+use App\Services\Invoices;
 use App\Services\PrijsBerekening;
 use App\Services\Prijzen;
 use Illuminate\Http\JsonResponse;
@@ -18,7 +19,7 @@ class BetalingController extends Controller
 {
     /**
      * POST /api/checkout
-     * De browser stuurt ALLEEN de keuzes. Het bedrag wordt hier uitgerekend.
+     * De browser stuurt ALLEEN de keuzes en de klantgegevens. Het bedrag wordt hier uitgerekend.
      */
     public function checkout(Request $request): JsonResponse
     {
@@ -34,7 +35,7 @@ class BetalingController extends Controller
         }
 
         $prijzen = Prijzen::uitDatabase();
-        $config = $request->validate([
+        $data = $request->validate([
             'config' => ['required', 'array'],
             'config.seats' => ['required', 'integer', Rule::in([2, 3])],
             'config.left' => ['required', Rule::in(['open', 'arm', 'head'])],
@@ -42,15 +43,36 @@ class BetalingController extends Controller
             'config.stool' => ['required', 'boolean'],
             'config.material' => ['required', Rule::in(array_keys($prijzen['materials']))],
             'config.color' => ['required', Rule::in(array_keys($prijzen['colors']))],
-        ])['config'];
+            'customer' => ['required', 'array'],
+            'customer.name' => ['required', 'string', 'max:120'],
+            'customer.email' => ['required', 'email', 'max:190'],
+            'customer.street' => ['required', 'string', 'max:190'],
+            'customer.postcode' => ['required', 'string', 'max:20'],
+            'customer.city' => ['required', 'string', 'max:120'],
+            'customer.country' => ['required', Rule::in(array_keys(config('shop.countries')))],
+        ]);
+        $config = $data['config'];
+        $customer = $data['customer'];
 
         $berekening = (new PrijsBerekening($prijzen))->bereken($config);
+        $priceLines = array_map(
+            fn (array $line) => ['name' => $line['naam'], 'cents' => $line['cent']],
+            $berekening['regels'],
+        );
 
         $order = Order::create([
             'public_id' => (string) Str::uuid(),
             'status' => 'open',
             'config' => $config,
             'amount_cents' => $berekening['totaal_cent'],
+            'customer_name' => $customer['name'],
+            'customer_email' => $customer['email'],
+            'customer_street' => $customer['street'],
+            'customer_postcode' => $customer['postcode'],
+            'customer_city' => $customer['city'],
+            'customer_country' => $customer['country'],
+            'description' => $berekening['beschrijving'],
+            'price_lines' => $priceLines,
         ]);
 
         $gegevens = [
@@ -85,7 +107,7 @@ class BetalingController extends Controller
      * POST /api/mollie/webhook
      * Mollie stuurt alleen een id. We vragen de echte status zelf op bij Mollie.
      */
-    public function webhook(Request $request): Response
+    public function webhook(Request $request, Invoices $invoices): Response
     {
         $id = $request->input('id');
         if (! is_string($id) || $id === '') {
@@ -117,6 +139,10 @@ class BetalingController extends Controller
             'status' => $status,
             'paid_at' => $payment->isPaid() ? ($order->paid_at ?? now()) : $order->paid_at,
         ]);
+
+        if ($order->status === 'paid') {
+            $invoices->send($order);
+        }
 
         return response('', 200);
     }

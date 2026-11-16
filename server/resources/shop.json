@@ -1,0 +1,4 @@
+{
+  "countries": { "NL": "Nederland", "BE": "België", "LU": "Luxemburg" },
+  "vatPercent": 21
+}
