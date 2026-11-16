@@ -19,13 +19,13 @@ function Sunburst() {
   const rays = Array.from({ length: 36 }, (_, i) => (i * Math.PI * 2) / 36)
   return (
     <g transform="translate(0 -152)">
-      {rays.map((a, i) => {
-        const r = i % 2 ? 31 : 39
+      {rays.map((angle, i) => {
+        const radius = i % 2 ? 31 : 39
         return (
           <g key={i}>
-            <line x1={Math.cos(a) * 13} y1={Math.sin(a) * 13} x2={Math.cos(a) * r} y2={Math.sin(a) * r}
+            <line x1={Math.cos(angle) * 13} y1={Math.sin(angle) * 13} x2={Math.cos(angle) * radius} y2={Math.sin(angle) * radius}
               stroke="#c99a48" strokeWidth={0.9} />
-            <circle cx={Math.cos(a) * r} cy={Math.sin(a) * r} r={1.3} fill="#dcb262" />
+            <circle cx={Math.cos(angle) * radius} cy={Math.sin(angle) * radius} r={1.3} fill="#dcb262" />
           </g>
         )
       })}

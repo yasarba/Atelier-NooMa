@@ -76,15 +76,15 @@ function useEntries() {
   const entries: Entry[] = []
 
   for (const item of CATALOG) {
-    const c = item.config
-    const m = byId(MATERIALS, c.material)
-    const color = byId(COLORS, c.color)
+    const config = item.config
+    const material = byId(MATERIALS, config.material)
+    const color = byId(COLORS, config.color)
     entries.push({
       // its a bank too
       kind: 'opstelling', key: item.id, title: pick(item.label), name: say(item.label, PRODUCT_NAME),
-      meta: `${pick(m.label)} · ${pick(color.label).toLowerCase()}`,
-      words: `${say(m.label, m.fabric, color.label, byId(SEATS, c.seats).label, byId(ENDS, c.left).label, byId(ENDS, c.right).label)} ${ALSO[c.color] ?? ''} ${ALSO[c.material] ?? ''} ${ALSO[c.seats]} opstelling layout ${c.stool ? ALSO.voetenbank : ''}`,
-      to: 'bank', go: { item: item.id }, pic: <SofaArch config={c} wall={item.wall} />,
+      meta: `${pick(material.label)} · ${pick(color.label).toLowerCase()}`,
+      words: `${say(material.label, material.fabric, color.label, byId(SEATS, config.seats).label, byId(ENDS, config.left).label, byId(ENDS, config.right).label)} ${ALSO[config.color] ?? ''} ${ALSO[config.material] ?? ''} ${ALSO[config.seats]} opstelling layout ${config.stool ? ALSO.voetenbank : ''}`,
+      to: 'bank', go: { item: item.id }, pic: <SofaArch config={config} wall={item.wall} />,
     })
   }
 
@@ -103,10 +103,10 @@ function useEntries() {
     })
   }
 
-  for (const m of MATERIALS) {
+  for (const material of MATERIALS) {
     entries.push({
-      kind: 'stof', key: m.id, title: pick(m.label), name: pick(m.label), meta: pick(m.fabric), words: `${pick(m.fabric)} ${ALSO[m.id] ?? ''} stof fabric`,
-      to: 'kiezen', go: { config: { material: m.id } }, pic: <Swatch material={m.id} color="ivoor" className="aspect-[3/4] w-full" />,
+      kind: 'stof', key: material.id, title: pick(material.label), name: pick(material.label), meta: pick(material.fabric), words: `${pick(material.fabric)} ${ALSO[material.id] ?? ''} stof fabric`,
+      to: 'kiezen', go: { config: { material: material.id } }, pic: <Swatch material={material.id} color="ivoor" className="aspect-[3/4] w-full" />,
     })
   }
   for (const color of COLORS) {
@@ -120,10 +120,10 @@ function useEntries() {
     kind: 'pagina', key: 'kiezen', title: pick(PRODUCT_NAME), name: pick(PRODUCT_NAME), to: 'kiezen',
     words: 'configurator zelf samenstellen ontwerpen bank sofa design maten afmetingen breedte diepte hoogte formaat prijs prijzen kost kosten size price',
   })
-  for (const p of PAGES) {
+  for (const page of PAGES) {
     entries.push({
-      kind: 'pagina', key: p.anchor ?? p.to, title: t(p.title), name: t(p.title), meta: p.anchor ? t('serv.titel') : undefined,
-      words: p.words, to: p.to, go: p.anchor ? { anchor: p.anchor } : undefined,
+      kind: 'pagina', key: page.anchor ?? page.to, title: t(page.title), name: t(page.title), meta: page.anchor ? t('serv.titel') : undefined,
+      words: page.words, to: page.to, go: page.anchor ? { anchor: page.anchor } : undefined,
     })
   }
 
@@ -231,12 +231,12 @@ export function SearchInline({ dropdown = false, panel = false, autoFocus = fals
                 ))}
               </ul>
               <p className="border-t border-line px-3 py-2 text-[12px] text-ink-soft">
-                {hits.length === 1 ? t('zoek.een') : t('zoek.aantal', { n: hits.length })}
+                {hits.length === 1 ? t('zoek.een') : t('zoek.aantal', { count: hits.length })}
                 <span className="float-right">{t('zoek.enter')}</span>
               </p>
             </>
           ) : (
-            <p className="px-3 py-4 text-[13px] text-ink-soft">{t('zoek.niets', { q: query.trim() })}</p>
+            <p className="px-3 py-4 text-[13px] text-ink-soft">{t('zoek.niets', { query: query.trim() })}</p>
           )}
         </div>
       )}

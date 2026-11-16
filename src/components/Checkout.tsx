@@ -43,7 +43,7 @@ export function Checkout({ items, expired, details, onDetails, onPaid, onBasket 
   const days = deliveryDays()
   const { customer, part, method } = details
   // an old pick can have passed
-  const day = days.some((d) => isoDay(d) === details.day) ? details.day : isoDay(days[0])
+  const day = days.some((date) => isoDay(date) === details.day) ? details.day : isoDay(days[0])
   const [testing, setTesting] = useState(false)
   const [notice, setNotice] = useState<Outcome | null>(null)
   const [errors, setErrors] = useState<Errors>({})
@@ -51,7 +51,7 @@ export function Checkout({ items, expired, details, onDetails, onPaid, onBasket 
   // nothing to deliver
   const gifts = items.every((item) => isGift(item.line))
   const country = customer.country ?? 'NL'
-  const pick = (patch: Partial<CheckoutDetails>) => onDetails((d) => ({ ...d, ...patch }))
+  const pick = (patch: Partial<CheckoutDetails>) => onDetails((current) => ({ ...current, ...patch }))
   const clearError = (name: keyof Customer) => {
     if (name === 'country') setErrors((prev) => ({ ...prev, postcode: undefined }))
     else setErrors((prev) => ({ ...prev, [name]: undefined }))
@@ -76,8 +76,8 @@ export function Checkout({ items, expired, details, onDetails, onPaid, onBasket 
     setErrors(next)
     return Object.keys(next).length === 0
   }
-  const toStep = (s: 1 | 2) => {
-    setStep(s)
+  const toStep = (target: 1 | 2) => {
+    setStep(target)
     window.scrollTo({ top: 0 })
   }
 
@@ -87,7 +87,7 @@ export function Checkout({ items, expired, details, onDetails, onPaid, onBasket 
     <main className="lg:grid lg:min-h-[calc(100dvh-var(--kop))] lg:grid-cols-[minmax(0,1fr)_30rem] xl:grid-cols-2">
       <div className="px-6 pb-16 pt-8 lg:px-10 lg:pt-12">
         <div className="max-w-[40rem] lg:ml-auto">
-          <StepBar at={step} onBack={(s) => (s === 0 ? onBasket() : toStep(1))} />
+          <StepBar at={step} onBack={(target) => (target === 0 ? onBasket() : toStep(1))} />
 
           {step === 1 ? (
             <form noValidate className="mt-10" onSubmit={(e) => {
@@ -105,7 +105,7 @@ export function Checkout({ items, expired, details, onDetails, onPaid, onBasket 
               <div className="mt-5 grid gap-4 sm:grid-cols-[10rem_1fr]">
                 {/* the postcode follows it */}
                 <Select label={t('kassa.land')} autoComplete="country" className="sm:col-span-2" {...field('country')}>
-                  {COUNTRIES.map((c) => <option key={c} value={c}>{t(LANDS[c])}</option>)}
+                  {COUNTRIES.map((country) => <option key={country} value={country}>{t(LANDS[country])}</option>)}
                 </Select>
                 <Field label={t('kassa.straat')} autoComplete="street-address" required className="sm:col-span-2" error={errors.street} {...field('street')} />
                 <Field label={t('kassa.postcode')} autoComplete="postal-code" required pattern={POSTCODES[country].pattern}
@@ -117,16 +117,16 @@ export function Checkout({ items, expired, details, onDetails, onPaid, onBasket 
                 <>
                   <h2 className="heading mt-12 text-[2rem]">{t('kassa.dag')}</h2>
                   <div role="radiogroup" aria-label={t('kassa.dag')} className="mt-5 grid grid-cols-2 gap-2 sm:grid-cols-5">
-                    {days.map((d) => (
-                      <Option key={isoDay(d)} name="dag" checked={day === isoDay(d)} onSelect={() => pick({ day: isoDay(d) })}>
-                        <span className="block first-letter:uppercase">{dayName(d)}</span>
+                    {days.map((date) => (
+                      <Option key={isoDay(date)} name="dag" checked={day === isoDay(date)} onSelect={() => pick({ day: isoDay(date) })}>
+                        <span className="block first-letter:uppercase">{dayName(date)}</span>
                       </Option>
                     ))}
                   </div>
                   <div role="radiogroup" aria-label={t('kassa.dagdeel')} className="mt-2 grid gap-2 sm:grid-cols-2">
-                    {(['ochtend', 'middag'] as const).map((p) => (
-                      <Option key={p} name="dagdeel" checked={part === p} onSelect={() => pick({ part: p })}>
-                        {t(p === 'ochtend' ? 'kassa.ochtend' : 'kassa.middag')}
+                    {(['ochtend', 'middag'] as const).map((option) => (
+                      <Option key={option} name="dagdeel" checked={part === option} onSelect={() => pick({ part: option })}>
+                        {t(option === 'ochtend' ? 'kassa.ochtend' : 'kassa.middag')}
                       </Option>
                     ))}
                   </div>
@@ -162,10 +162,10 @@ export function Checkout({ items, expired, details, onDetails, onPaid, onBasket 
 
               <h2 className="heading mt-12 text-[2rem]">{t('kassa.methode')}</h2>
               <div role="radiogroup" aria-label={t('kassa.methode')} className="mt-5 grid gap-2 sm:grid-cols-2">
-                {(['ideal', 'creditcard'] as const).map((m) => (
-                  <Option key={m} name="methode" checked={method === m} onSelect={() => pick({ method: m })}>
-                    <span className="block">{t(m === 'ideal' ? 'kassa.ideal' : 'kassa.creditcard')}</span>
-                    <span className="block text-[14px] font-normal text-ink-soft">{t(m === 'ideal' ? 'kassa.ideal.tekst' : 'kassa.creditcard.tekst')}</span>
+                {(['ideal', 'creditcard'] as const).map((option) => (
+                  <Option key={option} name="methode" checked={method === option} onSelect={() => pick({ method: option })}>
+                    <span className="block">{t(option === 'ideal' ? 'kassa.ideal' : 'kassa.creditcard')}</span>
+                    <span className="block text-[14px] font-normal text-ink-soft">{t(option === 'ideal' ? 'kassa.ideal.tekst' : 'kassa.creditcard.tekst')}</span>
                   </Option>
                 ))}
               </div>
@@ -223,15 +223,15 @@ function OrderAside({ items, total }: { items: BasketItem[]; total: number }) {
         <h2 id="overzicht-titel" className="heading text-[2rem]">{t('kassa.overzicht')}</h2>
         <ul className="mt-5 grid gap-2">
           {basketLines(items).map(({ line, ids }) => {
-            const s = describe(line)
+            const description = describe(line)
             return (
               <li key={ids[0]} className="flex items-center gap-4 bg-paper p-4 text-[14px] tabular-nums">
                 <span className="block aspect-[5/2] w-24 shrink-0">
                   <LinePic line={line} />
                 </span>
                 <span className="min-w-0 flex-1">
-                  <span className="block font-bold">{ids.length > 1 && `${ids.length} × `}{s.line}</span>
-                  <span className="block text-ink-soft">{s.size}</span>
+                  <span className="block font-bold">{ids.length > 1 && `${ids.length} × `}{description.line}</span>
+                  <span className="block text-ink-soft">{description.size}</span>
                 </span>
                 <span className="font-bold">{money(linePrice(line) * ids.length)}</span>
               </li>
@@ -285,8 +285,8 @@ function TestPayment({ open, total, method, onPaid, onStop }: {
 
   return (
     <dialog ref={ref} aria-labelledby="test-titel"
-      onCancel={(e) => {
-        e.preventDefault()
+      onCancel={(event) => {
+        event.preventDefault()
         if (!busy) onStop('geannuleerd')
       }}
       className="on-dark m-auto w-[min(30rem,calc(100vw-2rem))] bg-ink p-0 text-paper backdrop:bg-ink/70">

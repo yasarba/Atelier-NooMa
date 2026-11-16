@@ -1,61 +1,61 @@
 import type { ReactNode } from 'react'
-import { G, cushion, frame, type Corners } from '../lib/geometry'
+import { SIZES, drawCushion, measureFrame, type Corners } from '../lib/geometry'
 import type { Config } from '../types'
 
-const Line = ({ d, detail = false }: { d: string; detail?: boolean }) => (
-  <path d={d} className={detail ? 'ln-detail' : 'ln'} vectorEffect="non-scaling-stroke" />
+const Line = ({ path, detail = false }: { path: string; detail?: boolean }) => (
+  <path d={path} className={detail ? 'ln-detail' : 'ln'} vectorEffect="non-scaling-stroke" />
 )
 
 function TopSeat() {
-  const w = G.seatW
+  const width = SIZES.seatWidth
   return (
     <>
-      <Line d={cushion(0.5, -G.depth + 2, w - 1, G.backDepth - 2, [6, 6, 4, 4])} />
-      <Line d={cushion(0.4, -G.depth + G.backDepth + 1, w - 0.8, G.depth - G.backDepth - 1.5, [5, 5, 8, 8])} />
+      <Line path={drawCushion(0.5, -SIZES.depth + 2, width - 1, SIZES.backDepth - 2, [6, 6, 4, 4])} />
+      <Line path={drawCushion(0.4, -SIZES.depth + SIZES.backDepth + 1, width - 0.8, SIZES.depth - SIZES.backDepth - 1.5, [5, 5, 8, 8])} />
     </>
   )
 }
 
 function TopEnd({ side, head }: { side: 'l' | 'r'; head: boolean }) {
-  const w = head ? G.headW : G.armW
-  const r: Corners = side === 'l' ? [8, 4, 4, 8] : [4, 8, 8, 4]
-  const ridge = side === 'l' ? 10 : w - 10
+  const width = head ? SIZES.headWidth : SIZES.armWidth
+  const corners: Corners = side === 'l' ? [8, 4, 4, 8] : [4, 8, 8, 4]
+  const ridge = side === 'l' ? 10 : width - 10
   return (
     <>
-      <Line d={cushion(0, -G.depth, w, G.depth, r)} />
-      {head && <Line detail d={`M${ridge},${-G.depth + 6}V-6`} />}
+      <Line path={drawCushion(0, -SIZES.depth, width, SIZES.depth, corners)} />
+      {head && <Line detail path={`M${ridge},${-SIZES.depth + 6}V-6`} />}
     </>
   )
 }
 
 export function SofaTop({ config, animate = false }: { config: Config; animate?: boolean }) {
-  const f = frame(config)
-  const cls = animate ? 'part' : undefined
-  const { w, d, gap } = G.stool
+  const frame = measureFrame(config)
+  const animatedClass = animate ? 'part' : undefined
+  const { width, depth, gap } = SIZES.stool
 
   const parts: { key: string; on: boolean; x: number; node: ReactNode }[] = [
-    ...[0, 1, 2].map((i) => ({ key: `seat${i}`, on: i < config.seats, x: f.seatsX + i * G.seatW, node: <TopSeat /> })),
-    { key: 'armL', on: config.left === 'arm', x: f.seatsX - G.armW, node: <TopEnd side="l" head={false} /> },
-    { key: 'headL', on: config.left === 'head', x: f.seatsX - G.headW, node: <TopEnd side="l" head /> },
-    { key: 'armR', on: config.right === 'arm', x: f.rightX, node: <TopEnd side="r" head={false} /> },
-    { key: 'headR', on: config.right === 'head', x: f.rightX, node: <TopEnd side="r" head /> },
+    ...[0, 1, 2].map((i) => ({ key: `seat${i}`, on: i < config.seats, x: frame.seatsX + i * SIZES.seatWidth, node: <TopSeat /> })),
+    { key: 'armL', on: config.left === 'arm', x: frame.seatsX - SIZES.armWidth, node: <TopEnd side="l" head={false} /> },
+    { key: 'headL', on: config.left === 'head', x: frame.seatsX - SIZES.headWidth, node: <TopEnd side="l" head /> },
+    { key: 'armR', on: config.right === 'arm', x: frame.rightX, node: <TopEnd side="r" head={false} /> },
+    { key: 'headR', on: config.right === 'head', x: frame.rightX, node: <TopEnd side="r" head /> },
   ]
 
   return (
     <g>
-      {parts.map((p) =>
-        !p.on && !animate ? null : (
-          <g key={p.key} className={cls} aria-hidden={!p.on}
-            style={{ transform: `translate(${p.x}px, ${p.on ? 0 : -24}px)`, opacity: p.on ? 1 : 0 }}>
-            {p.node}
+      {parts.map((part) =>
+        !part.on && !animate ? null : (
+          <g key={part.key} className={animatedClass} aria-hidden={!part.on}
+            style={{ transform: `translate(${part.x}px, ${part.on ? 0 : -24}px)`, opacity: part.on ? 1 : 0 }}>
+            {part.node}
           </g>
         ),
       )}
       {(config.stool || animate) && (
-        <g className={cls} aria-hidden={!config.stool}
+        <g className={animatedClass} aria-hidden={!config.stool}
           style={{ transform: `translate(0px, ${config.stool ? 0 : 24}px)`, opacity: config.stool ? 1 : 0 }}>
-          <Line d={cushion(-w / 2, gap, w, d, 11)} />
-          <Line detail d={cushion(-w / 2 + 6, gap + 6, w - 12, d - 12, 7)} />
+          <Line path={drawCushion(-width / 2, gap, width, depth, 11)} />
+          <Line detail path={drawCushion(-width / 2 + 6, gap + 6, width - 12, depth - 12, 7)} />
         </g>
       )}
     </g>

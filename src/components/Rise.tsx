@@ -2,7 +2,7 @@ import { Fragment } from 'react'
 
 // brClass goes on the <br>
 export function Rise({ text, delay = 150, brClass }: { text: string; delay?: number; brClass?: string }) {
-  let n = 0
+  let wordCount = 0
   return (
     <>
       <span className="sr-only">{text.replace(/\n/g, ' ')}</span>
@@ -14,7 +14,7 @@ export function Rise({ text, delay = 150, brClass }: { text: string; delay?: num
               <Fragment key={j}>
                 {j > 0 && ' '}
                 <span className="rise-mask">
-                  <span className="rise-word" style={{ animationDelay: `${delay + n++ * 90}ms` }}>{word}</span>
+                  <span className="rise-word" style={{ animationDelay: `${delay + wordCount++ * 90}ms` }}>{word}</span>
                 </span>
               </Fragment>
             ))}

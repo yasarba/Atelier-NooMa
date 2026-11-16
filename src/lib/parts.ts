@@ -1,18 +1,18 @@
 import type { Config } from '../types'
-import { G, cushion, frame, type Corners } from './geometry'
+import { SIZES, drawCushion, measureFrame, type Corners } from './geometry'
 
 export type Side = 'l' | 'r'
 
 export interface Box {
   x: number
   y: number
-  w: number
-  h: number
+  width: number
+  height: number
 }
 
 export interface VolumeSpec {
   name: string
-  d: string
+  path: string
   box: Box
   fill: 'face' | 'back'
   surface?: number // height of the lit top
@@ -20,25 +20,25 @@ export interface VolumeSpec {
   crest?: boolean // light on the top edge when u cant see the top
 }
 
-const box = (x: number, top: number, w: number, bottom: number): Box => ({ x, y: -top, w, h: top - bottom })
+const makeBox = (x: number, top: number, width: number, bottom: number): Box => ({ x, y: -top, width, height: top - bottom })
 
 export function seatVolumes(): VolumeSpec[] {
-  const w = G.seatW
+  const width = SIZES.seatWidth
   return [
     {
       name: 'rugkussen',
       fill: 'back',
       crest: true,
-      d: cushion(0.5, -G.backTop, w - 1, G.backTop - G.backBottom, [10, 10, 3, 3], 0, 0.3),
-      box: box(0.5, G.backTop, w - 1, G.backBottom),
+      path: drawCushion(0.5, -SIZES.backTop, width - 1, SIZES.backTop - SIZES.backBottom, [10, 10, 3, 3], 0, 0.3),
+      box: makeBox(0.5, SIZES.backTop, width - 1, SIZES.backBottom),
     },
     {
       name: 'zitkussen',
       fill: 'face',
       surface: 5,
       shadeTop: true,
-      d: cushion(0.4, -G.seatTop, w - 0.8, G.seatTop - G.baseTop + 1, [9, 9, 5, 5], 0.4),
-      box: box(0.4, G.seatTop, w - 0.8, G.baseTop - 1),
+      path: drawCushion(0.4, -SIZES.seatTop, width - 0.8, SIZES.seatTop - SIZES.baseTop + 1, [9, 9, 5, 5], 0.4),
+      box: makeBox(0.4, SIZES.seatTop, width - 0.8, SIZES.baseTop - 1),
     },
   ]
 }
@@ -48,41 +48,41 @@ export function baseVolumes(): VolumeSpec[] {
     {
       name: 'onderstel',
       fill: 'face',
-      d: cushion(0, -G.baseTop, G.seatW, G.baseTop - G.legH, 3),
-      box: box(0, G.baseTop, G.seatW, G.legH),
+      path: drawCushion(0, -SIZES.baseTop, SIZES.seatWidth, SIZES.baseTop - SIZES.legHeight, 3),
+      box: makeBox(0, SIZES.baseTop, SIZES.seatWidth, SIZES.legHeight),
     },
   ]
 }
 
 export function armVolumes(side: Side): VolumeSpec[] {
-  const r: Corners = side === 'l' ? [7, 4, 3, 3] : [4, 7, 3, 3]
+  const corners: Corners = side === 'l' ? [7, 4, 3, 3] : [4, 7, 3, 3]
   return [
     {
       name: 'armleuning',
       fill: 'face',
       surface: 5,
-      d: cushion(0, -G.armTop, G.armW, G.armTop - G.legH, r),
-      box: box(0, G.armTop, G.armW, G.legH),
+      path: drawCushion(0, -SIZES.armTop, SIZES.armWidth, SIZES.armTop - SIZES.legHeight, corners),
+      box: makeBox(0, SIZES.armTop, SIZES.armWidth, SIZES.legHeight),
     },
   ]
 }
 
 function headOutline(side: Side) {
-  const w = G.headW
-  const top = -G.headTop
-  const low = -G.headLow
-  const bottom = -G.legH
-  const k = 0.6
-  const X = (x: number) => (side === 'l' ? x : w - x)
+  const width = SIZES.headWidth
+  const top = -SIZES.headTop
+  const low = -SIZES.headLow
+  const bottom = -SIZES.legHeight
+  const handle = 0.6
+  const mirrorX = (x: number) => (side === 'l' ? x : width - x)
   return [
-    `M${X(0)},${bottom - 3}`,
+    `M${mirrorX(0)},${bottom - 3}`,
     `V${top + 8}`,
-    `C${X(0)},${top + 8 - 8 * k} ${X(8 - 8 * k)},${top} ${X(8)},${top}`,
-    `C${X(w * 0.55)},${top} ${X(w * 0.7)},${low} ${X(w)},${low + 4}`,
+    `C${mirrorX(0)},${top + 8 - 8 * handle} ${mirrorX(8 - 8 * handle)},${top} ${mirrorX(8)},${top}`,
+    `C${mirrorX(width * 0.55)},${top} ${mirrorX(width * 0.7)},${low} ${mirrorX(width)},${low + 4}`,
     `V${bottom - 3}`,
-    `C${X(w)},${bottom - 3 + 3 * k} ${X(w - 3 + 3 * k)},${bottom} ${X(w - 3)},${bottom}`,
-    `H${X(3)}`,
-    `C${X(3 - 3 * k)},${bottom} ${X(0)},${bottom - 3 + 3 * k} ${X(0)},${bottom - 3}`,
+    `C${mirrorX(width)},${bottom - 3 + 3 * handle} ${mirrorX(width - 3 + 3 * handle)},${bottom} ${mirrorX(width - 3)},${bottom}`,
+    `H${mirrorX(3)}`,
+    `C${mirrorX(3 - 3 * handle)},${bottom} ${mirrorX(0)},${bottom - 3 + 3 * handle} ${mirrorX(0)},${bottom - 3}`,
     'Z',
   ].join('')
 }
@@ -94,38 +94,38 @@ export function headVolumes(side: Side): VolumeSpec[] {
       name: 'hoofdsteun',
       fill: 'face',
       crest: true,
-      d: headOutline(side),
-      box: box(0, G.headTop, G.headW, G.legH),
+      path: headOutline(side),
+      box: makeBox(0, SIZES.headTop, SIZES.headWidth, SIZES.legHeight),
     },
   ]
 }
 
 export function stoolVolumes(): VolumeSpec[] {
-  const { w, h } = G.stool
+  const { width, height } = SIZES.stool
   return [
     {
       name: 'voetenbank onderstel',
       fill: 'face',
-      d: cushion(-w / 2, -G.baseTop - 1, w, G.baseTop + 1 - G.legH, 3),
-      box: box(-w / 2, G.baseTop + 1, w, G.legH),
+      path: drawCushion(-width / 2, -SIZES.baseTop - 1, width, SIZES.baseTop + 1 - SIZES.legHeight, 3),
+      box: makeBox(-width / 2, SIZES.baseTop + 1, width, SIZES.legHeight),
     },
     {
       name: 'voetenbank',
       fill: 'face',
       surface: 5,
       shadeTop: true,
-      d: cushion(-w / 2 + 0.5, -h, w - 1, h - G.baseTop, [9, 9, 5, 5], 0.4),
-      box: box(-w / 2 + 0.5, h, w - 1, G.baseTop),
+      path: drawCushion(-width / 2 + 0.5, -height, width - 1, height - SIZES.baseTop, [9, 9, 5, 5], 0.4),
+      box: makeBox(-width / 2 + 0.5, height, width - 1, SIZES.baseTop),
     },
   ]
 }
 
-export const LEG_W = 4.5
+export const LEG_WIDTH = 4.5
 
 // under the base ends so they work without arms
-export function legXs(c: Config) {
-  const f = frame(c)
-  return [f.seatsX + 4, f.rightX - 4]
+export function legXs(config: Config) {
+  const frame = measureFrame(config)
+  return [frame.seatsX + 4, frame.rightX - 4]
 }
 
-export const STOOL_LEG_XS = [-G.stool.w / 2 + 5, G.stool.w / 2 - 5]
+export const STOOL_LEG_XS = [-SIZES.stool.width / 2 + 5, SIZES.stool.width / 2 - 5]

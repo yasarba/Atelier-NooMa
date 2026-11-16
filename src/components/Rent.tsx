@@ -27,7 +27,7 @@ export function RentPage() {
   const field = (name: keyof Request) => ({
     name,
     value: request[name],
-    onChange: (e: { target: { value: string } }) => setRequest((r) => ({ ...r, [name]: e.target.value })),
+    onChange: (event: { target: { value: string } }) => setRequest((current) => ({ ...current, [name]: event.target.value })),
   })
 
   useEffect(() => {
@@ -36,8 +36,8 @@ export function RentPage() {
     thanks.current?.focus({ preventScroll: true })
   }, [sent])
 
-  const send = (e: FormEvent<HTMLFormElement>) => {
-    e.preventDefault()
+  const send = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault()
     // nothing goes out yet
     setSent(true)
   }

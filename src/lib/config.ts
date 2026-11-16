@@ -25,11 +25,11 @@ export const DESIGN_KEYS = ['zit', 'links', 'rechts', 'voetenbank', 'stof', 'kle
 const END_PARAM: Record<EndId, string> = { open: 'open', arm: 'armleuning', head: 'hoofdsteun' }
 const END_CODE: Record<EndId, string> = { open: 'O', arm: 'A', head: 'H' }
 
-export const configCode = (c: Config) =>
-  `${END_CODE[c.left]}·${c.seats}·${END_CODE[c.right]}${c.stool ? ' + V' : ''}`
+export const configCode = (config: Config) =>
+  `${END_CODE[config.left]}·${config.seats}·${END_CODE[config.right]}${config.stool ? ' + V' : ''}`
 
-export const sameModules = (a: Modules, b: Modules) =>
-  a.seats === b.seats && a.left === b.left && a.right === b.right && a.stool === b.stool
+export const isSameModules = (first: Modules, second: Modules) =>
+  first.seats === second.seats && first.left === second.left && first.right === second.right && first.stool === second.stool
 
 export interface PageState {
   config: Config
@@ -43,11 +43,11 @@ const endFromParam = (value: string | null, fallback: EndId) =>
 
 // the last design on screen, if we still sell all of it
 function lastViewed(): Config | undefined {
-  const c = loadRecent()[0]
+  const recent = loadRecent()[0]
   const ends = Object.keys(END_PARAM)
-  const known = c && (c.seats === 2 || c.seats === 3) && ends.includes(c.left) && ends.includes(c.right)
-    && typeof c.stool === 'boolean' && MATERIALS.some((m) => m.id === c.material) && COLORS.some((x) => x.id === c.color)
-  return known ? c : undefined
+  const known = recent && (recent.seats === 2 || recent.seats === 3) && ends.includes(recent.left) && ends.includes(recent.right)
+    && typeof recent.stool === 'boolean' && MATERIALS.some((material) => material.id === recent.material) && COLORS.some((color) => color.id === recent.color)
+  return known ? recent : undefined
 }
 
 const SEAT_COUNTS = [2, 3] as const
@@ -72,24 +72,24 @@ export function readState(params: URLSearchParams, fallback: Config): PageState 
 
 export const isRenting = (params: URLSearchParams) => params.has('huur')
 
-export function writeState({ config: c, style, lang, address }: PageState, withChoices = true, rent = false) {
-  const p = new URLSearchParams(
+export function writeState({ config, style, lang, address }: PageState, withChoices = true, rent = false) {
+  const params = new URLSearchParams(
     withChoices
       ? {
-          zit: String(c.seats),
-          links: END_PARAM[c.left],
-          rechts: END_PARAM[c.right],
-          voetenbank: c.stool ? 'ja' : 'nee',
-          stof: c.material,
-          kleur: c.color,
+          zit: String(config.seats),
+          links: END_PARAM[config.left],
+          rechts: END_PARAM[config.right],
+          voetenbank: config.stool ? 'ja' : 'nee',
+          stof: config.material,
+          kleur: config.color,
         }
       : {},
   )
-  if (style !== 'neutraal') p.set('huisstijl', style)
-  if (lang !== 'nl') p.set('taal', lang)
-  if (address !== 'u') p.set('aanspreek', address)
-  if (rent) p.set('huur', '1')
-  const query = p.toString()
+  if (style !== 'neutraal') params.set('huisstijl', style)
+  if (lang !== 'nl') params.set('taal', lang)
+  if (address !== 'u') params.set('aanspreek', address)
+  if (rent) params.set('huur', '1')
+  const query = params.toString()
   return query ? `?${query}` : ''
 }
 
@@ -101,7 +101,7 @@ const getRememberedDesign = () => (rememberedDesign ??= lastViewed() ?? DEFAULT_
 
 export function rememberDesign(config: Config) {
   const current = getRememberedDesign()
-  if (sameModules(current, config) && current.material === config.material && current.color === config.color) return
+  if (isSameModules(current, config) && current.material === config.material && current.color === config.color) return
   rememberedDesign = config
   listeners.forEach((listener) => listener())
 }

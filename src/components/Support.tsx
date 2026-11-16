@@ -44,13 +44,13 @@ export function SupportPage({ color }: { color: string }) {
           <Link to="contact" className="link">{t('serv.onderhoud.link')}</Link>
         </div>
         <ul className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          {MATERIALS.map((m) => (
-            <li key={m.id} className="bg-surface p-5">
-              <Swatch material={m.id} color={color} className="h-28 w-24" />
+          {MATERIALS.map((material) => (
+            <li key={material.id} className="bg-surface p-5">
+              <Swatch material={material.id} color={color} className="h-28 w-24" />
               <p className="mt-4 font-bold">
-                {pick(m.label)} <span className="font-normal text-ink-soft">· {pick(m.fabric).toLowerCase()}</span>
+                {pick(material.label)} <span className="font-normal text-ink-soft">· {pick(material.fabric).toLowerCase()}</span>
               </p>
-              <p className="mt-1.5 text-[15px] text-ink-soft">{pick(m.care)}</p>
+              <p className="mt-1.5 text-[15px] text-ink-soft">{pick(material.care)}</p>
             </li>
           ))}
         </ul>

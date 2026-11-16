@@ -26,11 +26,11 @@ function useCountdown() {
 function useClock() {
   const { t } = useI18n()
   return (ms: number) => {
-    const s = Math.floor(ms / 1000)
-    const days = Math.floor(s / 86400)
-    const part = (n: number) => String(n).padStart(2, '0')
-    const time = `${part(Math.floor((s % 86400) / 3600))}:${part(Math.floor((s % 3600) / 60))}:${part(s % 60)}`
-    return days ? `${days === 1 ? t('col.dag') : t('col.dagen', { n: days })} ${time}` : time
+    const seconds = Math.floor(ms / 1000)
+    const days = Math.floor(seconds / 86400)
+    const part = (value: number) => String(value).padStart(2, '0')
+    const time = `${part(Math.floor((seconds % 86400) / 3600))}:${part(Math.floor((seconds % 3600) / 60))}:${part(seconds % 60)}`
+    return days ? `${days === 1 ? t('col.dag') : t('col.dagen', { count: days })} ${time}` : time
   }
 }
 
@@ -64,12 +64,12 @@ function Carousel({ title, presets, open }: { title: Key; presets: Preset[]; ope
         </button>
 
         <div className="relative aspect-[4/3] min-w-0 flex-1 overflow-hidden sm:aspect-[2/1]">
-          {presets.map((p, i) => {
+          {presets.map((option, i) => {
             // -1 left, 0 middle, 1 right, the rest hides behind
             const offset = ((i - index + count + half) % count) - half
             const side = Math.abs(offset) === 1
             const middle = offset === 0
-            const c = pictured(p)
+            const optionConfig = pictured(option)
             const style = {
               transform: `translateX(${offset * 92}%) scale(${middle ? 1 : 0.78})`,
               opacity: middle ? 1 : side ? 0.5 : 0,
@@ -79,12 +79,12 @@ function Carousel({ title, presets, open }: { title: Key; presets: Preset[]; ope
               'absolute inset-y-0 left-[14%] w-[72%] bg-surface p-6 transition-[transform,opacity] duration-[1600ms] ease-[cubic-bezier(0.3,0.7,0.2,1)] motion-reduce:transition-none sm:left-[25%] sm:w-1/2 sm:p-10'
             const pic = (
               <span className="block h-full w-full">
-                <SofaPic config={c} />
+                <SofaPic config={optionConfig} />
               </span>
             )
             if (!middle) {
               return (
-                <button key={p.id} type="button" tabIndex={side ? 0 : -1} aria-hidden={!side} aria-label={pick(p.label)}
+                <button key={option.id} type="button" tabIndex={side ? 0 : -1} aria-hidden={!side} aria-label={pick(option.label)}
                   onClick={() => go(i)} style={{ ...style, pointerEvents: side ? 'auto' : 'none' }} className={className}>
                   {pic}
                 </button>
@@ -92,11 +92,11 @@ function Carousel({ title, presets, open }: { title: Key; presets: Preset[]; ope
             }
             // not for sale yet: no way into the configurator
             return open ? (
-              <Link key={p.id} to="kiezen" config={c} style={style} className={className}>
+              <Link key={option.id} to="kiezen" config={optionConfig} style={style} className={className}>
                 {pic}
               </Link>
             ) : (
-              <div key={p.id} style={style} className={className}>
+              <div key={option.id} style={style} className={className}>
                 {pic}
               </div>
             )

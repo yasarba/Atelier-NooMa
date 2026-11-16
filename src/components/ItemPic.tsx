@@ -39,8 +39,8 @@ export function ItemPic({ line, className = '' }: { line: Loose; className?: str
     return (
       <span className={`stalen ${className}`} aria-hidden="true">
         <span>
-          {MATERIALS.map((m, i) => (
-            <Swatch key={m.id} material={m.id} color={COLORS[(i * 2 + 1) % COLORS.length].id} className="aspect-[3/4] w-full" />
+          {MATERIALS.map((option, i) => (
+            <Swatch key={option.id} material={option.id} color={COLORS[(i * 2 + 1) % COLORS.length].id} className="aspect-[3/4] w-full" />
           ))}
         </span>
       </span>

@@ -12,8 +12,8 @@ export function Home({ onRoom }: { onRoom: (room: string) => void }) {
     <>
       <svg width="0" height="0" className="absolute" aria-hidden="true" focusable="false">
         <defs>
-          {COLORS.map((c) => (
-            <FabricTones key={c.id} id={`fab-${c.id}`} hex={c.hex} />
+          {COLORS.map((color) => (
+            <FabricTones key={color.id} id={`fab-${color.id}`} hex={color.hex} />
           ))}
         </defs>
       </svg>

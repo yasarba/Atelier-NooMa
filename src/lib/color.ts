@@ -1,11 +1,13 @@
 const rgb = (hex: string) => {
-  const n = parseInt(hex.slice(1), 16)
-  return [(n >> 16) & 255, (n >> 8) & 255, n & 255]
+  const packed = parseInt(hex.slice(1), 16)
+  return [(packed >> 16) & 255, (packed >> 8) & 255, packed & 255]
 }
 
-export function mix(a: string, b: string, t: number) {
-  const [from, to] = [rgb(a), rgb(b)]
-  return '#' + from.map((v, i) => Math.round(v + (to[i] - v) * t).toString(16).padStart(2, '0')).join('')
+export function mix(fromHex: string, toHex: string, amount: number) {
+  const from = rgb(fromHex)
+  const to = rgb(toHex)
+  const mixed = from.map((channel, i) => Math.round(channel + (to[i] - channel) * amount))
+  return '#' + mixed.map((channel) => channel.toString(16).padStart(2, '0')).join('')
 }
 
 const WARM_LIGHT = '#fff8ef'
@@ -25,23 +27,23 @@ export function fabricTones(hex: string) {
 
 // wcag relative luminance
 function luminance(hex: string) {
-  const [r, g, b] = rgb(hex).map((v) => {
-    const c = v / 255
-    return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4
+  const [red, green, blue] = rgb(hex).map((channel) => {
+    const fraction = channel / 255
+    return fraction <= 0.03928 ? fraction / 12.92 : ((fraction + 0.055) / 1.055) ** 2.4
   })
-  return 0.2126 * r + 0.7152 * g + 0.0722 * b
+  return 0.2126 * red + 0.7152 * green + 0.0722 * blue
 }
 
-function contrast(a: string, b: string) {
-  const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x)
+function contrast(first: string, second: string) {
+  const [hi, lo] = [luminance(first), luminance(second)].sort((left, right) => right - left)
   return (hi + 0.05) / (lo + 0.05)
 }
 
 // darkened to ink until it reads on surface and chosen (13% accent in index.css)
 export function accentFrom(hex: string, { paper, surface, ink }: { paper: string; surface: string; ink: string }) {
-  for (let t = 0; t <= 1; t += 0.05) {
-    const c = mix(hex, ink, t)
-    if (contrast(c, surface) >= 4.5 && contrast(c, mix(paper, c, 0.13)) >= 4.5) return c
+  for (let amount = 0; amount <= 1; amount += 0.05) {
+    const accent = mix(hex, ink, amount)
+    if (contrast(accent, surface) >= 4.5 && contrast(accent, mix(paper, accent, 0.13)) >= 4.5) return accent
   }
   return ink
 }

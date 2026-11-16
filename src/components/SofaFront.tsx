@@ -1,14 +1,14 @@
 import { useId, type ReactNode } from 'react'
 import { MATERIALS, byId } from '../data/sofa'
-import { G, cushion, frame } from '../lib/geometry'
-import { LEG_W, STOOL_LEG_XS, armVolumes, baseVolumes, headVolumes, legXs, seatVolumes, stoolVolumes, type Box, type Side, type VolumeSpec } from '../lib/parts'
+import { SIZES, drawCushion, measureFrame } from '../lib/geometry'
+import { LEG_WIDTH, STOOL_LEG_XS, armVolumes, baseVolumes, headVolumes, legXs, seatVolumes, stoolVolumes, type Box, type Side, type VolumeSpec } from '../lib/parts'
 import type { Config } from '../types'
 
 export type Highlight = 'seats' | 'left' | 'right' | 'stool' | null
 type Group = Exclude<Highlight, null>
 type Mode = 'room' | 'drawing' | 'thumb'
 
-interface Ctx {
+interface DrawContext {
   mode: Mode
   texture: string
   sheen: boolean
@@ -21,30 +21,30 @@ function useClipId() {
 }
 
 interface VolumeProps {
-  d: string
+  path: string
   box: Box
-  ctx: Ctx
-  hl?: boolean
+  context: DrawContext
+  highlighted?: boolean
   fill?: string
   surface?: number
   shadeTop?: boolean
   crest?: boolean
 }
 
-function Volume({ d, box, ctx, hl = false, fill = `url(#${ctx.tone}-face)`, surface = 0, shadeTop = false, crest = false }: VolumeProps) {
+function Volume({ path, box, context, highlighted = false, fill = `url(#${context.tone}-face)`, surface = 0, shadeTop = false, crest = false }: VolumeProps) {
   const id = useClipId()
-  const { x, y, w, h } = box
+  const { x, y, width, height } = box
 
-  if (ctx.mode !== 'room') {
+  if (context.mode !== 'room') {
     return (
       <>
-        <path d={d} className={hl ? 'ln ln-hl' : 'ln'} vectorEffect="non-scaling-stroke" />
-        {ctx.mode === 'drawing' && surface > 0 && (
+        <path d={path} className={highlighted ? 'ln ln-hl' : 'ln'} vectorEffect="non-scaling-stroke" />
+        {context.mode === 'drawing' && surface > 0 && (
           <>
             <clipPath id={id}>
-              <path d={d} />
+              <path d={path} />
             </clipPath>
-            <line x1={x} x2={x + w} y1={y + surface} y2={y + surface} clipPath={`url(#${id})`}
+            <line x1={x} x2={x + width} y1={y + surface} y2={y + surface} clipPath={`url(#${id})`}
               className="ln-detail" vectorEffect="non-scaling-stroke" />
           </>
         )}
@@ -52,63 +52,63 @@ function Volume({ d, box, ctx, hl = false, fill = `url(#${ctx.tone}-face)`, surf
     )
   }
 
-  const cover = { x: x - 3, width: w + 6 }
+  const cover = { x: x - 3, width: width + 6 }
   const faceTop = y + surface
   return (
     <>
       <clipPath id={id}>
-        <path d={d} />
+        <path d={path} />
       </clipPath>
       <g clipPath={`url(#${id})`}>
-        <rect {...cover} y={y - 3} height={h + 6} fill={fill} />
-        {surface > 0 && <rect {...cover} y={y - 3} height={3 + surface * 1.9} fill={`url(#${ctx.tone}-surface)`} />}
+        <rect {...cover} y={y - 3} height={height + 6} fill={fill} />
+        {surface > 0 && <rect {...cover} y={y - 3} height={3 + surface * 1.9} fill={`url(#${context.tone}-surface)`} />}
         {shadeTop && <rect {...cover} y={y - 1} height={6} fill="url(#ov-ao-top)" />}
         {crest && <rect {...cover} y={y - 1} height={12} fill="url(#ov-crest)" />}
-        <ellipse cx={x + w / 2} cy={faceTop + (y + h - faceTop) * 0.38} rx={w * 0.42} ry={(y + h - faceTop) * 0.45}
+        <ellipse cx={x + width / 2} cy={faceTop + (y + height - faceTop) * 0.38} rx={width * 0.42} ry={(y + height - faceTop) * 0.45}
           fill="url(#ov-puff)" />
-        <rect {...cover} y={y - 3} height={h + 6} fill="url(#ov-sides)" />
-        <rect {...cover} y={y - 3} height={h + 6} fill="url(#ov-light)" />
-        <rect {...cover} y={y + h * 0.55} height={h * 0.45 + 3} fill="url(#ov-under)" />
-        <rect {...cover} y={y - 3} height={h + 6} fill={ctx.texture} />
-        {ctx.sheen && <rect {...cover} y={y - 3} height={h + 6} fill="url(#sheen)" />}
+        <rect {...cover} y={y - 3} height={height + 6} fill="url(#ov-sides)" />
+        <rect {...cover} y={y - 3} height={height + 6} fill="url(#ov-light)" />
+        <rect {...cover} y={y + height * 0.55} height={height * 0.45 + 3} fill="url(#ov-under)" />
+        <rect {...cover} y={y - 3} height={height + 6} fill={context.texture} />
+        {context.sheen && <rect {...cover} y={y - 3} height={height + 6} fill="url(#sheen)" />}
       </g>
     </>
   )
 }
 
 interface PartProps {
-  ctx: Ctx
-  hl: boolean
+  context: DrawContext
+  highlighted: boolean
 }
 
-const Volumes = ({ specs, ...p }: PartProps & { specs: VolumeSpec[] }) => (
+const Volumes = ({ specs, ...props }: PartProps & { specs: VolumeSpec[] }) => (
   <>
     {specs.map(({ name, fill, ...spec }) => (
-      <Volume key={name} {...p} {...spec} fill={`url(#${p.ctx.tone}-${fill})`} />
+      <Volume key={name} {...props} {...spec} fill={`url(#${props.context.tone}-${fill})`} />
     ))}
   </>
 )
 
-const Seat = (p: PartProps) => <Volumes {...p} specs={seatVolumes()} />
-const Base = (p: PartProps) => <Volumes {...p} specs={baseVolumes()} />
-const Arm = ({ side, ...p }: PartProps & { side: Side }) => <Volumes {...p} specs={armVolumes(side)} />
-const Head = ({ side, ...p }: PartProps & { side: Side }) => <Volumes {...p} specs={headVolumes(side)} />
+const Seat = (props: PartProps) => <Volumes {...props} specs={seatVolumes()} />
+const Base = (props: PartProps) => <Volumes {...props} specs={baseVolumes()} />
+const Arm = ({ side, ...props }: PartProps & { side: Side }) => <Volumes {...props} specs={armVolumes(side)} />
+const Head = ({ side, ...props }: PartProps & { side: Side }) => <Volumes {...props} specs={headVolumes(side)} />
 
-function Stool(p: PartProps) {
+function Stool(props: PartProps) {
   return (
     <>
-      <Legs ctx={p.ctx} xs={STOOL_LEG_XS} />
-      <Volumes {...p} specs={stoolVolumes()} />
+      <Legs context={props.context} xs={STOOL_LEG_XS} />
+      <Volumes {...props} specs={stoolVolumes()} />
     </>
   )
 }
 
-function Legs({ ctx, xs, className }: { ctx: Ctx; xs: number[]; className?: string }) {
+function Legs({ context, xs, className }: { context: DrawContext; xs: number[]; className?: string }) {
   return (
     <>
       {xs.map((x) => {
-        const geometry = { x: x - LEG_W / 2, y: -G.legH, width: LEG_W, height: G.legH, style: { x: x - LEG_W / 2 } }
-        return ctx.mode === 'room'
+        const geometry = { x: x - LEG_WIDTH / 2, y: -SIZES.legHeight, width: LEG_WIDTH, height: SIZES.legHeight, style: { x: x - LEG_WIDTH / 2 } }
+        return context.mode === 'room'
           ? <rect key={x} {...geometry} fill="url(#plinth)" className={className} />
           : <rect key={x} {...geometry} className={['ln', className].filter(Boolean).join(' ')} vectorEffect="non-scaling-stroke" />
       })}
@@ -126,83 +126,83 @@ interface Props {
 }
 
 export function SofaFront({ config, mode, highlight = null, animate = false, tone = 'fab', show = {} }: Props) {
-  const f = frame(config)
+  const frame = measureFrame(config)
   const texture = byId(MATERIALS, config.material).texture
-  const ctx: Ctx = { mode, texture: `url(#tex-${texture})`, sheen: texture === 'velvet', tone }
-  const cls = animate ? 'part' : undefined
+  const context: DrawContext = { mode, texture: `url(#tex-${texture})`, sheen: texture === 'velvet', tone }
+  const animatedClass = animate ? 'part' : undefined
   const stoolY = mode === 'room' ? 16 : 0
   const shown = (group: Group) => show[group] ?? true
   const lit = (group: Group) => (Array.isArray(highlight) ? highlight.includes(group) : highlight === group)
   const stool = config.stool && shown('stool')
 
-  const parts: { key: string; group: Group; on: boolean; x: number; dx: number; node: (hl: boolean) => ReactNode }[] = [
+  const parts: { key: string; group: Group; on: boolean; x: number; dx: number; node: (highlighted: boolean) => ReactNode }[] = [
     ...[0, 1, 2].map((i) => ({
       key: `seat${i}`,
       group: 'seats' as const,
       on: i < config.seats && shown('seats'),
-      x: f.seatsX + i * G.seatW,
+      x: frame.seatsX + i * SIZES.seatWidth,
       dx: 0,
-      node: (hl: boolean) => <Seat ctx={ctx} hl={hl} />,
+      node: (highlighted: boolean) => <Seat context={context} highlighted={highlighted} />,
     })),
-    { key: 'armL', group: 'left', on: config.left === 'arm' && shown('left'), x: f.seatsX - G.armW, dx: -18, node: (hl) => <Arm side="l" ctx={ctx} hl={hl} /> },
-    { key: 'headL', group: 'left', on: config.left === 'head' && shown('left'), x: f.seatsX - G.headW, dx: -18, node: (hl) => <Head side="l" ctx={ctx} hl={hl} /> },
-    { key: 'armR', group: 'right', on: config.right === 'arm' && shown('right'), x: f.rightX, dx: 18, node: (hl) => <Arm side="r" ctx={ctx} hl={hl} /> },
-    { key: 'headR', group: 'right', on: config.right === 'head' && shown('right'), x: f.rightX, dx: 18, node: (hl) => <Head side="r" ctx={ctx} hl={hl} /> },
+    { key: 'armL', group: 'left', on: config.left === 'arm' && shown('left'), x: frame.seatsX - SIZES.armWidth, dx: -18, node: (highlighted) => <Arm side="l" context={context} highlighted={highlighted} /> },
+    { key: 'headL', group: 'left', on: config.left === 'head' && shown('left'), x: frame.seatsX - SIZES.headWidth, dx: -18, node: (highlighted) => <Head side="l" context={context} highlighted={highlighted} /> },
+    { key: 'armR', group: 'right', on: config.right === 'arm' && shown('right'), x: frame.rightX, dx: 18, node: (highlighted) => <Arm side="r" context={context} highlighted={highlighted} /> },
+    { key: 'headR', group: 'right', on: config.right === 'head' && shown('right'), x: frame.rightX, dx: 18, node: (highlighted) => <Head side="r" context={context} highlighted={highlighted} /> },
   ]
 
-  const ghost = (d: string) => <path d={d} className="ln-ghost" vectorEffect="non-scaling-stroke" />
+  const ghost = (path: string) => <path d={path} className="ln-ghost" vectorEffect="non-scaling-stroke" />
 
   return (
     <g>
       {mode === 'room' && (
         <>
-          <ellipse cx={0} cy={2} rx={50} ry={8} fill="url(#floor-shadow)" className={cls}
-            style={{ transform: `scaleX(${(f.width + 30) / 100})` }} />
-          <ellipse cx={0} cy={0.6} rx={50} ry={2.2} fill="url(#floor-shadow)" className={cls}
-            style={{ transform: `scaleX(${(f.width - 6) / 100})` }} />
+          <ellipse cx={0} cy={2} rx={50} ry={8} fill="url(#floor-shadow)" className={animatedClass}
+            style={{ transform: `scaleX(${(frame.width + 30) / 100})` }} />
+          <ellipse cx={0} cy={0.6} rx={50} ry={2.2} fill="url(#floor-shadow)" className={animatedClass}
+            style={{ transform: `scaleX(${(frame.width - 6) / 100})` }} />
         </>
       )}
       {mode === 'thumb' && (
-        <line className="ln-floor" x1={f.x0 - 10} x2={f.x1 + 10} y1={0} y2={0} vectorEffect="non-scaling-stroke" />
+        <line className="ln-floor" x1={frame.x0 - 10} x2={frame.x1 + 10} y1={0} y2={0} vectorEffect="non-scaling-stroke" />
       )}
 
-      <Legs ctx={ctx} xs={legXs(config)} className={cls} />
+      <Legs context={context} xs={legXs(config)} className={animatedClass} />
       {[0, 1, 2].map((i) =>
         i >= config.seats && !animate ? null : (
-          <g key={`base${i}`} className={cls} aria-hidden={i >= config.seats}
-            style={{ transform: `translate(${f.seatsX + i * G.seatW}px, 0px)`, opacity: i < config.seats ? 1 : 0 }}>
-            <Base ctx={ctx} hl={false} />
+          <g key={`base${i}`} className={animatedClass} aria-hidden={i >= config.seats}
+            style={{ transform: `translate(${frame.seatsX + i * SIZES.seatWidth}px, 0px)`, opacity: i < config.seats ? 1 : 0 }}>
+            <Base context={context} highlighted={false} />
           </g>
         ),
       )}
 
-      {parts.map((p) =>
-        !p.on && !animate ? null : (
-          <g key={p.key} className={cls} aria-hidden={!p.on}
+      {parts.map((part) =>
+        !part.on && !animate ? null : (
+          <g key={part.key} className={animatedClass} aria-hidden={!part.on}
             style={{
-              transform: p.on ? `translate(${p.x}px, 0px)` : `translate(${p.x + p.dx}px, -34px)`,
-              opacity: p.on ? 1 : 0,
+              transform: part.on ? `translate(${part.x}px, 0px)` : `translate(${part.x + part.dx}px, -34px)`,
+              opacity: part.on ? 1 : 0,
             }}>
-            {p.node(lit(p.group))}
+            {part.node(lit(part.group))}
           </g>
         ),
       )}
 
       {mode === 'thumb' && lit('left') && config.left === 'open' &&
-        ghost(cushion(f.seatsX - G.armW, -G.armTop, G.armW, G.armTop - G.legH, [7, 4, 3, 3]))}
+        ghost(drawCushion(frame.seatsX - SIZES.armWidth, -SIZES.armTop, SIZES.armWidth, SIZES.armTop - SIZES.legHeight, [7, 4, 3, 3]))}
       {mode === 'thumb' && lit('right') && config.right === 'open' &&
-        ghost(cushion(f.rightX, -G.armTop, G.armW, G.armTop - G.legH, [4, 7, 3, 3]))}
+        ghost(drawCushion(frame.rightX, -SIZES.armTop, SIZES.armWidth, SIZES.armTop - SIZES.legHeight, [4, 7, 3, 3]))}
       {mode === 'thumb' && lit('stool') && !config.stool &&
-        ghost(cushion(-G.stool.w / 2, -G.stool.h, G.stool.w, G.stool.h - G.legH, 6))}
+        ghost(drawCushion(-SIZES.stool.width / 2, -SIZES.stool.height, SIZES.stool.width, SIZES.stool.height - SIZES.legHeight, 6))}
 
       {mode === 'room' && (
-        <ellipse cx={0} cy={stoolY + 1} rx={44} ry={5} fill="url(#floor-shadow)" className={cls}
+        <ellipse cx={0} cy={stoolY + 1} rx={44} ry={5} fill="url(#floor-shadow)" className={animatedClass}
           style={{ opacity: stool ? 1 : 0 }} />
       )}
       {(stool || animate) && (
-        <g className={cls} aria-hidden={!stool}
+        <g className={animatedClass} aria-hidden={!stool}
           style={{ transform: `translate(0px, ${stoolY + (stool ? 0 : 26)}px)`, opacity: stool ? 1 : 0 }}>
-          <Stool ctx={ctx} hl={lit('stool')} />
+          <Stool context={context} highlighted={lit('stool')} />
         </g>
       )}
     </g>

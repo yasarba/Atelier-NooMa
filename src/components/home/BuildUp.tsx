@@ -50,7 +50,7 @@ export function BuildUp() {
   }, [holds, step])
 
   useEffect(() => {
-    if (text >= 0) setVisits((v) => v.map((n, i) => (i === text ? n + 1 : n)))
+    if (text >= 0) setVisits((counts) => counts.map((count, i) => (i === text ? count + 1 : count)))
   }, [text])
 
   const selectStep = (i: number) => {
@@ -120,20 +120,20 @@ function FabricPicker({ config, onMaterial, onColor }: {
   return (
     <div className="mt-4 sm:mt-5 lg:mt-7">
       <div role="radiogroup" aria-label={t('stap.stof')} className="grid grid-cols-4 gap-2 sm:gap-3">
-        {MATERIALS.map((m) => (
-          <Choice key={m.id} name="bouw-stof" checked={config.material === m.id} onSelect={() => onMaterial(m.id)}>
-            <Swatch material={m.id} color={color.id} className="aspect-[3/4] w-full max-lg:aspect-[4/5]" />
-            <span className={`mt-2 block text-[13px] leading-tight ${config.material === m.id ? 'font-bold text-ink' : 'text-ink-soft'}`}>
-              {pick(m.fabric)}
+        {MATERIALS.map((materialOption) => (
+          <Choice key={materialOption.id} name="bouw-stof" checked={config.material === materialOption.id} onSelect={() => onMaterial(materialOption.id)}>
+            <Swatch material={materialOption.id} color={color.id} className="aspect-[3/4] w-full max-lg:aspect-[4/5]" />
+            <span className={`mt-2 block text-[13px] leading-tight ${config.material === materialOption.id ? 'font-bold text-ink' : 'text-ink-soft'}`}>
+              {pick(materialOption.fabric)}
             </span>
           </Choice>
         ))}
       </div>
       <div role="radiogroup" aria-label={t('stap.kleur')} className="mt-4 flex flex-wrap gap-2.5 sm:mt-5">
-        {COLORS.map((c) => (
-          <Choice key={c.id} name="bouw-kleur" checked={config.color === c.id} onSelect={() => onColor(c.id)}>
-            <Swatch material={material.id} color={c.id} className="h-10 w-8" />
-            <span className="sr-only">{pick(c.label)}</span>
+        {COLORS.map((colorOption) => (
+          <Choice key={colorOption.id} name="bouw-kleur" checked={config.color === colorOption.id} onSelect={() => onColor(colorOption.id)}>
+            <Swatch material={material.id} color={colorOption.id} className="h-10 w-8" />
+            <span className="sr-only">{pick(colorOption.label)}</span>
           </Choice>
         ))}
       </div>
@@ -148,37 +148,37 @@ function FabricPicker({ config, onMaterial, onColor }: {
   )
 }
 
-export const BOX = { cx: 0, cy: -40, w: 380, h: 200 }
+export const BOX = { cx: 0, cy: -40, width: 380, height: 200 }
 
 function BuildDrawing({ step, config }: { step: number; config: Config }) {
   const { t } = useI18n()
   const ref = useRef<HTMLDivElement>(null)
-  const [size, setSize] = useState({ w: 0, h: 0 })
-  const s = STEPS[step]
-  const fabric = s.key === 'stof'
+  const [size, setSize] = useState({ width: 0, height: 0 })
+  const current = STEPS[step]
+  const fabric = current.key === 'stof'
   const before = step > 0 ? STEPS[step - 1].show : []
-  const added = fabric ? [] : s.show.filter((g) => !before.includes(g))
-  const show = Object.fromEntries(GROUPS.map((g) => [g, s.show.includes(g)])) as Record<Group, boolean>
+  const added = fabric ? [] : current.show.filter((group) => !before.includes(group))
+  const show = Object.fromEntries(GROUPS.map((group) => [group, current.show.includes(group)])) as Record<Group, boolean>
 
   useLayoutEffect(() => {
     const el = ref.current
     if (!el) return
-    const observer = new ResizeObserver(([entry]) => setSize({ w: entry.contentRect.width, h: entry.contentRect.height }))
+    const observer = new ResizeObserver(([entry]) => setSize({ width: entry.contentRect.width, height: entry.contentRect.height }))
     observer.observe(el)
     return () => observer.disconnect()
   }, [])
 
-  const tall = size.h > size.w
-  const left = tall ? size.w * 0.06 : Math.min(480, size.w * 0.48) + 24
+  const tall = size.height > size.width
+  const left = tall ? size.width * 0.06 : Math.min(480, size.width * 0.48) + 24
   const area = tall
-    ? { x: left, y: size.h * 0.1, w: size.w * 0.88, h: size.h * 0.4 }
-    : { x: left, y: size.h * 0.08, w: size.w * 0.96 - left, h: size.h * 0.6 }
-  const scale = Math.min(area.w / BOX.w, area.h / BOX.h)
-  const vb = size.w > 0 && size.h > 0 ? {
-    x: BOX.cx - (area.x + area.w / 2) / scale,
-    y: BOX.cy - (area.y + area.h / 2) / scale,
-    w: size.w / scale,
-    h: size.h / scale,
+    ? { x: left, y: size.height * 0.1, width: size.width * 0.88, height: size.height * 0.4 }
+    : { x: left, y: size.height * 0.08, width: size.width * 0.96 - left, height: size.height * 0.6 }
+  const scale = Math.min(area.width / BOX.width, area.height / BOX.height)
+  const viewBox = size.width > 0 && size.height > 0 ? {
+    x: BOX.cx - (area.x + area.width / 2) / scale,
+    y: BOX.cy - (area.y + area.height / 2) / scale,
+    width: size.width / scale,
+    height: size.height / scale,
   } : null
   const fade = (on: boolean) => ({ opacity: on ? 1 : 0, transition: 'opacity 700ms ease' })
 
@@ -189,12 +189,12 @@ function BuildDrawing({ step, config }: { step: number; config: Config }) {
           <FabricTones id="fab-bouw" hex={byId(COLORS, config.color).hex} />
         </defs>
       </svg>
-      {vb && (
-        <svg className="absolute inset-0 h-full w-full" viewBox={`${vb.x} ${vb.y} ${vb.w} ${vb.h}`} role="img"
-          aria-label={t('bouw.beeld', { stap: t(s.title).toLowerCase() })}>
+      {viewBox && (
+        <svg className="absolute inset-0 h-full w-full" viewBox={`${viewBox.x} ${viewBox.y} ${viewBox.width} ${viewBox.height}`} role="img"
+          aria-label={t('bouw.beeld', { stap: t(current.title).toLowerCase() })}>
           <g style={fade(fabric)}>
-            <rect x={vb.x} y={vb.y} width={vb.w} height={-vb.y} fill="#e8ddcf" />
-            <rect x={vb.x} y={0} width={vb.w} height={vb.y + vb.h} fill="#d8c8b4" />
+            <rect x={viewBox.x} y={viewBox.y} width={viewBox.width} height={-viewBox.y} fill="#e8ddcf" />
+            <rect x={viewBox.x} y={0} width={viewBox.width} height={viewBox.y + viewBox.height} fill="#d8c8b4" />
           </g>
           <g style={fade(!fabric)}>
             <g className="ghost">

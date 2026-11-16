@@ -20,9 +20,9 @@ export function GiftPage({ onAdd }: { onAdd: (line: Line) => void }) {
         <p className="mt-4 text-[1.15rem] text-ink-soft">{t('bon.tekst')}</p>
 
         <div role="radiogroup" aria-label={t('bon.bedrag')} className="mt-8 grid grid-cols-3 gap-2 sm:grid-cols-5">
-          {GIFT_AMOUNTS.map((a) => (
-            <Option key={a} name="bedrag" checked={amount === a} onSelect={() => setAmount(a)}>
-              <span className="block text-center tabular-nums">{money(a)}</span>
+          {GIFT_AMOUNTS.map((option) => (
+            <Option key={option} name="bedrag" checked={amount === option} onSelect={() => setAmount(option)}>
+              <span className="block text-center tabular-nums">{money(option)}</span>
             </Option>
           ))}
         </div>

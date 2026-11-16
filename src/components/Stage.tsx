@@ -1,11 +1,11 @@
 import { useLayoutEffect, useRef, useState } from 'react'
 import { COLORS, ENDS, INTERIORS, MATERIALS, PRODUCT_NAME, SEATS, byId } from '../data/sofa'
 import { DEFAULT_INTERIOR, configCode } from '../lib/config'
-import { dimensions } from '../lib/geometry'
+import { measureSofa } from '../lib/geometry'
 import { useI18n } from '../lib/i18n'
 import type { Config } from '../types'
 import { Mark } from './Brand'
-import { FrontDims, TopDims } from './Dimensions'
+import { FrontDimensions, TopDimensions } from './Dimensions'
 import { RenderedSofa, useRender } from './Render'
 import { RoomBack, RoomFront } from './Rooms'
 import { SofaFront } from './SofaFront'
@@ -14,19 +14,19 @@ import { SofaTop } from './SofaTop'
 type View = 'room' | 'drawing' | 'top'
 
 // has to fit (cm)
-const BOX: Record<View, { cx: number; cy: number; w: number; h: number }> = {
-  room: { cx: 0, cy: -68, w: 360, h: 290 },
-  drawing: { cx: 0, cy: -45, w: 360, h: 200 },
-  top: { cx: 0, cy: -18, w: 370, h: 260 },
+const BOX: Record<View, { cx: number; cy: number; width: number; height: number }> = {
+  room: { cx: 0, cy: -68, width: 360, height: 290 },
+  drawing: { cx: 0, cy: -45, width: 360, height: 200 },
+  top: { cx: 0, cy: -18, width: 370, height: 260 },
 }
 
-function fit(view: View, width: number, height: number, pad: { top: number; bottom: number; side: number }) {
+function fitViewBox(view: View, width: number, height: number, pad: { top: number; bottom: number; side: number }) {
   const box = BOX[view]
   const free = height - pad.top - pad.bottom
-  const scale = Math.min((width - 2 * pad.side) / box.w, free / box.h)
-  const w = width / scale
-  const h = height / scale
-  return { x: box.cx - w / 2, y: box.cy - (pad.top + free / 2) / scale, w, h, scale }
+  const scale = Math.min((width - 2 * pad.side) / box.width, free / box.height)
+  const viewWidth = width / scale
+  const viewHeight = height / scale
+  return { x: box.cx - viewWidth / 2, y: box.cy - (pad.top + free / 2) / scale, width: viewWidth, height: viewHeight, scale }
 }
 
 function padding(view: View) {
@@ -39,22 +39,22 @@ function padding(view: View) {
 export function Stage({ config, room = DEFAULT_INTERIOR }: { config: Config; room?: string }) {
   const { t, pick } = useI18n()
   const ref = useRef<HTMLDivElement>(null)
-  const [size, setSize] = useState({ w: 0, h: 0 })
+  const [size, setSize] = useState({ width: 0, height: 0 })
   const [view, setView] = useState<View>('room')
-  const [interior, setInterior] = useState(() => Math.max(0, INTERIORS.findIndex((r) => r.id === room)))
+  const [interior, setInterior] = useState(() => Math.max(0, INTERIORS.findIndex((option) => option.id === room)))
 
   useLayoutEffect(() => {
     const el = ref.current
     if (!el) return
     const observer = new ResizeObserver(([entry]) =>
-      setSize({ w: entry.contentRect.width, h: entry.contentRect.height }),
+      setSize({ width: entry.contentRect.width, height: entry.contentRect.height }),
     )
     observer.observe(el)
     return () => observer.disconnect()
   }, [])
 
-  const vb = size.w > 0 && size.h > 0 ? fit(view, size.w, size.h, padding(view)) : null
-  const k = vb ? 1 / vb.scale : 1
+  const viewBox = size.width > 0 && size.height > 0 ? fitViewBox(view, size.width, size.height, padding(view)) : null
+  const unitsPerPx = viewBox ? 1 / viewBox.scale : 1
   const activeRoom = INTERIORS[interior].id
   const photo = useRender(activeRoom)
   const material = byId(MATERIALS, config.material)
@@ -79,8 +79,8 @@ export function Stage({ config, room = DEFAULT_INTERIOR }: { config: Config; roo
     <div className="flex h-full flex-col">
       {/* see sharePodium */}
       <div ref={ref} data-podium className={`stage relative isolate min-h-0 flex-1 overflow-hidden ${view === 'room' ? 'bg-wall' : 'bg-paper'}`}>
-        {vb && (view !== 'room' || photo === null) && (
-          <svg key={view} className="view-in absolute inset-0 h-full w-full" viewBox={`${vb.x} ${vb.y} ${vb.w} ${vb.h}`}
+        {viewBox && (view !== 'room' || photo === null) && (
+          <svg key={view} className="view-in absolute inset-0 h-full w-full" viewBox={`${viewBox.x} ${viewBox.y} ${viewBox.width} ${viewBox.height}`}
             role="img" aria-label={description}>
             {view === 'room' && (
               <>
@@ -93,31 +93,31 @@ export function Stage({ config, room = DEFAULT_INTERIOR }: { config: Config; roo
                     <stop offset="1" stopColor="#000" stopOpacity=".28" />
                   </radialGradient>
                 </defs>
-                <rect x={vb.x} y={vb.y} width={vb.w} height={vb.h} fill="url(#vignette)" pointerEvents="none" />
+                <rect x={viewBox.x} y={viewBox.y} width={viewBox.width} height={viewBox.height} fill="url(#vignette)" pointerEvents="none" />
               </>
             )}
             {view !== 'room' && (
               <>
-                <rect x={vb.x} y={vb.y} width={vb.w} height={vb.h} fill="url(#grid-50)" />
+                <rect x={viewBox.x} y={viewBox.y} width={viewBox.width} height={viewBox.height} fill="url(#grid-50)" />
                 {view === 'drawing' ? (
                   <>
-                    <line className="ln-floor" x1={vb.x} x2={vb.x + vb.w} y1={0} y2={0} vectorEffect="non-scaling-stroke" />
+                    <line className="ln-floor" x1={viewBox.x} x2={viewBox.x + viewBox.width} y1={0} y2={0} vectorEffect="non-scaling-stroke" />
                     <SofaFront config={config} mode="drawing" animate />
-                    <FrontDims config={config} k={k} />
+                    <FrontDimensions config={config} unitsPerPx={unitsPerPx} />
                   </>
                 ) : (
                   <>
                     <SofaTop config={config} animate />
-                    <TopDims config={config} k={k} />
+                    <TopDimensions config={config} unitsPerPx={unitsPerPx} />
                   </>
                 )}
               </>
             )}
           </svg>
         )}
-        {view === 'room' && INTERIORS.map((r) => (
-          <div key={r.id} className="absolute inset-0 transition-opacity duration-700" style={{ opacity: r.id === activeRoom ? 1 : 0 }}>
-            <RenderedSofa interior={r.id} config={config} frame={size} label={description} />
+        {view === 'room' && INTERIORS.map((option) => (
+          <div key={option.id} className="absolute inset-0 transition-opacity duration-700" style={{ opacity: option.id === activeRoom ? 1 : 0 }}>
+            <RenderedSofa interior={option.id} config={config} frame={size} label={description} />
           </div>
         ))}
         {view === 'room' && photo === null && <div className="grain pointer-events-none absolute inset-0" aria-hidden="true" />}
@@ -153,7 +153,7 @@ export function Stage({ config, room = DEFAULT_INTERIOR }: { config: Config; roo
 
 function TitleBlock({ config, view }: { config: Config; view: View }) {
   const { t, pick, lang } = useI18n()
-  const d = dimensions(config)
+  const size = measureSofa(config)
   const material = byId(MATERIALS, config.material)
   const today = new Date().toLocaleDateString(lang === 'nl' ? 'nl-NL' : 'en-GB')
 
@@ -173,7 +173,7 @@ function TitleBlock({ config, view }: { config: Config; view: View }) {
         <dd className="font-bold">{configCode(config)}</dd>
         <dt className="text-ink-soft">{t('podium.maten')}</dt>
         <dd>
-          {d.width} × {d.depth} × {d.height}
+          {size.width} × {size.depth} × {size.height}
         </dd>
         <dt className="text-ink-soft">{t('stap.stof')}</dt>
         <dd>

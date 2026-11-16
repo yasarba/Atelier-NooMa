@@ -1,7 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { COLORS, ENDS, MATERIALS, PRESETS, PRODUCT_NAME, SEATS, byId } from '../data/sofa'
-import { rememberDesign, sameModules } from '../lib/config'
-import { G, dimensions, endWidth } from '../lib/geometry'
+import { rememberDesign, isSameModules } from '../lib/config'
+import { SIZES, formatSize, getEndWidth, measureSofa } from '../lib/geometry'
 import { useI18n } from '../lib/i18n'
 import { monthlyPrice, priceLines, rentShare, totalPrice } from '../lib/pricing'
 import { rememberViewed } from '../lib/shop'
@@ -100,7 +100,7 @@ export function Presets({ config, onPick }: { config: Config; onPick: (modules: 
       <p className="mt-2 text-[15px] text-ink-soft">{t('presets.sub')}</p>
       <div className="mt-6 grid grid-cols-3 gap-4 lg:gap-6">
         {PRESETS.map((preset) => {
-          const active = sameModules(config, preset.modules)
+          const active = isSameModules(config, preset.modules)
           const from = totalPrice({ ...config, ...preset.modules, material: 'basis' })
           return (
             <button key={preset.id} type="button" aria-pressed={active} onClick={() => onPick(preset.modules)}
@@ -227,8 +227,8 @@ export function Steps({ config, update }: { config: Config; update: (patch: Part
     id === 'open'
       ? t('optie.open')
       : id === 'arm'
-        ? t('optie.breed', { cm: endWidth(id) })
-        : t('optie.hoog', { cm: endWidth(id) })
+        ? t('optie.breed', { cm: getEndWidth(id) })
+        : t('optie.hoog', { cm: getEndWidth(id) })
 
   const endStep = (side: 'left' | 'right') => {
     const patch = (id: EndId): Partial<Config> => (side === 'left' ? { left: id } : { right: id })
@@ -255,7 +255,7 @@ export function Steps({ config, update }: { config: Config; update: (patch: Part
             <DrawingChoice key={seat.id} name="zit" checked={config.seats === seat.id}
               onSelect={() => update({ seats: seat.id })}
               drawing={{ config: { ...config, seats: seat.id }, highlight: 'seats' }}
-              title={pick(seat.label)} meta={t('optie.breed', { cm: seat.id * G.seatW })}
+              title={pick(seat.label)} meta={t('optie.breed', { cm: seat.id * SIZES.seatWidth })}
               note={note(config.seats === seat.id, { seats: seat.id })} />
           ))}
         </div>
@@ -272,7 +272,7 @@ export function Steps({ config, update }: { config: Config; update: (patch: Part
               onSelect={() => update({ stool: on })}
               drawing={{ config: { ...config, stool: on }, highlight: 'stool' }}
               title={on ? t('optie.met') : t('optie.zonder')}
-              meta={on ? t('optie.voetenbank', { w: G.stool.w, d: G.stool.d }) : t('optie.geen')}
+              meta={on ? t('optie.voetenbank', { width: SIZES.stool.width, depth: SIZES.stool.depth }) : t('optie.geen')}
               note={note(config.stool === on, { stool: on })} />
           ))}
         </div>
@@ -280,11 +280,11 @@ export function Steps({ config, update }: { config: Config; update: (patch: Part
 
       <Step name="stof" title={t('stap.stof')} question={t('stap.stof.vraag')} value={pick(material.label)}>
         <div className="grid grid-cols-4 gap-3 lg:gap-5">
-          {MATERIALS.map((m) => (
-            <Choice key={m.id} name="stof" checked={config.material === m.id} onSelect={() => update({ material: m.id })}>
-              <Swatch material={m.id} color={color.id} className="aspect-[3/4] w-full" />
-              <Caption selected={config.material === m.id} title={pick(m.label)} meta={pick(m.fabric)}
-                note={note(config.material === m.id, { material: m.id })} />
+          {MATERIALS.map((materialOption) => (
+            <Choice key={materialOption.id} name="stof" checked={config.material === materialOption.id} onSelect={() => update({ material: materialOption.id })}>
+              <Swatch material={materialOption.id} color={color.id} className="aspect-[3/4] w-full" />
+              <Caption selected={config.material === materialOption.id} title={pick(materialOption.label)} meta={pick(materialOption.fabric)}
+                note={note(config.material === materialOption.id, { material: materialOption.id })} />
             </Choice>
           ))}
         </div>
@@ -292,11 +292,11 @@ export function Steps({ config, update }: { config: Config; update: (patch: Part
 
       <Step name="kleur" title={t('stap.kleur')} question={t('stap.kleur.vraag')} value={pick(color.label)}>
         <div className="grid grid-cols-3 gap-x-2.5 gap-y-6 sm:grid-cols-6 lg:gap-x-4">
-          {COLORS.map((c) => (
-            <Choice key={c.id} name="kleur" checked={config.color === c.id} onSelect={() => update({ color: c.id })}>
-              <Swatch material={material.id} color={c.id} className="aspect-[3/4] w-full" />
-              <span className={`mt-2.5 block text-[13px] leading-tight ${config.color === c.id ? 'font-bold text-ink' : 'text-ink-soft'}`}>
-                {pick(c.label)}
+          {COLORS.map((colorOption) => (
+            <Choice key={colorOption.id} name="kleur" checked={config.color === colorOption.id} onSelect={() => update({ color: colorOption.id })}>
+              <Swatch material={material.id} color={colorOption.id} className="aspect-[3/4] w-full" />
+              <span className={`mt-2.5 block text-[13px] leading-tight ${config.color === colorOption.id ? 'font-bold text-ink' : 'text-ink-soft'}`}>
+                {pick(colorOption.label)}
               </span>
             </Choice>
           ))}
@@ -361,17 +361,18 @@ export function Breakdown({ config }: { config: Config }) {
 // the title block is hidden on phones
 function Specs({ config }: { config: Config }) {
   const { t, pick } = useI18n()
-  const d = dimensions(config)
+  const size = measureSofa(config)
   const material = byId(MATERIALS, config.material)
+  const stoolSize = formatSize([SIZES.stool.width, SIZES.stool.depth, SIZES.stool.height])
   const rows: [string, string][] = [
     [t('stap.zit'), pick(byId(SEATS, config.seats).label)],
     [t('stap.links'), pick(byId(ENDS, config.left).label)],
     [t('stap.rechts'), pick(byId(ENDS, config.right).label)],
-    [t('stap.voetenbank'), config.stool ? `${t('shop.met')}, ${G.stool.w} × ${G.stool.d} × ${G.stool.h} cm` : t('optie.zonder')],
-    [t('maten.breedte'), `${d.width} cm`],
-    [t('maten.diepte'), `${d.depth} cm`],
-    [t('maten.hoogte'), `${d.height} cm`],
-    [t('maten.zithoogte'), `${d.seatHeight} cm`],
+    [t('stap.voetenbank'), config.stool ? `${t('shop.met')}, ${stoolSize}` : t('optie.zonder')],
+    [t('maten.breedte'), `${size.width} cm`],
+    [t('maten.diepte'), `${size.depth} cm`],
+    [t('maten.hoogte'), `${size.height} cm`],
+    [t('maten.zithoogte'), `${size.seatHeight} cm`],
     [t('stap.stof'), `${pick(material.label)}, ${pick(material.fabric).toLowerCase()}`],
     [t('stap.kleur'), pick(byId(COLORS, config.color).label)],
     [t('feit.onderstel'), t('feit.onderstel.tekst')],

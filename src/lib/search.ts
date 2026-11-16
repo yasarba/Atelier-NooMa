@@ -1,18 +1,18 @@
 // real site: laravel scout on the server
 
-const plain = (s: string) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '')
-const split = (s: string) => plain(s).split(/[^a-z0-9]+/).filter(Boolean)
+const plain = (text: string) => text.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '')
+const split = (text: string) => plain(text).split(/[^a-z0-9]+/).filter(Boolean)
 
-function edits(a: string, b: string) {
-  let prev = Array.from({ length: b.length + 1 }, (_, i) => i)
-  for (let i = 1; i <= a.length; i++) {
+function edits(typed: string, word: string) {
+  let prev = Array.from({ length: word.length + 1 }, (_, i) => i)
+  for (let i = 1; i <= typed.length; i++) {
     const row = [i]
-    for (let j = 1; j <= b.length; j++) {
-      row[j] = Math.min(prev[j] + 1, row[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1))
+    for (let j = 1; j <= word.length; j++) {
+      row[j] = Math.min(prev[j] + 1, row[j - 1] + 1, prev[j - 1] + (typed[i - 1] === word[j - 1] ? 0 : 1))
     }
     prev = row
   }
-  return prev[b.length]
+  return prev[word.length]
 }
 
 // skipped in questions
@@ -59,7 +59,7 @@ export function find<T extends Findable>(list: T[], query: string): T[] {
     let found = 0
     let score = 0
     for (const word of typed) {
-      const best = Math.max(0, ...name.map((w) => fits(word, w, true) * 2), ...rest.map((w) => fits(word, w, false)))
+      const best = Math.max(0, ...name.map((nameWord) => fits(word, nameWord, true) * 2), ...rest.map((otherWord) => fits(word, otherWord, false)))
       if (best) found++
       score += best
     }
@@ -69,6 +69,6 @@ export function find<T extends Findable>(list: T[], query: string): T[] {
   const most = Math.max(0, ...scored.map((hit) => hit.found))
   return scored
     .filter((hit) => most > 0 && hit.found === most)
-    .sort((a, b) => b.score - a.score)
+    .sort((first, second) => second.score - first.score)
     .map((hit) => hit.entry)
 }

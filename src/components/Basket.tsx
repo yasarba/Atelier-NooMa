@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { COLORS, ENDS, ITEMS, MATERIALS, SEATS, byId } from '../data/sofa'
 import { DEFAULT_INTERIOR } from '../lib/config'
-import { dimensions, looseSize } from '../lib/geometry'
+import { formatSize, measureLoose, measureSofa } from '../lib/geometry'
 import { useI18n } from '../lib/i18n'
 import { usePage } from '../lib/route'
 import { isLoose, linePrice, type LineKey } from '../lib/pricing'
@@ -21,28 +21,31 @@ export function useDescribe() {
     if (isLoose(line)) {
       if (line.item === 'cadeaubon') return { line: `${t('bon.titel')} · ${money(line.amount ?? 0)}`, size: t('bon.mail') }
       const item = byId(ITEMS, line.item)
-      const size = looseSize(line)
+      const size = measureLoose(line)
       const name = `${pick(item.label)}${line.item === 'zitdeel' ? ` ${pick(byId(SEATS, line.seats ?? 2).label)}` : ''}`
       return {
         line: item.fabric ? `${name} · ${fabric(line.material ?? 'basis', line.color ?? 'ivoor')}` : name,
-        size: size ? `${size.join(' × ')} cm` : t('los.stalen.aantal', { n: MATERIALS.length * COLORS.length }),
+        size: size ? formatSize(size) : t('los.stalen.aantal', { count: MATERIALS.length * COLORS.length }),
       }
     }
-    const d = dimensions(line)
+    const sofaSize = measureSofa(line)
     // the code is only for the drawing
-    return { line: `${pick(byId(SEATS, line.seats).label)} · ${fabric(line.material, line.color)}`, size: `${d.width} × ${d.depth} × ${d.height} cm` }
+    return {
+      line: `${pick(byId(SEATS, line.seats).label)} · ${fabric(line.material, line.color)}`,
+      size: formatSize([sofaSize.width, sofaSize.depth, sofaSize.height]),
+    }
   }
 }
 
 export function useLineLabel() {
   const { t, pick } = useI18n()
-  return (c: Config, key: LineKey) => {
-    const material = byId(MATERIALS, c.material)
+  return (config: Config, key: LineKey) => {
+    const material = byId(MATERIALS, config.material)
     return {
       base: t('regel.base'),
-      seats: t('regel.seats', { zit: pick(byId(SEATS, c.seats).label) }),
-      left: t('regel.left', { deel: pick(byId(ENDS, c.left).label) }),
-      right: t('regel.right', { deel: pick(byId(ENDS, c.right).label) }),
+      seats: t('regel.seats', { zit: pick(byId(SEATS, config.seats).label) }),
+      left: t('regel.left', { deel: pick(byId(ENDS, config.left).label) }),
+      right: t('regel.right', { deel: pick(byId(ENDS, config.right).label) }),
       stool: t('regel.stool'),
       fabric: t('regel.fabric', { stof: pick(material.label).toLowerCase(), pct: Math.round((material.factor - 1) * 100) }),
     }[key]
@@ -181,12 +184,12 @@ export function CartDialog({ open, items, expired, onClose, onRemove }: {
         setFolding(false)
         onClose()
       }}
-      onCancel={(e) => {
-        e.preventDefault()
+      onCancel={(event) => {
+        event.preventDefault()
         onClose()
       }}
-      onClick={(e) => e.target === ref.current && onClose()}
-      onAnimationEnd={(e) => e.target === ref.current && e.animationName === 'fold' && ref.current.close()}
+      onClick={(event) => event.target === ref.current && onClose()}
+      onAnimationEnd={(event) => event.target === ref.current && event.animationName === 'fold' && ref.current.close()}
       className={`m-auto max-h-[calc(100dvh-2rem)] w-[min(36rem,calc(100vw-2rem))] bg-paper p-0 text-ink backdrop:bg-ink/55 ${folding ? 'fold' : 'unfold'}`}>
       <div className="p-6 sm:p-9">
         {expired && <p role="status" className="mb-6 bg-chosen px-4 py-3 text-[15px]">{t('mand.verlopen')}</p>}
@@ -199,18 +202,18 @@ export function CartDialog({ open, items, expired, onClose, onRemove }: {
             {/* mb not gap for the fold */}
             <ul className="mt-6 grid">
               {basketLines(items).map(({ line, ids }) => {
-                const s = describe(line)
+                const description = describe(line)
                 return (
                   <li key={ids[0]} className="mb-2 flex items-center gap-4 bg-surface p-4 sm:gap-5">
                     <span className="block aspect-[5/2] w-28 shrink-0 sm:w-36">
                       <LinePic line={line} />
                     </span>
                     <div className="min-w-0 flex-1 text-[14px] tabular-nums sm:text-[15px]">
-                      <p className="font-bold">{ids.length > 1 && `${ids.length} × `}{s.line}</p>
-                      <p className="text-ink-soft">{s.size}</p>
+                      <p className="font-bold">{ids.length > 1 && `${ids.length} × `}{description.line}</p>
+                      <p className="text-ink-soft">{description.size}</p>
                       <p className="mt-1">{money(linePrice(line) * ids.length)}</p>
                     </div>
-                    <button type="button" onClick={(e) => foldLine(e.currentTarget.closest('li')!, () => onRemove(ids))} aria-label={`${t('mand.weg')}: ${s.line}`}
+                    <button type="button" onClick={(event) => foldLine(event.currentTarget.closest('li')!, () => onRemove(ids))} aria-label={`${t('mand.weg')}: ${description.line}`}
                       className="-my-2 -mr-2 grid size-11 shrink-0 place-items-center self-start text-ink-soft transition-colors hover:bg-paper hover:text-ink">
                       <CrossIcon />
                     </button>

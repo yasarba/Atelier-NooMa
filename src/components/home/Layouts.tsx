@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { PRESETS, type Preset } from '../../data/sofa'
-import { dimensions } from '../../lib/geometry'
+import { measureSofa } from '../../lib/geometry'
 import { useI18n, type Key } from '../../lib/i18n'
 import { useReveal } from '../../lib/useReveal'
 import type { Config } from '../../types'
@@ -61,7 +61,7 @@ function LayoutCard({ preset }: { preset: Preset }) {
       </span>
       <span className="heading mt-5 block text-[2.5rem]">{pick(preset.label)}</span>
       <span className="mt-1.5 block text-[15px] text-ink-soft">
-        {t(look.text)} · {t('opst.breed', { cm: dimensions(config).width })}
+        {t(look.text)} · {t('opst.breed', { cm: measureSofa(config).width })}
       </span>
       <span className="link mt-3 inline-block text-[15px] group-hover:decoration-current">{t('opst.bekijk')} →</span>
     </Link>

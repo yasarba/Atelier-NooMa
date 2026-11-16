@@ -5,6 +5,7 @@
   "ignorePatterns": ["dist", "dist-los", "server", "host"],
   "rules": {
     "react-hooks/rules-of-hooks": "error",
-    "react-hooks/exhaustive-deps": "warn"
+    "react-hooks/exhaustive-deps": "warn",
+    "eslint/id-length": ["warn", { "exceptions": ["i", "j", "t", "u", "x", "y", "z", "T", "_"] }]
   }
 }

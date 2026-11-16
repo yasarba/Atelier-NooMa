@@ -246,7 +246,7 @@ export default function Header({ cartCount, lang, onLang, onBasket }: {
             </button>
 
             <Link to="verlanglijst"
-              aria-label={wishes.length ? t('wens.link', { n: wishes.length }) : t('wens.titel')}
+              aria-label={wishes.length ? t('wens.link', { count: wishes.length }) : t('wens.titel')}
               className={iconButton}>
               <HeartIcon />
               <CountBadge key={wishes.length} count={wishes.length} bump />

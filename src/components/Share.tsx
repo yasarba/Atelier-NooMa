@@ -26,7 +26,7 @@ const row = 'flex w-full items-center justify-between gap-4 px-5 py-4 text-left 
 function ShareDialog({ open, config, onClose }: { open: boolean; config: Config; onClose: () => void }) {
   const { t, pick } = useI18n()
   const page = usePage()
-  const s = useDescribe()(config)
+  const description = useDescribe()(config)
   const ref = useRef<HTMLDialogElement>(null)
   const firstRef = useRef<HTMLAnchorElement>(null)
   const [folding, setFolding] = useState(false)
@@ -77,7 +77,7 @@ function ShareDialog({ open, config, onClose }: { open: boolean; config: Config;
 
   const links = [
     { label: 'WhatsApp', href: `https://wa.me/?text=${enc(`${text}\n${url}`)}`, away: true },
-    { label: t('deel.mail'), href: `mailto:?subject=${enc(text)}&body=${enc(`${s.line}\n${url}`)}`, away: false },
+    { label: t('deel.mail'), href: `mailto:?subject=${enc(text)}&body=${enc(`${description.line}\n${url}`)}`, away: false },
     { label: 'Facebook', href: `https://www.facebook.com/sharer/sharer.php?u=${enc(url)}`, away: true },
   ]
   const delay = (i: number) => ({ animationDelay: `${140 + i * 50}ms` })
@@ -109,8 +109,8 @@ function ShareDialog({ open, config, onClose }: { open: boolean; config: Config;
             <SofaPic config={config} />
           </span>
           <p>
-            <span className="block font-bold">{s.line}</span>
-            <span className="text-ink-soft">{s.size}</span>
+            <span className="block font-bold">{description.line}</span>
+            <span className="text-ink-soft">{description.size}</span>
           </p>
         </div>
 

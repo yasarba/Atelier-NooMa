@@ -17,5 +17,5 @@ function Logo({ src, ratio, className = '', label }: LogoProps & { src: string; 
   )
 }
 
-export const Mark = (p: LogoProps) => <Logo src={beeldmerk} ratio="276 / 317" {...p} />
-export const Wordmark = (p: LogoProps) => <Logo src={woordmerk} ratio="782 / 221" {...p} />
+export const Mark = (props: LogoProps) => <Logo src={beeldmerk} ratio="276 / 317" {...props} />
+export const Wordmark = (props: LogoProps) => <Logo src={woordmerk} ratio="782 / 221" {...props} />

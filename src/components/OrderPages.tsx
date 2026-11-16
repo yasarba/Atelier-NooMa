@@ -63,11 +63,11 @@ function StatusArches({ status }: { status: Status }) {
   const at = STATUSES.indexOf(status)
   return (
     <ol className="grid grid-cols-4 gap-2 sm:gap-3">
-      {STATUSES.map((s, i) => (
-        <li key={s} aria-current={i === at ? 'step' : undefined}>
+      {STATUSES.map((status, i) => (
+        <li key={status} aria-current={i === at ? 'step' : undefined}>
           <span aria-hidden="true" className={`arch block h-12 sm:h-16 ${i <= at ? 'bg-accent' : 'bg-surface'}`} />
           <span className={`mt-2 block text-[13px] leading-tight ${i === at ? 'font-bold text-ink' : i < at ? 'text-ink' : 'text-ink-soft'}`}>
-            {t(STATUS_KEY[s])}
+            {t(STATUS_KEY[status])}
           </span>
         </li>
       ))}
@@ -146,7 +146,7 @@ export function OrderStatus({ id }: { id: string | null }) {
           <h2 id="bestelling-titel" className="heading text-[2rem]">{t('kassa.overzicht')}</h2>
           <ul className="mt-5 grid gap-6">
             {order.items.map((line, i) => {
-              const s = describe(line)
+              const description = describe(line)
               return (
                 <li key={i}>
                   <span className="block bg-paper px-6 py-4">
@@ -155,10 +155,10 @@ export function OrderStatus({ id }: { id: string | null }) {
                     </span>
                   </span>
                   <p className="mt-3 flex items-baseline justify-between gap-4 text-[15px] tabular-nums">
-                    <span className="font-bold">{s.line}</span>
+                    <span className="font-bold">{description.line}</span>
                     <span>{money(linePrice(line))}</span>
                   </p>
-                  <p className="text-[14px] text-ink-soft">{s.size}</p>
+                  <p className="text-[14px] text-ink-soft">{description.size}</p>
                 </li>
               )
             })}
@@ -221,7 +221,7 @@ export function Orders() {
               </span>
               <div className="min-w-0 flex-1">
                 <p className="text-[14px] text-ink-soft">{order.id} · {date(order.paidAt)}</p>
-                <p className="font-bold">{order.items.map((c) => describe(c).line).join(', ')}</p>
+                <p className="font-bold">{order.items.map((item) => describe(item).line).join(', ')}</p>
               </div>
               <p className="font-bold sm:w-32">{t(order.items.every(isGift) ? 'bon.status' : STATUS_KEY[orderStatus(order, now)])}</p>
               <p className="font-bold tabular-nums sm:w-24 sm:text-right">{money(orderTotal(order))}</p>
@@ -246,7 +246,7 @@ export function Orders() {
         <section aria-labelledby="laatst-titel" className="mt-20">
           <h2 id="laatst-titel" className="heading text-[2.4rem]">{t('lijst.laatst')}</h2>
           <ul className="mt-6 grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 lg:grid-cols-5">
-            {recent.map((c, i) => <DesignCard key={i} config={c} />)}
+            {recent.map((config, i) => <DesignCard key={i} config={config} />)}
           </ul>
         </section>
       )}
@@ -282,16 +282,16 @@ export function Wishlist({ onAdd }: { onAdd: (line: Line) => void }) {
       <h1 className="heading text-[2.8rem] lg:text-[4rem]">{t('wens.titel')}</h1>
       {wishes.length ? (
         <ul data-lijst className="mt-8 grid grid-cols-2 gap-x-4 gap-y-10 sm:grid-cols-3 lg:grid-cols-4 lg:gap-x-8">
-          {wishes.map((w) => {
+          {wishes.map((wish) => {
             const actions = (
               <div className="mt-2 flex items-center justify-between gap-4 text-[14px]">
-                <button type="button" onClick={() => onAdd(w)} className="link font-bold">{t('prijs.mand')}</button>
-                <WishButton saved onToggle={() => rearrange(() => toggle(w))} className="-my-2.5 -mr-3" />
+                <button type="button" onClick={() => onAdd(wish)} className="link font-bold">{t('prijs.mand')}</button>
+                <WishButton saved onToggle={() => rearrange(() => toggle(wish))} className="-my-2.5 -mr-3" />
               </div>
             )
-            return isLoose(w)
-              ? <PartCard key={JSON.stringify(w)} line={w}>{actions}</PartCard>
-              : <DesignCard key={JSON.stringify(w)} config={w}>{actions}</DesignCard>
+            return isLoose(wish)
+              ? <PartCard key={JSON.stringify(wish)} line={wish}>{actions}</PartCard>
+              : <DesignCard key={JSON.stringify(wish)} config={wish}>{actions}</DesignCard>
           })}
         </ul>
       ) : (

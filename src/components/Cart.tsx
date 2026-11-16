@@ -2,7 +2,7 @@ import { useRef, type ComponentProps } from 'react'
 import { useI18n } from '../lib/i18n'
 import { isGift, isLoose, linePrice, vatOf } from '../lib/pricing'
 import { rearrange } from '../lib/rearrange'
-import { basketLines, sameLine, useWishes, type BasketItem, type BasketLine } from '../lib/shop'
+import { basketLines, isSameLine, useWishes, type BasketItem, type BasketLine } from '../lib/shop'
 import type { Config, ItemId, Line, Loose } from '../types'
 import { EmptyBasket, LinePic, StepBar, WishButton, foldLine, useDescribe } from './Basket'
 import { CrossIcon, MinusIcon, PlusIcon } from './Icon'
@@ -21,7 +21,7 @@ function extrasFor(items: BasketItem[], config: Config) {
   return EXTRAS
     .filter((id) => !(id === 'voetenbank' && sofa?.stool))
     .map((id) => lineFor(id, material, color, seats))
-    .filter((extra) => !lines.some((line) => sameLine(line, extra)))
+    .filter((extra) => !lines.some((line) => isSameLine(line, extra)))
 }
 
 export function CartPage({ items, expired, config, onAdd, onRemove }: {
@@ -101,7 +101,7 @@ function CartRow({ row: { line, ids }, onAdd, onRemove, onDrop }: {
   const { t, money } = useI18n()
   const describe = useDescribe()
   const wishes = useWishes()
-  const s = describe(line)
+  const description = describe(line)
   const one = ids.length === 1
   const button = 'grid size-11 place-items-center transition-colors'
 
@@ -111,26 +111,26 @@ function CartRow({ row: { line, ids }, onAdd, onRemove, onDrop }: {
         <LinePic line={line} aspect={2} />
       </LineLink>
       <div className="min-w-0 text-[14px] tabular-nums sm:text-[15px]">
-        <LineLink line={line} className="link font-bold">{s.line}</LineLink>
-        <p className="text-ink-soft">{s.size}</p>
+        <LineLink line={line} className="link font-bold">{description.line}</LineLink>
+        <p className="text-ink-soft">{description.size}</p>
         <p className="mt-1">{money(linePrice(line) * ids.length)}</p>
       </div>
       <div className="col-span-2 flex items-center justify-between sm:col-span-1">
         <div role="group" aria-label={t('mand.aantal')} className="flex items-center bg-paper">
           {/* aria-disabled: disabled drops keyboard focus */}
-          <button type="button" aria-disabled={one} aria-label={`${t('mand.minder')}: ${s.line}`}
+          <button type="button" aria-disabled={one} aria-label={`${t('mand.minder')}: ${description.line}`}
             onClick={() => !one && onRemove(ids.slice(-1))}
             className={`${button} ${one ? 'cursor-default text-ink-soft/40' : 'hover:bg-chosen'}`}>
             <MinusIcon />
           </button>
           <output className="w-7 text-center font-bold tabular-nums">{ids.length}</output>
-          <button type="button" aria-label={`${t('mand.meer')}: ${s.line}`} onClick={() => onAdd(line)} className={`${button} hover:bg-chosen`}>
+          <button type="button" aria-label={`${t('mand.meer')}: ${description.line}`} onClick={() => onAdd(line)} className={`${button} hover:bg-chosen`}>
             <PlusIcon />
           </button>
         </div>
         <span className="-mr-2 flex">
           {!isGift(line) && <WishButton saved={wishes.has(line)} onToggle={() => wishes.toggle(line)} />}
-          <button type="button" aria-label={`${t('mand.weg')}: ${s.line}`} onClick={(e) => onDrop(e.currentTarget.closest('li')!, ids)}
+          <button type="button" aria-label={`${t('mand.weg')}: ${description.line}`} onClick={(event) => onDrop(event.currentTarget.closest('li')!, ids)}
             className={`${button} text-ink-soft hover:bg-paper hover:text-ink`}>
             <CrossIcon />
           </button>

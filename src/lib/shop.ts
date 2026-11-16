@@ -84,21 +84,21 @@ export function loadBasket() {
 export const saveBasket = (items: BasketItem[]) => write(BASKET, items)
 
 export const loadOrders = () => read<Order[]>(ORDERS, [])
-export const findOrder = (id: string | null) => loadOrders().find((o) => o.id === id) ?? null
+export const findOrder = (id: string | null) => loadOrders().find((order) => order.id === id) ?? null
 export const saveOrder = (order: Order) => write(ORDERS, [order, ...loadOrders()])
-export const nextOrderId = () => `NM-${Math.max(1041, ...loadOrders().map((o) => Number(o.id.slice(3)) || 0)) + 1}`
+export const nextOrderId = () => `NM-${Math.max(1041, ...loadOrders().map((order) => Number(order.id.slice(3)) || 0)) + 1}`
 export const orderTotal = (order: Order) => order.items.reduce((sum, line) => sum + linePrice(line), 0)
 
-const same = (a: Config, b: Config) =>
-  a.seats === b.seats && a.left === b.left && a.right === b.right && a.stool === b.stool && a.material === b.material && a.color === b.color
+const isSameConfig = (first: Config, second: Config) =>
+  first.seats === second.seats && first.left === second.left && first.right === second.right && first.stool === second.stool && first.material === second.material && first.color === second.color
 
 export const loadRecent = () => read<Config[]>(RECENT, [])
-export const rememberViewed = (c: Config) => write(RECENT, [c, ...loadRecent().filter((r) => !same(r, c))].slice(0, 5))
+export const rememberViewed = (config: Config) => write(RECENT, [config, ...loadRecent().filter((recent) => !isSameConfig(recent, config))].slice(0, 5))
 
-export const sameLine = (a: Line, b: Line) =>
-  isLoose(a) || isLoose(b)
-    ? isLoose(a) && isLoose(b) && a.item === b.item && a.material === b.material && a.color === b.color && a.seats === b.seats && a.amount === b.amount
-    : same(a, b)
+export const isSameLine = (first: Line, second: Line) =>
+  isLoose(first) || isLoose(second)
+    ? isLoose(first) && isLoose(second) && first.item === second.item && first.material === second.material && first.color === second.color && first.seats === second.seats && first.amount === second.amount
+    : isSameConfig(first, second)
 
 export interface BasketLine {
   line: Line
@@ -109,7 +109,7 @@ export interface BasketLine {
 export function basketLines(items: BasketItem[]) {
   const rows: BasketLine[] = []
   for (const item of items) {
-    const row = rows.find((r) => sameLine(r.line, item.line))
+    const row = rows.find((existing) => isSameLine(existing.line, item.line))
     if (row) row.ids.push(item.id)
     else rows.push({ line: item.line, ids: [item.id] })
   }
@@ -125,8 +125,8 @@ export function useWishes() {
 
   useEffect(() => {
     // list in the event for blocked storage
-    const changed = (e: Event) => setWishes((e as CustomEvent<Line[]>).detail)
-    const otherTab = (e: StorageEvent) => e.key === WISHES && setWishes(read<Line[]>(WISHES, []))
+    const changed = (event: Event) => setWishes((event as CustomEvent<Line[]>).detail)
+    const otherTab = (event: StorageEvent) => event.key === WISHES && setWishes(read<Line[]>(WISHES, []))
     window.addEventListener(WISHES_CHANGED, changed)
     window.addEventListener('storage', otherTab)
     return () => {
@@ -135,23 +135,23 @@ export function useWishes() {
     }
   }, [])
 
-  const has = (l: Line) => wishes.some((w) => sameLine(w, l))
-  const toggle = (l: Line) => {
-    const next = has(l) ? wishes.filter((w) => !sameLine(w, l)) : [l, ...wishes].slice(0, 30)
+  const has = (line: Line) => wishes.some((wish) => isSameLine(wish, line))
+  const toggle = (line: Line) => {
+    const next = has(line) ? wishes.filter((wish) => !isSameLine(wish, line)) : [line, ...wishes].slice(0, 30)
     write(WISHES, next)
     window.dispatchEvent(new CustomEvent(WISHES_CHANGED, { detail: next }))
   }
   return { wishes, has, toggle }
 }
 
-function addWorkingDays(from: Date, n: number) {
-  const d = new Date(from)
-  d.setHours(12, 0, 0, 0)
-  for (let left = n; left > 0; ) {
-    d.setDate(d.getDate() + 1)
-    if (d.getDay() !== 0 && d.getDay() !== 6) left--
+function addWorkingDays(from: Date, count: number) {
+  const date = new Date(from)
+  date.setHours(12, 0, 0, 0)
+  for (let left = count; left > 0; ) {
+    date.setDate(date.getDate() + 1)
+    if (date.getDay() !== 0 && date.getDay() !== 6) left--
   }
-  return d
+  return date
 }
 
 // 2 working days out
@@ -160,8 +160,8 @@ export function deliveryDays(now = new Date()) {
   return [0, 1, 2, 3, 4].map((i) => addWorkingDays(first, i))
 }
 
-export const isoDay = (d: Date) =>
-  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+export const isoDay = (date: Date) =>
+  `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`
 export const fromIso = (day: string) => new Date(`${day}T12:00:00`)
 
 const PART_HOURS: Record<DayPart, [number, number]> = { ochtend: [9, 13], middag: [13, 18] }
@@ -170,10 +170,10 @@ const PART_HOURS: Record<DayPart, [number, number]> = { ochtend: [9, 13], middag
 export function orderStatus(order: Order, now = Date.now()): Status {
   const [from, to] = PART_HOURS[order.part]
   const at = (hour: number, dayOffset = 0) => {
-    const d = fromIso(order.day)
-    d.setDate(d.getDate() + dayOffset)
-    d.setHours(hour, 0, 0, 0)
-    return d.getTime()
+    const date = fromIso(order.day)
+    date.setDate(date.getDate() + dayOffset)
+    date.setHours(hour, 0, 0, 0)
+    return date.getTime()
   }
   if (now >= at(to)) return 'bezorgd'
   if (now >= at(from - 1)) return 'onderweg'

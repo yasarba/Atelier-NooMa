@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { CATALOG, COLORS, ENDS, ITEMS, MATERIALS, SEATS, byId, type CatalogItem } from '../data/sofa'
-import { dimensions } from '../lib/geometry'
+import { measureSofa } from '../lib/geometry'
 import { useI18n, type Key } from '../lib/i18n'
 import { loosePrice, totalPrice } from '../lib/pricing'
 import { useWishes } from '../lib/shop'
@@ -62,7 +62,7 @@ export function CatalogPage({ onAdd }: { onAdd: (config: Config) => void }) {
   if (sort === 'name') list.sort((a, b) => pick(a.label).localeCompare(pick(b.label), undefined, { sensitivity: 'base' }))
 
   const reset = () => setFilters(NO_FILTERS)
-  const count = list.length === 1 ? t('shop.aantal.een') : t('shop.aantal', { n: list.length })
+  const count = list.length === 1 ? t('shop.aantal.een') : t('shop.aantal', { count: list.length })
 
   return (
     <main data-klaar={arrived || undefined} className="pb-24">
@@ -215,7 +215,7 @@ export function SofaPage({ id, onAdd }: { id: string | null; onAdd: (config: Con
   const sofa = CATALOG.find((item) => item.id === id) ?? CATALOG[0]
   const [color, setColor] = useState(sofa.config.color)
   const config: Config = { ...sofa.config, color }
-  const size = dimensions(config)
+  const size = measureSofa(config)
   const shade = byId(COLORS, color)
   const material = byId(MATERIALS, config.material)
   const ends = `${pick(byId(ENDS, config.left).label)} / ${pick(byId(ENDS, config.right).label)}`

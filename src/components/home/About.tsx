@@ -1,12 +1,12 @@
 import { useLayoutEffect, useRef, useState } from 'react'
 import { PRESETS, PRODUCT_NAME, byId } from '../../data/sofa'
 import { configCode } from '../../lib/config'
-import { dimensions } from '../../lib/geometry'
+import { measureSofa } from '../../lib/geometry'
 import { useI18n } from '../../lib/i18n'
 import { useReveal } from '../../lib/useReveal'
 import type { Config } from '../../types'
 import { Mark } from '../Brand'
-import { TopDims } from '../Dimensions'
+import { TopDimensions } from '../Dimensions'
 import { Link } from '../Link'
 import { Rise } from '../Rise'
 import { SofaTop } from '../SofaTop'
@@ -41,38 +41,38 @@ export function About() {
   )
 }
 
-export const BOX = { cx: 6, cy: -22, w: 400, h: 270 }
+export const BOX = { cx: 6, cy: -22, width: 400, height: 270 }
 
 function PlanDrawing() {
   const { t, pick } = useI18n()
   const ref = useRef<HTMLDivElement>(null)
-  const [size, setSize] = useState({ w: 0, h: 0 })
-  const d = dimensions(LOUNGE)
+  const [size, setSize] = useState({ width: 0, height: 0 })
+  const sofaSize = measureSofa(LOUNGE)
 
   useLayoutEffect(() => {
     const el = ref.current
     if (!el) return
-    const observer = new ResizeObserver(([entry]) => setSize({ w: entry.contentRect.width, h: entry.contentRect.height }))
+    const observer = new ResizeObserver(([entry]) => setSize({ width: entry.contentRect.width, height: entry.contentRect.height }))
     observer.observe(el)
     return () => observer.disconnect()
   }, [])
 
-  const bottom = size.w >= 640 ? 150 : 24
-  const free = size.h - 24 - bottom
-  const scale = Math.min(size.w / BOX.w, free / BOX.h)
-  const vb = size.w > 0 && free > 0 ? {
-    x: BOX.cx - size.w / scale / 2,
+  const bottom = size.width >= 640 ? 150 : 24
+  const free = size.height - 24 - bottom
+  const scale = Math.min(size.width / BOX.width, free / BOX.height)
+  const viewBox = size.width > 0 && free > 0 ? {
+    x: BOX.cx - size.width / scale / 2,
     y: BOX.cy - (24 + free / 2) / scale,
-    w: size.w / scale,
-    h: size.h / scale,
+    width: size.width / scale,
+    height: size.height / scale,
   } : null
 
   return (
     <div ref={ref} className="absolute inset-0">
-      {vb && (
-        <svg className="solid absolute inset-0 h-full w-full [--cut:var(--surface)]" viewBox={`${vb.x} ${vb.y} ${vb.w} ${vb.h}`} aria-hidden="true" focusable="false">
+      {viewBox && (
+        <svg className="solid absolute inset-0 h-full w-full [--cut:var(--surface)]" viewBox={`${viewBox.x} ${viewBox.y} ${viewBox.width} ${viewBox.height}`} aria-hidden="true" focusable="false">
           <SofaTop config={LOUNGE} />
-          <TopDims config={LOUNGE} k={1 / scale} brief />
+          <TopDimensions config={LOUNGE} unitsPerPx={1 / scale} brief />
         </svg>
       )}
       <div className="absolute bottom-6 right-6 hidden w-[17rem] bg-paper text-[12.5px] leading-snug sm:block">
@@ -88,7 +88,7 @@ function PlanDrawing() {
           <dt className="text-ink-soft">{t('podium.code')}</dt>
           <dd className="font-bold">{configCode(LOUNGE)}</dd>
           <dt className="text-ink-soft">{t('podium.maten')}</dt>
-          <dd>{d.width} × {d.depth} × {d.height}</dd>
+          <dd>{sofaSize.width} × {sofaSize.depth} × {sofaSize.height}</dd>
           <dt className="text-ink-soft">{t('over.ontwerp')}</dt>
           <dd>QIQOO</dd>
         </dl>

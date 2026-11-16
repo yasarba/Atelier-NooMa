@@ -49,8 +49,8 @@ export function Footer() {
       {/* 2 columns on a phone (stacked it was 1.5 screens) */}
       <div className="grid grid-cols-2 gap-x-6 gap-y-12 px-6 pb-12 pt-16 sm:grid-cols-3 sm:gap-12 lg:grid-cols-[minmax(0,1.5fr)_repeat(3,minmax(0,1fr))] lg:gap-10 lg:px-10 lg:pt-20">
         <form className="col-span-2 max-w-[26rem] sm:col-span-3 lg:col-span-1"
-          onSubmit={(e) => {
-            e.preventDefault()
+          onSubmit={(event) => {
+            event.preventDefault()
             setSignedUp(true)
           }}>
           <h2 className="heading text-[2.3rem] text-paper">{t('voet.nieuws')}</h2>

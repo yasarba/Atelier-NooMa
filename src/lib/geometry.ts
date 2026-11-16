@@ -1,11 +1,11 @@
 import type { Config, EndId, Loose } from '../types'
 
 // all in cm
-export const G = {
-  seatW: 89,
-  armW: 18,
-  headW: 28,
-  legH: 3,
+export const SIZES = {
+  seatWidth: 89,
+  armWidth: 18,
+  headWidth: 28,
+  legHeight: 3,
   baseTop: 22,
   // seat height on the dim line
   seatTop: 47,
@@ -17,67 +17,80 @@ export const G = {
   headLow: 62,
   depth: 90,
   backDepth: 26,
-  stool: { w: 72, d: 56, h: 47, gap: 24 },
+  stool: { width: 72, depth: 56, height: 47, gap: 24 },
   // the big cushion from the kit, standing
-  pillow: { w: 55, h: 45 },
+  pillow: { width: 55, height: 45 },
 } as const
 
 // null for the swatch set
-export function looseSize({ item, seats = 2 }: Loose): number[] | null {
-  if (item === 'armleuning') return [G.armW, G.depth, G.armTop]
-  if (item === 'hoofdsteun') return [G.headW, G.depth, G.headTop]
-  if (item === 'zitdeel') return [seats * G.seatW, G.depth]
-  if (item === 'voetenbank') return [G.stool.w, G.stool.d, G.stool.h]
-  if (item === 'sierkussen') return [G.pillow.w, G.pillow.h]
+export function measureLoose({ item, seats = 2 }: Loose): number[] | null {
+  if (item === 'armleuning') return [SIZES.armWidth, SIZES.depth, SIZES.armTop]
+  if (item === 'hoofdsteun') return [SIZES.headWidth, SIZES.depth, SIZES.headTop]
+  if (item === 'zitdeel') return [seats * SIZES.seatWidth, SIZES.depth]
+  if (item === 'voetenbank') return [SIZES.stool.width, SIZES.stool.depth, SIZES.stool.height]
+  if (item === 'sierkussen') return [SIZES.pillow.width, SIZES.pillow.height]
   return null
 }
 
-export const endWidth = (end: EndId) => (end === 'arm' ? G.armW : end === 'head' ? G.headW : 0)
+export const formatSize = (sizes: number[]) => `${sizes.join(' × ')} cm`
 
-export const endTop = (end: EndId) => (end === 'arm' ? G.armTop : end === 'head' ? G.headTop : G.backTop)
+const END_WIDTH: Record<EndId, number> = { open: 0, arm: SIZES.armWidth, head: SIZES.headWidth }
+const END_TOP: Record<EndId, number> = { open: SIZES.backTop, arm: SIZES.armTop, head: SIZES.headTop }
 
-export function frame(c: Config) {
-  const width = endWidth(c.left) + c.seats * G.seatW + endWidth(c.right)
+export const getEndWidth = (end: EndId) => END_WIDTH[end]
+
+export const getEndTop = (end: EndId) => END_TOP[end]
+
+export function measureFrame(config: Config) {
+  const width = getEndWidth(config.left) + config.seats * SIZES.seatWidth + getEndWidth(config.right)
   const x0 = -width / 2
-  const seatsX = x0 + endWidth(c.left)
-  const height = c.left === 'head' || c.right === 'head' ? G.headTop : G.backTop
-  return { width, height, x0, x1: x0 + width, seatsX, rightX: seatsX + c.seats * G.seatW }
+  const seatsX = x0 + getEndWidth(config.left)
+  const height = config.left === 'head' || config.right === 'head' ? SIZES.headTop : SIZES.backTop
+  return { width, height, x0, x1: x0 + width, seatsX, rightX: seatsX + config.seats * SIZES.seatWidth }
 }
 
-export function dimensions(c: Config) {
-  const f = frame(c)
-  return { width: f.width, depth: G.depth, height: f.height, seatHeight: G.seatTop }
+export function measureSofa(config: Config) {
+  const frame = measureFrame(config)
+  return { width: frame.width, depth: SIZES.depth, height: frame.height, seatHeight: SIZES.seatTop }
 }
 
-// tl, tr, br, bl
+// top left, top right, bottom right, bottom left
 export type Corners = [number, number, number, number]
 
-export function cushion(x: number, y: number, w: number, h: number, r: number | Corners, crown = 0, bulge = 0) {
-  let [tl, tr, br, bl] = typeof r === 'number' ? [r, r, r, r] : r
-  const fit = (a: number, b: number, room: number) => (a + b > room ? room / (a + b) : 1)
-  const top = fit(tl, tr, w)
-  const bottom = fit(bl, br, w)
-  const left = fit(tl, bl, h)
-  const right = fit(tr, br, h)
-  tl *= Math.min(top, left)
-  tr *= Math.min(top, right)
-  br *= Math.min(bottom, right)
-  bl *= Math.min(bottom, left)
+export function drawCushion(
+  x: number,
+  y: number,
+  width: number,
+  height: number,
+  radius: number | Corners,
+  crown = 0,
+  bulge = 0,
+) {
+  let [topLeft, topRight, bottomRight, bottomLeft] = typeof radius === 'number' ? [radius, radius, radius, radius] : radius
+  const scaleToFit = (first: number, second: number, room: number) => (first + second > room ? room / (first + second) : 1)
+  const top = scaleToFit(topLeft, topRight, width)
+  const bottom = scaleToFit(bottomLeft, bottomRight, width)
+  const left = scaleToFit(topLeft, bottomLeft, height)
+  const right = scaleToFit(topRight, bottomRight, height)
+  topLeft *= Math.min(top, left)
+  topRight *= Math.min(top, right)
+  bottomRight *= Math.min(bottom, right)
+  bottomLeft *= Math.min(bottom, left)
 
   // bit fuller than a circle (0.55)
-  const k = 0.6
-  const x1 = x + w
-  const y1 = y + h
+  const handle = 0.6
+  const x1 = x + width
+  const y1 = y + height
   return [
-    `M${x + tl},${y}`,
-    crown ? `Q${x + w / 2},${y - 2 * crown} ${x1 - tr},${y}` : `H${x1 - tr}`,
-    `C${x1 - tr + tr * k},${y} ${x1},${y + tr - tr * k} ${x1},${y + tr}`,
-    bulge ? `Q${x1 + 2 * bulge},${(y + tr + y1 - br) / 2} ${x1},${y1 - br}` : `V${y1 - br}`,
-    `C${x1},${y1 - br + br * k} ${x1 - br + br * k},${y1} ${x1 - br},${y1}`,
-    `H${x + bl}`,
-    `C${x + bl - bl * k},${y1} ${x},${y1 - bl + bl * k} ${x},${y1 - bl}`,
-    bulge ? `Q${x - 2 * bulge},${(y + tl + y1 - bl) / 2} ${x},${y + tl}` : `V${y + tl}`,
-    `C${x},${y + tl - tl * k} ${x + tl - tl * k},${y} ${x + tl},${y}`,
+    `M${x + topLeft},${y}`,
+    crown ? `Q${x + width / 2},${y - 2 * crown} ${x1 - topRight},${y}` : `H${x1 - topRight}`,
+    `C${x1 - topRight + topRight * handle},${y} ${x1},${y + topRight - topRight * handle} ${x1},${y + topRight}`,
+    bulge ? `Q${x1 + 2 * bulge},${(y + topRight + y1 - bottomRight) / 2} ${x1},${y1 - bottomRight}` : `V${y1 - bottomRight}`,
+    `C${x1},${y1 - bottomRight + bottomRight * handle} ${x1 - bottomRight + bottomRight * handle},${y1} ${x1 - bottomRight},${y1}`,
+    `H${x + bottomLeft}`,
+    `C${x + bottomLeft - bottomLeft * handle},${y1} ${x},${y1 - bottomLeft + bottomLeft * handle} ${x},${y1 - bottomLeft}`,
+    bulge ? `Q${x - 2 * bulge},${(y + topLeft + y1 - bottomLeft) / 2} ${x},${y + topLeft}` : `V${y + topLeft}`,
+    `C${x},${y + topLeft - topLeft * handle} ${x + topLeft - topLeft * handle},${y} ${x + topLeft},${y}`,
     'Z',
   ].join('')
 }

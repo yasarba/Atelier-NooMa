@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { COLORS, ITEMS, MATERIALS, PRODUCT_NAME, SEATS, byId } from '../data/sofa'
-import { G, looseSize } from '../lib/geometry'
+import { SIZES, measureLoose } from '../lib/geometry'
 import { useI18n } from '../lib/i18n'
 import { loosePrice } from '../lib/pricing'
 import { rearrange } from '../lib/rearrange'
@@ -29,7 +29,7 @@ export const lineFor = (id: ItemId, material: MaterialId, color: string, seats: 
 }
 
 // the verlanglijst links to #onderdeel/armleuning/luxe/wijnrood
-export const partPath = (line: Loose) => [line.item, line.material, line.color, line.seats].filter((v) => v !== undefined).join('/')
+export const partPath = (line: Loose) => [line.item, line.material, line.color, line.seats].filter((value) => value !== undefined).join('/')
 
 type PartGroup = 'deel' | 'extra'
 
@@ -93,7 +93,7 @@ export function PartsPage() {
           </div>
           <div className="mt-10 flex items-baseline justify-between gap-4 text-[15px] lg:order-first lg:mt-0">
             <p aria-live="polite" className="text-ink-soft">
-              {shown.length === 1 ? t('los.aantal.een') : t('los.aantal', { n: shown.length })}
+              {shown.length === 1 ? t('los.aantal.een') : t('los.aantal', { count: shown.length })}
             </p>
             {hasFilters && (
               <button type="button" onClick={() => change(() => NO_PART_FILTERS)} className="link">{t('shop.wis')}</button>
@@ -185,20 +185,20 @@ export function ItemPage({ id, config, onAdd }: { id: string | null; config: Con
   const wishes = useWishes()
   const [itemId, start, startColor, startSeats] = (id ?? '').split('/')
   const item = ITEMS.find((i) => i.id === itemId) ?? ITEMS[0]
-  const [material, setMaterial] = useState(MATERIALS.find((m) => m.id === start)?.id ?? config.material)
-  const [color, setColor] = useState(COLORS.find((c) => c.id === startColor)?.id ?? config.color)
-  const [seats, setSeats] = useState(SEATS.find((s) => String(s.id) === startSeats)?.id ?? config.seats)
+  const [material, setMaterial] = useState(MATERIALS.find((option) => option.id === start)?.id ?? config.material)
+  const [color, setColor] = useState(COLORS.find((option) => option.id === startColor)?.id ?? config.color)
+  const [seats, setSeats] = useState(SEATS.find((option) => String(option.id) === startSeats)?.id ?? config.seats)
   const line = lineFor(item.id, material, color, seats)
   const price = loosePrice(line)
-  const s = describe(line)
+  const description = describe(line)
 
   // preload so clicking through doesnt flash
   useEffect(() => {
     if (!item.fabric) return
     const folder = item.id === 'zitdeel' ? `zit-${seats}` : item.id
     const srcs = [
-      ...COLORS.map((c) => `${material}/${c.id}`),
-      ...MATERIALS.map((m) => `${m.id}/${color}`),
+      ...COLORS.map((colorOption) => `${material}/${colorOption.id}`),
+      ...MATERIALS.map((materialOption) => `${materialOption.id}/${color}`),
     ]
     for (const src of srcs) new Image().src = `./renders/onderdelen/${folder}/${src}.webp`
   }, [item, material, color, seats])
@@ -210,7 +210,7 @@ export function ItemPage({ id, config, onAdd }: { id: string | null; config: Con
   }
 
   const facts: [string, string][] = [
-    [t(looseSize(line) ? 'los.maat' : 'los.inhoud'), s.size],
+    [t(measureLoose(line) ? 'los.maat' : 'los.inhoud'), description.size],
     ...(item.fabric ? [[t('los.onderhoud'), pick(byId(MATERIALS, material).care)] as [string, string]] : []),
     [t('feit.levering'), t('feit.levering.tekst')],
   ]
@@ -248,7 +248,7 @@ export function ItemPage({ id, config, onAdd }: { id: string | null; config: Con
                     <span className="block aspect-[2/1]">
                       <ItemPic line={{ ...line, seats: seat.id }} className="h-full w-full" />
                     </span>
-                    <Caption selected={seats === seat.id} title={pick(seat.label)} meta={t('optie.breed', { cm: seat.id * G.seatW })}
+                    <Caption selected={seats === seat.id} title={pick(seat.label)} meta={t('optie.breed', { cm: seat.id * SIZES.seatWidth })}
                       note={note(seats === seat.id, { seats: seat.id })} />
                   </Choice>
                 ))}
@@ -260,11 +260,11 @@ export function ItemPage({ id, config, onAdd }: { id: string | null; config: Con
             <>
               <Step name="stof" title={t('stap.stof')} question={t('stap.stof.vraag')} value={pick(byId(MATERIALS, material).label)}>
                 <div className="grid grid-cols-4 gap-3 lg:gap-5">
-                  {MATERIALS.map((m) => (
-                    <Choice key={m.id} name="stof" checked={material === m.id} onSelect={() => setMaterial(m.id)}>
-                      <Swatch material={m.id} color={color} className="aspect-[3/4] w-full" />
-                      <Caption selected={material === m.id} title={pick(m.label)} meta={pick(m.fabric)}
-                        note={note(material === m.id, { material: m.id })} />
+                  {MATERIALS.map((materialOption) => (
+                    <Choice key={materialOption.id} name="stof" checked={material === materialOption.id} onSelect={() => setMaterial(materialOption.id)}>
+                      <Swatch material={materialOption.id} color={color} className="aspect-[3/4] w-full" />
+                      <Caption selected={material === materialOption.id} title={pick(materialOption.label)} meta={pick(materialOption.fabric)}
+                        note={note(material === materialOption.id, { material: materialOption.id })} />
                     </Choice>
                   ))}
                 </div>
@@ -272,11 +272,11 @@ export function ItemPage({ id, config, onAdd }: { id: string | null; config: Con
 
               <Step name="kleur" title={t('stap.kleur')} question={t('stap.kleur.vraag')} value={pick(byId(COLORS, color).label)}>
                 <div className="grid grid-cols-3 gap-x-2.5 gap-y-6 sm:grid-cols-6 lg:gap-x-4">
-                  {COLORS.map((c) => (
-                    <Choice key={c.id} name="kleur" checked={color === c.id} onSelect={() => setColor(c.id)}>
-                      <Swatch material={material} color={c.id} className="aspect-[3/4] w-full" />
-                      <span className={`mt-2.5 block text-[13px] leading-tight ${color === c.id ? 'font-bold text-ink' : 'text-ink-soft'}`}>
-                        {pick(c.label)}
+                  {COLORS.map((colorOption) => (
+                    <Choice key={colorOption.id} name="kleur" checked={color === colorOption.id} onSelect={() => setColor(colorOption.id)}>
+                      <Swatch material={material} color={colorOption.id} className="aspect-[3/4] w-full" />
+                      <span className={`mt-2.5 block text-[13px] leading-tight ${color === colorOption.id ? 'font-bold text-ink' : 'text-ink-soft'}`}>
+                        {pick(colorOption.label)}
                       </span>
                     </Choice>
                   ))}
@@ -289,8 +289,8 @@ export function ItemPage({ id, config, onAdd }: { id: string | null; config: Con
           <section aria-label={pick(item.label)} className="mt-6 bg-surface px-6 pb-6 pt-4 lg:sticky lg:bottom-0 lg:z-10 lg:mt-auto lg:px-10">
             <div className="mb-3 flex items-baseline justify-between gap-4 text-[14px]">
               <p className="min-w-0 tabular-nums">
-                <span className="font-bold">{s.line}</span>
-                <span className="block text-ink-soft">{s.size}</span>
+                <span className="font-bold">{description.line}</span>
+                <span className="block text-ink-soft">{description.size}</span>
               </p>
               <WishButton saved={wishes.has(line)} onToggle={() => wishes.toggle(line)} className="-my-2.5 -mr-3 self-center" />
             </div>

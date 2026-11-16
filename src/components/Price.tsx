@@ -22,10 +22,10 @@ export function useTweened(target: number, ms = 450) {
     const start = performance.now()
     let frame = 0
     const step = (now: number) => {
-      const p = Math.min(1, (now - start) / ms)
-      current.current = from + (target - from) * (1 - (1 - p) ** 3)
+      const progress = Math.min(1, (now - start) / ms)
+      current.current = from + (target - from) * (1 - (1 - progress) ** 3)
       setValue(current.current)
-      if (p < 1) frame = requestAnimationFrame(step)
+      if (progress < 1) frame = requestAnimationFrame(step)
     }
     frame = requestAnimationFrame(step)
     return () => cancelAnimationFrame(frame)
@@ -42,7 +42,7 @@ export function PriceChange({ value, className = '' }: { value: number; classNam
   useEffect(() => {
     const diff = value - previous.current
     previous.current = value
-    if (diff !== 0) setChange((c) => ({ id: (c?.id ?? 0) + 1, diff }))
+    if (diff !== 0) setChange((lastChange) => ({ id: (lastChange?.id ?? 0) + 1, diff }))
   }, [value])
 
   if (!change) return null
@@ -82,7 +82,7 @@ function OrderButton({ config, onAdd, renting }: { config: Config; onAdd: () => 
 
 export function Summary({ config, onAdd, renting }: { config: Config; onAdd: () => void; renting?: Renting }) {
   const { t, money } = useI18n()
-  const s = useDescribe()(config)
+  const description = useDescribe()(config)
   const wishes = useWishes()
   return (
     <section aria-label={t('prijs.jouwbank')}
@@ -90,8 +90,8 @@ export function Summary({ config, onAdd, renting }: { config: Config; onAdd: () 
       <div className="mb-3 flex items-baseline justify-between gap-4 text-[14px]">
         <p className="min-w-0 tabular-nums">
           <span className="font-bold">{t('prijs.jouwbank')}</span>
-          <span className="text-ink-soft"> · {s.line}</span>
-          <span className="block text-ink-soft">{s.size}</span>
+          <span className="text-ink-soft"> · {description.line}</span>
+          <span className="block text-ink-soft">{description.size}</span>
         </p>
         <span className="-mr-3 flex shrink-0 items-center self-center">
           <WishButton saved={wishes.has(config)} onToggle={() => wishes.toggle(config)} className="-my-2.5" />
@@ -106,14 +106,14 @@ export function Summary({ config, onAdd, renting }: { config: Config; onAdd: () 
         {renting ? (
           <>
             <p className="text-ink-soft">
-              {t('prijs.btw')} · {t('huur.totaal', { prijs: money(monthlyPrice(config, rentShare(renting.months)) * renting.months), n: renting.months })}
+              {t('prijs.btw')} · {t('huur.totaal', { prijs: money(monthlyPrice(config, rentShare(renting.months)) * renting.months), count: renting.months })}
             </p>
             <button type="button" onClick={onAdd} className="link">{t('prijs.kopen', { prijs: money(totalPrice(config)) })}</button>
           </>
         ) : (
           <>
             <p className="text-ink-soft">{t('prijs.btw')} · {t('feit.levering.kort')}</p>
-            <Link to="huren" className="link">{t('prijs.huren', { prijs: money(monthlyPrice(config, Math.min(...RENT.map((r) => r.share)))) })}</Link>
+            <Link to="huren" className="link">{t('prijs.huren', { prijs: money(monthlyPrice(config, Math.min(...RENT.map((option) => option.share)))) })}</Link>
           </>
         )}
       </div>

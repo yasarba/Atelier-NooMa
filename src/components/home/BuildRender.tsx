@@ -27,42 +27,42 @@ const WAYS: Way[] = ['heen', 'terug']
 let loading: Promise<Record<string, Build> | null> | undefined
 let loaded: Record<string, Build> | null | undefined
 
-function load() {
+function loadBuilds() {
   // fails on file://
   loading ??= fetch(`${DIR}/manifest.json`)
-    .then((r) => (r.ok ? (r.json() as Promise<Record<string, Build>>) : null))
+    .then((response) => (response.ok ? (response.json() as Promise<Record<string, Build>>) : null))
     .catch(() => null)
-    .then((m) => {
-      for (const [formaat, build] of Object.entries(m ?? {})) build.dir = `${DIR}/${formaat}`
-      return (loaded = m)
+    .then((builds) => {
+      for (const [formaat, build] of Object.entries(builds ?? {})) build.dir = `${DIR}/${formaat}`
+      return (loaded = builds)
     })
   return loading
 }
 
 // undefined while loading, null without renders
 export function useBuild(portrait: boolean): Build | null | undefined {
-  const [m, setM] = useState(loaded)
+  const [builds, setBuilds] = useState(loaded)
   useEffect(() => {
     let live = true
-    load().then((m) => live && setM(m))
+    loadBuilds().then((result) => live && setBuilds(result))
     return () => {
       live = false
     }
   }, [])
-  if (m === undefined) return undefined
-  return m?.[portrait ? 'smal' : 'breed'] ?? null
+  if (builds === undefined) return undefined
+  return builds?.[portrait ? 'smal' : 'breed'] ?? null
 }
 
 // like object-fit cover but around focus
-function cover(fw: number, fh: number, W: number, H: number, [fx, fy]: number[]) {
-  const scale = Math.max(fw / W, fh / H)
-  const w = W * scale
-  const h = H * scale
+function coverFrame(frameWidth: number, frameHeight: number, imageWidth: number, imageHeight: number, [focusX, focusY]: number[]) {
+  const scale = Math.max(frameWidth / imageWidth, frameHeight / imageHeight)
+  const width = imageWidth * scale
+  const height = imageHeight * scale
   return {
-    x: Math.min(0, Math.max(fw - w, fw / 2 - fx * w)),
-    y: Math.min(0, Math.max(fh - h, fh / 2 - fy * h)),
-    w,
-    h,
+    x: Math.min(0, Math.max(frameWidth - width, frameWidth / 2 - focusX * width)),
+    y: Math.min(0, Math.max(frameHeight - height, frameHeight / 2 - focusY * height)),
+    width,
+    height,
   }
 }
 
@@ -84,7 +84,7 @@ export function BuildRender({ build, portrait, target, wake, moving, onStop, cal
   const videos = useRef<Record<Way, (HTMLVideoElement | null)[]>>({ heen: [], terug: [] })
   // the room before the first step, then one per stop
   const stills = useRef<(HTMLImageElement | null)[]>([])
-  const [size, setSize] = useState({ w: 0, h: 0 })
+  const [size, setSize] = useState({ width: 0, height: 0 })
   const [near, setNear] = useState(false)
   const [dressed, setDressed] = useState(false)
   const focus = FOCUS[portrait ? 'smal' : 'breed']
@@ -93,7 +93,7 @@ export function BuildRender({ build, portrait, target, wake, moving, onStop, cal
   useLayoutEffect(() => {
     const el = ref.current
     if (!el) return
-    const observer = new ResizeObserver(([entry]) => setSize({ w: entry.contentRect.width, h: entry.contentRect.height }))
+    const observer = new ResizeObserver(([entry]) => setSize({ width: entry.contentRect.width, height: entry.contentRect.height }))
     observer.observe(el)
     return () => observer.disconnect()
   }, [])
@@ -125,22 +125,22 @@ export function BuildRender({ build, portrait, target, wake, moving, onStop, cal
     let shown: HTMLVideoElement | undefined
     let resting: number | null = null
     let told: number | null = null
-    let z = 0
-    let raf = 0
+    let topLayer = 0
+    let animationFrame = 0
     let timer = 0
     let settle = 0
 
-    const clip = (way: Way, k: number) => (k >= 0 && k <= last ? videos.current[way][k] ?? undefined : undefined)
+    const clip = (way: Way, index: number) => (index >= 0 && index <= last ? videos.current[way][index] ?? undefined : undefined)
     const tell = (step: number) => {
       if (step === told) return
       told = step
       onStop(step)
     }
     // fades in over the rest, the old ones go once its covered
-    const still = (p: number | null) => {
-      const on = p === null ? undefined : stills.current[p + 1] ?? undefined
+    const still = (step: number | null) => {
+      const on = step === null ? undefined : stills.current[step + 1] ?? undefined
       if (on && !on.hasAttribute('data-aan')) {
-        on.style.zIndex = String(++z)
+        on.style.zIndex = String(++topLayer)
         on.setAttribute('data-aan', '')
       }
       const off = () => stills.current.forEach((img) => img !== on && img?.removeAttribute('data-aan'))
@@ -152,14 +152,14 @@ export function BuildRender({ build, portrait, target, wake, moving, onStop, cal
     const prepare = () => {
       const keep = [clip('heen', at + 1), clip('terug', at)]
       for (const way of WAYS) {
-        videos.current[way].forEach((v, k) => {
-          if (!v || v === shown) return
-          const url = keep.includes(v) ? urls.get(`${way}-${k + 1}`) : undefined
-          if (url && v.src !== url) v.src = url
-          else if (url && v.currentTime) v.currentTime = 0
-          else if (!url && v.hasAttribute('src')) {
-            v.removeAttribute('src')
-            v.load()
+        videos.current[way].forEach((video, index) => {
+          if (!video || video === shown) return
+          const url = keep.includes(video) ? urls.get(`${way}-${index + 1}`) : undefined
+          if (url && video.src !== url) video.src = url
+          else if (url && video.currentTime) video.currentTime = 0
+          else if (!url && video.hasAttribute('src')) {
+            video.removeAttribute('src')
+            video.load()
           }
         })
       }
@@ -173,15 +173,15 @@ export function BuildRender({ build, portrait, target, wake, moving, onStop, cal
       setDressed(at === last)
     }
     // no video, skipping steps or reduced motion: fades to the still
-    const jump = (p: number) => {
-      at = p
+    const jump = (step: number) => {
+      at = step
       resting = null
       busy = true
       moving.current = true
       prepare()
-      still(p)
-      tell(p)
-      setDressed(p === last)
+      still(step)
+      tell(step)
+      setDressed(step === last)
       settle = window.setTimeout(() => {
         busy = false
         next()
@@ -192,32 +192,32 @@ export function BuildRender({ build, portrait, target, wake, moving, onStop, cal
       const goal = place(target.current)
       if (goal === at) return rest()
       const down = goal > at
-      const v = Math.abs(goal - at) === 1 ? (down ? clip('heen', at + 1) : clip('terug', at)) : undefined
-      if (!v?.src) return jump(goal)
+      const video = Math.abs(goal - at) === 1 ? (down ? clip('heen', at + 1) : clip('terug', at)) : undefined
+      if (!video?.src) return jump(goal)
       busy = true
       resting = null
       moving.current = true
       tell(-1)
       setDressed(false)
-      v.play().then(() => {
+      video.play().then(() => {
         if (stop.signal.aborted) return
         shown?.removeAttribute('data-aan')
-        v.setAttribute('data-aan', '')
-        shown = v
+        video.setAttribute('data-aan', '')
+        shown = video
         still(null)
         const tick = () => {
-          raf = 0
+          animationFrame = 0
           // paused without ending: the browser stopped it (hidden tab), skip the rest
-          if (v.ended || v.paused) {
+          if (video.ended || video.paused) {
             at = goal
             busy = false
             prepare()
             return next()
           }
-          if (v.duration - v.currentTime <= LEAD && place(target.current) === goal) tell(goal)
-          raf = requestAnimationFrame(tick)
+          if (video.duration - video.currentTime <= LEAD && place(target.current) === goal) tell(goal)
+          animationFrame = requestAnimationFrame(tick)
         }
-        raf = requestAnimationFrame(tick)
+        animationFrame = requestAnimationFrame(tick)
       }, () => {
         if (stop.signal.aborted) return
         // blocked autoplay (low power mode)
@@ -229,12 +229,12 @@ export function BuildRender({ build, portrait, target, wake, moving, onStop, cal
     // all steps down first, going back up is rarer
     const fetchClips = async () => {
       for (const way of WAYS) {
-        for (let k = 1; k <= clips; k++) {
-          const r = await fetch(`${build.dir}/${way}-${k}.mp4`, { signal: stop.signal, priority: 'low' })
-          if (!r.ok) continue
-          const blob = await r.blob()
+        for (let clipNumber = 1; clipNumber <= clips; clipNumber++) {
+          const response = await fetch(`${build.dir}/${way}-${clipNumber}.mp4`, { signal: stop.signal, priority: 'low' })
+          if (!response.ok) continue
+          const blob = await response.blob()
           if (stop.signal.aborted) return
-          urls.set(`${way}-${k}`, URL.createObjectURL(blob))
+          urls.set(`${way}-${clipNumber}`, URL.createObjectURL(blob))
           prepare()
         }
       }
@@ -245,32 +245,32 @@ export function BuildRender({ build, portrait, target, wake, moving, onStop, cal
     fetchClips().catch(() => {})
     return () => {
       stop.abort()
-      cancelAnimationFrame(raf)
+      cancelAnimationFrame(animationFrame)
       clearTimeout(timer)
       clearTimeout(settle)
       wake.current = () => {}
       moving.current = false
       for (const way of WAYS) {
-        for (const v of videos.current[way]) {
-          if (!v) continue
-          v.pause()
-          v.removeAttribute('src')
-          v.removeAttribute('data-aan')
-          v.load()
+        for (const video of videos.current[way]) {
+          if (!video) continue
+          video.pause()
+          video.removeAttribute('src')
+          video.removeAttribute('data-aan')
+          video.load()
         }
       }
       for (const url of urls.values()) URL.revokeObjectURL(url)
     }
   }, [near, build, clips])
 
-  const frame = size.w ? cover(size.w, size.h, build.size[0], build.size[1], focus) : null
+  const frame = size.width ? coverFrame(size.width, size.height, build.size[0], build.size[1], focus) : null
 
   return (
     <div ref={ref} role="img" aria-label={label} className="absolute inset-0">
       {near && (
-        <div className="absolute inset-0" style={frame ? { left: frame.x, top: frame.y, width: frame.w, height: frame.h } : undefined}>
-          {WAYS.map((way) => Array.from({ length: clips }, (_, k) => (
-            <video key={`${way}-${k}`} ref={(el) => { videos.current[way][k] = el }} muted playsInline preload="auto"
+        <div className="absolute inset-0" style={frame ? { left: frame.x, top: frame.y, width: frame.width, height: frame.height } : undefined}>
+          {WAYS.map((way) => Array.from({ length: clips }, (_, index) => (
+            <video key={`${way}-${index}`} ref={(el) => { videos.current[way][index] = el }} muted playsInline preload="auto"
               disablePictureInPicture aria-hidden="true" className="bouw-clip absolute inset-0 h-full w-full" />
           )))}
           {/* own stacking, the z-index of the stills keeps going up */}
@@ -299,21 +299,21 @@ function Fabric({ build, config, on }: {
     if (!build.lagen[key]) return
     let live = true
     const img = new Image()
-    img.onload = () => live && setStack((s) => [...s.filter((k) => k !== key).slice(-1), key])
+    img.onload = () => live && setStack((layers) => [...layers.filter((layer) => layer !== key).slice(-1), key])
     img.src = `${build.dir}/${key}.webp`
     return () => {
       live = false
     }
   }, [build, key])
 
-  const [W, H] = build.size
+  const [imageWidth, imageHeight] = build.size
   return (
     <div aria-hidden="true" data-aan={on || undefined} className="bouw-stof absolute inset-0">
-      {stack.map((k) => {
-        const b = build.lagen[k]
-        return b && (
-          <img key={k} src={`${build.dir}/${k}.webp`} alt="" draggable={false} className="absolute block max-w-none select-none"
-            style={{ left: `${(b[0] / W) * 100}%`, top: `${(b[1] / H) * 100}%`, width: `${(b[2] / W) * 100}%` }} />
+      {stack.map((layer) => {
+        const box = build.lagen[layer]
+        return box && (
+          <img key={layer} src={`${build.dir}/${layer}.webp`} alt="" draggable={false} className="absolute block max-w-none select-none"
+            style={{ left: `${(box[0] / imageWidth) * 100}%`, top: `${(box[1] / imageHeight) * 100}%`, width: `${(box[2] / imageWidth) * 100}%` }} />
         )
       })}
     </div>
