@@ -5,7 +5,7 @@ namespace App\Services;
 use App\Models\Order;
 use Illuminate\Validation\ValidationException;
 
-class Welkomstkorting
+class WelcomeDiscount
 {
     private const CODE = 'WELKOM10';
 
@@ -37,7 +37,7 @@ class Welkomstkorting
             ->exists();
 
         if ($heeftBetaaldeBestelling) {
-            $this->reject('De welkomstkorting geldt alleen voor je eerste betaalde bestelling.');
+            $this->reject('De WelcomeDiscount geldt alleen voor je eerste betaalde bestelling.');
         }
 
         return [

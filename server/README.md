@@ -25,7 +25,7 @@ in de map erboven `npm run dev`, vite stuurt `/api` door naar :8001. het beheer 
 
 ## mollie
 
-de mollie code zit erin: `BetalingController` (checkout, webhook, status), `PrijsBerekening` en de tabellen `orders` en `service_requests`. de laravel-checkout rekent met prijzen uit de database (`App\Services\Prijzen`). de react-app roept `/api/checkout` nog niet aan; de react-checkout blijft lokaal. `/api/site` levert de configuratorprijzen aan de site, met `src/data/sofa.ts` als fallback. in `config/prijzen.php` staat alleen nog de formule.
+de mollie code zit erin: `BetalingController` (checkout, webhook, status), `PriceCalculation` en de tabellen `orders` en `service_requests`. de laravel-checkout rekent met prijzen uit de database (`App\Services\Prices`). de react-app roept `/api/checkout` nog niet aan; de react-checkout blijft lokaal. `/api/site` levert de configuratorprijzen aan de site, met `src/data/sofa.ts` als fallback. in `config/prijzen.php` staat alleen nog de formule.
 
 - zet in `.env` een test key van mollie (`MOLLIE_KEY=test_...`), nooit een live key en nooit op github
 - de laravel-checkout stuurt `method: ideal`; 'iDEAL | Wero' is de ui-naam, geen aparte `wero`-methode in de backend. zonder `MOLLIE_KEY` geeft `POST /api/checkout` een nette 503 met uitleg in plaats van een crash. de react-app roept deze route niet aan.
@@ -40,6 +40,6 @@ de mollie code zit erin: `BetalingController` (checkout, webhook, status), `Prij
 - serviceaanvragen kunnen via de api worden opgeslagen, maar de react-formulieren roepen die endpoints niet aan.
 - filament beheert geen orders of serviceaanvragen.
 - productdata staat deels in `src/data/sofa.ts`, deels in `database/data/sofa.json` en de database; `/api/site` vervangt alleen de configuratorgegevens.
-- prijsberekening staat in `src/lib/pricing.ts` en `app/Services/PrijsBerekening.php`; de frontend is voor weergave, de backend rekent opnieuw.
+- prijsberekening staat in `src/lib/pricing.ts` en `app/Services/PriceCalculation.php`; de frontend is voor weergave, de backend rekent opnieuw.
 - de 3d-foutweergave toont een melding, geen statische modelweergave.
 - niet alle zichtbare teksten staan in `src/lib/i18n.tsx`; enkele teksten staan nog hardcoded in `Rent.tsx` en `Footer.tsx`.

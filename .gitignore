@@ -4,3 +4,6 @@ dist-los
 *.local
 *.tsbuildinfo
 .DS_Store
+/composer.json
+/composer.lock
+/vendor/

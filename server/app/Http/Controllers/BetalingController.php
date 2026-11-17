@@ -3,9 +3,9 @@
 namespace App\Http\Controllers;
 
 use App\Models\Order;
-use App\Services\PrijsBerekening;
-use App\Services\Prijzen;
-use App\Services\Welkomstkorting;
+use App\Services\PriceCalculation;
+use App\Services\Prices;
+use App\Services\WelcomeDiscount;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -15,7 +15,7 @@ use Illuminate\Support\Facades\Log;
 use Mollie\Api\Exceptions\ApiException;
 use Mollie\Api\MollieApiClient;
 
-class BetalingController extends Controller
+class PaymentController extends Controller
 {
     /**
      * POST /api/checkout
@@ -25,8 +25,8 @@ class BetalingController extends Controller
     {
         // Zonder sleutel kan er geen betaling worden aangemaakt; geef een nette melding
         // in plaats van een 500. Zo blijft de checkout lokaal bruikbaar.
-        $sleutel = config('services.mollie.key');
-        if (! is_string($sleutel) || trim($sleutel) === '') {
+        $key = config('services.mollie.key');
+        if (! is_string($key) || trim($key) === '') {
             Log::warning('Mollie checkout zonder MOLLIE_KEY');
 
             return response()->json([
@@ -34,55 +34,55 @@ class BetalingController extends Controller
             ], 503);
         }
 
-        $prijzen = Prijzen::uitDatabase();
-        $gegevens = $request->validate([
+        $prices = Prices::fromDatabase();
+        $data = $request->validate([
             'customer_email' => ['required', 'string', 'email', 'max:255'],
             'discount_code' => ['nullable', 'string', 'max:50'],
         ]);
-        $config = $this->validateConfig($request, $prijzen);
+        $config = $this->validateConfig($request, $prices);
 
-        $berekening = (new PrijsBerekening($prijzen))->calculate($config);
-        $email = strtolower(trim($gegevens['customer_email']));
-        $korting = [
+        $calculation = (new PriceCalculation($prices))->calculate($config);
+        $email = strtolower(trim($data['customer_email']));
+        $discount = [
             'customer_email' => $email,
-            'subtotal_cents' => $berekening['subtotaal_cent'],
+            'subtotal_cents' => $calculation['subtotal_cent'],
             'discount_code' => null,
             'discount_cents' => 0,
         ];
 
-        if (isset($gegevens['discount_code'])) {
-            $korting = app(Welkomstkorting::class)->calculate(
-                $gegevens['discount_code'],
+        if (isset($data['discount_code'])) {
+            $discount = app(WelcomeDiscount::class)->calculate(
+                $data['discount_code'],
                 $email,
-                $berekening['subtotaal_cent']
+                $calculation['subtotal_cent']
             );
         }
-        $bedragCent = $berekening['totaal_cent'] - $korting['discount_cents'];
+        $priceIncents = $calculation['total_cent'] - $discount['discount_cents'];
 
         $order = Order::create([
             'public_id' => (string) Str::uuid(),
             'status' => 'open',
             'config' => $config,
-            'amount_cents' => $bedragCent,
-            ...$korting,
+            'amount_cents' => $priceIncents,
+            ...$discount,
         ]);
 
-        $gegevens = [
+        $data = [
             // iDEAL heet nu iDEAL | Wero; de Mollie API-methode blijft 'ideal'.
             'method' => 'ideal',
             'amount' => ['currency' => 'EUR', 'value' => $this->formatAmount($order->amount_cents)],
-            'description' => $berekening['beschrijving'] . ' (bestelling ' . $order->id . ')',
+            'description' => $calculation['discription'] . ' (order ' . $order->id . ')',
             'redirectUrl' => rtrim(config('services.mollie.frontend_url'), '/') . '/?order=' . $order->public_id,
             'metadata' => ['order_id' => $order->id],
         ];
 
         // Mollie moet de webhook kunnen bereiken. Lokaal (localhost) laat je MOLLIE_WEBHOOK_URL leeg.
         if (config('services.mollie.webhook_url')) {
-            $gegevens['webhookUrl'] = config('services.mollie.webhook_url');
+            $data['webhookUrl'] = config('services.mollie.webhook_url');
         }
 
         try {
-            $payment = $this->mollie()->payments->create($gegevens);
+            $payment = $this->mollie()->payments->create($data);
         } catch (ApiException $e) {
             Log::error('Mollie checkout mislukt', ['order' => $order->id, 'fout' => $e->getMessage()]);
             $order->update(['status' => 'failed']);
@@ -101,24 +101,24 @@ class BetalingController extends Controller
      */
     public function validateDiscount(Request $request): JsonResponse
     {
-        $prijzen = Prijzen::uitDatabase();
-        $gegevens = $request->validate([
+        $prices = Prices::fromDatabase();
+        $data = $request->validate([
             'customer_email' => ['required', 'string', 'email', 'max:255'],
             'discount_code' => ['required', 'string', 'max:50'],
         ]);
-        $config = $this->validateConfig($request, $prijzen);
-        $berekening = (new PrijsBerekening($prijzen))->calculate($config);
-        $korting = app(Welkomstkorting::class)->calculate(
-            $gegevens['discount_code'],
-            $gegevens['customer_email'],
-            $berekening['subtotaal_cent']
+        $config = $this->validateConfig($request, $prices);
+        $calculation = (new PriceCalculation($prices))->calculate($config);
+        $discount = app(WelcomeDiscount::class)->calculate(
+            $data['discount_code'],
+            $data['customer_email'],
+            $calculation['subtotal_cent']
         );
 
         return response()->json([
-            'discount_code' => $korting['discount_code'],
-            'subtotal_cents' => $korting['subtotal_cents'],
-            'discount_cents' => $korting['discount_cents'],
-            'amount_cents' => $berekening['totaal_cent'] - $korting['discount_cents'],
+            'discount_code' => $discount['discount_code'],
+            'subtotal_cents' => $discount['subtotal_cents'],
+            'discount_cents' => $discount['discount_cents'],
+            'amount_cents' => $calculation['total_cent'] - $discount['discount_cents'],
         ]);
     }
 
@@ -186,7 +186,7 @@ class BetalingController extends Controller
         return number_format($cent / 100, 2, '.', '');
     }
 
-    private function validateConfig(Request $request, array $prijzen): array
+    private function validateConfig(Request $request, array $prices): array
     {
         return $request->validate([
             'config' => ['required', 'array'],
@@ -194,8 +194,8 @@ class BetalingController extends Controller
             'config.left' => ['required', Rule::in(['open', 'arm', 'head'])],
             'config.right' => ['required', Rule::in(['open', 'arm', 'head'])],
             'config.stool' => ['required', 'boolean'],
-            'config.material' => ['required', Rule::in(array_keys($prijzen['materials']))],
-            'config.color' => ['required', Rule::in(array_keys($prijzen['colors']))],
+            'config.material' => ['required', Rule::in(array_keys($prices['materials']))],
+            'config.color' => ['required', Rule::in(array_keys($prices['colors']))],
         ])['config'];
     }
 }
