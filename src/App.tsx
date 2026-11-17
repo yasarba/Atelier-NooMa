@@ -2,7 +2,7 @@ import { lazy, Suspense, useEffect, useState, type CSSProperties } from 'react'
 import { flushSync } from 'react-dom'
 import { CartPage } from './components/Cart'
 import { CatalogPage, SofaPage } from './components/Catalog'
-import { Checkout, noDetails, type CheckoutDetails } from './components/Checkout'
+import { Checkout, emptyCheckoutDetails, type CheckoutDetails } from './components/Checkout'
 import { CollectiesPage } from './components/Collecties'
 import { GiftPage } from './components/Gift'
 import { Breakdown, Intro, Presets, Steps } from './components/Configurator'
@@ -41,7 +41,7 @@ export default function App() {
   const [basket, setBasket] = useState(saved.items)
   const [expired, setExpired] = useState(saved.expired)
   const [basketOpen, setBasketOpen] = useState(false)
-  const [checkout, setCheckout] = useState(noDetails)
+  const [checkout, setCheckout] = useState(emptyCheckoutDetails)
   // same room as the homepage
   const [room, setRoom] = useState(DEFAULT_INTERIOR)
   const [renting, setRenting] = useState(() => readPage(window.location) === 'kiezen' && readRent(window.location.search))
@@ -177,7 +177,7 @@ export default function App() {
     saveOrder({ id, paidAt: Date.now(), items: basket.map((item) => item.line), ...details })
     setBasket([])
     setExpired(false)
-    setCheckout(noDetails())
+    setCheckout(emptyCheckoutDetails())
     go('bestelling', { order: id })
   }
 

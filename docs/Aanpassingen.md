@@ -10,6 +10,102 @@ In de tabellen staat links hoe het was en rechts hoe het nu is. In de kolom **Wa
 - **Variabele:** een naam voor een getal of een stuk tekst. Dan hoef je dat getal niet steeds opnieuw te typen.
 - **Model:** het 3D-bestand van de bank.
 
+## 17 november 2026 — de betaalmethode
+
+**Bestanden:** `src/components/Checkout.tsx` en `server/app/Http/Controllers/BetalingController.php`. Daarnaast zijn twee namen aangepast in `src/App.tsx` en `src/components/OrderPages.tsx`.
+
+**Wat doet dit?** De checkout heeft twee stappen: eerst je gegevens en de bezorgdag, daarna de betaalmethode (iDEAL of creditcard). De betaalknop opent een testvenster dat de Mollie-betaalpagina nabootst. De server maakt de echte betaling aan bij Mollie.
+
+### 1. Namen in de checkout zijn duidelijker
+
+| Oud | Nieuw | Waarom |
+|---|---|---|
+| `LANDS` | `COUNTRY_LABELS` | Het is een lijst met landnamen, geen stuk grond. |
+| `noDetails` | `emptyCheckoutDetails` | Duidelijk dat je een lege checkout begint. |
+| `Outcome` | `PaymentOutcome` | Het gaat om de uitkomst van de betaling. |
+| `FieldName` | `CustomerField` | Het zijn de velden van de klant. |
+| `Errors` | `CustomerErrors` | Het zijn fouten bij de klantgegevens. |
+| `BACK` | `OUTCOME_MESSAGES` | Het zijn de teksten die je ziet als een betaling stopt. |
+| `pick` | `patchDetails` | Je past een stukje van de gegevens aan. |
+| `field` | `fieldProps` | Het geeft de eigenschappen voor een formulierveld. |
+| `validate` | `validateCustomer` | Je controleert de klantgegevens. |
+| `toStep` | `goToStep` | Je gaat naar een stap. |
+| `gifts` | `allGiftCards` | Het zijn alleen cadeaubonnen, geen losse cadeaus. |
+| `country` | `shippingCountry` | Het is het land waar bezorgd wordt. |
+| `total` | `basketTotal` | Het is het totaal van de winkelmand. |
+| `notice` | `paymentNotice` | Het is een melding over de betaling. |
+| `testing` | `testPaymentOpen` | Het testbetaalvenster is open of dicht. |
+| `errors` | `fieldErrors` | Het zijn fouten bij de invulvelden. |
+| `day` | `deliveryDay` | Het is de gekozen bezorgdag. |
+| `days` | `deliveryDates` | Het zijn de dagen waaruit je kunt kiezen. |
+| `OrderAside` | `CheckoutSummary` | Het is de samenvatting van de bestelling. |
+| `TestPayment` | `TestPaymentDialog` | Het is een venster (dialog), geen pagina. |
+| `busy` | `processing` | De betaling is bezig. |
+| `pay` | `completePayment` | Je rondt de betaling af. |
+| `ref` | `dialogRef` | Het verwijst naar het venster. |
+| `method` | `paymentMethod` | Het is de gekozen betaalmethode. |
+
+De uitkomsten heten nu ook in het Engels: `geannuleerd`, `mislukt` en `verlopen` werden `cancelled`, `failed` en `expired`. De teksten die de bezoeker ziet, zijn hetzelfde gebleven.
+
+### 2. Kleine functies en lijsten erbij
+
+| Nieuw | Wat het doet (simpel) |
+|---|---|
+| `validateCustomer()` | Controleert of naam, e-mail, telefoon, adres en postcode kloppen. |
+| `PaymentMethodOptions()` | Toont de twee betaalkeuzes: iDEAL en creditcard. |
+| `CheckoutSummary()` | Toont de samenvatting van de winkelmand naast het formulier. |
+| `TestPaymentDialog()` | Toont het nep-Mollievenster met "Betaald", "Geannuleerd", "Mislukt" en "Verlopen". |
+| `PAYMENT_METHODS` en `PAYMENT_METHOD_TEXT` | De lijst met betaalmethodes en de teksten erbij. |
+| `PAYMENT_OUTCOMES`, `OUTCOME_MESSAGES` en `OUTCOME_LABELS` | De drie manieren waarop een betaling kan stoppen, met de juiste teksten. |
+| `DAY_PARTS` | De keuzes ochtend en middag. |
+| `DETAILS_STEP` en `PAYMENT_STEP` | De twee stappen hebben nu een naam in plaats van alleen 1 en 2. |
+
+Daardoor staan de betaalmethodes en de uitkomsten nu op één plek. Een nieuwe betaalmethode toevoegen is straks één regel in de lijst, in plaats van dezelfde code op meerdere plekken aanpassen.
+
+### 3. De server is ook duidelijker
+
+`BetalingController.php` leest nu als een korte lijst:
+
+1. Is er een Mollie-sleutel? Zo nee: nette melding.
+2. Haal de prijzen uit de database.
+3. Controleer de keuzes van de klant.
+4. Bereken de prijs.
+5. Maak de bestelling aan.
+6. Maak de betaling bij Mollie aan.
+
+| Nieuw | Wat het doet (simpel) |
+|---|---|
+| `hasMollieKey()` | Kijkt of de Mollie-sleutel is ingesteld. |
+| `validateConfiguration()` | Controleert de bankkeuzes. |
+| `createOrder()` | Maakt de bestelling in de database. |
+| `createMolliePayment()` | Maakt de betaling bij Mollie en geeft de betaallink terug. |
+| `createMollieClient()` | Maakt verbinding met Mollie. |
+| `formatAmount()` | Zet centen om naar een bedrag zoals `12.34`. |
+
+De variabelen in de controller zijn nu Engels (`$prices`, `$configuration`, `$calculation`, `$paymentData`, `$exception`). De statuswaarden in de database zijn hetzelfde gebleven (`open`, `paid`, `failed`, `bedrag_afwijking`). De teksten die de bezoeker ziet, zijn ook hetzelfde gebleven.
+
+### 4. Wat is er niet veranderd?
+
+- De twee stappen, de invulvelden en de controle van de gegevens werken hetzelfde.
+- De bezorgdagen, ochtend en middag werken hetzelfde.
+- iDEAL en creditcard werken hetzelfde.
+- Het testvenster ziet er hetzelfde uit en doet hetzelfde.
+- De bedragen, de samenvatting en de teksten zijn hetzelfde.
+- De API-adressen en de antwoorden van de server zijn hetzelfde.
+- Zonder Mollie-sleutel krijg je nog steeds dezelfde melding.
+- Er zijn geen nieuwe functies voor de bezoeker bijgekomen.
+
+### 5. Controle
+
+- `npm run check` is geslaagd.
+- `php -l` op de controller: geen syntaxfouten.
+- `POST /api/checkout` zonder Mollie-sleutel geeft netjes status 503 met de bestaande melding.
+- In de browser: een bank in de mand gedaan, gegevens ingevuld en op "Verder naar betalen" geklikt. De betaalstap verscheen met 2 betaalmethodes.
+- Creditcard gekozen: het vakje stond daarna op geselecteerd.
+- Op "Betalen" geklikt: het testvenster ging open met het juiste bedrag.
+- "Geannuleerd" geklikt: het venster sloot en de melding "U heeft de betaling geannuleerd. Er is niets afgeschreven." verscheen.
+- Geen fouten in de console.
+
 ## 17 november 2026 — de catalogus
 
 **Bestand:** `src/components/Catalog.tsx`

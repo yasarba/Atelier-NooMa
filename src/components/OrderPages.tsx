@@ -12,7 +12,7 @@ import { LinePic, SofaArch, WishButton, useDescribe, useLineLabel } from './Bask
 import { ItemPic } from './ItemPic'
 import { partPath } from './Parts'
 import { Mark } from './Brand'
-import { LANDS } from './Checkout'
+import { COUNTRY_LABELS } from './Checkout'
 import { Link, Placeholder } from './Link'
 
 const STATUS_KEY: Record<Status, Key> = {
@@ -43,7 +43,7 @@ function CountryLine({ country }: { country?: Country }) {
   return (
     <>
       <br />
-      {t(LANDS[country])}
+      {t(COUNTRY_LABELS[country])}
     </>
   )
 }
