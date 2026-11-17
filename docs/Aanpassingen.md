@@ -10,6 +10,78 @@ In de tabellen staat links hoe het was en rechts hoe het nu is. In de kolom **Wa
 - **Variabele:** een naam voor een getal of een stuk tekst. Dan hoef je dat getal niet steeds opnieuw te typen.
 - **Model:** het 3D-bestand van de bank.
 
+## 17 november 2026 — de catalogus
+
+**Bestand:** `src/components/Catalog.tsx`
+
+**Wat doet dit bestand?** Het toont de pagina "Kopen" met alle banken, de filters en de sorteerknop. Het toont ook de detailpagina van één bank en de aanbevolen banken en onderdelen onderaan.
+
+### 1. Namen zijn duidelijker
+
+| Oud | Nieuw | Waarom |
+|---|---|---|
+| `Sort` | `CatalogSort` | "Sort" alleen is te vaag. Nu weet je dat het bij de catalogus hoort. |
+| `Filters` | `CatalogFilters` | Zelfde reden. |
+| `Feature` | `CatalogFeature` | Zelfde reden. |
+| `PriceBand` | `CatalogPriceBand` | Zelfde reden. |
+| `NO_FILTERS` | `NO_CATALOG_FILTERS` | Duidelijk dat het om de catalogusfilters gaat. |
+| `FEATURES` | `FEATURE_FILTERS` | Het zijn de filteropties, niet alle kenmerken. |
+| `BANDS` | `PRICE_BANDS` | Duidelijk dat het om prijsklassen gaat. |
+| `band` | `priceBandFor` | Een functie die de prijsklasse voor een prijs geeft. |
+| `active` | `activeFilterCount` | Het is het aantal actieve filters. |
+| `list` | `results` | Het zijn de banken die na het filteren overblijven. |
+| `open` | `filtersOpen` | Duidelijk dat het filterpaneel open of dicht is. |
+| `sort` | `sortOrder` | Het is de gekozen sorteervolgorde. |
+| `reset` | `clearFilters` | Je wist de filters. |
+| `count` | `resultLabel` | Het is de tekst "3 ontwerpen", niet een getal. |
+| `shade` | `selectedColor` | Het is de gekozen kleur. |
+| `color` (bewaarde keuze) | `selectedColorId` | Je bewaart het ID van de kleur, niet de kleur zelf. |
+| `specs` | `specifications` | Voluit is duidelijker. |
+| `ends` | `endLabels` | Het zijn de labels van de linker- en rechterkant. |
+| `sofa` (detailpagina) | `selectedSofa` | Duidelijk dat het de bank is die je bekijkt. |
+| `Recommended` | `RecommendedItems` | Er zitten ook onderdelen bij, niet alleen banken. |
+| `current` | `currentSofa` | Duidelijk welke bank je bekijkt. |
+| `sofas` | `otherSofas` | Het zijn de andere banken. |
+| `parts` | `RECOMMENDED_PART_IDS` | Het zijn vaste onderdelen die we aanbevelen. |
+
+### 2. Kleine functies erbij
+
+| Nieuw | Wat het doet (simpel) |
+|---|---|
+| `matchesFilters()` | Kijkt of één bank bij de gekozen filters past. |
+| `sortSofas()` | Zet de banken in de gekozen volgorde: aanbevolen, prijs of naam. |
+| `priceBandFor()` | Bepaalt of een prijs laag, midden of hoog is. |
+| `FilterChip()` | Eén filterknop. Zo staat hetzelfde knopje maar één keer in de code. |
+| `FilterGroup()` | Een groepje filterknoppen met een titel erboven. |
+
+De filterknoppen voor zitplaatsen, uitvoering en prijs gebruiken nu allemaal dezelfde `FilterChip`. Daardoor is de pagina korter en verandert de opmaak van alle knoppen in één keer mee.
+
+### 3. Getallen hebben een naam
+
+| Getal | Naam | Wat het betekent |
+|---|---|---|
+| `2500` | `LOW_PRICE_LIMIT` | Tot dit bedrag is een bank "laag". |
+| `3500` | `MID_PRICE_LIMIT` | Tot dit bedrag is een bank "midden"; daarboven "hoog". |
+| `2` | `RECOMMENDED_SOFA_COUNT` | We tonen twee andere banken onderaan. |
+| `2.2` | `SOFA_PREVIEW_ASPECT` | De verhouding van het plaatje bij de aanbevolen bank. |
+| `2` | `PART_PREVIEW_SEATS` | Het aantal zitplaatsen dat we gebruiken om een onderdeel te tekenen. |
+
+### 4. Wat is er niet veranderd?
+
+- De filters werken hetzelfde: zitplaatsen, uitvoering en prijs.
+- De sorteerknop werkt hetzelfde: aanbevolen, prijs oplopend, prijs aflopend en naam.
+- De prijzen, teksten en plaatjes zijn hetzelfde.
+- De detailpagina van een bank ziet er hetzelfde uit.
+- De aanbevolen banken en onderdelen onderaan zijn hetzelfde.
+- Er zijn geen nieuwe functies voor de bezoeker bijgekomen.
+
+### 5. Controle
+
+- `npm run check` is geslaagd.
+- De pagina "Kopen" is in de browser geopend: 9 banken, geen fouten in de console.
+- Filter "2-persoons" aangeklikt: er bleven 3 ontwerpen over en de teller zei "3 ontwerpen".
+- De detailpagina van "Compact" geopend: prijs € 2.320, 6 kleuren, 7 specificaties en 4 aanbevolen items. Geen fouten in de console.
+
 ## 17 november 2026 — de 3D-pagina
 
 **Bestand:** `src/components/Model3D.tsx`
