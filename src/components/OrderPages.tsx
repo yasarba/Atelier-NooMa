@@ -29,6 +29,18 @@ import { LANDS } from './Checkout'
 import { Link, Placeholder } from './Link'
 import { PageTitle } from './PageTitle'
 
+function statusLook(index: number, current: number) {
+  if (index === current) return 'font-bold text-ink'
+  if (index < current) return 'text-ink'
+  return 'text-ink-soft'
+}
+
+function orderTitleKey(hasOnlySofas: boolean, itemCount: number) {
+  if (!hasOnlySofas) return 'order.title.parts'
+  if (itemCount > 1) return 'order.title.plural'
+  return 'order.title'
+}
+
 const STATUS_KEY: Record<Status, Key> = {
   paid: 'status.paid',
   ready: 'status.ready',
@@ -81,11 +93,7 @@ function StatusArches({ status }: { status: Status }) {
       {STATUSES.map((status, i) => (
         <li key={status} aria-current={i === at ? 'step' : undefined}>
           <span aria-hidden="true" className={`arch block h-12 sm:h-16 ${i <= at ? 'bg-accent' : 'bg-surface'}`} />
-          <span
-            className={`mt-2 block text-[13px] leading-tight ${i === at ? 'font-bold text-ink' : i < at ? 'text-ink' : 'text-ink-soft'}`}
-          >
-            {t(STATUS_KEY[status])}
-          </span>
+          <span className={`mt-2 block text-[13px] leading-tight ${statusLook(i, at)}`}>{t(STATUS_KEY[status])}</span>
         </li>
       ))}
     </ol>
@@ -113,7 +121,7 @@ export function OrderPage() {
   const status = orderStatus(order, now)
   const total = orderTotal(order)
   const slot = t(order.part === 'morning' ? 'checkout.morning' : 'checkout.afternoon').toLowerCase()
-  const sofas = order.items.every((line) => !isLoose(line))
+  const hasOnlySofas = order.items.every((line) => !isLoose(line))
   const gifts = order.items.every(isGift)
 
   return (
@@ -123,7 +131,7 @@ export function OrderPage() {
         <div className="max-w-[40rem] lg:ml-auto">
           <p className="text-[15px] text-ink-soft">{t('order.number', { number: order.id })}</p>
           <h1 className="heading mt-2 text-[2.8rem] lg:text-[4rem]">
-            {t(!sofas ? 'order.title.parts' : order.items.length > 1 ? 'order.title.plural' : 'order.title')}
+            {t(orderTitleKey(hasOnlySofas, order.items.length))}
           </h1>
           <p className="mt-4 text-[1.2rem] text-ink-soft">{t('order.thanks')}</p>
           <p className="mt-4 bg-chosen px-4 py-3 text-[13px] leading-snug">{t('order.test')}</p>
@@ -155,7 +163,7 @@ export function OrderPage() {
             <>
               <section aria-labelledby="where-title" className="mt-14">
                 <h2 id="where-title" className="heading text-[2.2rem]">
-                  {t(sofas ? 'order.where' : 'order.where.parts')}
+                  {t(hasOnlySofas ? 'order.where' : 'order.where.parts')}
                 </h2>
                 <div className="mt-6">
                   <StatusArches status={status} />

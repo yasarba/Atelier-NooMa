@@ -1,14 +1,15 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { useParams } from 'react-router'
 import { COLORS, ITEMS, MATERIALS, PRODUCT_NAME, SEATS, byId } from '../data/sofa'
+import { useArrived } from '../hooks/useArrived'
 import { useBasket } from '../hooks/useBasket'
 import { SIZES, measureLoose } from '../lib/geometry'
 import { useI18n } from '../lib/i18n'
+import { prefersReducedMotion } from '../lib/motion'
 import { loosePrice } from '../lib/pricing'
 import { rearrange } from '../lib/rearrange'
 import { readPartUrl, usePageState } from '../lib/route'
 import { useWishes } from '../lib/shop'
-import { useArrived } from '../lib/useArrived'
 import type { ColorId, Config, ItemId, Loose, MaterialId } from '../types'
 import { WishButton, useLineDescription } from './Basket'
 import { Caption, Choice, Step, Swatch } from './Configurator'
@@ -56,7 +57,7 @@ export function PartsPage() {
     rearrange(() => setFilters(update))
     if (list.current && list.current.getBoundingClientRect().top < 0) {
       list.current.scrollIntoView({
-        behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+        behavior: prefersReducedMotion() ? 'auto' : 'smooth',
       })
     }
   }
@@ -116,7 +117,7 @@ export function PartsPage() {
               onPick={(value) => set({ color: value })}
               options={COLORS.map((item) => [
                 item.id,
-                <span className="flex items-center gap-2">
+                <span key={item.id} className="flex items-center gap-2">
                   <span aria-hidden="true" className="arch block h-3.5 w-2.5" style={{ background: item.hex }} />
                   {pick(item.label)}
                 </span>,

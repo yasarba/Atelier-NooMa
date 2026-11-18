@@ -5,6 +5,7 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { COLORS, byId } from '../data/sofa'
 import { useI18n, type Key } from '../lib/i18n'
+import { prefersReducedMotion } from '../lib/motion'
 import type { ColorId, Config } from '../types'
 import { Choice, Step, Swatch } from './Configurator'
 import { Link } from './Link'
@@ -48,7 +49,7 @@ export function ModelPage() {
   const { t, pick } = useI18n()
   const [variantId, setVariantId] = useState<VariantId>('sofa')
   const [color, setColor] = useState<ColorId>('copper')
-  const [rotate, setRotate] = useState(() => !window.matchMedia('(prefers-reduced-motion: reduce)').matches)
+  const [rotate, setRotate] = useState(() => !prefersReducedMotion())
   const [reset, setReset] = useState(0)
   const variant = VARIANTS.find((item) => item.id === variantId) ?? VARIANTS[0]
   const colorInfo = byId(COLORS, color)
@@ -890,6 +891,7 @@ function Viewer3D({
     try {
       renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true })
     } catch {
+      // oxlint-disable-next-line react/set-state-in-effect -- webgl can only be started here, a failure shows the error
       setStatus('error')
       return
     }

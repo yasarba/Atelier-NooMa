@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { RENT } from '../data/sofa'
 import { useI18n } from '../lib/i18n'
+import { prefersReducedMotion } from '../lib/motion'
 import { monthlyPrice, rentShare, totalPrice } from '../lib/pricing'
 import { useWishes } from '../lib/shop'
 import type { Config } from '../types'
@@ -12,15 +13,12 @@ import { ShareButton } from './Share'
 const EASE_OUT_POWER = 3
 
 export function useTweened(target: number, ms = 450) {
+  const [calm] = useState(prefersReducedMotion)
   const [value, setValue] = useState(target)
   const current = useRef(target)
 
   useEffect(() => {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      current.current = target
-      setValue(target)
-      return
-    }
+    if (calm) return
     const from = current.current
     const start = performance.now()
     let frame = 0
@@ -32,9 +30,9 @@ export function useTweened(target: number, ms = 450) {
     }
     frame = requestAnimationFrame(step)
     return () => cancelAnimationFrame(frame)
-  }, [target, ms])
+  }, [target, ms, calm])
 
-  return Math.round(value)
+  return Math.round(calm ? target : value)
 }
 
 export function PriceChange({ value, className = '' }: { value: number; className?: string }) {

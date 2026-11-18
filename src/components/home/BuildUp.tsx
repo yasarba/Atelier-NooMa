@@ -1,7 +1,8 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { COLORS, MATERIALS, PRESETS, byId } from '../../data/sofa'
+import { usePortrait } from '../../hooks/usePortrait'
 import { useI18n, type Key } from '../../lib/i18n'
-import { usePortrait } from '../../lib/usePortrait'
+import { prefersReducedMotion } from '../../lib/motion'
 import type { ColorId, Config, MaterialId } from '../../types'
 import { Choice, Swatch } from '../Configurator'
 import { FabricTones } from '../FabricDefs'
@@ -35,7 +36,7 @@ export function BuildUp() {
   const [step, setStep] = useState(0)
   const [stopped, setStopped] = useState(-1)
   const [visits, setVisits] = useState(() => STEPS.map(() => 0))
-  const [calm] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches)
+  const [calm] = useState(prefersReducedMotion)
   const target = useRef(0)
   const wake = useRef(() => {})
   const moving = useRef(false)
@@ -49,9 +50,12 @@ export function BuildUp() {
     wake.current()
   }, [holds, step])
 
-  useEffect(() => {
+  // a stop's title rises again on every visit, so each new stop counts one more visit
+  const [countedText, setCountedText] = useState<number | null>(null)
+  if (text !== countedText) {
+    setCountedText(text)
     if (text >= 0) setVisits((counts) => counts.map((count, i) => (i === text ? count + 1 : count)))
-  }, [text])
+  }
 
   const selectStep = (i: number) => {
     const next = i > LAST ? 0 : Math.max(0, i)

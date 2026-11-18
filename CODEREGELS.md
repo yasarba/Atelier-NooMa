@@ -37,7 +37,7 @@ dit houden we aan in alle code, de site en de server. doel: iemand die het proje
 ## code
 
 - 1 ding per regel. geen geneste `? :`, gebruik if met een early return.
-- regels korter dan ongeveer 120 tekens.
+- regels korter dan 120 tekens, prettier houdt ze daar. alleen tekst mag langer, zoals een lange string.
 - geen dode code. ongebruikte state, exports en bestanden gaan weg. niks uitcommenten voor later, git onthoudt het.
 
 ## getallen
@@ -74,8 +74,8 @@ dit houden we aan in alle code, de site en de server. doel: iemand die het proje
 ## tools
 
 - iedereen werkt in vs code.
-- voor elke commit: `npm run check` en `npm run lint` zonder errors, in `server/` ook `./vendor/bin/pint`.
-- tools vangen niet alles (werkwoorden, geneste `? :`, een getal dat wel een naam heeft maar een slechte), dus lees je eigen diff na.
+- voor elke commit: `npm run format`, dan `npm run check` en `npm run lint` zonder errors, in `server/` ook `./vendor/bin/pint`.
+- tools vangen niet alles (werkwoorden, een getal dat wel een naam heeft maar een slechte), dus lees je eigen diff na.
 
 ## bestaande code
 

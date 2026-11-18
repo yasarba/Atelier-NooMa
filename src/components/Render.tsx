@@ -1,5 +1,6 @@
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { DEFAULT_INTERIOR } from '../lib/config'
+import { prefersReducedMotion } from '../lib/motion'
 import type { Config } from '../types'
 import { Thumb } from './SofaFront'
 
@@ -65,14 +66,15 @@ export function useRender(interior: string) {
 export function useVideo(interior: string, portrait: boolean): Video | null {
   const manifest = useRender(interior)
   const file = manifest?.video?.[portrait ? 'narrow' : 'wide']
-  if (!file || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return null
+  if (!file || prefersReducedMotion()) return null
   const base = `./renders/${interior}/${file}`
   return { poster: `${base}.webp`, av1: `${base}-av1.mp4`, h264: `${base}.mp4` }
 }
 
 export function useRenderLoaded(interior: string, config: Config, poster?: string) {
   const manifest = useRender(interior)
-  const srcs = manifest ? [...files(interior, manifest, config), ...(poster ? [poster] : [])] : []
+  const posters = poster ? [poster] : []
+  const srcs = manifest ? [...files(interior, manifest, config), ...posters] : []
   const key = srcs.join(' ')
   const [loadedKey, setLoadedKey] = useState('')
   useEffect(() => {
@@ -99,17 +101,20 @@ export function useRenderLoaded(interior: string, config: Config, poster?: strin
 function useLoadedConfig(interior: string, manifest: Manifest | null | undefined, config: Config) {
   const [shown, setShown] = useState(config)
   const key = manifest ? files(interior, manifest, config).join(' ') : ''
+  // reads the newest config, so a new config object with the same files doesnt restart the loading
+  const showCurrent = useEffectEvent(() => setShown(config))
   useEffect(() => {
     if (!key) return
     const todo = key.split(' ').filter((src) => !loadedPhotos.has(src))
-    if (!todo.length) return setShown(config)
+    // oxlint-disable-next-line react/set-state-in-effect -- cached layers swap here too, all swaps go one way
+    if (!todo.length) return showCurrent()
     let live = true
     let left = todo.length
     for (const src of todo) {
       const img = new Image()
       img.onload = img.onerror = () => {
         loadedPhotos.add(src)
-        if (--left === 0 && live) setShown(config)
+        if (--left === 0 && live) showCurrent()
       }
       img.src = src
     }

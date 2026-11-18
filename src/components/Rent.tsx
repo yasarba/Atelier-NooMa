@@ -26,7 +26,7 @@ export function RentPage() {
   const [request, setRequest] = useState<Request>(EMPTY)
   const [sent, setSent] = useState(false)
   const thanks = useRef<HTMLDivElement>(null)
-  const today = isoDay(new Date())
+  const [today] = useState(() => isoDay(new Date()))
 
   const field = (name: keyof Request) => ({
     name,

@@ -216,7 +216,8 @@ function TitleBlock({ config, view }: { config: Config; view: View }) {
   const { t, pick, lang } = useI18n()
   const size = measureSofa(config)
   const material = byId(MATERIALS, config.material)
-  const today = new Date().toLocaleDateString(lang === 'nl' ? 'nl-NL' : 'en-GB')
+  const [now] = useState(() => new Date())
+  const today = now.toLocaleDateString(lang === 'nl' ? 'nl-NL' : 'en-GB')
 
   return (
     <div className="absolute bottom-6 right-6 hidden w-[300px] bg-surface text-[12.5px] leading-snug text-ink md:block">

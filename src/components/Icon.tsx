@@ -151,8 +151,9 @@ export function TickIcon() {
 }
 
 export function HeartIcon({ filled = false, bump = false }: { filled?: boolean; bump?: boolean }) {
+  const bumpClass = bump ? 'bump' : ''
   return (
-    <Icon className={filled ? `text-accent ${bump ? 'bump' : ''}` : ''}>
+    <Icon className={filled ? `text-accent ${bumpClass}` : ''}>
       <path d={HEART} fill={filled ? 'currentColor' : 'none'} stroke={filled ? 'none' : undefined} />
     </Icon>
   )

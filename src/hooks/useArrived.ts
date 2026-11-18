@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { pageTransition } from './route'
+import { pageTransition } from '../lib/route'
 
 const MAX_WAIT_MS = 2500
 

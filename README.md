@@ -54,7 +54,7 @@ bestellen is in de react-app nog nep: er wordt niet echt betaald, je kiest zelf 
 | huren | `src/components/Rent.tsx` |
 | onderdelen en accessoires, los te koop | `src/components/Parts.tsx`, de lijst staat in `src/data/sofa.ts` (`ITEMS`) |
 | klantenservice: onderhoud, garantie, vragen, contact | `src/components/Support.tsx` |
-| zakelijk, offerte aanvragen | `src/components/Business.tsx` |
+| zakelijk, offerte aanvragen | `src/components/Rent.tsx`, zelfde pagina als huren |
 | ons verhaal (over ons) | `src/components/Story.tsx` |
 | invulvelden en keuzeblokken | `src/components/Fields.tsx` |
 | de meeste teksten, nl en en, je en u | `src/lib/i18n.tsx`; enkele teksten staan nog hardcoded in `src/components/Rent.tsx` en `src/components/home/Footer.tsx` |

@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { PRODUCT_NAME } from '../data/sofa'
 import { useI18n } from '../lib/i18n'
+import { prefersReducedMotion } from '../lib/motion'
 import { usePage } from '../lib/route'
 import type { Config } from '../types'
 import { SofaPic, useLineDescription } from './Basket'
@@ -56,9 +57,10 @@ function ShareDialog({ open, config, onClose }: { open: boolean; config: Config;
       dialog.showModal()
       firstRef.current?.focus()
     }
+    // oxlint-disable-next-line react/set-state-in-effect -- the fold follows the dialog element, react cant see it open
     if (open) setFolding(false)
     if (!open && dialog.open) {
-      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) dialog.close()
+      if (prefersReducedMotion()) dialog.close()
       else setFolding(true)
     }
   }, [open])

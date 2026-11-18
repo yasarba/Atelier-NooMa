@@ -4,6 +4,7 @@ import { generatePath, matchPath, useLocation, useNavigate, useSearchParams } fr
 import { CATALOG, COLORS, ITEMS, MATERIALS, SEATS, byId } from '../data/sofa'
 import type { Config, Loose } from '../types'
 import { DESIGN_KEYS, isRenting, readState, useRememberedDesign, writeState, type PageState } from './config'
+import { prefersReducedMotion } from './motion'
 
 // every page and its url, the only place the shape of a url lives
 // names are english for the code, the urls stay dutch because visitors see those
@@ -146,7 +147,7 @@ export function useNav() {
 
   const go = (to: Page, options: GoOptions = {}) => {
     const next = linkTarget(to, options)
-    const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    const calm = prefersReducedMotion()
 
     if (next.pathname === location.pathname && next.search === location.search) {
       scrollTo(options.anchor, !calm)

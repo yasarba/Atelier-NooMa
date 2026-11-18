@@ -51,10 +51,7 @@ function useOnPhoto(home: boolean, ref: RefObject<HTMLElement | null>) {
   const [onPhoto, setOnPhoto] = useState(home)
 
   useLayoutEffect(() => {
-    if (!home) {
-      setOnPhoto(false)
-      return
-    }
+    if (!home) return
     const update = () => {
       const height = ref.current?.offsetHeight ?? FALLBACK_HEIGHT_PX
       setOnPhoto(window.scrollY < Math.max(0, window.innerHeight - height))

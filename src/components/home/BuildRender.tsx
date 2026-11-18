@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react'
+import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState, type RefObject } from 'react'
 import type { Config } from '../../types'
 
 type Box = [number, number, number, number]
@@ -130,8 +130,11 @@ export function BuildRender({
     return () => window.removeEventListener('scroll', check)
   }, [])
 
+  const reportStop = useEffectEvent(onStop)
   useEffect(() => {
     if (!near) return
+    // the same object the video refs fill, kept for the cleanup
+    const playerVideos = videos.current
     const { holds } = build
     const last = holds.length - 1
     const stop = new AbortController()
@@ -153,7 +156,7 @@ export function BuildRender({
     const tell = (step: number) => {
       if (step === told) return
       told = step
-      onStop(step)
+      reportStop(step)
     }
     // fades in over the rest, the old ones go once its covered
     const still = (step: number | null) => {
@@ -186,6 +189,7 @@ export function BuildRender({
     const rest = () => {
       if (resting === at) return
       resting = at
+      // oxlint-disable-next-line react/immutability -- BuildUp hands over its refs so the player can report back
       moving.current = false
       still(at)
       tell(at)
@@ -211,7 +215,9 @@ export function BuildRender({
       const goal = place(target.current)
       if (goal === at) return rest()
       const down = goal > at
-      const video = Math.abs(goal - at) === 1 ? (down ? clip('forward', at + 1) : clip('back', at)) : undefined
+      const stepClip = () => (down ? clip('forward', at + 1) : clip('back', at))
+      // one step plays its clip, more steps at once jump
+      const video = Math.abs(goal - at) === 1 ? stepClip() : undefined
       if (!video?.src) return jump(goal)
       busy = true
       resting = null
@@ -265,6 +271,7 @@ export function BuildRender({
       }
     }
 
+    // oxlint-disable-next-line react/immutability -- BuildUp hands over its refs so the player can report back
     wake.current = next
     rest()
     fetchClips().catch(() => {})
@@ -276,7 +283,7 @@ export function BuildRender({
       wake.current = () => {}
       moving.current = false
       for (const way of WAYS) {
-        for (const video of videos.current[way]) {
+        for (const video of playerVideos[way]) {
           if (!video) continue
           video.pause()
           video.removeAttribute('src')
@@ -286,7 +293,7 @@ export function BuildRender({
       }
       for (const url of urls.values()) URL.revokeObjectURL(url)
     }
-  }, [near, build, clips])
+  }, [near, build, clips, target, wake, moving])
 
   const frame = size.width ? coverFrame(size.width, size.height, build.size[0], build.size[1], focus) : null
 

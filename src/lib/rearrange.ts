@@ -1,8 +1,9 @@
 import { flushSync } from 'react-dom'
+import { prefersReducedMotion } from './motion'
 
 // a view transition blocked clicks and flashed
 export function rearrange(update: () => void, list = document.querySelector<HTMLElement>('main [data-list]')) {
-  if (!list || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return update()
+  if (!list || prefersReducedMotion()) return update()
   const box = list.getBoundingClientRect()
   const ghost = list.cloneNode(true) as HTMLElement
   ghost.removeAttribute('data-list')

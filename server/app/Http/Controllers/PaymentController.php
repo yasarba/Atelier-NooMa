@@ -8,9 +8,9 @@ use App\Services\Prices;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
-use Illuminate\Support\Facades\Log;
 use Mollie\Api\Exceptions\ApiException;
 use Mollie\Api\MollieApiClient;
 
@@ -36,9 +36,9 @@ class PaymentController extends Controller
         $prices = Prices::fromDatabase();
         $config = $request->validate([
             'config' => ['required', 'array'],
-            'config.seats' => ['required', 'integer', Rule::in([2, 3])],
-            'config.left' => ['required', Rule::in(['open', 'arm', 'head'])],
-            'config.right' => ['required', Rule::in(['open', 'arm', 'head'])],
+            'config.seats' => ['required', 'integer', Rule::in(array_keys($prices['seats']))],
+            'config.left' => ['required', Rule::in(array_keys($prices['ends']))],
+            'config.right' => ['required', Rule::in(array_keys($prices['ends']))],
             'config.stool' => ['required', 'boolean'],
             'config.material' => ['required', Rule::in(array_keys($prices['materials']))],
             'config.color' => ['required', Rule::in(array_keys($prices['colors']))],
@@ -57,8 +57,8 @@ class PaymentController extends Controller
             // iDEAL is called iDEAL | Wero now, the mollie api method stays 'ideal'
             'method' => 'ideal',
             'amount' => ['currency' => 'EUR', 'value' => $this->mollieAmount($order->amount_cents)],
-            'description' => $price['description'] . ' (bestelling ' . $order->id . ')',
-            'redirectUrl' => rtrim(config('services.mollie.frontend_url'), '/') . '/?order=' . $order->public_id,
+            'description' => $price['description'].' (bestelling '.$order->id.')',
+            'redirectUrl' => rtrim(config('services.mollie.frontend_url'), '/').'/?order='.$order->public_id,
             'metadata' => ['order_id' => $order->id],
         ];
 
@@ -134,7 +134,7 @@ class PaymentController extends Controller
 
     private function mollie(): MollieApiClient
     {
-        $client = new MollieApiClient();
+        $client = new MollieApiClient;
         $client->setApiKey(config('services.mollie.key'));
 
         return $client;

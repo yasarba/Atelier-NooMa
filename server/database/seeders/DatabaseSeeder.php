@@ -14,34 +14,34 @@ class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
-        $d = json_decode(file_get_contents(database_path('data/sofa.json')), true, flags: JSON_THROW_ON_ERROR);
+        $data = json_decode(file_get_contents(database_path('data/sofa.json')), true, flags: JSON_THROW_ON_ERROR);
 
-        foreach ($d['materials'] as $i => $m) {
+        foreach ($data['materials'] as $i => $material) {
             Fabric::create([
-                'key' => $m['id'], 'slug' => $m['slug'], 'number' => $m['no'], 'name' => $m['label'], 'fabric' => $m['fabric'],
-                'factor' => $m['factor'], 'texture' => $m['texture'], 'care' => $m['care'], 'sort_order' => $i,
+                'key' => $material['id'], 'slug' => $material['slug'], 'number' => $material['no'], 'name' => $material['label'], 'fabric' => $material['fabric'],
+                'factor' => $material['factor'], 'texture' => $material['texture'], 'care' => $material['care'], 'sort_order' => $i,
             ]);
         }
 
-        foreach ($d['colors'] as $i => $c) {
-            Color::create(['key' => $c['id'], 'slug' => $c['slug'], 'name' => $c['label'], 'hex' => $c['hex'], 'sort_order' => $i]);
+        foreach ($data['colors'] as $i => $color) {
+            Color::create(['key' => $color['id'], 'slug' => $color['slug'], 'name' => $color['label'], 'hex' => $color['hex'], 'sort_order' => $i]);
         }
 
         $order = 0;
         $module = fn (string $kind, string $code, array $name, float $price, ?int $width) => Module::create([
             'kind' => $kind, 'code' => $code, 'name' => $name, 'price_cents' => (int) round($price * 100), 'width_cm' => $width, 'sort_order' => $order++,
         ]);
-        $module('base', 'base', ['nl' => 'Onderstel', 'en' => 'Base'], $d['basePrice'], null);
-        foreach ($d['seats'] as $s) {
-            $module('seats', (string) $s['id'], $s['label'], $s['price'], $s['id'] * $d['sizes']['seat']);
+        $module('base', 'base', ['nl' => 'Onderstel', 'en' => 'Base'], $data['basePrice'], null);
+        foreach ($data['seats'] as $seat) {
+            $module('seats', (string) $seat['id'], $seat['label'], $seat['price'], $seat['id'] * $data['sizes']['seat']);
         }
-        foreach ($d['ends'] as $e) {
-            $module('end', $e['id'], $e['label'], $e['price'], $d['sizes'][$e['id']] ?? 0);
+        foreach ($data['ends'] as $end) {
+            $module('end', $end['id'], $end['label'], $end['price'], $data['sizes'][$end['id']] ?? 0);
         }
-        $module('stool', 'stool', ['nl' => 'Voetenbank', 'en' => 'Footstool'], $d['stoolPrice'], null);
+        $module('stool', 'stool', ['nl' => 'Voetenbank', 'en' => 'Footstool'], $data['stoolPrice'], null);
 
-        foreach ($d['rent'] as $r) {
-            RentalPrice::create(['months' => $r['months'], 'share' => $r['share']]);
+        foreach ($data['rent'] as $rental) {
+            RentalPrice::create(['months' => $rental['months'], 'share' => $rental['share']]);
         }
 
         // only with a password in .env, never a default one

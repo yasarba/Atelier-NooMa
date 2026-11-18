@@ -7,6 +7,7 @@
     "react-hooks/rules-of-hooks": "error",
     "react-hooks/exhaustive-deps": "warn",
     "eslint/id-length": ["warn", { "exceptions": ["i", "j", "t", "u", "x", "y", "z", "T", "_"] }],
+    "eslint/no-nested-ternary": "warn",
     // a number in the code gets a name that says what it is, see CODEREGELS.md
     "eslint/no-magic-numbers": ["warn", {
       "ignore": [-1, 0, 1, 2, 100],

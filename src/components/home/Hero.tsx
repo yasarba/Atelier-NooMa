@@ -1,10 +1,11 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { INTERIORS } from '../../data/sofa'
+import { useArrived } from '../../hooks/useArrived'
+import { usePortrait } from '../../hooks/usePortrait'
 import { DEFAULT_INTERIOR } from '../../lib/config'
 import { useI18n } from '../../lib/i18n'
+import { prefersReducedMotion } from '../../lib/motion'
 import { readPage } from '../../lib/route'
-import { useArrived } from '../../lib/useArrived'
-import { usePortrait } from '../../lib/usePortrait'
 import type { Config } from '../../types'
 import { Mark } from '../Brand'
 import { Link } from '../Link'
@@ -41,12 +42,13 @@ export function Hero({ onRoom }: { onRoom: (room: string) => void }) {
   const [waited, setWaited] = useState(!splash)
   const open = ready && waited
 
+  // firstVisit never changes, so this runs once like the splash
   useEffect(() => {
     splashLeft = false
-    if (!splash) return
+    if (!firstVisit) return
     const timer = window.setTimeout(() => setWaited(true), SPLASH_MIN_MS)
     return () => window.clearTimeout(timer)
-  }, [])
+  }, [firstVisit])
 
   return (
     <section
@@ -111,7 +113,7 @@ function HeroImage({
     ),
   )
   const [seen, setSeen] = useState(true)
-  const [calm] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches)
+  const [calm] = useState(prefersReducedMotion)
   const room = INTERIORS[index]
   const photo = useRender(room.id)
 

@@ -309,12 +309,11 @@ export function Steps({ config, update }: { config: Config; update: (patch: Part
     return diff === 0 ? t('option.noSurcharge') : signed(diff)
   }
 
-  const endMeta = (id: EndId) =>
-    id === 'open'
-      ? t('option.open')
-      : id === 'arm'
-        ? t('option.wide', { cm: getEndWidth(id) })
-        : t('option.high', { cm: getEndWidth(id) })
+  const endMeta = (id: EndId) => {
+    if (id === 'open') return t('option.open')
+    if (id === 'arm') return t('option.wide', { cm: getEndWidth(id) })
+    return t('option.high', { cm: getEndWidth(id) })
+  }
 
   const endStep = (side: 'left' | 'right') => {
     const patch = (id: EndId): Partial<Config> => (side === 'left' ? { left: id } : { right: id })

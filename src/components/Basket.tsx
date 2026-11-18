@@ -4,6 +4,7 @@ import { DEFAULT_INTERIOR } from '../lib/config'
 import { formatSize, measureLoose, measureSofa } from '../lib/geometry'
 import { useBasket } from '../hooks/useBasket'
 import { useI18n, type Key } from '../lib/i18n'
+import { prefersReducedMotion } from '../lib/motion'
 import { usePage } from '../lib/route'
 import { isLoose, linePrice, type LineKey } from '../lib/pricing'
 import { basketLines, type BasketItem } from '../lib/shop'
@@ -13,6 +14,12 @@ import { ItemPic } from './ItemPic'
 import { Link } from './Link'
 import { SofaCutout } from './Render'
 import { Thumb } from './SofaFront'
+
+function stepLook(index: number, current: number) {
+  if (index === current) return 'bg-accent font-bold text-on-accent'
+  if (index < current) return 'bg-chosen text-ink'
+  return 'bg-surface text-ink-soft'
+}
 
 export function useLineDescription() {
   const { t, pick, money } = useI18n()
@@ -130,8 +137,7 @@ export function StepBar({ at, onBack }: { at: StepIndex; onBack?: (step: StepInd
       className="flex flex-wrap gap-1 text-[12px] sm:grid sm:grid-cols-4 sm:gap-1.5 sm:text-[12.5px]"
     >
       {steps.map((step, i) => {
-        const look =
-          i === at ? 'bg-accent font-bold text-on-accent' : i < at ? 'bg-chosen text-ink' : 'bg-surface text-ink-soft'
+        const look = stepLook(i, at)
         return (
           <li key={step} aria-current={i === at ? 'step' : undefined} className={`grow leading-tight ${look}`}>
             {onBack && i < at ? (
@@ -154,7 +160,7 @@ export function StepBar({ at, onBack }: { at: StepIndex; onBack?: (step: StepInd
 
 // not a view transition, it draws the lines outside the dialog when it scrolls
 export function foldLine(line: HTMLElement, done: () => void) {
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return done()
+  if (prefersReducedMotion()) return done()
   line.style.overflow = 'hidden'
   line.style.pointerEvents = 'none'
   line.animate(
@@ -216,9 +222,10 @@ export function CartDialog() {
       viewRef.current?.focus()
     }
     // opened again while it was folding shut
+    // oxlint-disable-next-line react/set-state-in-effect -- the fold follows the dialog element, react cant see it open
     if (isDialogOpen) setFolding(false)
     if (!isDialogOpen && dialog.open) {
-      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) dialog.close()
+      if (prefersReducedMotion()) dialog.close()
       else setFolding(true)
     }
   }, [isDialogOpen])

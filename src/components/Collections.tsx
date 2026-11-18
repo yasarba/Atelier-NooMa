@@ -18,13 +18,14 @@ const CAROUSEL_SIDE = { shiftPercent: 92, scale: 0.78, opacity: 0.5 }
 const MIDDLE_LAYER = 10
 
 function useCountdown() {
-  const [now, setNow] = useState(Date.now())
+  const [now, setNow] = useState(() => Date.now())
+  const isOver = now >= END
 
   useEffect(() => {
-    if (now >= END) return
+    if (isOver) return
     const id = window.setInterval(() => setNow(Date.now()), SECOND_MS)
     return () => window.clearInterval(id)
-  }, [now >= END])
+  }, [isOver])
 
   return Math.max(0, END - now)
 }
@@ -38,7 +39,9 @@ function useClock() {
     const seconds = Math.floor((ms % MINUTE_MS) / SECOND_MS)
     const part = (value: number) => String(value).padStart(2, '0')
     const time = `${part(hours)}:${part(minutes)}:${part(seconds)}`
-    return days ? `${days === 1 ? t('collections.day') : t('collections.days', { count: days })} ${time}` : time
+    if (!days) return time
+    const dayText = days === 1 ? t('collections.day') : t('collections.days', { count: days })
+    return `${dayText} ${time}`
   }
 }
 
