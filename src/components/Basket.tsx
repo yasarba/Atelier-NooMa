@@ -20,7 +20,8 @@ export function useLineDescription() {
     `${pick(byId(MATERIALS, material).label)} · ${pick(byId(COLORS, color).label).toLowerCase()}`
   return (line: Line) => {
     if (isLoose(line)) {
-      if (line.item === 'gift-card') return { line: `${t('giftCard.title')} · ${money(line.amount ?? 0)}`, size: t('giftCard.mail') }
+      if (line.item === 'gift-card')
+        return { line: `${t('giftCard.title')} · ${money(line.amount ?? 0)}`, size: t('giftCard.mail') }
       const item = byId(ITEMS, line.item)
       const size = measureLoose(line)
       const name = `${pick(item.label)}${line.item === 'seat' ? ` ${pick(byId(SEATS, line.seats ?? 2).label)}` : ''}`
@@ -48,7 +49,10 @@ export function useLineLabel() {
       left: t('priceLine.left', { part: pick(byId(ENDS, config.left).label) }),
       right: t('priceLine.right', { part: pick(byId(ENDS, config.right).label) }),
       stool: t('priceLine.stool'),
-      fabric: t('priceLine.fabric', { fabric: pick(material.label).toLowerCase(), pct: Math.round((material.factor - 1) * 100) }),
+      fabric: t('priceLine.fabric', {
+        fabric: pick(material.label).toLowerCase(),
+        pct: Math.round((material.factor - 1) * 100),
+      }),
     }[key]
   }
 }
@@ -64,10 +68,20 @@ export function LinePic({ line, aspect = SOFA_ASPECT }: { line: Line; aspect?: n
   return isLoose(line) ? <ItemPic line={line} className="h-full w-full" /> : <SofaPic config={line} aspect={aspect} />
 }
 
-export function SofaArch({ config, wall = 'var(--surface)', className = '' }: { config: Config; wall?: string; className?: string }) {
+export function SofaArch({
+  config,
+  wall = 'var(--surface)',
+  className = '',
+}: {
+  config: Config
+  wall?: string
+  className?: string
+}) {
   return (
-    <span className={`arch relative block aspect-[4/5] overflow-hidden ${className}`}
-      style={{ background: `linear-gradient(${wall} 70%, color-mix(in srgb, var(--ink) 9%, ${wall}) 70%)` }}>
+    <span
+      className={`arch relative block aspect-[4/5] overflow-hidden ${className}`}
+      style={{ background: `linear-gradient(${wall} 70%, color-mix(in srgb, var(--ink) 9%, ${wall}) 70%)` }}
+    >
       <span className="absolute inset-x-[9%] bottom-[18%] h-[34%]">
         <SofaPic config={config} aspect={1.9} />
       </span>
@@ -75,17 +89,30 @@ export function SofaArch({ config, wall = 'var(--surface)', className = '' }: { 
   )
 }
 
-export function WishButton({ saved, onToggle, className = '' }: { saved: boolean; onToggle: () => void; className?: string }) {
+export function WishButton({
+  saved,
+  onToggle,
+  className = '',
+}: {
+  saved: boolean
+  onToggle: () => void
+  className?: string
+}) {
   const { t } = useI18n()
   // only bump when u click it, not every saved heart on the list at once
   const [clicked, setClicked] = useState(false)
   return (
-    <button type="button" aria-pressed={saved} aria-label={t('wishlist.save')} title={t(saved ? 'wishlist.saved' : 'wishlist.save')}
+    <button
+      type="button"
+      aria-pressed={saved}
+      aria-label={t('wishlist.save')}
+      title={t(saved ? 'wishlist.saved' : 'wishlist.save')}
       onClick={() => {
         setClicked(true)
         onToggle()
       }}
-      className={`grid size-11 shrink-0 place-items-center transition-colors hover:text-accent ${className}`}>
+      className={`grid size-11 shrink-0 place-items-center transition-colors hover:text-accent ${className}`}
+    >
       <HeartIcon key={String(saved)} filled={saved} bump={clicked} />
     </button>
   )
@@ -98,13 +125,21 @@ export function StepBar({ at, onBack }: { at: StepIndex; onBack?: (step: StepInd
   const steps = [t('cart.step.cart'), t('cart.step.details'), t('cart.step.payment'), t('cart.step.confirmation')]
   return (
     // no 2 by 2 grid on phones, it read like 4 buttons
-    <ol aria-label={t('cart.steps')} className="flex flex-wrap gap-1 text-[12px] sm:grid sm:grid-cols-4 sm:gap-1.5 sm:text-[12.5px]">
+    <ol
+      aria-label={t('cart.steps')}
+      className="flex flex-wrap gap-1 text-[12px] sm:grid sm:grid-cols-4 sm:gap-1.5 sm:text-[12.5px]"
+    >
       {steps.map((step, i) => {
-        const look = i === at ? 'bg-accent font-bold text-on-accent' : i < at ? 'bg-chosen text-ink' : 'bg-surface text-ink-soft'
+        const look =
+          i === at ? 'bg-accent font-bold text-on-accent' : i < at ? 'bg-chosen text-ink' : 'bg-surface text-ink-soft'
         return (
           <li key={step} aria-current={i === at ? 'step' : undefined} className={`grow leading-tight ${look}`}>
             {onBack && i < at ? (
-              <button type="button" onClick={() => onBack(i as StepIndex)} className="block w-full px-2 py-2 text-left sm:px-2.5">
+              <button
+                type="button"
+                onClick={() => onBack(i as StepIndex)}
+                className="block w-full px-2 py-2 text-left sm:px-2.5"
+              >
                 {step}
               </button>
             ) : (
@@ -122,11 +157,14 @@ export function foldLine(line: HTMLElement, done: () => void) {
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return done()
   line.style.overflow = 'hidden'
   line.style.pointerEvents = 'none'
-  line.animate([
-    { opacity: 1, height: `${line.offsetHeight}px` },
-    { opacity: 0, height: `${line.offsetHeight}px`, offset: 0.35 },
-    { opacity: 0, height: '0px', paddingTop: '0px', paddingBottom: '0px', marginBottom: '0px' },
-  ], { duration: 480, easing: 'cubic-bezier(0.3, 0.7, 0.2, 1)', fill: 'forwards' }).onfinish = done
+  line.animate(
+    [
+      { opacity: 1, height: `${line.offsetHeight}px` },
+      { opacity: 0, height: `${line.offsetHeight}px`, offset: 0.35 },
+      { opacity: 0, height: '0px', paddingTop: '0px', paddingBottom: '0px', marginBottom: '0px' },
+    ],
+    { duration: 480, easing: 'cubic-bezier(0.3, 0.7, 0.2, 1)', fill: 'forwards' },
+  ).onfinish = done
 }
 
 export function EmptyBasket({ expired }: { expired: boolean }) {
@@ -134,11 +172,17 @@ export function EmptyBasket({ expired }: { expired: boolean }) {
   return (
     <main className="px-6 pb-24 pt-10 lg:px-10 lg:pt-14">
       <div className="max-w-[40rem]">
-        {expired && <p role="status" className="mb-6 bg-chosen px-4 py-3">{t('cart.expired')}</p>}
+        {expired && (
+          <p role="status" className="mb-6 bg-chosen px-4 py-3">
+            {t('cart.expired')}
+          </p>
+        )}
         <h1 className="heading text-[2.8rem] lg:text-[3.4rem]">{t('cart.empty')}</h1>
         <Link to="configurator" className="order mt-8 max-w-sm">
           <span>{t('hero.cta')}</span>
-          <span className="arrow" aria-hidden="true">→</span>
+          <span className="arrow" aria-hidden="true">
+            →
+          </span>
         </Link>
       </div>
     </main>
@@ -185,7 +229,9 @@ export function CartDialog() {
   }, [page])
 
   return (
-    <dialog ref={ref} aria-labelledby="cart-title"
+    <dialog
+      ref={ref}
+      aria-labelledby="cart-title"
       onClose={() => {
         setFolding(false)
         closeDialog()
@@ -196,9 +242,14 @@ export function CartDialog() {
       }}
       onClick={(event) => event.target === ref.current && closeDialog()}
       onAnimationEnd={(event) => event.target === ref.current && event.animationName === 'fold' && ref.current.close()}
-      className={`m-auto max-h-[calc(100dvh-2rem)] w-[min(36rem,calc(100vw-2rem))] bg-paper p-0 text-ink backdrop:bg-ink/55 ${folding ? 'fold' : 'unfold'}`}>
+      className={`m-auto max-h-[calc(100dvh-2rem)] w-[min(36rem,calc(100vw-2rem))] bg-paper p-0 text-ink backdrop:bg-ink/55 ${folding ? 'fold' : 'unfold'}`}
+    >
       <div className="p-6 sm:p-9">
-        {expired && <p role="status" className="mb-6 bg-chosen px-4 py-3 text-[15px]">{t('cart.expired')}</p>}
+        {expired && (
+          <p role="status" className="mb-6 bg-chosen px-4 py-3 text-[15px]">
+            {t('cart.expired')}
+          </p>
+        )}
         <h2 id="cart-title" className="heading text-[2.6rem]">
           {t(dialogTitle(items))}
         </h2>
@@ -215,12 +266,19 @@ export function CartDialog() {
                       <LinePic line={line} />
                     </span>
                     <div className="min-w-0 flex-1 text-[14px] tabular-nums sm:text-[15px]">
-                      <p className="font-bold">{ids.length > 1 && `${ids.length} × `}{description.line}</p>
+                      <p className="font-bold">
+                        {ids.length > 1 && `${ids.length} × `}
+                        {description.line}
+                      </p>
                       <p className="text-ink-soft">{description.size}</p>
                       <p className="mt-1">{money(linePrice(line) * ids.length)}</p>
                     </div>
-                    <button type="button" onClick={(event) => foldLine(event.currentTarget.closest('li')!, () => remove(ids))} aria-label={`${t('cart.remove')}: ${description.line}`}
-                      className="-my-2 -mr-2 grid size-11 shrink-0 place-items-center self-start text-ink-soft transition-colors hover:bg-paper hover:text-ink">
+                    <button
+                      type="button"
+                      onClick={(event) => foldLine(event.currentTarget.closest('li')!, () => remove(ids))}
+                      aria-label={`${t('cart.remove')}: ${description.line}`}
+                      className="-my-2 -mr-2 grid size-11 shrink-0 place-items-center self-start text-ink-soft transition-colors hover:bg-paper hover:text-ink"
+                    >
                       <CrossIcon />
                     </button>
                   </li>
@@ -238,7 +296,9 @@ export function CartDialog() {
             </div>
             <Link ref={viewRef} to="cart" className="order mt-6">
               <span>{t('cart.view')}</span>
-              <span className="arrow" aria-hidden="true">→</span>
+              <span className="arrow" aria-hidden="true">
+                →
+              </span>
             </Link>
             <button type="button" onClick={closeDialog} className="link mt-4 block text-[15px]">
               {t('cart.continue')}
@@ -247,7 +307,9 @@ export function CartDialog() {
         ) : (
           <Link to="configurator" onClick={() => page === 'configurator' && closeDialog()} className="order mt-6">
             <span>{t('hero.cta')}</span>
-            <span className="arrow" aria-hidden="true">→</span>
+            <span className="arrow" aria-hidden="true">
+              →
+            </span>
           </Link>
         )}
       </div>

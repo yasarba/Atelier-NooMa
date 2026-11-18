@@ -31,18 +31,26 @@ class RentalPriceResource extends Resource
 
     public static function form(Schema $schema): Schema
     {
-        return $schema->columns(2)->components([
-            TextInput::make('months')->label('Looptijd')->suffix('maanden')->integer()->minValue(1)->required()->unique(ignoreRecord: true),
-            TextInput::make('share')
-                ->label('Per maand')
-                ->suffix('% van de prijs')
-                ->numeric()
-                ->minValue(0.1)
-                ->maxValue(100)
-                ->required()
-                ->formatStateUsing(fn (?float $state) => $state === null ? null : round($state * 100, 2))
-                ->dehydrateStateUsing(fn ($state) => (float) $state / 100),
-        ]);
+        return $schema
+            ->columns(2)
+            ->components([
+                TextInput::make('months')
+                    ->label('Looptijd')
+                    ->suffix('maanden')
+                    ->integer()
+                    ->minValue(1)
+                    ->required()
+                    ->unique(ignoreRecord: true),
+                TextInput::make('share')
+                    ->label('Per maand')
+                    ->suffix('% van de prijs')
+                    ->numeric()
+                    ->minValue(0.1)
+                    ->maxValue(100)
+                    ->required()
+                    ->formatStateUsing(fn (?float $state) => $state === null ? null : round($state * 100, 2))
+                    ->dehydrateStateUsing(fn ($state) => (float) $state / 100),
+            ]);
     }
 
     public static function table(Table $table): Table
@@ -50,7 +58,11 @@ class RentalPriceResource extends Resource
         return $table
             ->columns([
                 TextColumn::make('months')->label('Looptijd')->suffix(' maanden'),
-                TextColumn::make('share')->label('Per maand')->formatStateUsing(fn (float $state) => str_replace('.', ',', (string) round($state * 100, 2)).'% van de prijs'),
+                TextColumn::make('share')
+                    ->label('Per maand')
+                    ->formatStateUsing(
+                        fn (float $state) => str_replace('.', ',', (string) round($state * 100, 2)).'% van de prijs',
+                    ),
             ])
             ->defaultSort('months')
             ->recordActions([EditAction::make(), DeleteAction::make()]);

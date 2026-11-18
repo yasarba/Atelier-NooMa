@@ -23,8 +23,12 @@ export default function Layout({ children }: { children: ReactNode }) {
 
   return (
     <>
-      <Header cartCount={basket.items.length} lang={lang} onLang={(newLang) => update({ lang: newLang })}
-        onBasket={openBasket} />
+      <Header
+        cartCount={basket.items.length}
+        lang={lang}
+        onLang={(newLang) => update({ lang: newLang })}
+        onBasket={openBasket}
+      />
 
       <div key={page} className={PAGES_WITH_OWN_ENTRANCE.includes(page) ? 'contents' : 'page-in'}>
         {children}

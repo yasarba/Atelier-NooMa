@@ -31,7 +31,8 @@ export function RentPage() {
   const field = (name: keyof Request) => ({
     name,
     value: request[name],
-    onChange: (event: { target: { value: string } }) => setRequest((current) => ({ ...current, [name]: event.target.value })),
+    onChange: (event: { target: { value: string } }) =>
+      setRequest((current) => ({ ...current, [name]: event.target.value })),
   })
 
   useEffect(() => {
@@ -63,23 +64,39 @@ export function RentPage() {
         ) : (
           <>
             <p className="mt-5 max-w-[46ch] text-[1.2rem] leading-snug">{t('business.rent.text')}</p>
-            <p className="mt-3 max-w-[58ch] text-ink-soft">
-              {t('rent.proposal')}
-            </p>
+            <p className="mt-3 max-w-[58ch] text-ink-soft">{t('rent.proposal')}</p>
 
             <form className="mt-10" onSubmit={send}>
               <h2 className="heading text-[2rem]">{t('checkout.details')}</h2>
               <div className="mt-5 grid gap-4 sm:grid-cols-2">
-                <Field label={t('business.company')} autoComplete="organization" required className="sm:col-span-2" {...field('company')} />
+                <Field
+                  label={t('business.company')}
+                  autoComplete="organization"
+                  required
+                  className="sm:col-span-2"
+                  {...field('company')}
+                />
                 <Select label={t('business.type')} required {...field('sector')}>
                   <option value="">{t('rent.sector.choose')}</option>
                   <option value="hotel">{t('rent.sector.hotel')}</option>
                   <option value="hospitality">{t('rent.sector.hospitality')}</option>
                   <option value="other">{t('rent.sector.other')}</option>
                 </Select>
-                <Field label={t('checkout.name')} autoComplete="name" required className="sm:col-span-2" {...field('name')} />
+                <Field
+                  label={t('checkout.name')}
+                  autoComplete="name"
+                  required
+                  className="sm:col-span-2"
+                  {...field('name')}
+                />
                 <Field label={t('checkout.email')} type="email" autoComplete="email" required {...field('email')} />
-                <Field label={t('checkout.phone')} hint={t('business.optional')} type="tel" autoComplete="tel" {...field('phone')} />
+                <Field
+                  label={t('checkout.phone')}
+                  hint={t('business.optional')}
+                  type="tel"
+                  autoComplete="tel"
+                  {...field('phone')}
+                />
                 <Field label={t('business.place')} autoComplete="address-level2" required {...field('town')} />
                 <Field label={t('business.from')} type="date" min={today} required {...field('from')} />
               </div>
@@ -87,14 +104,20 @@ export function RentPage() {
               <button type="submit" className="order mt-10">
                 <span className="flex items-center gap-3">
                   {t('rent.send')}
-                  <span className="arrow" aria-hidden="true">→</span>
+                  <span className="arrow" aria-hidden="true">
+                    →
+                  </span>
                 </span>
               </button>
               <p className="mt-3 text-[13px] leading-snug text-ink-soft">{t('rent.privacy')}</p>
               <p className="mt-2 text-[13px] text-ink-soft">
-                <Link to="support" anchor="privacy" className="link">{t('footer.privacy')}</Link>
+                <Link to="support" anchor="privacy" className="link">
+                  {t('footer.privacy')}
+                </Link>
                 <span aria-hidden="true"> · </span>
-                <Link to="support" anchor="terms" className="link">{t('footer.terms')}</Link>
+                <Link to="support" anchor="terms" className="link">
+                  {t('footer.terms')}
+                </Link>
               </p>
             </form>
           </>

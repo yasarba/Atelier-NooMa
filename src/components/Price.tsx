@@ -50,8 +50,11 @@ export function PriceChange({ value, className = '' }: { value: number; classNam
 
   if (!change) return null
   return (
-    <span key={change.id} aria-hidden="true"
-      className={`delta pointer-events-none absolute whitespace-nowrap text-[14px] font-bold tabular-nums text-copper ${className}`}>
+    <span
+      key={change.id}
+      aria-hidden="true"
+      className={`delta pointer-events-none absolute whitespace-nowrap text-[14px] font-bold tabular-nums text-copper ${className}`}
+    >
       {signed(change.diff)}
     </span>
   )
@@ -72,7 +75,9 @@ function OrderButton({ config, onAdd, renting }: { config: Config; onAdd: () => 
       <button type="button" onClick={renting ? renting.onRent : onAdd} className="order">
         <span className="flex items-center gap-3">
           {t(renting ? 'rent.thisDesign' : 'price.addToCart')}
-          <span className="arrow" aria-hidden="true">→</span>
+          <span className="arrow" aria-hidden="true">
+            →
+          </span>
         </span>
         <span>
           <span className="order-price">{money(shown)}</span>
@@ -88,8 +93,10 @@ export function Summary({ config, onAdd, renting }: { config: Config; onAdd: () 
   const description = useLineDescription()(config)
   const wishes = useWishes()
   return (
-    <section aria-label={t('price.yourSofa')}
-      className="bg-surface px-6 pb-6 pt-4 lg:sticky lg:bottom-0 lg:z-10 lg:px-10">
+    <section
+      aria-label={t('price.yourSofa')}
+      className="bg-surface px-6 pb-6 pt-4 lg:sticky lg:bottom-0 lg:z-10 lg:px-10"
+    >
       <div className="mb-3 flex items-baseline justify-between gap-4 text-[14px]">
         <p className="min-w-0 tabular-nums">
           <span className="font-bold">{t('price.yourSofa')}</span>
@@ -109,14 +116,26 @@ export function Summary({ config, onAdd, renting }: { config: Config; onAdd: () 
         {renting ? (
           <>
             <p className="text-ink-soft">
-              {t('price.vat')} · {t('rent.total', { price: money(monthlyPrice(config, rentShare(renting.months)) * renting.months), count: renting.months })}
+              {t('price.vat')} ·{' '}
+              {t('rent.total', {
+                price: money(monthlyPrice(config, rentShare(renting.months)) * renting.months),
+                count: renting.months,
+              })}
             </p>
-            <button type="button" onClick={onAdd} className="link">{t('price.buyInstead', { price: money(totalPrice(config)) })}</button>
+            <button type="button" onClick={onAdd} className="link">
+              {t('price.buyInstead', { price: money(totalPrice(config)) })}
+            </button>
           </>
         ) : (
           <>
-            <p className="text-ink-soft">{t('price.vat')} · {t('fact.delivery.short')}</p>
-            <Link to="rent" className="link">{t('price.rentInstead', { price: money(monthlyPrice(config, Math.min(...RENT.map((option) => option.share)))) })}</Link>
+            <p className="text-ink-soft">
+              {t('price.vat')} · {t('fact.delivery.short')}
+            </p>
+            <Link to="rent" className="link">
+              {t('price.rentInstead', {
+                price: money(monthlyPrice(config, Math.min(...RENT.map((option) => option.share)))),
+              })}
+            </Link>
           </>
         )}
       </div>

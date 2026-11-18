@@ -1,7 +1,10 @@
 // real site: laravel scout on the server
 
 const plain = (text: string) => text.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '')
-const split = (text: string) => plain(text).split(/[^a-z0-9]+/).filter(Boolean)
+const split = (text: string) =>
+  plain(text)
+    .split(/[^a-z0-9]+/)
+    .filter(Boolean)
 
 function edits(typed: string, word: string) {
   let prev = Array.from({ length: word.length + 1 }, (_, i) => i)
@@ -17,10 +20,63 @@ function edits(typed: string, word: string) {
 
 // skipped in questions
 const SMALL = new Set([
-  'de', 'het', 'een', 'en', 'of', 'van', 'in', 'op', 'te', 'voor', 'met', 'naar', 'is', 'zijn', 'er', 'die', 'dat', 'dit',
-  'ik', 'mijn', 'je', 'jij', 'u', 'uw', 'we', 'wat', 'hoe', 'kan', 'kun', 'wil', 'waar', 'wanneer', 'welke', 'wordt', 'heb',
-  'the', 'a', 'an', 'and', 'or', 'to', 'for', 'with', 'are', 'i', 'my', 'you', 'your', 'what', 'how', 'can', 'do', 'does',
-  'where', 'when', 'which', 'it',
+  'de',
+  'het',
+  'een',
+  'en',
+  'of',
+  'van',
+  'in',
+  'op',
+  'te',
+  'voor',
+  'met',
+  'naar',
+  'is',
+  'zijn',
+  'er',
+  'die',
+  'dat',
+  'dit',
+  'ik',
+  'mijn',
+  'je',
+  'jij',
+  'u',
+  'uw',
+  'we',
+  'wat',
+  'hoe',
+  'kan',
+  'kun',
+  'wil',
+  'waar',
+  'wanneer',
+  'welke',
+  'wordt',
+  'heb',
+  'the',
+  'a',
+  'an',
+  'and',
+  'or',
+  'to',
+  'for',
+  'with',
+  'are',
+  'i',
+  'my',
+  'you',
+  'your',
+  'what',
+  'how',
+  'can',
+  'do',
+  'does',
+  'where',
+  'when',
+  'which',
+  'it',
 ])
 
 // how well a typed word fits a word of an entry
@@ -73,7 +129,11 @@ export function find<T extends Findable>(list: T[], query: string): T[] {
     let found = 0
     let score = 0
     for (const word of typed) {
-      const best = Math.max(0, ...name.map((nameWord) => fits(word, nameWord, true) * NAME_WEIGHT), ...rest.map((otherWord) => fits(word, otherWord, false)))
+      const best = Math.max(
+        0,
+        ...name.map((nameWord) => fits(word, nameWord, true) * NAME_WEIGHT),
+        ...rest.map((otherWord) => fits(word, otherWord, false)),
+      )
       if (best) found++
       score += best
     }

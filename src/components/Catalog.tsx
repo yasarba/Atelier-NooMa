@@ -71,7 +71,9 @@ export function ShopPage() {
   if (sort === 'price-asc') list.sort((first, second) => totalPrice(first.config) - totalPrice(second.config))
   if (sort === 'price-desc') list.sort((first, second) => totalPrice(second.config) - totalPrice(first.config))
   if (sort === 'name') {
-    list.sort((first, second) => pick(first.label).localeCompare(pick(second.label), undefined, { sensitivity: 'base' }))
+    list.sort((first, second) =>
+      pick(first.label).localeCompare(pick(second.label), undefined, { sensitivity: 'base' }),
+    )
   }
 
   const reset = () => setFilters(NO_FILTERS)
@@ -92,18 +94,32 @@ export function ShopPage() {
 
       <section aria-label={t('shop.filters')} className="mt-8 px-6 lg:px-10">
         <div className="flex flex-wrap items-center gap-4 border-y border-line py-4">
-          <button type="button" aria-expanded={open} aria-controls="shop-filters" onClick={() => setOpen((wasOpen) => !wasOpen)}
-            className="flex items-center gap-2 border border-ink px-5 py-2.5 text-[14px] font-bold transition-colors hover:bg-surface aria-expanded:bg-chosen">
+          <button
+            type="button"
+            aria-expanded={open}
+            aria-controls="shop-filters"
+            onClick={() => setOpen((wasOpen) => !wasOpen)}
+            className="flex items-center gap-2 border border-ink px-5 py-2.5 text-[14px] font-bold transition-colors hover:bg-surface aria-expanded:bg-chosen"
+          >
             {t('shop.filters')}
-            {active > 0 && <span className="inline-grid size-5 place-items-center rounded-full bg-ink text-[11px] text-paper">{active}</span>}
+            {active > 0 && (
+              <span className="inline-grid size-5 place-items-center rounded-full bg-ink text-[11px] text-paper">
+                {active}
+              </span>
+            )}
           </button>
-          <p className="text-[14px] text-ink-soft" aria-live="polite">{count}</p>
+          <p className="text-[14px] text-ink-soft" aria-live="polite">
+            {count}
+          </p>
 
           <label className="ml-auto flex items-center gap-3">
             <span className="text-[11.5px] font-bold uppercase tracking-[0.16em] text-ink-soft">{t('shop.sort')}</span>
             <span className="relative">
-              <select value={sort} onChange={(event) => setSort(event.target.value as Sort)}
-                className="cursor-pointer appearance-none border border-line bg-paper py-2.5 pl-3 pr-9 text-[14px] outline-none transition-colors hover:border-ink focus-visible:border-ink">
+              <select
+                value={sort}
+                onChange={(event) => setSort(event.target.value as Sort)}
+                className="cursor-pointer appearance-none border border-line bg-paper py-2.5 pl-3 pr-9 text-[14px] outline-none transition-colors hover:border-ink focus-visible:border-ink"
+              >
                 <option value="recommended">{t('shop.sort.recommended')}</option>
                 <option value="price-asc">{t('shop.sort.price.up')}</option>
                 <option value="price-desc">{t('shop.sort.price.down')}</option>
@@ -120,9 +136,15 @@ export function ShopPage() {
               <legend className="text-[13px] font-bold">{t('shop.filter.seats')}</legend>
               <div className="mt-2 flex flex-wrap gap-1.5">
                 {SEATS.map((seat) => (
-                  <button key={seat.id} type="button" aria-pressed={filters.seats === seat.id}
-                    onClick={() => setFilters((current) => ({ ...current, seats: current.seats === seat.id ? null : seat.id }))}
-                    className="border border-line bg-paper px-3.5 py-2 text-[13px] leading-none transition-colors hover:border-ink aria-pressed:border-ink aria-pressed:bg-chosen aria-pressed:font-bold">
+                  <button
+                    key={seat.id}
+                    type="button"
+                    aria-pressed={filters.seats === seat.id}
+                    onClick={() =>
+                      setFilters((current) => ({ ...current, seats: current.seats === seat.id ? null : seat.id }))
+                    }
+                    className="border border-line bg-paper px-3.5 py-2 text-[13px] leading-none transition-colors hover:border-ink aria-pressed:border-ink aria-pressed:bg-chosen aria-pressed:font-bold"
+                  >
                     {pick(seat.label)}
                   </button>
                 ))}
@@ -133,14 +155,20 @@ export function ShopPage() {
               <legend className="text-[13px] font-bold">{t('shop.filter.features')}</legend>
               <div className="mt-2 flex flex-wrap gap-1.5">
                 {FEATURES.map(([feature, label]) => (
-                  <button key={feature} type="button" aria-pressed={filters.features.includes(feature)}
-                    onClick={() => setFilters((current) => ({
-                      ...current,
-                      features: current.features.includes(feature)
-                        ? current.features.filter((item) => item !== feature)
-                        : [...current.features, feature],
-                    }))}
-                    className="border border-line bg-paper px-3.5 py-2 text-[13px] leading-none transition-colors hover:border-ink aria-pressed:border-ink aria-pressed:bg-chosen aria-pressed:font-bold">
+                  <button
+                    key={feature}
+                    type="button"
+                    aria-pressed={filters.features.includes(feature)}
+                    onClick={() =>
+                      setFilters((current) => ({
+                        ...current,
+                        features: current.features.includes(feature)
+                          ? current.features.filter((item) => item !== feature)
+                          : [...current.features, feature],
+                      }))
+                    }
+                    className="border border-line bg-paper px-3.5 py-2 text-[13px] leading-none transition-colors hover:border-ink aria-pressed:border-ink aria-pressed:bg-chosen aria-pressed:font-bold"
+                  >
                     {t(label)}
                   </button>
                 ))}
@@ -151,9 +179,15 @@ export function ShopPage() {
               <legend className="text-[13px] font-bold">{t('shop.filter.price')}</legend>
               <div className="mt-2 flex flex-wrap gap-1.5">
                 {BANDS.map(([priceBand, label]) => (
-                  <button key={priceBand} type="button" aria-pressed={filters.price === priceBand}
-                    onClick={() => setFilters((current) => ({ ...current, price: current.price === priceBand ? null : priceBand }))}
-                    className="border border-line bg-paper px-3.5 py-2 text-[13px] leading-none transition-colors hover:border-ink aria-pressed:border-ink aria-pressed:bg-chosen aria-pressed:font-bold">
+                  <button
+                    key={priceBand}
+                    type="button"
+                    aria-pressed={filters.price === priceBand}
+                    onClick={() =>
+                      setFilters((current) => ({ ...current, price: current.price === priceBand ? null : priceBand }))
+                    }
+                    className="border border-line bg-paper px-3.5 py-2 text-[13px] leading-none transition-colors hover:border-ink aria-pressed:border-ink aria-pressed:bg-chosen aria-pressed:font-bold"
+                  >
                     {t(label)}
                   </button>
                 ))}
@@ -162,7 +196,9 @@ export function ShopPage() {
 
             {active > 0 && (
               <div className="md:col-span-3">
-                <button type="button" onClick={reset} className="link text-[14px] font-bold">{t('shop.clear')}</button>
+                <button type="button" onClick={reset} className="link text-[14px] font-bold">
+                  {t('shop.clear')}
+                </button>
               </div>
             )}
           </div>
@@ -177,7 +213,9 @@ export function ShopPage() {
         ) : (
           <div className="mt-12 bg-surface px-6 py-12 text-center">
             <p>{t('shop.empty')}</p>
-            <button type="button" onClick={reset} className="link mt-3 inline-block font-bold">{t('shop.clear')}</button>
+            <button type="button" onClick={reset} className="link mt-3 inline-block font-bold">
+              {t('shop.clear')}
+            </button>
           </div>
         )}
       </section>
@@ -199,14 +237,22 @@ function SofaCard({ sofa, onAdd }: { sofa: CatalogItem; onAdd: (config: Config) 
         </Link>
 
         <div className="pointer-events-none absolute inset-x-3 top-3 z-10 flex items-start justify-between gap-2">
-          <span className="bg-paper/90 px-3 py-1.5 text-[11px] font-bold uppercase tracking-[0.12em] backdrop-blur-sm">{seats}</span>
-          <WishButton saved={wishes.has(sofa.config)} onToggle={() => wishes.toggle(sofa.config)}
-            className="pointer-events-auto -my-1 -mr-1 rounded-full bg-paper/95 backdrop-blur-sm" />
+          <span className="bg-paper/90 px-3 py-1.5 text-[11px] font-bold uppercase tracking-[0.12em] backdrop-blur-sm">
+            {seats}
+          </span>
+          <WishButton
+            saved={wishes.has(sofa.config)}
+            onToggle={() => wishes.toggle(sofa.config)}
+            className="pointer-events-auto -my-1 -mr-1 rounded-full bg-paper/95 backdrop-blur-sm"
+          />
         </div>
 
         <div className="absolute inset-x-3 bottom-3 z-10">
-          <button type="button" onClick={() => onAdd(sofa.config)}
-            className="w-full bg-paper px-4 py-3 text-[13px] font-bold transition-colors hover:bg-surface">
+          <button
+            type="button"
+            onClick={() => onAdd(sofa.config)}
+            className="w-full bg-paper px-4 py-3 text-[13px] font-bold transition-colors hover:bg-surface"
+          >
             {t('price.addToCart')}
           </button>
         </div>
@@ -214,7 +260,9 @@ function SofaCard({ sofa, onAdd }: { sofa: CatalogItem; onAdd: (config: Config) 
 
       <div className="mt-4 flex items-baseline justify-between gap-4">
         <h3 className="heading text-[1.9rem] leading-none">
-          <Link to="sofa" sofaId={sofa.id} className="transition-colors hover:text-accent">{label}</Link>
+          <Link to="sofa" sofaId={sofa.id} className="transition-colors hover:text-accent">
+            {label}
+          </Link>
         </h3>
         <span className="shrink-0 font-bold tabular-nums">{money(totalPrice(sofa.config))}</span>
       </div>
@@ -256,7 +304,9 @@ function SofaDetails({ slug }: { slug?: string }) {
   return (
     <main className="px-6 pb-24 pt-6 lg:px-10 lg:pt-8">
       <PageTitle name={requested ? pick(requested.label) : t('shop.title')} />
-      <Link to="shop" className="link inline-block text-[14px] font-bold">← {t('shop.back')}</Link>
+      <Link to="shop" className="link inline-block text-[14px] font-bold">
+        ← {t('shop.back')}
+      </Link>
 
       <div className="mt-8 grid gap-10 lg:grid-cols-[minmax(0,1.15fr)_minmax(20rem,1fr)] lg:items-start lg:gap-16">
         <div className="mx-auto w-full max-w-[34rem] lg:sticky lg:top-[calc(var(--header-height)+1.5rem)] lg:mx-0">
@@ -276,9 +326,15 @@ function SofaDetails({ slug }: { slug?: string }) {
             </p>
             <div role="group" aria-label={t('step.color')} className="mt-2 flex flex-wrap gap-2.5">
               {COLORS.map((option) => (
-                <button key={option.id} type="button" onClick={() => setColor(option.id)} aria-pressed={color === option.id}
-                  aria-label={pick(option.label)} title={pick(option.label)}
-                  className="grid size-10 place-items-center rounded-full border border-line p-1 transition-transform hover:scale-105 aria-pressed:ring-2 aria-pressed:ring-accent aria-pressed:ring-offset-2 aria-pressed:ring-offset-paper">
+                <button
+                  key={option.id}
+                  type="button"
+                  onClick={() => setColor(option.id)}
+                  aria-pressed={color === option.id}
+                  aria-label={pick(option.label)}
+                  title={pick(option.label)}
+                  className="grid size-10 place-items-center rounded-full border border-line p-1 transition-transform hover:scale-105 aria-pressed:ring-2 aria-pressed:ring-accent aria-pressed:ring-offset-2 aria-pressed:ring-offset-paper"
+                >
                   <span className="size-full rounded-full" style={{ background: option.hex }} />
                 </button>
               ))}
@@ -297,10 +353,15 @@ function SofaDetails({ slug }: { slug?: string }) {
           <div className="mt-8 grid gap-2 sm:grid-cols-2">
             <button type="button" onClick={() => add(config)} className="order">
               <span>{t('price.addToCart')}</span>
-              <span aria-hidden="true" className="arrow">→</span>
+              <span aria-hidden="true" className="arrow">
+                →
+              </span>
             </button>
-            <Link to="configurator" config={config}
-              className="flex min-h-[3.75rem] items-center justify-between gap-4 border border-ink px-5 font-bold transition-colors hover:bg-surface">
+            <Link
+              to="configurator"
+              config={config}
+              className="flex min-h-[3.75rem] items-center justify-between gap-4 border border-ink px-5 font-bold transition-colors hover:bg-surface"
+            >
               <span>{t('shop.configure')}</span>
               <span aria-hidden="true">→</span>
             </Link>
@@ -325,15 +386,21 @@ function Recommended({ current }: { current: CatalogItem }) {
 
   return (
     <section aria-labelledby="recommended-title" className="mt-20 border-t border-line pt-8">
-      <h2 id="recommended-title" className="heading text-[clamp(2rem,3vw,2.6rem)]">{t('shop.recommended')}</h2>
+      <h2 id="recommended-title" className="heading text-[clamp(2rem,3vw,2.6rem)]">
+        {t('shop.recommended')}
+      </h2>
       <p className="mt-1 text-[14px] text-ink-soft">{t('shop.recommended.sub')}</p>
 
       <ul className="mt-6 grid grid-cols-2 gap-x-4 gap-y-8 lg:grid-cols-4">
         {sofas.map((sofa) => (
           <li key={sofa.id}>
             <Link to="sofa" sofaId={sofa.id} className="group block">
-              <span className="arch-small relative block aspect-[4/3] overflow-hidden"
-                style={{ background: `linear-gradient(${sofa.wall} 70%, color-mix(in srgb, var(--ink) 9%, ${sofa.wall}) 70%)` }}>
+              <span
+                className="arch-small relative block aspect-[4/3] overflow-hidden"
+                style={{
+                  background: `linear-gradient(${sofa.wall} 70%, color-mix(in srgb, var(--ink) 9%, ${sofa.wall}) 70%)`,
+                }}
+              >
                 <span className="absolute inset-x-[9%] bottom-[12%] h-[42%] transition-transform duration-700 ease-out group-hover:scale-[1.04]">
                   <SofaPic config={sofa.config} aspect={2.2} />
                 </span>

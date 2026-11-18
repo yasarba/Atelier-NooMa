@@ -11,8 +11,14 @@ export function ShareButton({ config }: { config: Config }) {
   const [open, setOpen] = useState(false)
   return (
     <>
-      <button type="button" onClick={() => setOpen(true)} aria-haspopup="dialog" aria-label={t('price.share')} title={t('price.share')}
-        className="-my-2.5 grid size-11 shrink-0 place-items-center transition-colors hover:text-accent">
+      <button
+        type="button"
+        onClick={() => setOpen(true)}
+        aria-haspopup="dialog"
+        aria-label={t('price.share')}
+        title={t('price.share')}
+        className="-my-2.5 grid size-11 shrink-0 place-items-center transition-colors hover:text-accent"
+      >
         <ShareIcon />
       </button>
       <ShareDialog open={open} config={config} onClose={() => setOpen(false)} />
@@ -23,7 +29,8 @@ export function ShareButton({ config }: { config: Config }) {
 // the share options come in one after another
 const ITEM_DELAY_MS = { first: 140, step: 50 }
 
-const row = 'flex w-full items-center justify-between gap-4 px-5 py-4 text-left text-[17px] font-bold transition-colors hover:bg-chosen'
+const row =
+  'flex w-full items-center justify-between gap-4 px-5 py-4 text-left text-[17px] font-bold transition-colors hover:bg-chosen'
 
 // instagram has no share link
 function ShareDialog({ open, config, onClose }: { open: boolean; config: Config; onClose: () => void }) {
@@ -80,13 +87,19 @@ function ShareDialog({ open, config, onClose }: { open: boolean; config: Config;
 
   const links = [
     { label: 'WhatsApp', href: `https://wa.me/?text=${enc(`${text}\n${url}`)}`, away: true },
-    { label: t('share.mail'), href: `mailto:?subject=${enc(text)}&body=${enc(`${description.line}\n${url}`)}`, away: false },
+    {
+      label: t('share.mail'),
+      href: `mailto:?subject=${enc(text)}&body=${enc(`${description.line}\n${url}`)}`,
+      away: false,
+    },
     { label: 'Facebook', href: `https://www.facebook.com/sharer/sharer.php?u=${enc(url)}`, away: true },
   ]
   const delay = (i: number) => ({ animationDelay: `${ITEM_DELAY_MS.first + i * ITEM_DELAY_MS.step}ms` })
 
   return (
-    <dialog ref={ref} aria-labelledby="share-title"
+    <dialog
+      ref={ref}
+      aria-labelledby="share-title"
       onClose={() => {
         setFolding(false)
         onClose()
@@ -97,12 +110,19 @@ function ShareDialog({ open, config, onClose }: { open: boolean; config: Config;
       }}
       onClick={(ev) => ev.target === ref.current && onClose()}
       onAnimationEnd={(ev) => ev.target === ref.current && ev.animationName === 'fold' && ref.current.close()}
-      className={`m-auto max-h-[calc(100dvh-2rem)] w-[min(30rem,calc(100vw-2rem))] bg-paper p-0 text-ink backdrop:bg-ink/55 ${folding ? 'fold' : 'unfold'}`}>
+      className={`m-auto max-h-[calc(100dvh-2rem)] w-[min(30rem,calc(100vw-2rem))] bg-paper p-0 text-ink backdrop:bg-ink/55 ${folding ? 'fold' : 'unfold'}`}
+    >
       <div className="p-6 sm:p-8">
         <div className="flex items-start justify-between gap-4">
-          <h2 id="share-title" className="heading text-[2.4rem] leading-none">{t('price.share')}</h2>
-          <button type="button" onClick={onClose} aria-label={t('nav.close')}
-            className="-mr-2.5 -mt-2 grid size-11 shrink-0 place-items-center transition-colors hover:bg-surface">
+          <h2 id="share-title" className="heading text-[2.4rem] leading-none">
+            {t('price.share')}
+          </h2>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label={t('nav.close')}
+            className="-mr-2.5 -mt-2 grid size-11 shrink-0 place-items-center transition-colors hover:bg-surface"
+          >
             <CrossIcon />
           </button>
         </div>
@@ -120,8 +140,13 @@ function ShareDialog({ open, config, onClose }: { open: boolean; config: Config;
         <ul className="mt-6 grid gap-1.5">
           {links.map((link, i) => (
             <li key={link.label} className="menu-item" style={delay(i)}>
-              <a ref={i === 0 ? firstRef : undefined} href={link.href} onClick={onClose}
-                {...(link.away ? { target: '_blank', rel: 'noopener noreferrer' } : {})} className={`${row} bg-surface`}>
+              <a
+                ref={i === 0 ? firstRef : undefined}
+                href={link.href}
+                onClick={onClose}
+                {...(link.away ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+                className={`${row} bg-surface`}
+              >
                 {link.label}
                 <span aria-hidden="true">→</span>
               </a>

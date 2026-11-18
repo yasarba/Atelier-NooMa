@@ -44,7 +44,9 @@ export function ContactPage() {
 
         <div className="mt-12 grid items-start gap-10 lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-16 xl:grid-cols-[minmax(0,1fr)_26rem]">
           <section aria-labelledby="contact-form-title">
-            <h2 id="contact-form-title" className="heading text-[2.2rem]">{t('contact.form')}</h2>
+            <h2 id="contact-form-title" className="heading text-[2.2rem]">
+              {t('contact.form')}
+            </h2>
 
             {sent ? (
               <div role="status" className="mt-6 bg-chosen p-6">
@@ -55,17 +57,36 @@ export function ContactPage() {
               <form className="mt-6" onSubmit={send}>
                 <div className="grid gap-4 sm:grid-cols-2">
                   <Field label={t('checkout.name')} name="name" autoComplete="name" required />
-                  <Field label={t('checkout.email')} name="email" type="email" autoComplete="email" required
-                    value={email} onChange={(event) => setEmail(event.target.value)} />
-                  <Select label={t('support.subject')} name="topic" value={topic}
-                    onChange={(event) => setTopic(event.target.value as Topic)} className="sm:col-span-2">
+                  <Field
+                    label={t('checkout.email')}
+                    name="email"
+                    type="email"
+                    autoComplete="email"
+                    required
+                    value={email}
+                    onChange={(event) => setEmail(event.target.value)}
+                  />
+                  <Select
+                    label={t('support.subject')}
+                    name="topic"
+                    value={topic}
+                    onChange={(event) => setTopic(event.target.value as Topic)}
+                    className="sm:col-span-2"
+                  >
                     {TOPICS.map(([id, label]) => (
-                      <option key={id} value={id}>{t(label)}</option>
+                      <option key={id} value={id}>
+                        {t(label)}
+                      </option>
                     ))}
                   </Select>
-                  <Field label={t('support.orderNumber')} name="order" placeholder="NM-1042"
+                  <Field
+                    label={t('support.orderNumber')}
+                    name="order"
+                    placeholder="NM-1042"
                     hint={topic === 'warranty' ? undefined : t('business.optional')}
-                    required={topic === 'warranty'} className="sm:col-span-2" />
+                    required={topic === 'warranty'}
+                    className="sm:col-span-2"
+                  />
                 </div>
 
                 <Area label={t('support.message')} name="message" rows={6} required className="mt-4" />
@@ -73,20 +94,30 @@ export function ContactPage() {
 
                 <button type="submit" className="order mt-8">
                   <span>{t('support.send')}</span>
-                  <span className="arrow" aria-hidden="true">→</span>
+                  <span className="arrow" aria-hidden="true">
+                    →
+                  </span>
                 </button>
               </form>
             )}
           </section>
 
           <aside aria-labelledby="contact-details-title" className="bg-surface p-6 lg:p-8">
-            <h2 id="contact-details-title" className="heading text-[2rem]">{t('contact.details')}</h2>
+            <h2 id="contact-details-title" className="heading text-[2rem]">
+              {t('contact.details')}
+            </h2>
             <dl className="mt-6 grid gap-5">
               {details.map(([label, value, href]) => (
                 <div key={label}>
                   <dt className="text-[12.5px] font-bold uppercase tracking-[0.12em] text-ink-soft">{label}</dt>
                   <dd className="mt-1 text-[16px]">
-                    {href ? <a href={href} className="link">{value}</a> : value}
+                    {href ? (
+                      <a href={href} className="link">
+                        {value}
+                      </a>
+                    ) : (
+                      value
+                    )}
                   </dd>
                 </div>
               ))}

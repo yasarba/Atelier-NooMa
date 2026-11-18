@@ -147,55 +147,106 @@ export const COLORS: FabricColor[] = [
 ]
 
 export const PRESETS: Preset[] = [
-  { id: 'compact', label: { nl: 'Compact', en: 'Compact' }, modules: { seats: 2, left: 'arm', right: 'arm', stool: false } },
-  { id: 'family', label: { nl: 'Familie', en: 'Family' }, modules: { seats: 3, left: 'arm', right: 'arm', stool: true } },
-  { id: 'lounge', label: { nl: 'Lounge', en: 'Lounge' }, modules: { seats: 3, left: 'head', right: 'arm', stool: true } },
+  {
+    id: 'compact',
+    label: { nl: 'Compact', en: 'Compact' },
+    modules: { seats: 2, left: 'arm', right: 'arm', stool: false },
+  },
+  {
+    id: 'family',
+    label: { nl: 'Familie', en: 'Family' },
+    modules: { seats: 3, left: 'arm', right: 'arm', stool: true },
+  },
+  {
+    id: 'lounge',
+    label: { nl: 'Lounge', en: 'Lounge' },
+    modules: { seats: 3, left: 'head', right: 'arm', stool: true },
+  },
 ]
 
 // compact, family and lounge match the homepage
 export const CATALOG: CatalogItem[] = [
   {
-    id: 'compact', slug: 'compact', label: { nl: 'Compact', en: 'Compact' }, code: 'A-2-A', wall: '#eadbd2',
+    id: 'compact',
+    slug: 'compact',
+    label: { nl: 'Compact', en: 'Compact' },
+    code: 'A-2-A',
+    wall: '#eadbd2',
     detail: { nl: 'Een rustige tweezitter voor kleinere ruimtes.', en: 'A calm two-seater for smaller rooms.' },
     config: { seats: 2, left: 'arm', right: 'arm', stool: false, material: 'basic', color: 'copper' },
   },
   {
-    id: 'studio', slug: 'studio', label: { nl: 'Studio', en: 'Studio' }, code: 'O-2-O', wall: '#e9e1d3',
+    id: 'studio',
+    slug: 'studio',
+    label: { nl: 'Studio', en: 'Studio' },
+    code: 'O-2-O',
+    wall: '#e9e1d3',
     detail: { nl: 'Open aan beide kanten, licht en flexibel.', en: 'Open on both sides, light and flexible.' },
     config: { seats: 2, left: 'open', right: 'open', stool: false, material: 'basic', color: 'ivory' },
   },
   {
-    id: 'duo', slug: 'duo', label: { nl: 'Duo', en: 'Duo' }, code: 'O-2-A', wall: '#dfe0d0',
-    detail: { nl: 'Een tweezitter met één open zijde en zachte wolmix.', en: 'A two-seater with one open side and soft wool blend.' },
+    id: 'duo',
+    slug: 'duo',
+    label: { nl: 'Duo', en: 'Duo' },
+    code: 'O-2-A',
+    wall: '#dfe0d0',
+    detail: {
+      nl: 'Een tweezitter met één open zijde en zachte wolmix.',
+      en: 'A two-seater with one open side and soft wool blend.',
+    },
     config: { seats: 2, left: 'open', right: 'arm', stool: false, material: 'comfort', color: 'moss-green' },
   },
   {
-    id: 'family', slug: 'familie', label: { nl: 'Familie', en: 'Family' }, code: 'A-3-V', wall: '#ebe3d5',
+    id: 'family',
+    slug: 'familie',
+    label: { nl: 'Familie', en: 'Family' },
+    code: 'A-3-V',
+    wall: '#ebe3d5',
     detail: { nl: 'Ruimte voor drie, met een losse voetenbank.', en: 'Room for three, with a loose footstool.' },
     config: { seats: 3, left: 'arm', right: 'arm', stool: true, material: 'basic', color: 'moss-green' },
   },
   {
-    id: 'arc', slug: 'arc', label: { nl: 'Arc', en: 'Arc' }, code: 'H-3-O', wall: '#e9d9d3',
+    id: 'arc',
+    slug: 'arc',
+    label: { nl: 'Arc', en: 'Arc' },
+    code: 'H-3-O',
+    wall: '#e9d9d3',
     detail: { nl: 'Een open drieezitter met hoge hoofdsteun.', en: 'An open three-seater with a high headrest.' },
     config: { seats: 3, left: 'head', right: 'open', stool: false, material: 'basic', color: 'old-rose' },
   },
   {
-    id: 'lounge', slug: 'lounge', label: { nl: 'Lounge', en: 'Lounge' }, code: 'H-3-V', wall: '#5e2c37',
+    id: 'lounge',
+    slug: 'lounge',
+    label: { nl: 'Lounge', en: 'Lounge' },
+    code: 'H-3-V',
+    wall: '#5e2c37',
     detail: { nl: 'Drie zitplaatsen, hoofdsteun en voetenbank.', en: 'Three seats, headrest and footstool.' },
     config: { seats: 3, left: 'head', right: 'arm', stool: true, material: 'basic', color: 'old-rose' },
   },
   {
-    id: 'gallery', slug: 'galerie', label: { nl: 'Galerie', en: 'Gallery' }, code: 'O-3-H', wall: '#e4cfc9',
+    id: 'gallery',
+    slug: 'galerie',
+    label: { nl: 'Galerie', en: 'Gallery' },
+    code: 'O-3-H',
+    wall: '#e4cfc9',
     detail: { nl: 'Een brede bank met hoofdsteun in velours.', en: 'A wide sofa with headrest in velvet.' },
     config: { seats: 3, left: 'open', right: 'head', stool: false, material: 'exclusive', color: 'wine-red' },
   },
   {
-    id: 'noir', slug: 'noir', label: { nl: 'Noir', en: 'Noir' }, code: 'A-3-V', wall: '#d9d2c6',
+    id: 'noir',
+    slug: 'noir',
+    label: { nl: 'Noir', en: 'Noir' },
+    code: 'A-3-V',
+    wall: '#d9d2c6',
     detail: { nl: 'Donkere velours, hoofdsteun en voetenbank.', en: 'Dark velvet, headrest and footstool.' },
     config: { seats: 3, left: 'arm', right: 'head', stool: true, material: 'exclusive', color: 'ink' },
   },
   {
-    id: 'atelier', slug: 'atelier', label: { nl: 'Atelier', en: 'Atelier' }, code: 'O-3-V', wall: '#e5d6c8',
+    id: 'atelier',
+    slug: 'atelier',
+    label: { nl: 'Atelier', en: 'Atelier' },
+    code: 'O-3-V',
+    wall: '#e5d6c8',
     detail: { nl: 'Ruim en zacht, met een losse voetenbank.', en: 'Spacious and soft, with a loose footstool.' },
     config: { seats: 3, left: 'open', right: 'open', stool: true, material: 'luxury', color: 'copper' },
   },
@@ -209,14 +260,24 @@ export const SALE_START = '2026-12-01T00:00:00+01:00'
 
 export const ITEMS: Item[] = [
   {
-    id: 'armrest', slug: 'armleuning', group: 'part', label: { nl: 'Armleuning', en: 'Armrest' }, price: 290, fabric: true,
+    id: 'armrest',
+    slug: 'armleuning',
+    group: 'part',
+    label: { nl: 'Armleuning', en: 'Armrest' },
+    price: 290,
+    fabric: true,
     text: {
       nl: 'Maakt van een open kant een armleuning, of vervangt een oude. Past links en rechts.',
       en: 'Turns an open end into an armrest, or replaces an old one. Fits left and right.',
     },
   },
   {
-    id: 'headrest', slug: 'hoofdsteun', group: 'part', label: { nl: 'Hoofdsteun', en: 'Headrest' }, price: 420, fabric: true,
+    id: 'headrest',
+    slug: 'hoofdsteun',
+    group: 'part',
+    label: { nl: 'Hoofdsteun', en: 'Headrest' },
+    price: 420,
+    fabric: true,
     text: {
       nl: 'Hoog aan de buitenkant en laag bij de zit, om tegenaan te liggen. Past links en rechts.',
       en: 'High on the outside and low by the seat, to lean back against. Fits left and right.',
@@ -224,28 +285,48 @@ export const ITEMS: Item[] = [
   },
   {
     // price 0, the seat part takes its price from SEATS
-    id: 'seat', slug: 'zitdeel', group: 'part', label: { nl: 'Zitdeel', en: 'Seat' }, price: 0, fabric: true,
+    id: 'seat',
+    slug: 'zitdeel',
+    group: 'part',
+    label: { nl: 'Zitdeel', en: 'Seat' },
+    price: 0,
+    fabric: true,
     text: {
       nl: 'Nieuwe zit- en rugkussens op hetzelfde onderstel. Zo krijgt de bank een andere stof of kleur.',
       en: 'New seat and back cushions on the same base. That gives the sofa another fabric or colour.',
     },
   },
   {
-    id: 'footstool', slug: 'voetenbank', group: 'part', label: { nl: 'Voetenbank', en: 'Footstool' }, price: STOOL_PRICE, fabric: true,
+    id: 'footstool',
+    slug: 'voetenbank',
+    group: 'part',
+    label: { nl: 'Voetenbank', en: 'Footstool' },
+    price: STOOL_PRICE,
+    fabric: true,
     text: {
       nl: 'Even hoog als de zit en los te zetten. Ook later nog bij te kopen.',
       en: 'As high as the seat and free standing. Can be added later too.',
     },
   },
   {
-    id: 'cushion', slug: 'sierkussen', group: 'extra', label: { nl: 'Sierkussen', en: 'Cushion' }, price: 65, fabric: true,
+    id: 'cushion',
+    slug: 'sierkussen',
+    group: 'extra',
+    label: { nl: 'Sierkussen', en: 'Cushion' },
+    price: 65,
+    fabric: true,
     text: {
       nl: 'In dezelfde stof als de bank, of juist in een andere.',
       en: 'In the same fabric as the sofa, or a different one.',
     },
   },
   {
-    id: 'swatches', slug: 'stalen', group: 'extra', label: { nl: 'Stalenset', en: 'Swatch set' }, price: 10, fabric: false,
+    id: 'swatches',
+    slug: 'stalen',
+    group: 'extra',
+    label: { nl: 'Stalenset', en: 'Swatch set' },
+    price: 10,
+    fabric: false,
     text: {
       nl: 'Alle vier de stoffen in alle zes kleuren. Om thuis te voelen en naast de vloer en de muur te leggen.',
       en: 'All four fabrics in all six colours. To feel at home and hold against the floor and the wall.',
@@ -262,9 +343,7 @@ export const RENT = [
 ]
 
 // the classic room comes back once it has renders too
-export const INTERIORS: Interior[] = [
-  { id: 'modern', label: { nl: 'Modern', en: 'Modern' } },
-]
+export const INTERIORS: Interior[] = [{ id: 'modern', label: { nl: 'Modern', en: 'Modern' } }]
 
 export interface ServerData {
   basePrice: number | null
@@ -278,7 +357,7 @@ export interface ServerData {
 
 // what the admin changed in laravel, before the first render. the lists keep their identity, so imports see it too
 export function applyServer(data: ServerData) {
-  const replace = <T,>(list: T[], next?: T[]) => {
+  const replace = <T>(list: T[], next?: T[]) => {
     if (next?.length) list.splice(0, list.length, ...next)
   }
   if (data.basePrice != null) BASE_PRICE = data.basePrice

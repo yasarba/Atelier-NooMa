@@ -8,8 +8,15 @@ const HEART = 'M12 20.04L4.38 10.4A4.45 4.45 0 1 1 12 5.99A4.45 4.45 0 1 1 19.62
 
 function Icon({ className = '', children }: { className?: string; children: ReactNode }) {
   return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5} aria-hidden="true" focusable="false"
-      className={`block size-6 shrink-0 ${className}`}>
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={1.5}
+      aria-hidden="true"
+      focusable="false"
+      className={`block size-6 shrink-0 ${className}`}
+    >
       {children}
     </svg>
   )
@@ -30,7 +37,10 @@ export function PlusIcon({ className = '' }: { className?: string }) {
   return (
     <Icon className={className}>
       <path d={BAR} />
-      <path d={BAR} className="origin-center rotate-90 transition-[rotate] duration-300 [transform-box:fill-box] group-open:rotate-0 motion-reduce:transition-none" />
+      <path
+        d={BAR}
+        className="origin-center rotate-90 transition-[rotate] duration-300 [transform-box:fill-box] group-open:rotate-0 motion-reduce:transition-none"
+      />
     </Icon>
   )
 }
@@ -95,8 +105,10 @@ const MAX_COUNT_SHOWN = 9
 export function CountBadge({ count = 0, bump = false }: { count?: number; bump?: boolean }) {
   if (count <= 0) return null
   return (
-    <span aria-hidden="true"
-      className={`pointer-events-none absolute right-0.5 top-0.5 grid h-[1.1rem] min-w-[1.1rem] place-items-center rounded-full bg-[#b3261e] px-1 text-[10px] font-extrabold leading-none tabular-nums text-white shadow-[0_1px_3px_rgba(31,28,25,0.3)] ${bump ? 'bump' : ''}`}>
+    <span
+      aria-hidden="true"
+      className={`pointer-events-none absolute right-0.5 top-0.5 grid h-[1.1rem] min-w-[1.1rem] place-items-center rounded-full bg-[#b3261e] px-1 text-[10px] font-extrabold leading-none tabular-nums text-white shadow-[0_1px_3px_rgba(31,28,25,0.3)] ${bump ? 'bump' : ''}`}
+    >
       {count > MAX_COUNT_SHOWN ? `${MAX_COUNT_SHOWN}+` : count}
     </span>
   )

@@ -9,6 +9,8 @@
     "build:los": "vite build --mode los",
     "check": "tsc --noEmit",
     "lint": "oxlint",
+    "format": "prettier --write \"src/**/*.{ts,tsx,css}\" vite.config.ts",
+    "format:check": "prettier --check \"src/**/*.{ts,tsx,css}\" vite.config.ts",
     "preview": "vite preview",
     "api": "cd server && php artisan serve --host=127.0.0.1 --port=8001"
   },
@@ -26,6 +28,7 @@
     "@types/three": "^0.187.0",
     "@vitejs/plugin-react": "^6.1.2",
     "oxlint": "^1.93.0",
+    "prettier": "^3.10.1",
     "tailwindcss": "^4.3.3",
     "typescript": "^7.0.2",
     "vite": "^8.3.4",

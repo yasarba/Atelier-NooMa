@@ -7,7 +7,8 @@ const SERVER_WAIT_MS = 1500
 export async function loadServer() {
   try {
     const response = await fetch('/api/site', { signal: AbortSignal.timeout(SERVER_WAIT_MS) })
-    if (response.ok && response.headers.get('content-type')?.includes('application/json')) applyServer((await response.json()) as ServerData)
+    if (response.ok && response.headers.get('content-type')?.includes('application/json'))
+      applyServer((await response.json()) as ServerData)
   } catch {
     // the built-in data
   }

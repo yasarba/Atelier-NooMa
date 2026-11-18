@@ -12,11 +12,13 @@ import { upgradeOldSaves } from './lib/shop'
 upgradeOldLink()
 upgradeOldSaves()
 
-loadServer().finally(() => createRoot(document.getElementById('root')!).render(
-  <StrictMode>
-    {/* go() needs sync page changes for the view transition */}
-    <HashRouter useTransitions={false}>
-      <App />
-    </HashRouter>
-  </StrictMode>,
-))
+loadServer().finally(() =>
+  createRoot(document.getElementById('root')!).render(
+    <StrictMode>
+      {/* go() needs sync page changes for the view transition */}
+      <HashRouter useTransitions={false}>
+        <App />
+      </HashRouter>
+    </StrictMode>,
+  ),
+)

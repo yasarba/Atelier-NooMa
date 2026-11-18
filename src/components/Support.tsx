@@ -32,7 +32,9 @@ export function SupportPage() {
       <p className="mt-4 max-w-[60ch] text-[1.2rem] leading-snug">{t('support.lead')}</p>
 
       <section id="delivery" aria-labelledby="delivery-title" className="mt-16">
-        <h2 id="delivery-title" className="heading text-[2.4rem]">{t('buying.title')}</h2>
+        <h2 id="delivery-title" className="heading text-[2.4rem]">
+          {t('buying.title')}
+        </h2>
         <dl className="mt-6 grid gap-3 sm:grid-cols-3">
           {facts.map(([term, text]) => (
             <div key={term} className="bg-surface p-5">
@@ -45,15 +47,20 @@ export function SupportPage() {
 
       <section id="care" aria-labelledby="care-title" className="mt-16">
         <div className="flex flex-wrap items-baseline justify-between gap-x-8 gap-y-2">
-          <h2 id="care-title" className="heading text-[2.4rem]">{t('support.care')}</h2>
-          <Link to="contact" className="link">{t('support.care.link')}</Link>
+          <h2 id="care-title" className="heading text-[2.4rem]">
+            {t('support.care')}
+          </h2>
+          <Link to="contact" className="link">
+            {t('support.care.link')}
+          </Link>
         </div>
         <ul className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {MATERIALS.map((material) => (
             <li key={material.id} className="bg-surface p-5">
               <Swatch material={material.id} color={color} className="h-28 w-24" />
               <p className="mt-4 font-bold">
-                {pick(material.label)} <span className="font-normal text-ink-soft">· {pick(material.fabric).toLowerCase()}</span>
+                {pick(material.label)}{' '}
+                <span className="font-normal text-ink-soft">· {pick(material.fabric).toLowerCase()}</span>
               </p>
               <p className="mt-1.5 text-[15px] text-ink-soft">{pick(material.care)}</p>
             </li>
@@ -63,23 +70,38 @@ export function SupportPage() {
 
       <div className="mt-3 grid gap-3 lg:grid-cols-2">
         <section id="warranty" aria-labelledby="warranty-title" className="bg-surface p-6">
-          <h2 id="warranty-title" className="heading text-[2rem]">{t('trust.warranty')}</h2>
+          <h2 id="warranty-title" className="heading text-[2rem]">
+            {t('trust.warranty')}
+          </h2>
           <p className="mt-2 max-w-[60ch]">{t('support.warranty.text')}</p>
-          <Link to="contact" className="link mt-4 inline-block">{t('support.warranty.link')}</Link>
+          <Link to="contact" className="link mt-4 inline-block">
+            {t('support.warranty.link')}
+          </Link>
         </section>
         <section aria-labelledby="manuals-title" className="bg-surface p-6">
-          <h2 id="manuals-title" className="heading text-[2rem]">{t('support.manuals')}</h2>
+          <h2 id="manuals-title" className="heading text-[2rem]">
+            {t('support.manuals')}
+          </h2>
           {/* the pdfs dont exist yet */}
           <ul className="mt-3 grid gap-2">
-            <li><Placeholder className="link">{t('support.assemblyManual')}</Placeholder></li>
-            <li><Placeholder className="link">{t('support.careManual')}</Placeholder></li>
+            <li>
+              <Placeholder className="link">{t('support.assemblyManual')}</Placeholder>
+            </li>
+            <li>
+              <Placeholder className="link">{t('support.careManual')}</Placeholder>
+            </li>
           </ul>
         </section>
       </div>
 
-      <section id="questions" aria-labelledby="questions-title"
-        className="mt-20 grid gap-8 lg:mt-28 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.45fr)] lg:gap-16">
-        <h2 id="questions-title" className="heading text-[2.6rem] lg:text-[3rem]">{t('trust.faq')}</h2>
+      <section
+        id="questions"
+        aria-labelledby="questions-title"
+        className="mt-20 grid gap-8 lg:mt-28 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.45fr)] lg:gap-16"
+      >
+        <h2 id="questions-title" className="heading text-[2.6rem] lg:text-[3rem]">
+          {t('trust.faq')}
+        </h2>
         <div className="grid content-start gap-2">
           {QUESTIONS.map(([question, answer]) => (
             <details key={question} id={question.replace('.', '-')} className="group bg-surface px-5">
@@ -95,18 +117,24 @@ export function SupportPage() {
 
       <div className="mt-16 grid gap-3 lg:grid-cols-2">
         <section id="privacy" aria-labelledby="privacy-title" className="bg-surface p-6">
-          <h2 id="privacy-title" className="heading text-[2rem]">{t('support.privacy.title')}</h2>
+          <h2 id="privacy-title" className="heading text-[2rem]">
+            {t('support.privacy.title')}
+          </h2>
           <p className="mt-2 max-w-[60ch]">{t('support.privacy.text')}</p>
         </section>
         <section id="terms" aria-labelledby="terms-title" className="bg-surface p-6">
-          <h2 id="terms-title" className="heading text-[2rem]">{t('support.terms.title')}</h2>
+          <h2 id="terms-title" className="heading text-[2rem]">
+            {t('support.terms.title')}
+          </h2>
           <p className="mt-2 max-w-[60ch]">{t('support.terms.text')}</p>
         </section>
       </div>
 
       <p className="mt-8 text-ink-soft">
         {t('support.contact.cta')}{' '}
-        <Link to="contact" className="link font-bold">{t('nav.contact')}</Link>
+        <Link to="contact" className="link font-bold">
+          {t('nav.contact')}
+        </Link>
       </p>
     </main>
   )

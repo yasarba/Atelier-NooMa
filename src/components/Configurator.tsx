@@ -71,7 +71,9 @@ export function ConfiguratorPage({ room }: { room: string }) {
           <MobileBar config={config} onAdd={addToBasket} renting={rent} />
         </div>
       </main>
-      <p className="sr-only" aria-live="polite">{t('price.total')} {price}</p>
+      <p className="sr-only" aria-live="polite">
+        {t('price.total')} {price}
+      </p>
     </div>
   )
 }
@@ -100,13 +102,25 @@ export function Intro() {
   )
 }
 
-export function Caption({ selected, title, meta, note }: { selected: boolean; title: string; meta?: string; note?: string }) {
+export function Caption({
+  selected,
+  title,
+  meta,
+  note,
+}: {
+  selected: boolean
+  title: string
+  meta?: string
+  note?: string
+}) {
   return (
     <span className="mt-3 block">
       <span className={`block leading-tight text-ink ${selected ? 'font-bold' : ''}`}>{title}</span>
       {meta && <span className="mt-0.5 block text-[13.5px] leading-snug text-ink-soft">{meta}</span>}
       {note && (
-        <span className={`mt-0.5 block text-[13.5px] tabular-nums ${selected ? 'text-accent' : 'text-ink-soft'}`}>{note}</span>
+        <span className={`mt-0.5 block text-[13.5px] tabular-nums ${selected ? 'text-accent' : 'text-ink-soft'}`}>
+          {note}
+        </span>
       )}
     </span>
   )
@@ -116,15 +130,22 @@ export function Presets({ config, onPick }: { config: Config; onPick: (modules: 
   const { t, pick, money } = useI18n()
   return (
     <section aria-labelledby="presets-title" className="px-6 py-9 lg:px-10">
-      <h2 id="presets-title" className="heading text-[2rem]">{t('presets.title')}</h2>
+      <h2 id="presets-title" className="heading text-[2rem]">
+        {t('presets.title')}
+      </h2>
       <p className="mt-2 text-[15px] text-ink-soft">{t('presets.sub')}</p>
       <div className="mt-6 grid grid-cols-3 gap-4 lg:gap-6">
         {PRESETS.map((preset) => {
           const active = isSameModules(config, preset.modules)
           const from = totalPrice({ ...config, ...preset.modules, material: 'basic' })
           return (
-            <button key={preset.id} type="button" aria-pressed={active} onClick={() => onPick(preset.modules)}
-              className="choice group -m-2 p-2 text-left aria-pressed:bg-chosen">
+            <button
+              key={preset.id}
+              type="button"
+              aria-pressed={active}
+              onClick={() => onPick(preset.modules)}
+              className="choice group -m-2 p-2 text-left aria-pressed:bg-chosen"
+            >
               <PresetImage id={preset.id} config={{ ...config, ...preset.modules }} />
               <Caption selected={active} title={pick(preset.label)} note={t('presets.from', { price: money(from) })} />
             </button>
@@ -146,13 +167,25 @@ function PresetImage({ id, config }: { id: string; config: Config }) {
   }
   return (
     <span className="arch block aspect-[4/5] w-full overflow-hidden" style={{ background: LOOK[id].wall }}>
-      <img src={`./renders/layouts/${id}.webp`} alt="" loading="lazy" draggable={false} onError={() => setDrawn(true)}
-        className="block h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04]" />
+      <img
+        src={`./renders/layouts/${id}.webp`}
+        alt=""
+        loading="lazy"
+        draggable={false}
+        onError={() => setDrawn(true)}
+        className="block h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04]"
+      />
     </span>
   )
 }
 
-export function Step({ name, title, question, value, children }: {
+export function Step({
+  name,
+  title,
+  question,
+  value,
+  children,
+}: {
   name: string
   title: string
   question: string
@@ -163,7 +196,9 @@ export function Step({ name, title, question, value, children }: {
   return (
     <section className="px-6 py-9 lg:px-10">
       <div className="flex items-baseline gap-3">
-        <h2 id={id} className="heading text-[2rem]">{title}</h2>
+        <h2 id={id} className="heading text-[2rem]">
+          {title}
+        </h2>
         <span className="ml-auto text-right text-[15px] font-bold">{value}</span>
       </div>
       <p className="mt-2 text-[15px] text-ink-soft">{question}</p>
@@ -175,7 +210,12 @@ export function Step({ name, title, question, value, children }: {
 }
 
 // no fade on the block, it lagged behind the bold text and flashed on fast clicks
-export function Choice({ name, checked, onSelect, children }: {
+export function Choice({
+  name,
+  checked,
+  onSelect,
+  children,
+}: {
   name: string
   checked: boolean
   onSelect: () => void
@@ -191,7 +231,15 @@ export function Choice({ name, checked, onSelect, children }: {
   )
 }
 
-function DrawingChoice({ name, checked, onSelect, drawing, title, meta, note }: {
+function DrawingChoice({
+  name,
+  checked,
+  onSelect,
+  drawing,
+  title,
+  meta,
+  note,
+}: {
   name: string
   checked: boolean
   onSelect: () => void
@@ -210,22 +258,40 @@ function DrawingChoice({ name, checked, onSelect, drawing, title, meta, note }: 
   )
 }
 
-export function Swatch({ material, color, className = '' }: { material: MaterialId; color: ColorId; className?: string }) {
+export function Swatch({
+  material,
+  color,
+  className = '',
+}: {
+  material: MaterialId
+  color: ColorId
+  className?: string
+}) {
   const [drawn, setDrawn] = useState(false)
   const hex = byId(COLORS, color).hex
   const texture = byId(MATERIALS, material).texture
   return (
     <span className={`arch block overflow-hidden ${className}`} style={{ background: hex }}>
       {drawn ? (
-        <svg viewBox="0 0 30 40" preserveAspectRatio="xMidYMid slice" className="block h-full w-full" aria-hidden="true">
+        <svg
+          viewBox="0 0 30 40"
+          preserveAspectRatio="xMidYMid slice"
+          className="block h-full w-full"
+          aria-hidden="true"
+        >
           <rect width="30" height="40" fill={hex} className="fabric-fill" />
           <rect width="30" height="40" fill={`url(#tex-${texture})`} />
           {texture === 'velvet' && <rect width="30" height="40" fill="url(#sheen)" />}
           <rect width="30" height="40" fill="url(#swatch-light)" />
         </svg>
       ) : (
-        <img src={`./renders/swatches/${material}/${color}.webp`} alt="" draggable={false} onError={() => setDrawn(true)}
-          className="block h-full w-full object-cover" />
+        <img
+          src={`./renders/swatches/${material}/${color}.webp`}
+          alt=""
+          draggable={false}
+          onError={() => setDrawn(true)}
+          className="block h-full w-full object-cover"
+        />
       )}
     </span>
   )
@@ -253,14 +319,24 @@ export function Steps({ config, update }: { config: Config; update: (patch: Part
   const endStep = (side: 'left' | 'right') => {
     const patch = (id: EndId): Partial<Config> => (side === 'left' ? { left: id } : { right: id })
     return (
-      <Step name={side} title={t(side === 'left' ? 'step.left' : 'step.right')}
-        question={t(side === 'left' ? 'step.left.question' : 'step.right.question')} value={pick(byId(ENDS, config[side]).label)}>
+      <Step
+        name={side}
+        title={t(side === 'left' ? 'step.left' : 'step.right')}
+        question={t(side === 'left' ? 'step.left.question' : 'step.right.question')}
+        value={pick(byId(ENDS, config[side]).label)}
+      >
         <div className="grid grid-cols-3 gap-4 lg:gap-6">
           {ENDS.map((end) => (
-            <DrawingChoice key={end.id} name={side} checked={config[side] === end.id}
+            <DrawingChoice
+              key={end.id}
+              name={side}
+              checked={config[side] === end.id}
               onSelect={() => update(patch(end.id))}
               drawing={{ config: { ...config, ...patch(end.id) }, highlight: side }}
-              title={pick(end.label)} meta={endMeta(end.id)} note={note(config[side] === end.id, patch(end.id))} />
+              title={pick(end.label)}
+              meta={endMeta(end.id)}
+              note={note(config[side] === end.id, patch(end.id))}
+            />
           ))}
         </div>
       </Step>
@@ -269,14 +345,24 @@ export function Steps({ config, update }: { config: Config; update: (patch: Part
 
   return (
     <>
-      <Step name="seats" title={t('step.seats')} question={t('step.seats.question')} value={pick(byId(SEATS, config.seats).label)}>
+      <Step
+        name="seats"
+        title={t('step.seats')}
+        question={t('step.seats.question')}
+        value={pick(byId(SEATS, config.seats).label)}
+      >
         <div className="grid grid-cols-2 gap-4 lg:gap-6">
           {SEATS.map((seat) => (
-            <DrawingChoice key={seat.id} name="seats" checked={config.seats === seat.id}
+            <DrawingChoice
+              key={seat.id}
+              name="seats"
+              checked={config.seats === seat.id}
               onSelect={() => update({ seats: seat.id })}
               drawing={{ config: { ...config, seats: seat.id }, highlight: 'seats' }}
-              title={pick(seat.label)} meta={t('option.wide', { cm: seat.id * SIZES.seatWidth })}
-              note={note(config.seats === seat.id, { seats: seat.id })} />
+              title={pick(seat.label)}
+              meta={t('option.wide', { cm: seat.id * SIZES.seatWidth })}
+              note={note(config.seats === seat.id, { seats: seat.id })}
+            />
           ))}
         </div>
       </Step>
@@ -284,16 +370,26 @@ export function Steps({ config, update }: { config: Config; update: (patch: Part
       {endStep('left')}
       {endStep('right')}
 
-      <Step name="stool" title={t('step.stool')} question={t('step.stool.question')}
-        value={config.stool ? t('option.withStool') : t('option.without')}>
+      <Step
+        name="stool"
+        title={t('step.stool')}
+        question={t('step.stool.question')}
+        value={config.stool ? t('option.withStool') : t('option.without')}
+      >
         <div className="grid grid-cols-2 gap-4 lg:gap-6">
           {[false, true].map((on) => (
-            <DrawingChoice key={String(on)} name="stool" checked={config.stool === on}
+            <DrawingChoice
+              key={String(on)}
+              name="stool"
+              checked={config.stool === on}
               onSelect={() => update({ stool: on })}
               drawing={{ config: { ...config, stool: on }, highlight: 'stool' }}
               title={on ? t('option.withStool') : t('option.without')}
-              meta={on ? t('option.stoolSize', { width: SIZES.stool.width, depth: SIZES.stool.depth }) : t('option.nothing')}
-              note={note(config.stool === on, { stool: on })} />
+              meta={
+                on ? t('option.stoolSize', { width: SIZES.stool.width, depth: SIZES.stool.depth }) : t('option.nothing')
+              }
+              note={note(config.stool === on, { stool: on })}
+            />
           ))}
         </div>
       </Step>
@@ -301,10 +397,19 @@ export function Steps({ config, update }: { config: Config; update: (patch: Part
       <Step name="fabric" title={t('step.fabric')} question={t('step.fabric.question')} value={pick(material.label)}>
         <div className="grid grid-cols-4 gap-3 lg:gap-5">
           {MATERIALS.map((materialOption) => (
-            <Choice key={materialOption.id} name="fabric" checked={config.material === materialOption.id} onSelect={() => update({ material: materialOption.id })}>
+            <Choice
+              key={materialOption.id}
+              name="fabric"
+              checked={config.material === materialOption.id}
+              onSelect={() => update({ material: materialOption.id })}
+            >
               <Swatch material={materialOption.id} color={color.id} className="aspect-[3/4] w-full" />
-              <Caption selected={config.material === materialOption.id} title={pick(materialOption.label)} meta={pick(materialOption.fabric)}
-                note={note(config.material === materialOption.id, { material: materialOption.id })} />
+              <Caption
+                selected={config.material === materialOption.id}
+                title={pick(materialOption.label)}
+                meta={pick(materialOption.fabric)}
+                note={note(config.material === materialOption.id, { material: materialOption.id })}
+              />
             </Choice>
           ))}
         </div>
@@ -313,9 +418,16 @@ export function Steps({ config, update }: { config: Config; update: (patch: Part
       <Step name="color" title={t('step.color')} question={t('step.color.question')} value={pick(color.label)}>
         <div className="grid grid-cols-3 gap-x-2.5 gap-y-6 sm:grid-cols-6 lg:gap-x-4">
           {COLORS.map((colorOption) => (
-            <Choice key={colorOption.id} name="color" checked={config.color === colorOption.id} onSelect={() => update({ color: colorOption.id })}>
+            <Choice
+              key={colorOption.id}
+              name="color"
+              checked={config.color === colorOption.id}
+              onSelect={() => update({ color: colorOption.id })}
+            >
               <Swatch material={material.id} color={colorOption.id} className="aspect-[3/4] w-full" />
-              <span className={`mt-2.5 block text-[13px] leading-tight ${config.color === colorOption.id ? 'font-bold text-ink' : 'text-ink-soft'}`}>
+              <span
+                className={`mt-2.5 block text-[13px] leading-tight ${config.color === colorOption.id ? 'font-bold text-ink' : 'text-ink-soft'}`}
+              >
                 {pick(colorOption.label)}
               </span>
             </Choice>
@@ -335,7 +447,10 @@ export function Breakdown({ config }: { config: Config }) {
     left: t('priceLine.left', { part: pick(byId(ENDS, config.left).label) }),
     right: t('priceLine.right', { part: pick(byId(ENDS, config.right).label) }),
     stool: t('priceLine.stool'),
-    fabric: t('priceLine.fabric', { fabric: pick(material.label).toLowerCase(), pct: Math.round((material.factor - 1) * 100) }),
+    fabric: t('priceLine.fabric', {
+      fabric: pick(material.label).toLowerCase(),
+      pct: Math.round((material.factor - 1) * 100),
+    }),
   }
   const trust: [string, string][] = [
     [t('footer.delivery'), 'delivery'],
@@ -367,12 +482,16 @@ export function Breakdown({ config }: { config: Config }) {
       <ul className="mt-6 flex flex-wrap gap-x-6 gap-y-2 text-[15px]">
         {trust.map(([item, anchor]) => (
           <li key={item}>
-            <Link to="support" anchor={anchor} className="link">{item}</Link>
+            <Link to="support" anchor={anchor} className="link">
+              {item}
+            </Link>
           </li>
         ))}
       </ul>
       <p className="mt-4 text-[15px]">
-        <Link to="business" className="link">{t('business.cta')}</Link>
+        <Link to="business" className="link">
+          {t('business.cta')}
+        </Link>
       </p>
     </section>
   )

@@ -39,7 +39,9 @@ class ModuleResource extends Resource
     public static function form(Schema $schema): Schema
     {
         return $schema->components([
-            Fields::money('price_cents', 'Prijs')->helperText('Met btw, in de basisstof. Duurdere stoffen rekenen hun factor over de beklede delen.'),
+            Fields::money('price_cents', 'Prijs')->helperText(
+                'Met btw, in de basisstof. Duurdere stoffen rekenen hun factor over de beklede delen.',
+            ),
             Fields::text('name', 'Naam'),
         ]);
     }
@@ -48,7 +50,9 @@ class ModuleResource extends Resource
     {
         return $table
             ->columns([
-                TextColumn::make('kind')->label('Soort')->formatStateUsing(fn (string $state) => Module::KINDS[$state] ?? $state),
+                TextColumn::make('kind')
+                    ->label('Soort')
+                    ->formatStateUsing(fn (string $state) => Module::KINDS[$state] ?? $state),
                 TextColumn::make('name.nl')->label('Naam'),
                 TextColumn::make('price_cents')->label('Prijs')->money('EUR', divideBy: 100),
                 TextColumn::make('width_cm')->label('Breedte')->suffix(' cm')->placeholder('-'),

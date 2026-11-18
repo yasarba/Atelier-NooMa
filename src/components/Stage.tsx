@@ -26,7 +26,13 @@ function fitViewBox(view: View, width: number, height: number, pad: { top: numbe
   const scale = Math.min((width - 2 * pad.side) / box.width, free / box.height)
   const viewWidth = width / scale
   const viewHeight = height / scale
-  return { x: box.cx - viewWidth / 2, y: box.cy - (pad.top + free / 2) / scale, width: viewWidth, height: viewHeight, scale }
+  return {
+    x: box.cx - viewWidth / 2,
+    y: box.cy - (pad.top + free / 2) / scale,
+    width: viewWidth,
+    height: viewHeight,
+    scale,
+  }
 }
 
 // px around the drawing, more at the bottom when the title block sits there.
@@ -36,7 +42,11 @@ const DRAWING_PADDING = { top: 24, bottom: 24, aboveTitleBlock: 180, side: 20 }
 function padding(view: View) {
   if (view === 'room') return { top: 0, bottom: 0, side: 0 }
   const titleBlock = window.matchMedia('(min-width: 768px)').matches
-  return { top: DRAWING_PADDING.top, bottom: titleBlock ? DRAWING_PADDING.aboveTitleBlock : DRAWING_PADDING.bottom, side: DRAWING_PADDING.side }
+  return {
+    top: DRAWING_PADDING.top,
+    bottom: titleBlock ? DRAWING_PADDING.aboveTitleBlock : DRAWING_PADDING.bottom,
+    side: DRAWING_PADDING.side,
+  }
 }
 
 export function Stage({ config, room = DEFAULT_INTERIOR }: { config: Config; room?: string }) {
@@ -44,7 +54,12 @@ export function Stage({ config, room = DEFAULT_INTERIOR }: { config: Config; roo
   const ref = useRef<HTMLDivElement>(null)
   const [size, setSize] = useState({ width: 0, height: 0 })
   const [view, setView] = useState<View>('room')
-  const [interior, setInterior] = useState(() => Math.max(0, INTERIORS.findIndex((option) => option.id === room)))
+  const [interior, setInterior] = useState(() =>
+    Math.max(
+      0,
+      INTERIORS.findIndex((option) => option.id === room),
+    ),
+  )
 
   useLayoutEffect(() => {
     const el = ref.current
@@ -81,10 +96,19 @@ export function Stage({ config, room = DEFAULT_INTERIOR }: { config: Config; roo
   return (
     <div className="flex h-full flex-col">
       {/* see sharePodium */}
-      <div ref={ref} data-podium className={`stage relative isolate min-h-0 flex-1 overflow-hidden ${view === 'room' ? 'bg-wall' : 'bg-paper'}`}>
+      <div
+        ref={ref}
+        data-podium
+        className={`stage relative isolate min-h-0 flex-1 overflow-hidden ${view === 'room' ? 'bg-wall' : 'bg-paper'}`}
+      >
         {viewBox && (view !== 'room' || photo === null) && (
-          <svg key={view} className="view-in absolute inset-0 h-full w-full" viewBox={`${viewBox.x} ${viewBox.y} ${viewBox.width} ${viewBox.height}`}
-            role="img" aria-label={description}>
+          <svg
+            key={view}
+            className="view-in absolute inset-0 h-full w-full"
+            viewBox={`${viewBox.x} ${viewBox.y} ${viewBox.width} ${viewBox.height}`}
+            role="img"
+            aria-label={description}
+          >
             {view === 'room' && (
               <>
                 <RoomBack active={activeRoom} />
@@ -96,7 +120,14 @@ export function Stage({ config, room = DEFAULT_INTERIOR }: { config: Config; roo
                     <stop offset="1" stopColor="#000" stopOpacity=".28" />
                   </radialGradient>
                 </defs>
-                <rect x={viewBox.x} y={viewBox.y} width={viewBox.width} height={viewBox.height} fill="url(#vignette)" pointerEvents="none" />
+                <rect
+                  x={viewBox.x}
+                  y={viewBox.y}
+                  width={viewBox.width}
+                  height={viewBox.height}
+                  fill="url(#vignette)"
+                  pointerEvents="none"
+                />
               </>
             )}
             {view !== 'room' && (
@@ -104,7 +135,14 @@ export function Stage({ config, room = DEFAULT_INTERIOR }: { config: Config; roo
                 <rect x={viewBox.x} y={viewBox.y} width={viewBox.width} height={viewBox.height} fill="url(#grid-50)" />
                 {view === 'drawing' ? (
                   <>
-                    <line className="ln-floor" x1={viewBox.x} x2={viewBox.x + viewBox.width} y1={0} y2={0} vectorEffect="non-scaling-stroke" />
+                    <line
+                      className="ln-floor"
+                      x1={viewBox.x}
+                      x2={viewBox.x + viewBox.width}
+                      y1={0}
+                      y2={0}
+                      vectorEffect="non-scaling-stroke"
+                    />
                     <SofaFront config={config} mode="drawing" animate />
                     <FrontDimensions config={config} unitsPerPx={unitsPerPx} />
                   </>
@@ -118,32 +156,52 @@ export function Stage({ config, room = DEFAULT_INTERIOR }: { config: Config; roo
             )}
           </svg>
         )}
-        {view === 'room' && INTERIORS.map((option) => (
-          <div key={option.id} className="absolute inset-0 transition-opacity duration-700" style={{ opacity: option.id === activeRoom ? 1 : 0 }}>
-            <RenderedSofa interior={option.id} config={config} frame={size} label={description} />
-          </div>
-        ))}
-        {view === 'room' && photo === null && <div className="grain pointer-events-none absolute inset-0" aria-hidden="true" />}
+        {view === 'room' &&
+          INTERIORS.map((option) => (
+            <div
+              key={option.id}
+              className="absolute inset-0 transition-opacity duration-700"
+              style={{ opacity: option.id === activeRoom ? 1 : 0 }}
+            >
+              <RenderedSofa interior={option.id} config={config} frame={size} label={description} />
+            </div>
+          ))}
+        {view === 'room' && photo === null && (
+          <div className="grain pointer-events-none absolute inset-0" aria-hidden="true" />
+        )}
         {view !== 'room' && <TitleBlock config={config} view={view} />}
       </div>
 
       <div className="flex h-14 shrink-0 items-center gap-3 bg-paper px-4 text-[14px] lg:px-8 lg:text-[15px]">
-        {view === 'room' ? INTERIORS.length > 1 && (
-          <div role="group" aria-label={t('stage.interiors')} className="flex items-center gap-1 lg:gap-2">
-            {INTERIORS.map((room, i) => (
-              <button key={room.id} type="button" aria-pressed={i === interior}
-                onClick={() => setInterior(i)} className="switch whitespace-nowrap">
-                {pick(room.label)}
-              </button>
-            ))}
-          </div>
+        {view === 'room' ? (
+          INTERIORS.length > 1 && (
+            <div role="group" aria-label={t('stage.interiors')} className="flex items-center gap-1 lg:gap-2">
+              {INTERIORS.map((room, i) => (
+                <button
+                  key={room.id}
+                  type="button"
+                  aria-pressed={i === interior}
+                  onClick={() => setInterior(i)}
+                  className="switch whitespace-nowrap"
+                >
+                  {pick(room.label)}
+                </button>
+              ))}
+            </div>
+          )
         ) : (
           <p className="text-ink-soft">{t('stage.sizes')}</p>
         )}
 
         <div role="group" aria-label={t('stage.view')} className="ml-auto flex items-center gap-1 lg:gap-2">
           {views.map(([id, label, short]) => (
-            <button key={id} type="button" aria-pressed={view === id} onClick={() => setView(id)} className="switch whitespace-nowrap">
+            <button
+              key={id}
+              type="button"
+              aria-pressed={view === id}
+              onClick={() => setView(id)}
+              className="switch whitespace-nowrap"
+            >
               <span className="max-sm:hidden">{label}</span>
               <span className="sm:hidden">{short}</span>
             </button>
@@ -180,7 +238,8 @@ function TitleBlock({ config, view }: { config: Config; view: View }) {
         </dd>
         <dt className="text-ink-soft">{t('step.fabric')}</dt>
         <dd>
-          {pick(material.label)} · {pick(material.fabric).toLowerCase()} · {pick(byId(COLORS, config.color).label).toLowerCase()}
+          {pick(material.label)} · {pick(material.fabric).toLowerCase()} ·{' '}
+          {pick(byId(COLORS, config.color).label).toLowerCase()}
         </dd>
         <dt className="text-ink-soft">{t('stage.date')}</dt>
         <dd>{today}</dd>

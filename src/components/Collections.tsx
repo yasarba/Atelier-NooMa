@@ -44,8 +44,17 @@ function useClock() {
 
 function Chevron({ dir }: { dir: 'left' | 'right' }) {
   return (
-    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6"
-      strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <svg
+      width="22"
+      height="22"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.6"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
       <path d={dir === 'left' ? 'M15 5L8 12L15 19' : 'M9 5L16 12L9 19'} />
     </svg>
   )
@@ -58,7 +67,8 @@ function cardOpacity(middle: boolean, side: boolean) {
   return 0
 }
 
-const arrow = 'grid size-10 shrink-0 place-items-center bg-surface transition-colors hover:bg-accent hover:text-on-accent sm:size-14'
+const arrow =
+  'grid size-10 shrink-0 place-items-center bg-surface transition-colors hover:bg-accent hover:text-on-accent sm:size-14'
 
 function Carousel({ title, presets, open }: { title: Key; presets: Preset[]; open: boolean }) {
   const { t, pick, money } = useI18n()
@@ -99,8 +109,16 @@ function Carousel({ title, presets, open }: { title: Key; presets: Preset[]; ope
             )
             if (!middle) {
               return (
-                <button key={option.id} type="button" tabIndex={side ? 0 : -1} aria-hidden={!side} aria-label={pick(option.label)}
-                  onClick={() => go(i)} style={{ ...style, pointerEvents: side ? 'auto' : 'none' }} className={className}>
+                <button
+                  key={option.id}
+                  type="button"
+                  tabIndex={side ? 0 : -1}
+                  aria-hidden={!side}
+                  aria-label={pick(option.label)}
+                  onClick={() => go(i)}
+                  style={{ ...style, pointerEvents: side ? 'auto' : 'none' }}
+                  className={className}
+                >
                   {pic}
                 </button>
               )

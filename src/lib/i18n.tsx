@@ -156,7 +156,10 @@ const nl = {
   'cart.empty': { je: 'Je mand is leeg', u: 'Uw mand is leeg' },
   'cart.held': { je: 'We houden hem tot {time} voor je vast.', u: 'We houden hem tot {time} voor u vast.' },
   'cart.held.plural': { je: 'We houden ze tot {time} voor je vast.', u: 'We houden ze tot {time} voor u vast.' },
-  'cart.expired': { je: 'De tijd is om. Wat we voor je vasthielden is uit je mand gehaald.', u: 'De tijd is om. Wat we voor u vasthielden is uit uw mand gehaald.' },
+  'cart.expired': {
+    je: 'De tijd is om. Wat we voor je vasthielden is uit je mand gehaald.',
+    u: 'De tijd is om. Wat we voor u vasthielden is uit uw mand gehaald.',
+  },
   'cart.remove': 'Verwijderen',
   'cart.page': { je: 'Je mand', u: 'Uw mand' },
   'cart.view': { je: 'Bekijk je mand', u: 'Bekijk uw mand' },
@@ -302,9 +305,15 @@ const nl = {
   'layouts.view': 'Bekijk en pas aan',
 
   'ways.title': 'Zakelijk of later bijkopen.',
-  'ways.rent.text': { je: 'Liever niet kopen? Huur de bank per maand, vanaf {price}.', u: 'Liever niet kopen? Huur de bank per maand, vanaf {price}.' },
+  'ways.rent.text': {
+    je: 'Liever niet kopen? Huur de bank per maand, vanaf {price}.',
+    u: 'Liever niet kopen? Huur de bank per maand, vanaf {price}.',
+  },
   'ways.business.link': 'Bekijk zakelijk',
-  'ways.parts.text': { je: 'Een armleuning, hoofdsteun of nieuwe stof: je bestelt het later gewoon los.', u: 'Een armleuning, hoofdsteun of nieuwe stof: u bestelt het later gewoon los.' },
+  'ways.parts.text': {
+    je: 'Een armleuning, hoofdsteun of nieuwe stof: je bestelt het later gewoon los.',
+    u: 'Een armleuning, hoofdsteun of nieuwe stof: u bestelt het later gewoon los.',
+  },
   'ways.parts.link': 'Bekijk onderdelen',
   'ways.model.title': 'Bekijk hem in 3D.',
   'ways.model.text': 'Draai om de bank heen en bekijk elke kleur en opstelling.',
@@ -374,7 +383,10 @@ const nl = {
   'answer.delivery':
     'In Nederland binnen 2 werkdagen, als alle onderdelen op voorraad zijn. Naar het buitenland duurt het langer.',
   'question.returns': 'Kan ik mijn bank terugsturen?',
-  'answer.returns': { je: 'Ja, je hebt 14 dagen bedenktijd na levering.', u: 'Ja, u heeft 14 dagen bedenktijd na levering.' },
+  'answer.returns': {
+    je: 'Ja, je hebt 14 dagen bedenktijd na levering.',
+    u: 'Ja, u heeft 14 dagen bedenktijd na levering.',
+  },
   'question.payment': 'Hoe betaal ik?',
   'answer.payment': 'Met iDEAL | Wero of creditcard, in een beveiligde betaalomgeving.',
   'question.business': 'Bestellen voor een hotel, kantoor of zorginstelling?',
@@ -397,7 +409,10 @@ const nl = {
   'wishlist.title': 'Verlanglijst',
   'wishlist.link': 'Verlanglijst ({count})',
   'parts.title': 'Onderdelen en accessoires',
-  'parts.intro': { je: 'Het onderstel blijft staan. De rest van {sofa} koop je ook los, ook jaren later nog.', u: 'Het onderstel blijft staan. De rest van {sofa} koopt u ook los, ook jaren later nog.' },
+  'parts.intro': {
+    je: 'Het onderstel blijft staan. De rest van {sofa} koop je ook los, ook jaren later nog.',
+    u: 'Het onderstel blijft staan. De rest van {sofa} koopt u ook los, ook jaren later nog.',
+  },
   'parts.filter.group': 'Onderdeel',
   'parts.groupParts': { je: 'Voor je bank', u: 'Voor uw bank' },
   'parts.groupExtras': 'Erbij',
@@ -410,7 +425,10 @@ const nl = {
   'parts.contents': 'Inhoud',
   'parts.care': 'Onderhoud',
   'parts.swatches.count': '{count} stalen',
-  'wishlist.empty': { je: 'Nog niets bewaard. Met het hartje bij een bank of onderdeel zet je het hier.', u: 'Nog niets bewaard. Met het hartje bij een bank of onderdeel zet u het hier.' },
+  'wishlist.empty': {
+    je: 'Nog niets bewaard. Met het hartje bij een bank of onderdeel zet je het hier.',
+    u: 'Nog niets bewaard. Met het hartje bij een bank of onderdeel zet u het hier.',
+  },
 
   'shop.title': { je: 'Kies je bank', u: 'Kies uw bank' },
   'shop.eyebrow': 'De bankencollectie',
@@ -457,7 +475,8 @@ const nl = {
   'rent.total': '{price} voor {count} maanden',
   'rent.privacy': 'We gebruiken je gegevens alleen voor deze aanvraag. In deze testfase wordt er nog niets verstuurd.',
   'rent.businessOnly': 'Alleen zakelijke verhuur · Hotels · Horeca · Bedrijven',
-  'rent.proposal': 'Vertel ons over uw ruimte, het aantal banken en uw planning; dan maken we een persoonlijk voorstel en nemen we contact met u op.',
+  'rent.proposal':
+    'Vertel ons over uw ruimte, het aantal banken en uw planning; dan maken we een persoonlijk voorstel en nemen we contact met u op.',
   'rent.sector.choose': 'Kies uw soort organisatie',
   'rent.sector.hotel': 'Hotel',
   'rent.sector.hospitality': 'Horeca (restaurant of café)',
@@ -469,9 +488,11 @@ const nl = {
     u: 'Onderhoud, garantie of een vraag: hier vindt u alles.',
   },
   'support.privacy.title': 'Privacy',
-  'support.privacy.text': 'Deze site is nog een prototype. Testbestellingen worden alleen lokaal in je browser opgeslagen; er gaan nog geen klantgegevens naar de server. Bij een echte bestelling gebruiken we je naam, e-mailadres, telefoonnummer en adres alleen voor levering en betaling via Mollie. Vraag via de contactpagina om inzage of verwijdering.',
+  'support.privacy.text':
+    'Deze site is nog een prototype. Testbestellingen worden alleen lokaal in je browser opgeslagen; er gaan nog geen klantgegevens naar de server. Bij een echte bestelling gebruiken we je naam, e-mailadres, telefoonnummer en adres alleen voor levering en betaling via Mollie. Vraag via de contactpagina om inzage of verwijdering.',
   'support.terms.title': 'Voorwaarden',
-  'support.terms.text': 'Dit is een prototype. Prijzen zijn inclusief btw en indicatief. Levering, retour en garantie verlopen volgens de klantenservice. Aan deze tekst kunnen geen rechten worden ontleend; de definitieve voorwaarden moeten nog juridisch worden gecontroleerd.',
+  'support.terms.text':
+    'Dit is een prototype. Prijzen zijn inclusief btw en indicatief. Levering, retour en garantie verlopen volgens de klantenservice. Aan deze tekst kunnen geen rechten worden ontleend; de definitieve voorwaarden moeten nog juridisch worden gecontroleerd.',
   'support.care': 'Onderhoud per stof',
   'support.care.short': 'Onderhoud',
   'support.care.link': 'Onderhoud aanvragen',
@@ -727,7 +748,8 @@ const en: Record<Key, string> = {
   'checkout.pay': 'Pay',
   'checkout.trust.secure': 'Secure payment',
   'checkout.test.title': 'Test mode',
-  'checkout.test': 'This is a test environment: nothing is charged and no data is sent to the server yet. Choose how the test payment ends.',
+  'checkout.test':
+    'This is a test environment: nothing is charged and no data is sent to the server yet. Choose how the test payment ends.',
   'checkout.overview': 'Your order',
   'checkout.error.required': 'Fill in this field.',
   'checkout.error.email': 'Enter a valid email address.',
@@ -826,7 +848,8 @@ const en: Record<Key, string> = {
 
   'model.eyebrow': 'Sofa no. 1 · 360°',
   'model.title': 'See it from every angle.',
-  'model.lead': 'Turn around the sofa, choose a layout and see it in every fabric colour. So you know exactly how it will look in your room.',
+  'model.lead':
+    'Turn around the sofa, choose a layout and see it in every fabric colour. So you know exactly how it will look in your room.',
   'model.shape': 'Layout',
   'model.shape.question': 'With or without a footstool, and with or without a headrest.',
   'model.sofa': 'Sofa',
@@ -865,7 +888,8 @@ const en: Record<Key, string> = {
   'work.title': 'Work by QIQOO',
 
   'buying.title': 'All taken care of.',
-  'buying.delivery': 'Within 2 working days in the Netherlands, when everything is in stock. A little longer elsewhere.',
+  'buying.delivery':
+    'Within 2 working days in the Netherlands, when everything is in stock. A little longer elsewhere.',
   'buying.payment': 'Payment',
   'buying.payment.text': 'Safely with iDEAL | Wero or credit card.',
   'buying.returns': '14 days to change your mind after delivery.',
@@ -958,7 +982,8 @@ const en: Record<Key, string> = {
   'rent.total': '{price} for {count} months',
   'rent.privacy': 'We use your details only for this request. Nothing is sent in this test phase.',
   'rent.businessOnly': 'Business rental only · Hotels · Hospitality · Companies',
-  'rent.proposal': 'Tell us about your space, quantity and timing; we will put together a personal proposal and get in touch.',
+  'rent.proposal':
+    'Tell us about your space, quantity and timing; we will put together a personal proposal and get in touch.',
   'rent.sector.choose': 'Choose your organisation type',
   'rent.sector.hotel': 'Hotel',
   'rent.sector.hospitality': 'Hospitality (restaurant or café)',
@@ -967,9 +992,11 @@ const en: Record<Key, string> = {
   'support.title': 'Customer service',
   'support.lead': 'Care, guarantee or a question: it is all here.',
   'support.privacy.title': 'Privacy',
-  'support.privacy.text': 'This site is still a prototype. Test orders are stored only locally in your browser; no customer data is sent to the server yet. For a real order, we use your name, email, phone and address only for delivery and payment via Mollie. Use the contact page to request access or deletion.',
+  'support.privacy.text':
+    'This site is still a prototype. Test orders are stored only locally in your browser; no customer data is sent to the server yet. For a real order, we use your name, email, phone and address only for delivery and payment via Mollie. Use the contact page to request access or deletion.',
   'support.terms.title': 'Terms',
-  'support.terms.text': 'This is a prototype. Prices include VAT and are indicative. Delivery, returns and warranty follow the customer service terms. No rights can be derived from this text; the final terms still need legal review.',
+  'support.terms.text':
+    'This is a prototype. Prices include VAT and are indicative. Delivery, returns and warranty follow the customer service terms. No rights can be derived from this text; the final terms still need legal review.',
   'support.care': 'Care by fabric',
   'support.care.short': 'Care',
   'support.care.link': 'Request care',
@@ -1002,7 +1029,8 @@ const en: Record<Key, string> = {
 
   'contact.eyebrow': "We're here to help",
   'contact.title': 'Contact us',
-  'contact.lead': "Questions about a sofa, an order or a fabric? Send us a message and we'll get back to you within one working day.",
+  'contact.lead':
+    "Questions about a sofa, an order or a fabric? Send us a message and we'll get back to you within one working day.",
   'contact.form': 'Send a message',
   'contact.details': 'Contact details',
   'contact.email': 'Email',

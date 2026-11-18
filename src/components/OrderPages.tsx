@@ -8,8 +8,18 @@ import { rearrange } from '../lib/rearrange'
 import type { GoOptions, Page } from '../lib/route'
 import { MINUTE_MS } from '../lib/time'
 import {
-  STATUSES, findOrder, fromIso, loadOrders, loadRecent, orderDigits, orderStatus, orderTotal, useWishes,
-  type Country, type Order, type Status,
+  STATUSES,
+  findOrder,
+  fromIso,
+  loadOrders,
+  loadRecent,
+  orderDigits,
+  orderStatus,
+  orderTotal,
+  useWishes,
+  type Country,
+  type Order,
+  type Status,
 } from '../lib/shop'
 import type { Config, Loose } from '../types'
 import { LinePic, SofaArch, WishButton, useLineDescription, useLineLabel } from './Basket'
@@ -56,7 +66,9 @@ function Unknown() {
   return (
     <main className="px-6 pb-24 pt-10 lg:px-10 lg:pt-14">
       <h1 className="heading max-w-[18ch] text-[2.8rem] lg:text-[3.4rem]">{t('order.unknown')}</h1>
-      <Link to="orders" className="link mt-6 inline-block">{t('order.list')}</Link>
+      <Link to="orders" className="link mt-6 inline-block">
+        {t('order.list')}
+      </Link>
     </main>
   )
 }
@@ -69,7 +81,9 @@ function StatusArches({ status }: { status: Status }) {
       {STATUSES.map((status, i) => (
         <li key={status} aria-current={i === at ? 'step' : undefined}>
           <span aria-hidden="true" className={`arch block h-12 sm:h-16 ${i <= at ? 'bg-accent' : 'bg-surface'}`} />
-          <span className={`mt-2 block text-[13px] leading-tight ${i === at ? 'font-bold text-ink' : i < at ? 'text-ink' : 'text-ink-soft'}`}>
+          <span
+            className={`mt-2 block text-[13px] leading-tight ${i === at ? 'font-bold text-ink' : i < at ? 'text-ink' : 'text-ink-soft'}`}
+          >
             {t(STATUS_KEY[status])}
           </span>
         </li>
@@ -108,7 +122,9 @@ export function OrderPage() {
       <div className="px-6 pb-16 pt-10 lg:px-10 lg:pt-14">
         <div className="max-w-[40rem] lg:ml-auto">
           <p className="text-[15px] text-ink-soft">{t('order.number', { number: order.id })}</p>
-          <h1 className="heading mt-2 text-[2.8rem] lg:text-[4rem]">{t(!sofas ? 'order.title.parts' : order.items.length > 1 ? 'order.title.plural' : 'order.title')}</h1>
+          <h1 className="heading mt-2 text-[2.8rem] lg:text-[4rem]">
+            {t(!sofas ? 'order.title.parts' : order.items.length > 1 ? 'order.title.plural' : 'order.title')}
+          </h1>
           <p className="mt-4 text-[1.2rem] text-ink-soft">{t('order.thanks')}</p>
           <p className="mt-4 bg-chosen px-4 py-3 text-[13px] leading-snug">{t('order.test')}</p>
 
@@ -116,13 +132,19 @@ export function OrderPage() {
             <div className="grid grid-cols-[7rem_1fr] gap-4 py-2">
               <dt className="font-bold">{t('order.payment')}</dt>
               <dd className="text-ink-soft">
-                {t('order.payment.text', { amount: money(total), method: method(order), date: `${date(order.paidAt)}, ${time(order.paidAt)}` })}
+                {t('order.payment.text', {
+                  amount: money(total),
+                  method: method(order),
+                  date: `${date(order.paidAt)}, ${time(order.paidAt)}`,
+                })}
               </dd>
             </div>
             <div className="grid grid-cols-[7rem_1fr] gap-4 py-2">
               <dt className="font-bold">{t('order.invoice')}</dt>
               <dd>
-                <Link to="invoice" orderId={order.id} className="link">{t('order.invoice.link')}</Link>
+                <Link to="invoice" orderId={order.id} className="link">
+                  {t('order.invoice.link')}
+                </Link>
               </dd>
             </div>
           </dl>
@@ -132,7 +154,9 @@ export function OrderPage() {
           ) : (
             <>
               <section aria-labelledby="where-title" className="mt-14">
-                <h2 id="where-title" className="heading text-[2.2rem]">{t(sofas ? 'order.where' : 'order.where.parts')}</h2>
+                <h2 id="where-title" className="heading text-[2.2rem]">
+                  {t(sofas ? 'order.where' : 'order.where.parts')}
+                </h2>
                 <div className="mt-6">
                   <StatusArches status={status} />
                 </div>
@@ -141,7 +165,9 @@ export function OrderPage() {
                     ? t('order.delivered', { day: day(fromIso(order.day)) })
                     : t('order.expected', { day: day(fromIso(order.day)), dayPart: slot })}
                 </p>
-                {status === 'inTransit' && <Placeholder className="link mt-3 inline-block">{t('order.track')}</Placeholder>}
+                {status === 'inTransit' && (
+                  <Placeholder className="link mt-3 inline-block">{t('order.track')}</Placeholder>
+                )}
               </section>
 
               <section className="mt-10 bg-surface p-6">
@@ -151,13 +177,17 @@ export function OrderPage() {
             </>
           )}
 
-          <Link to="orders" className="link mt-10 inline-block">{t('order.list')}</Link>
+          <Link to="orders" className="link mt-10 inline-block">
+            {t('order.list')}
+          </Link>
         </div>
       </div>
 
       <aside aria-labelledby="order-summary-title" className="bg-surface px-6 py-10 lg:px-10 lg:py-14">
         <div className="lg:max-w-[28rem]">
-          <h2 id="order-summary-title" className="heading text-[2rem]">{t('checkout.overview')}</h2>
+          <h2 id="order-summary-title" className="heading text-[2rem]">
+            {t('checkout.overview')}
+          </h2>
           <ul className="mt-5 grid gap-6">
             {order.items.map((line, i) => {
               const description = describe(line)
@@ -178,7 +208,9 @@ export function OrderPage() {
             })}
           </ul>
           <p className="mt-6 flex items-baseline justify-between bg-paper px-4 py-3">
-            <span className="font-bold">{t('price.total')} <span className="text-[13px] font-normal text-ink-soft">{t('price.vat')}</span></span>
+            <span className="font-bold">
+              {t('price.total')} <span className="text-[13px] font-normal text-ink-soft">{t('price.vat')}</span>
+            </span>
             <span className="font-extrabold tabular-nums">{money(total)}</span>
           </p>
           <div className="mt-8 text-[15px]">
@@ -208,7 +240,9 @@ function DesignCard({ config, children }: { config: Config; children?: ReactNode
       <Link to="configurator" config={config} className="group block">
         <SofaArch config={config} />
         <span className="mt-3 block text-[14px] font-bold">{describe(config).line}</span>
-        <span className="block text-[14px] tabular-nums text-ink-soft">{pick(PRODUCT_NAME)} · {money(totalPrice(config))}</span>
+        <span className="block text-[14px] tabular-nums text-ink-soft">
+          {pick(PRODUCT_NAME)} · {money(totalPrice(config))}
+        </span>
       </Link>
       {children}
     </li>
@@ -235,14 +269,22 @@ export function OrdersPage() {
                 <LinePic line={order.items[0]} />
               </span>
               <div className="min-w-0 flex-1">
-                <p className="text-[14px] text-ink-soft">{order.id} · {date(order.paidAt)}</p>
+                <p className="text-[14px] text-ink-soft">
+                  {order.id} · {date(order.paidAt)}
+                </p>
                 <p className="font-bold">{order.items.map((item) => describe(item).line).join(', ')}</p>
               </div>
-              <p className="font-bold sm:w-32">{t(order.items.every(isGift) ? 'giftCard.status' : STATUS_KEY[orderStatus(order, now)])}</p>
+              <p className="font-bold sm:w-32">
+                {t(order.items.every(isGift) ? 'giftCard.status' : STATUS_KEY[orderStatus(order, now)])}
+              </p>
               <p className="font-bold tabular-nums sm:w-24 sm:text-right">{money(orderTotal(order))}</p>
               <p className="flex gap-5 text-[15px]">
-                <Link to="order" orderId={order.id} className="link">{t('orders.view')}</Link>
-                <Link to="invoice" orderId={order.id} className="link">{t('order.invoice')}</Link>
+                <Link to="order" orderId={order.id} className="link">
+                  {t('orders.view')}
+                </Link>
+                <Link to="invoice" orderId={order.id} className="link">
+                  {t('order.invoice')}
+                </Link>
               </p>
             </li>
           ))}
@@ -252,16 +294,22 @@ export function OrdersPage() {
           <p>{t('orders.empty')}</p>
           <Link to="configurator" className="order mt-5">
             <span>{t('hero.cta')}</span>
-            <span className="arrow" aria-hidden="true">→</span>
+            <span className="arrow" aria-hidden="true">
+              →
+            </span>
           </Link>
         </div>
       )}
 
       {recent.length > 0 && (
         <section aria-labelledby="recent-title" className="mt-20">
-          <h2 id="recent-title" className="heading text-[2.4rem]">{t('orders.recent')}</h2>
+          <h2 id="recent-title" className="heading text-[2.4rem]">
+            {t('orders.recent')}
+          </h2>
           <ul className="mt-6 grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 lg:grid-cols-5">
-            {recent.map((config, i) => <DesignCard key={i} config={config} />)}
+            {recent.map((config, i) => (
+              <DesignCard key={i} config={config} />
+            ))}
           </ul>
         </section>
       )}
@@ -304,19 +352,29 @@ export function WishlistPage() {
           {wishes.map((wish) => {
             const actions = (
               <div className="mt-2 flex items-center justify-between gap-4 text-[14px]">
-                <button type="button" onClick={() => add(wish)} className="link font-bold">{t('price.addToCart')}</button>
+                <button type="button" onClick={() => add(wish)} className="link font-bold">
+                  {t('price.addToCart')}
+                </button>
                 <WishButton saved onToggle={() => rearrange(() => toggle(wish))} className="-my-2.5 -mr-3" />
               </div>
             )
-            return isLoose(wish)
-              ? <PartCard key={JSON.stringify(wish)} line={wish}>{actions}</PartCard>
-              : <DesignCard key={JSON.stringify(wish)} config={wish}>{actions}</DesignCard>
+            return isLoose(wish) ? (
+              <PartCard key={JSON.stringify(wish)} line={wish}>
+                {actions}
+              </PartCard>
+            ) : (
+              <DesignCard key={JSON.stringify(wish)} config={wish}>
+                {actions}
+              </DesignCard>
+            )
           })}
         </ul>
       ) : (
         <div className="mt-8 max-w-[40rem] bg-surface p-6">
           <p>{t('wishlist.empty')}</p>
-          <Link to="shop" className="link mt-3 inline-block font-bold">{t('shop.title')} →</Link>
+          <Link to="shop" className="link mt-3 inline-block font-bold">
+            {t('shop.title')} →
+          </Link>
         </div>
       )}
     </main>
@@ -349,8 +407,12 @@ export function InvoicePage() {
       <PageTitle name={title} />
       <div className="mx-auto max-w-[46rem]">
         <p className="flex flex-wrap gap-6 print:hidden">
-          <button type="button" onClick={() => window.print()} className="link">{t('invoice.print')}</button>
-          <Link to="order" orderId={order.id} className="link">{t('invoice.back')}</Link>
+          <button type="button" onClick={() => window.print()} className="link">
+            {t('invoice.print')}
+          </button>
+          <Link to="order" orderId={order.id} className="link">
+            {t('invoice.back')}
+          </Link>
         </p>
 
         <article className="mt-6 bg-surface p-6 sm:p-10 print:mt-0 print:bg-transparent print:p-0">
@@ -366,7 +428,9 @@ export function InvoicePage() {
           <dl className="mt-8 grid gap-6 text-[15px] sm:grid-cols-2">
             <div>
               <dt className="font-bold">{t('invoice.number')}</dt>
-              <dd className="tabular-nums">{new Date(order.paidAt).getFullYear()}-{orderDigits(order.id)}</dd>
+              <dd className="tabular-nums">
+                {new Date(order.paidAt).getFullYear()}-{orderDigits(order.id)}
+              </dd>
               <dt className="mt-3 font-bold">{t('stage.date')}</dt>
               <dd>{date(order.paidAt)}</dd>
             </div>
@@ -397,7 +461,9 @@ export function InvoicePage() {
                 </>
               ) : (
                 <>
-                  <h2 className="font-bold">{pick(PRODUCT_NAME)} · {describe(line).line}</h2>
+                  <h2 className="font-bold">
+                    {pick(PRODUCT_NAME)} · {describe(line).line}
+                  </h2>
                   <dl className="mt-2 text-[15px] tabular-nums">
                     {priceLines(line).map((part) => (
                       <div key={part.key} className="flex justify-between gap-4 py-1">
@@ -425,7 +491,9 @@ export function InvoicePage() {
               <dd>{cents(total)}</dd>
             </div>
           </dl>
-          <p className="mt-6 text-[14px] text-ink-soft">{t('invoice.paid', { method: method(order), date: date(order.paidAt) })}</p>
+          <p className="mt-6 text-[14px] text-ink-soft">
+            {t('invoice.paid', { method: method(order), date: date(order.paidAt) })}
+          </p>
         </article>
       </div>
     </main>

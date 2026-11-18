@@ -25,20 +25,24 @@ function TopSeat() {
   const width = SIZES.seatWidth
   return (
     <>
-      <Line path={drawCushion({
-        x: INSET.backCushion,
-        y: -SIZES.depth + GAP.behindBack,
-        width: width - 2 * INSET.backCushion,
-        height: SIZES.backDepth - GAP.behindBack,
-        corners: CORNERS.backCushion,
-      })} />
-      <Line path={drawCushion({
-        x: INSET.seatCushion,
-        y: -SIZES.depth + SIZES.backDepth + GAP.betweenCushions,
-        width: width - 2 * INSET.seatCushion,
-        height: SIZES.depth - SIZES.backDepth - (GAP.betweenCushions + GAP.front),
-        corners: CORNERS.seatCushion,
-      })} />
+      <Line
+        path={drawCushion({
+          x: INSET.backCushion,
+          y: -SIZES.depth + GAP.behindBack,
+          width: width - 2 * INSET.backCushion,
+          height: SIZES.backDepth - GAP.behindBack,
+          corners: CORNERS.backCushion,
+        })}
+      />
+      <Line
+        path={drawCushion({
+          x: INSET.seatCushion,
+          y: -SIZES.depth + SIZES.backDepth + GAP.betweenCushions,
+          width: width - 2 * INSET.seatCushion,
+          height: SIZES.depth - SIZES.backDepth - (GAP.betweenCushions + GAP.front),
+          corners: CORNERS.seatCushion,
+        })}
+      />
     </>
   )
 }
@@ -60,8 +64,18 @@ export function SofaTop({ config, animate = false }: { config: Config; animate?:
   const { width, depth, gap } = SIZES.stool
 
   const parts: { key: string; on: boolean; x: number; node: ReactNode }[] = [
-    ...[0, 1, 2].map((i) => ({ key: `seat${i}`, on: i < config.seats, x: frame.seatsX + i * SIZES.seatWidth, node: <TopSeat /> })),
-    { key: 'armL', on: config.left === 'arm', x: frame.seatsX - SIZES.armWidth, node: <TopEnd side="left" head={false} /> },
+    ...[0, 1, 2].map((i) => ({
+      key: `seat${i}`,
+      on: i < config.seats,
+      x: frame.seatsX + i * SIZES.seatWidth,
+      node: <TopSeat />,
+    })),
+    {
+      key: 'armL',
+      on: config.left === 'arm',
+      x: frame.seatsX - SIZES.armWidth,
+      node: <TopEnd side="left" head={false} />,
+    },
     { key: 'headL', on: config.left === 'head', x: frame.seatsX - SIZES.headWidth, node: <TopEnd side="left" head /> },
     { key: 'armR', on: config.right === 'arm', x: frame.rightX, node: <TopEnd side="right" head={false} /> },
     { key: 'headR', on: config.right === 'head', x: frame.rightX, node: <TopEnd side="right" head /> },
@@ -71,23 +85,33 @@ export function SofaTop({ config, animate = false }: { config: Config; animate?:
     <g>
       {parts.map((part) =>
         !part.on && !animate ? null : (
-          <g key={part.key} className={animatedClass} aria-hidden={!part.on}
-            style={{ transform: `translate(${part.x}px, ${part.on ? 0 : -ENTER_FROM}px)`, opacity: part.on ? 1 : 0 }}>
+          <g
+            key={part.key}
+            className={animatedClass}
+            aria-hidden={!part.on}
+            style={{ transform: `translate(${part.x}px, ${part.on ? 0 : -ENTER_FROM}px)`, opacity: part.on ? 1 : 0 }}
+          >
             {part.node}
           </g>
         ),
       )}
       {(config.stool || animate) && (
-        <g className={animatedClass} aria-hidden={!config.stool}
-          style={{ transform: `translate(0px, ${config.stool ? 0 : ENTER_FROM}px)`, opacity: config.stool ? 1 : 0 }}>
+        <g
+          className={animatedClass}
+          aria-hidden={!config.stool}
+          style={{ transform: `translate(0px, ${config.stool ? 0 : ENTER_FROM}px)`, opacity: config.stool ? 1 : 0 }}
+        >
           <Line path={drawCushion({ x: -width / 2, y: gap, width, height: depth, corners: STOOL.corner })} />
-          <Line detail path={drawCushion({
-            x: -width / 2 + STOOL.seamInset,
-            y: gap + STOOL.seamInset,
-            width: width - 2 * STOOL.seamInset,
-            height: depth - 2 * STOOL.seamInset,
-            corners: STOOL.seamCorner,
-          })} />
+          <Line
+            detail
+            path={drawCushion({
+              x: -width / 2 + STOOL.seamInset,
+              y: gap + STOOL.seamInset,
+              width: width - 2 * STOOL.seamInset,
+              height: depth - 2 * STOOL.seamInset,
+              corners: STOOL.seamCorner,
+            })}
+          />
         </g>
       )}
     </g>

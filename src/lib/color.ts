@@ -64,7 +64,8 @@ function contrast(first: string, second: string) {
 export function accentFrom(hex: string, { paper, surface, ink }: { paper: string; surface: string; ink: string }) {
   for (let amount = 0; amount <= 1; amount += DARKEN_STEP) {
     const accent = mix(hex, ink, amount)
-    if (contrast(accent, surface) >= MIN_CONTRAST && contrast(accent, mix(paper, accent, CHOSEN_MIX)) >= MIN_CONTRAST) return accent
+    if (contrast(accent, surface) >= MIN_CONTRAST && contrast(accent, mix(paper, accent, CHOSEN_MIX)) >= MIN_CONTRAST)
+      return accent
   }
   return ink
 }

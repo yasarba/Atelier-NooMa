@@ -1,36 +1,36 @@
-@import "tailwindcss";
+@import 'tailwindcss';
 
 @font-face {
-  font-family: "Melodrama";
-  src: url("./assets/fonts/melodrama-300.woff2") format("woff2");
+  font-family: 'Melodrama';
+  src: url('./assets/fonts/melodrama-300.woff2') format('woff2');
   font-weight: 300;
   font-display: swap;
 }
 
 @font-face {
-  font-family: "Melodrama";
-  src: url("./assets/fonts/melodrama-400.woff2") format("woff2");
+  font-family: 'Melodrama';
+  src: url('./assets/fonts/melodrama-400.woff2') format('woff2');
   font-weight: 400;
   font-display: swap;
 }
 
 @font-face {
-  font-family: "Melodrama";
-  src: url("./assets/fonts/melodrama-500.woff2") format("woff2");
+  font-family: 'Melodrama';
+  src: url('./assets/fonts/melodrama-500.woff2') format('woff2');
   font-weight: 500;
   font-display: swap;
 }
 
 @font-face {
-  font-family: "Melodrama";
-  src: url("./assets/fonts/melodrama-600.woff2") format("woff2");
+  font-family: 'Melodrama';
+  src: url('./assets/fonts/melodrama-600.woff2') format('woff2');
   font-weight: 600;
   font-display: swap;
 }
 
 @theme inline {
-  --font-sans: "Nunito Variable", "Nunito", ui-sans-serif, system-ui, sans-serif;
-  --font-display: "Melodrama", Georgia, serif;
+  --font-sans: 'Nunito Variable', 'Nunito', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Melodrama', Georgia, serif;
   --color-paper: var(--paper);
   --color-surface: var(--surface);
   --color-ink: var(--ink);
@@ -75,10 +75,10 @@
 }
 
 /* keep in step with NEUTRAL_COLORS in Configurator.tsx */
-[data-house-style="neutral"],
-[data-house-style="rust"],
-[data-house-style="blue"],
-[data-house-style="olive"] {
+[data-house-style='neutral'],
+[data-house-style='rust'],
+[data-house-style='blue'],
+[data-house-style='olive'] {
   --paper: #f4f0ea;
   --surface: #e9e3da;
   --ink: #1f1c19;
@@ -91,19 +91,19 @@
 }
 
 /* neutral with another accent */
-[data-house-style="rust"] {
+[data-house-style='rust'] {
   --accent: #8c4a2b;
 }
 
-[data-house-style="blue"] {
+[data-house-style='blue'] {
   --accent: #2b3a57;
 }
 
-[data-house-style="olive"] {
+[data-house-style='olive'] {
   --accent: #4b5234;
 }
 
-[data-house-style="burgundy"] {
+[data-house-style='burgundy'] {
   --paper: var(--brand-ivory);
   --surface: #efe8de;
   --ink: var(--brand-ink);
@@ -115,7 +115,7 @@
   --heading: var(--brand-wine-red);
 }
 
-[data-house-style="calm"] {
+[data-house-style='calm'] {
   --paper: #f4f1ec;
   --surface: #eae6df;
   --ink: var(--brand-ink);
@@ -128,7 +128,7 @@
 }
 
 /* copper on surface only for headings (4.3:1) */
-[data-house-style="copper"] {
+[data-house-style='copper'] {
   --paper: var(--brand-ivory);
   --surface: #efe8de;
   --ink: var(--brand-ink);
@@ -389,14 +389,14 @@
   }
 
   .switch:hover,
-  .switch[aria-pressed="true"],
+  .switch[aria-pressed='true'],
   .era:hover,
-  .era[aria-pressed="true"] {
+  .era[aria-pressed='true'] {
     color: var(--ink);
   }
 
-  .switch[aria-pressed="true"],
-  .era[aria-pressed="true"] {
+  .switch[aria-pressed='true'],
+  .era[aria-pressed='true'] {
     background: var(--surface);
   }
 
@@ -730,9 +730,13 @@ dialog.fold::backdrop {
 
 /* soft edges so the patch doesnt show */
 .render .patch {
-  -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent), linear-gradient(transparent, #000 10%, #000 88%, transparent);
+  -webkit-mask-image:
+    linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent),
+    linear-gradient(transparent, #000 10%, #000 88%, transparent);
   -webkit-mask-composite: source-in;
-  mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent), linear-gradient(transparent, #000 10%, #000 88%, transparent);
+  mask-image:
+    linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent),
+    linear-gradient(transparent, #000 10%, #000 88%, transparent);
   mask-composite: intersect;
 }
 
@@ -744,7 +748,9 @@ dialog.fold::backdrop {
 .build-text {
   opacity: 0;
   translate: 0 1rem;
-  transition: opacity 200ms ease, translate 200ms ease;
+  transition:
+    opacity 200ms ease,
+    translate 200ms ease;
 }
 
 @media (orientation: landscape) {
@@ -757,7 +763,9 @@ dialog.fold::backdrop {
   opacity: 1;
   translate: none;
   pointer-events: auto;
-  transition: opacity 320ms ease, translate 520ms cubic-bezier(0.2, 0.75, 0.15, 1);
+  transition:
+    opacity 320ms ease,
+    translate 520ms cubic-bezier(0.2, 0.75, 0.15, 1);
 }
 
 /* only the clip thats playing or just played, they swap on the same frame */

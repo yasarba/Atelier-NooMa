@@ -21,30 +21,41 @@ export function StoryPage() {
   return (
     <main>
       <PageTitle name={t('story.title')} />
-      <section aria-labelledby="story-title"
-        className="grid gap-10 px-6 pb-16 pt-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.8fr)] lg:items-end lg:gap-16 lg:px-10 lg:pb-24 lg:pt-14">
+      <section
+        aria-labelledby="story-title"
+        className="grid gap-10 px-6 pb-16 pt-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.8fr)] lg:items-end lg:gap-16 lg:px-10 lg:pb-24 lg:pt-14"
+      >
         <div data-ready={arrived || undefined}>
-          <h1 id="story-title" className="heading text-[clamp(3.6rem,11vw,8rem)]"><Rise text={t('story.title')} /></h1>
+          <h1 id="story-title" className="heading text-[clamp(3.6rem,11vw,8rem)]">
+            <Rise text={t('story.title')} />
+          </h1>
           <p className="rise-next mt-6 max-w-[34ch] text-[1.25rem] leading-snug lg:text-[1.45rem]">{t('story.lead')}</p>
         </div>
         {/* screen height minus header and padding */}
-        <RoomArch config={ROOM} label={t('story.image', { name: pick(PRODUCT_NAME) })}
-          className="aspect-[4/5] w-full lg:aspect-auto lg:h-[calc(100svh-10.5rem)] lg:min-h-[28rem]" />
+        <RoomArch
+          config={ROOM}
+          label={t('story.image', { name: pick(PRODUCT_NAME) })}
+          className="aspect-[4/5] w-full lg:aspect-auto lg:h-[calc(100svh-10.5rem)] lg:min-h-[28rem]"
+        />
       </section>
 
       {/* black would blend into the footer */}
       <section aria-labelledby="annemarie" className="grid bg-surface lg:grid-cols-2">
         <div className="flex items-end px-6 pt-16 lg:px-12 lg:py-24">
           {/* the mark until annemarie oks a photo of herself */}
-          <div aria-hidden="true"
-            className="arch grid aspect-[4/5] w-full max-w-[17rem] place-items-center bg-accent text-on-accent sm:max-w-[22rem] lg:max-w-[30rem]">
+          <div
+            aria-hidden="true"
+            className="arch grid aspect-[4/5] w-full max-w-[17rem] place-items-center bg-accent text-on-accent sm:max-w-[22rem] lg:max-w-[30rem]"
+          >
             <Mark className="h-24 lg:h-32" />
           </div>
         </div>
         {/* the quote has its own trigger, on a phone its a long way under her name */}
         <div className="flex flex-col justify-center px-6 pb-16 pt-10 lg:px-12 lg:py-24">
           <div ref={maker}>
-            <p className="rise-next text-[15px] text-ink-soft" style={{ animationDelay: '150ms' }}>{t('story.role')}</p>
+            <p className="rise-next text-[15px] text-ink-soft" style={{ animationDelay: '150ms' }}>
+              {t('story.role')}
+            </p>
             {/* each word is one block, so it never breaks at the hyphen */}
             <h2 id="annemarie" className="heading mt-3 text-[clamp(2.5rem,4.8vw,5rem)]">
               <Rise text="Annemarie Hogeboom-Schop" delay={250} />
@@ -60,7 +71,9 @@ export function StoryPage() {
       </section>
 
       <section aria-labelledby="work-title" className="px-6 py-16 lg:px-10 lg:py-24">
-        <h2 ref={work} id="work-title" className="heading text-[clamp(2.7rem,4.6vw,4.8rem)]"><Rise text={t('work.title')} /></h2>
+        <h2 ref={work} id="work-title" className="heading text-[clamp(2.7rem,4.6vw,4.8rem)]">
+          <Rise text={t('work.title')} />
+        </h2>
         <div className="mt-10 grid gap-3 lg:mt-14 lg:grid-cols-12">
           <Photo className="arch aspect-[4/5] w-4/5 lg:col-span-4 lg:w-auto" />
           <Photo className="aspect-[3/2] lg:col-span-8 lg:aspect-auto" />
@@ -77,7 +90,11 @@ export function StoryPage() {
 function Photo({ src, alt = '', className }: { src?: string; alt?: string; className: string }) {
   const ref = useReveal<HTMLDivElement>()
   return (
-    <div ref={ref} aria-hidden={!src || undefined} className={`reveal relative overflow-hidden bg-surface ${className}`}>
+    <div
+      ref={ref}
+      aria-hidden={!src || undefined}
+      className={`reveal relative overflow-hidden bg-surface ${className}`}
+    >
       {src && <img src={src} alt={alt} loading="lazy" className="absolute inset-0 h-full w-full object-cover" />}
     </div>
   )

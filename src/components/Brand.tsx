@@ -12,8 +12,13 @@ function Logo({ src, ratio, className = '', label }: LogoProps & { src: string; 
   const mask = `url(${src}) center / contain no-repeat`
   const style: CSSProperties = { aspectRatio: ratio, WebkitMask: mask, mask }
   return (
-    <span role={label ? 'img' : undefined} aria-label={label} aria-hidden={label ? undefined : true}
-      className={`block shrink-0 bg-current ${className}`} style={style} />
+    <span
+      role={label ? 'img' : undefined}
+      aria-label={label}
+      aria-hidden={label ? undefined : true}
+      className={`block shrink-0 bg-current ${className}`}
+      style={style}
+    />
   )
 }
 

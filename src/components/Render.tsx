@@ -47,7 +47,8 @@ function loadManifest(room: string) {
 export function useRender(interior: string) {
   const room = RENDERED.includes(interior) ? interior : null
   const [state, setState] = useState<{ room: string; manifest: Manifest | null } | null>(() =>
-    room && done.has(room) ? { room, manifest: done.get(room) ?? null } : null)
+    room && done.has(room) ? { room, manifest: done.get(room) ?? null } : null,
+  )
   useEffect(() => {
     if (!room) return
     let live = true
@@ -119,11 +120,31 @@ function useLoadedConfig(interior: string, manifest: Manifest | null | undefined
   return shown
 }
 
-function Layer({ src, box, size, className = '' }: { src: string; box: Box; size: [number, number]; className?: string }) {
+function Layer({
+  src,
+  box,
+  size,
+  className = '',
+}: {
+  src: string
+  box: Box
+  size: [number, number]
+  className?: string
+}) {
   const [imageWidth, imageHeight] = size
   return (
-    <img src={src} alt="" draggable={false} decoding="sync" className={className}
-      style={{ left: `${(box[0] / imageWidth) * 100}%`, top: `${(box[1] / imageHeight) * 100}%`, width: `${(box[2] / imageWidth) * 100}%` }} />
+    <img
+      src={src}
+      alt=""
+      draggable={false}
+      decoding="sync"
+      className={className}
+      style={{
+        left: `${(box[0] / imageWidth) * 100}%`,
+        top: `${(box[1] / imageHeight) * 100}%`,
+        width: `${(box[2] / imageWidth) * 100}%`,
+      }}
+    />
   )
 }
 
@@ -160,7 +181,13 @@ function files(interior: string, manifest: Manifest, config: Config) {
 // where the sofa sits in the render, 0 to 1 from the top left
 const FOCUS = { x: 0.44, y: 0.7 }
 
-export function RenderedSofa({ interior, config, frame, label, focus = FOCUS }: {
+export function RenderedSofa({
+  interior,
+  config,
+  frame,
+  label,
+  focus = FOCUS,
+}: {
   interior: string
   config: Config
   frame: { width: number; height: number }
@@ -183,12 +210,24 @@ export function RenderedSofa({ interior, config, frame, label, focus = FOCUS }: 
     <div className="render" role="img" aria-label={label} style={{ left, top, width, height }}>
       <img src={bg} alt="" draggable={false} className="inset-0 w-full" />
       {shadow && <Layer src={shadow.src} box={shadow.box} size={manifest.size} className="patch" />}
-      {parts.map((part) => <Layer key={part.key} src={part.src} box={part.box} size={manifest.size} className="part-in" />)}
+      {parts.map((part) => (
+        <Layer key={part.key} src={part.src} box={part.box} size={manifest.size} className="part-in" />
+      ))}
     </div>
   )
 }
 
-export function SofaCutout({ interior, config, aspect, fallback }: { interior: string; config: Config; aspect: number; fallback: ReactNode }) {
+export function SofaCutout({
+  interior,
+  config,
+  aspect,
+  fallback,
+}: {
+  interior: string
+  config: Config
+  aspect: number
+  fallback: ReactNode
+}) {
   const manifest = useRender(interior)
   // the drawing only when there are no renders, never while they load
   if (manifest === null) return <>{fallback}</>
@@ -204,11 +243,28 @@ export function SofaCutout({ interior, config, aspect, fallback }: { interior: s
 
   return (
     <div className="flex h-full w-full items-center justify-center">
-      <div className="relative" style={{ aspectRatio: `${width} / ${height}`, ...(width / height >= aspect ? { width: '100%' } : { height: '100%' }) }}>
+      <div
+        className="relative"
+        style={{
+          aspectRatio: `${width} / ${height}`,
+          ...(width / height >= aspect ? { width: '100%' } : { height: '100%' }),
+        }}
+      >
         {/* decoding sync, async made the cards flash after a filter */}
         {parts.map((layer, i) => (
-          <img key={layer} src={`${dir}/${fabric}/${layer}.webp`} alt="" draggable={false} decoding="sync" className="absolute block max-w-none"
-            style={{ left: `${((boxes[i][0] - x0) / width) * 100}%`, top: `${((boxes[i][1] - y0) / height) * 100}%`, width: `${(boxes[i][2] / width) * 100}%` }} />
+          <img
+            key={layer}
+            src={`${dir}/${fabric}/${layer}.webp`}
+            alt=""
+            draggable={false}
+            decoding="sync"
+            className="absolute block max-w-none"
+            style={{
+              left: `${((boxes[i][0] - x0) / width) * 100}%`,
+              top: `${((boxes[i][1] - y0) / height) * 100}%`,
+              width: `${(boxes[i][2] / width) * 100}%`,
+            }}
+          />
         ))}
       </div>
     </div>
@@ -223,13 +279,18 @@ export function RoomArch({ config, label, className = '' }: { config: Config; la
   useLayoutEffect(() => {
     const el = ref.current
     if (!el) return
-    const observer = new ResizeObserver(([entry]) => setSize({ width: entry.contentRect.width, height: entry.contentRect.height }))
+    const observer = new ResizeObserver(([entry]) =>
+      setSize({ width: entry.contentRect.width, height: entry.contentRect.height }),
+    )
     observer.observe(el)
     return () => observer.disconnect()
   }, [])
 
   return (
-    <span ref={ref} className={`arch relative block overflow-hidden ${manifest === null ? 'bg-paper' : 'bg-wall'} ${className}`}>
+    <span
+      ref={ref}
+      className={`arch relative block overflow-hidden ${manifest === null ? 'bg-paper' : 'bg-wall'} ${className}`}
+    >
       {manifest === null ? (
         <span className="absolute inset-x-[9%] bottom-[20%] h-[30%]">
           <Thumb config={config} />

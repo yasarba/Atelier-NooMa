@@ -65,7 +65,11 @@ const ID_RADIX = 36
 const RANDOM_LENGTH = 4
 
 // randomUUID needs https. the slice skips the 0. in front of the random number
-export const newId = () => Date.now().toString(ID_RADIX) + Math.random().toString(ID_RADIX).slice(2, 2 + RANDOM_LENGTH)
+export const newId = () =>
+  Date.now().toString(ID_RADIX) +
+  Math.random()
+    .toString(ID_RADIX)
+    .slice(2, 2 + RANDOM_LENGTH)
 
 function read<T>(key: string, fallback: T): T {
   try {
@@ -113,7 +117,11 @@ const OLD_SAVES: { oldKey: string; key: string; upgrade: (entry: Saved) => Saved
   {
     oldKey: 'noomaa.bestellingen',
     key: ORDERS,
-    upgrade: (order) => ({ ...order, part: OLD_DAY_PARTS[order.part as string], items: (order.items as Saved[]).map(upgradeLine) }),
+    upgrade: (order) => ({
+      ...order,
+      part: OLD_DAY_PARTS[order.part as string],
+      items: (order.items as Saved[]).map(upgradeLine),
+    }),
   },
 ]
 
@@ -149,14 +157,26 @@ export const nextOrderId = () => {
 export const orderTotal = (order: Order) => order.items.reduce((sum, line) => sum + linePrice(line), 0)
 
 const isSameConfig = (first: Config, second: Config) =>
-  first.seats === second.seats && first.left === second.left && first.right === second.right && first.stool === second.stool && first.material === second.material && first.color === second.color
+  first.seats === second.seats &&
+  first.left === second.left &&
+  first.right === second.right &&
+  first.stool === second.stool &&
+  first.material === second.material &&
+  first.color === second.color
 
 export const loadRecent = () => read<Config[]>(RECENT, [])
-export const rememberViewed = (config: Config) => write(RECENT, [config, ...loadRecent().filter((recent) => !isSameConfig(recent, config))].slice(0, RECENT_LIMIT))
+export const rememberViewed = (config: Config) =>
+  write(RECENT, [config, ...loadRecent().filter((recent) => !isSameConfig(recent, config))].slice(0, RECENT_LIMIT))
 
 export const isSameLine = (first: Line, second: Line) =>
   isLoose(first) || isLoose(second)
-    ? isLoose(first) && isLoose(second) && first.item === second.item && first.material === second.material && first.color === second.color && first.seats === second.seats && first.amount === second.amount
+    ? isLoose(first) &&
+      isLoose(second) &&
+      first.item === second.item &&
+      first.material === second.material &&
+      first.color === second.color &&
+      first.seats === second.seats &&
+      first.amount === second.amount
     : isSameConfig(first, second)
 
 export interface BasketLine {
@@ -196,7 +216,9 @@ export function useWishes() {
 
   const has = (line: Line) => wishes.some((wish) => isSameLine(wish, line))
   const toggle = (line: Line) => {
-    const next = has(line) ? wishes.filter((wish) => !isSameLine(wish, line)) : [line, ...wishes].slice(0, WISHLIST_LIMIT)
+    const next = has(line)
+      ? wishes.filter((wish) => !isSameLine(wish, line))
+      : [line, ...wishes].slice(0, WISHLIST_LIMIT)
     write(WISHES, next)
     window.dispatchEvent(new CustomEvent(WISHES_CHANGED, { detail: next }))
   }
@@ -215,7 +237,7 @@ const isWeekend = (date: Date) => date.getDay() === SUNDAY || date.getDay() === 
 function addWorkingDays(from: Date, count: number) {
   const date = new Date(from)
   date.setHours(NOON, 0, 0, 0)
-  for (let left = count; left > 0; ) {
+  for (let left = count; left > 0;) {
     date.setDate(date.getDate() + 1)
     if (!isWeekend(date)) left--
   }
@@ -231,7 +253,10 @@ export const isoDay = (date: Date) =>
   `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`
 export const fromIso = (day: string) => new Date(`${day}T12:00:00`)
 
-const PART_HOURS: Record<DayPart, { from: number; to: number }> = { morning: { from: 9, to: 13 }, afternoon: { from: 13, to: 18 } }
+const PART_HOURS: Record<DayPart, { from: number; to: number }> = {
+  morning: { from: 9, to: 13 },
+  afternoon: { from: 13, to: 18 },
+}
 
 // made up until a real carrier sends updates
 export function orderStatus(order: Order, now = Date.now()): Status {

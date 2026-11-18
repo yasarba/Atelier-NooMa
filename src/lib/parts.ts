@@ -22,7 +22,10 @@ export interface VolumeSpec {
 
 // everything in cm, seen from the front
 
-const CORNERS: Record<'backCushion' | 'seatCushion', Corners> = { backCushion: [10, 10, 3, 3], seatCushion: [9, 9, 5, 5] }
+const CORNERS: Record<'backCushion' | 'seatCushion', Corners> = {
+  backCushion: [10, 10, 3, 3],
+  seatCushion: [9, 9, 5, 5],
+}
 const BASE_CORNER = 3
 export const ARM_CORNERS: Record<Side, Corners> = { left: [7, 4, 3, 3], right: [4, 7, 3, 3] }
 // cushions sit this far inside their module, so two seats next to each other dont touch
@@ -40,7 +43,12 @@ const HEAD_SHAPE = { topCorner: 8, bottomCorner: 3, slopeStart: 0.55, slopeEnd: 
 // legs stand this far in from the ends
 const LEG_INSET = { sofa: 4, stool: 5 }
 
-const makeBox = (x: number, top: number, width: number, bottom: number): Box => ({ x, y: -top, width, height: top - bottom })
+const makeBox = (x: number, top: number, width: number, bottom: number): Box => ({
+  x,
+  y: -top,
+  width,
+  height: top - bottom,
+})
 
 export function seatVolumes(): VolumeSpec[] {
   const width = SIZES.seatWidth
@@ -82,7 +90,13 @@ export function baseVolumes(): VolumeSpec[] {
     {
       name: 'base',
       fill: 'face',
-      path: drawCushion({ x: 0, y: -SIZES.baseTop, width: SIZES.seatWidth, height: SIZES.baseTop - SIZES.legHeight, corners: BASE_CORNER }),
+      path: drawCushion({
+        x: 0,
+        y: -SIZES.baseTop,
+        width: SIZES.seatWidth,
+        height: SIZES.baseTop - SIZES.legHeight,
+        corners: BASE_CORNER,
+      }),
       box: makeBox(0, SIZES.baseTop, SIZES.seatWidth, SIZES.legHeight),
     },
   ]
@@ -94,7 +108,13 @@ export function armVolumes(side: Side): VolumeSpec[] {
       name: 'armrest',
       fill: 'face',
       surface: TOP_SURFACE,
-      path: drawCushion({ x: 0, y: -SIZES.armTop, width: SIZES.armWidth, height: SIZES.armTop - SIZES.legHeight, corners: ARM_CORNERS[side] }),
+      path: drawCushion({
+        x: 0,
+        y: -SIZES.armTop,
+        width: SIZES.armWidth,
+        height: SIZES.armTop - SIZES.legHeight,
+        corners: ARM_CORNERS[side],
+      }),
       box: makeBox(0, SIZES.armTop, SIZES.armWidth, SIZES.legHeight),
     },
   ]

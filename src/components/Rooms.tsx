@@ -23,16 +23,29 @@ function Sunburst() {
         const radius = i % 2 ? 31 : 39
         return (
           <g key={i}>
-            <line x1={Math.cos(angle) * 13} y1={Math.sin(angle) * 13} x2={Math.cos(angle) * radius} y2={Math.sin(angle) * radius}
-              stroke="#c99a48" strokeWidth={0.9} />
+            <line
+              x1={Math.cos(angle) * 13}
+              y1={Math.sin(angle) * 13}
+              x2={Math.cos(angle) * radius}
+              y2={Math.sin(angle) * radius}
+              stroke="#c99a48"
+              strokeWidth={0.9}
+            />
             <circle cx={Math.cos(angle) * radius} cy={Math.sin(angle) * radius} r={1.3} fill="#dcb262" />
           </g>
         )
       })}
       <circle r={13.5} fill="url(#r70-brass)" />
       <circle r={9.5} fill="#8e9c99" />
-      <path d="M-7.25 -5.25C-6.37 -6.77 -4.38 -7.88 -3 -8.38C-1.37 -9.04 0.68 -8.96 2.38 -8.5" stroke="#e3ebe8"
-        strokeOpacity={0.88} strokeWidth={1.2} strokeLinecap="round" fill="none" opacity={0.75} />
+      <path
+        d="M-7.25 -5.25C-6.37 -6.77 -4.38 -7.88 -3 -8.38C-1.37 -9.04 0.68 -8.96 2.38 -8.5"
+        stroke="#e3ebe8"
+        strokeOpacity={0.88}
+        strokeWidth={1.2}
+        strokeLinecap="round"
+        fill="none"
+        opacity={0.75}
+      />
     </g>
   )
 }
@@ -44,20 +57,61 @@ function Monstera() {
       <path d="M182 -31C180.67 -40 176.62 -43.62 175.5 -45.38" fill="none" stroke="#3c5a30" strokeWidth={1} />
       <path d="M182 -31C184.67 -44 187.71 -53.75 190.38 -58.75" fill="none" stroke="#3c5a30" strokeWidth={1} />
       <path d="M183.65 -25.74C180.65 -44.07 178.27 -64.49 175.52 -77.49" fill="none" stroke="#3c5a30" strokeWidth={1} />
-      <path d="M200.38 -96.62C191.5 -86.5 186.16 -53.24 182.49 -30.92L181.51 -31.08C185.18 -53.42 191.25 -87.5 200 -97L200.38 -96.62Z" fill="#3c5a30" />
+      <path
+        d="M200.38 -96.62C191.5 -86.5 186.16 -53.24 182.49 -30.92L181.51 -31.08C185.18 -53.42 191.25 -87.5 200 -97L200.38 -96.62Z"
+        fill="#3c5a30"
+      />
       <path d="M182 -31C176.33 -54.67 171.12 -76.25 157.75 -85.38" fill="none" stroke="#3c5a30" strokeWidth={1} />
       <path d="M182 -31C182.67 -58.67 183.46 -83.58 184.12 -103.25" fill="none" stroke="#3c5a30" strokeWidth={1} />
-      <path d="M175.88 -44.92C162.39 -39.45 146.58 -49.94 147.07 -65.55C147.49 -74.76 155.37 -80.92 164.24 -77.69C177.93 -73.16 183.67 -56.07 175.88 -44.92Z" fill="#2f4b2a" />
-      <path d="M175.88 -44.92C168.5 -54.37 161.11 -63.83 154.12 -73.59" fill="none" stroke="#4d6b3c" strokeWidth={0.7} />
-      <path d="M190 -58C178.84 -67.35 180.68 -86.23 194.69 -93.13C203.02 -97.08 212.16 -93.01 213.47 -83.67C215.9 -69.46 203.5 -56.37 190 -58Z" fill="#2f4b2a" />
+      <path
+        d="M175.88 -44.92C162.39 -39.45 146.58 -49.94 147.07 -65.55C147.49 -74.76 155.37 -80.92 164.24 -77.69C177.93 -73.16 183.67 -56.07 175.88 -44.92Z"
+        fill="#2f4b2a"
+      />
+      <path
+        d="M175.88 -44.92C168.5 -54.37 161.11 -63.83 154.12 -73.59"
+        fill="none"
+        stroke="#4d6b3c"
+        strokeWidth={0.7}
+      />
+      <path
+        d="M190 -58C178.84 -67.35 180.68 -86.23 194.69 -93.13C203.02 -97.08 212.16 -93.01 213.47 -83.67C215.9 -69.46 203.5 -56.37 190 -58Z"
+        fill="#2f4b2a"
+      />
       <path d="M190 -58C194.88 -68.96 199.76 -79.93 205.1 -90.68" fill="none" stroke="#4d6b3c" strokeWidth={0.7} />
-      <path d="M175.64 -76.89C163.43 -77.31 154.88 -90.76 160.59 -102.57C164.06 -109.49 172.2 -111.52 177.9 -106.02C186.86 -97.87 185.43 -82.79 175.64 -76.89Z" fill="#2f4b2a" />
-      <path d="M175.64 -76.89C173.21 -86.67 170.77 -96.45 168.74 -106.33" fill="none" stroke="#4d6b3c" strokeWidth={0.59} />
-      <path d="M200.12 -96.71C192.4 -107.3 198.12 -123.39 211.86 -126.36C220 -128 227.09 -122.46 226.2 -114.01C225.23 -101.07 211.55 -92.34 200.12 -96.71Z" fill="#2f4b2a" />
-      <path d="M200.12 -96.71C206.76 -105.22 213.41 -113.73 220.42 -121.96" fill="none" stroke="#4d6b3c" strokeWidth={0.63} />
-      <path d="M158.13 -85.13C148.37 -77.51 133 -82.4 129.76 -95.27C127.95 -102.9 132.95 -109.77 140.95 -109.2C153.2 -108.69 161.88 -96.06 158.13 -85.13Z" fill="#2f4b2a" />
-      <path d="M158.13 -85.13C149.88 -91.13 141.63 -97.14 133.64 -103.49" fill="none" stroke="#4d6b3c" strokeWidth={0.6} />
-      <path d="M184 -102C173.19 -106.35 169.93 -121.18 178.89 -129.89C184.25 -134.95 192.2 -134.12 195.51 -127.34C200.87 -117.12 194.68 -104.1 184 -102Z" fill="#2f4b2a" />
+      <path
+        d="M175.64 -76.89C163.43 -77.31 154.88 -90.76 160.59 -102.57C164.06 -109.49 172.2 -111.52 177.9 -106.02C186.86 -97.87 185.43 -82.79 175.64 -76.89Z"
+        fill="#2f4b2a"
+      />
+      <path
+        d="M175.64 -76.89C173.21 -86.67 170.77 -96.45 168.74 -106.33"
+        fill="none"
+        stroke="#4d6b3c"
+        strokeWidth={0.59}
+      />
+      <path
+        d="M200.12 -96.71C192.4 -107.3 198.12 -123.39 211.86 -126.36C220 -128 227.09 -122.46 226.2 -114.01C225.23 -101.07 211.55 -92.34 200.12 -96.71Z"
+        fill="#2f4b2a"
+      />
+      <path
+        d="M200.12 -96.71C206.76 -105.22 213.41 -113.73 220.42 -121.96"
+        fill="none"
+        stroke="#4d6b3c"
+        strokeWidth={0.63}
+      />
+      <path
+        d="M158.13 -85.13C148.37 -77.51 133 -82.4 129.76 -95.27C127.95 -102.9 132.95 -109.77 140.95 -109.2C153.2 -108.69 161.88 -96.06 158.13 -85.13Z"
+        fill="#2f4b2a"
+      />
+      <path
+        d="M158.13 -85.13C149.88 -91.13 141.63 -97.14 133.64 -103.49"
+        fill="none"
+        stroke="#4d6b3c"
+        strokeWidth={0.6}
+      />
+      <path
+        d="M184 -102C173.19 -106.35 169.93 -121.18 178.89 -129.89C184.25 -134.95 192.2 -134.12 195.51 -127.34C200.87 -117.12 194.68 -104.1 184 -102Z"
+        fill="#2f4b2a"
+      />
       <path d="M184 -102C185 -111.55 186.01 -121.09 187.41 -130.6" fill="none" stroke="#4d6b3c" strokeWidth={0.56} />
       <path d="M166 -30H198L194 0H170Z" fill="#3a2a20" />
       <rect x={164} y={-33} width={36} height={4} rx={1.5} fill="#4a372a" />
@@ -80,7 +134,12 @@ function Seventies() {
           <rect width="28" height="28" fill="#8b4722" />
           <circle cx="14" cy="14" r="10.5" fill="#cf7430" />
           <circle cx="14" cy="14" r="5.5" fill="#edbe76" />
-          {[[0, 0], [28, 0], [0, 28], [28, 28]].map(([x, y]) => (
+          {[
+            [0, 0],
+            [28, 0],
+            [0, 28],
+            [28, 28],
+          ].map(([x, y]) => (
             <circle key={`${x}${y}`} cx={x} cy={y} r="6" fill="#5b2a12" />
           ))}
         </pattern>
@@ -92,7 +151,12 @@ function Seventies() {
           <rect width="24" height="14" fill="#a44f28" />
           <path d="M12 1L22 7L12 13L2 7Z" fill="#6a2913" />
           <path d="M12 4L17 7L12 10L7 7Z" fill="#da9a48" />
-          {[[0, 0], [24, 0], [0, 14], [24, 14]].map(([x, y]) => (
+          {[
+            [0, 0],
+            [24, 0],
+            [0, 14],
+            [24, 14],
+          ].map(([x, y]) => (
             <circle key={`${x}${y}`} cx={x} cy={y} r="1.5" fill="#e7c9a0" />
           ))}
         </pattern>
@@ -114,7 +178,14 @@ function Seventies() {
       <Monstera />
       <Floor fill="url(#r70-floor)" />
       <path d="M-160 7H160L198 66H-198Z" fill="url(#r70-rug)" />
-      <path d="M-198 66L-160 7H160L198 66" fill="none" stroke="#e7c9a0" strokeWidth="1.2" strokeDasharray="0.8 1.4" opacity=".6" />
+      <path
+        d="M-198 66L-160 7H160L198 66"
+        fill="none"
+        stroke="#e7c9a0"
+        strokeWidth="1.2"
+        strokeDasharray="0.8 1.4"
+        opacity=".6"
+      />
       <rect x={-BIG} y={-BIG} width={BIG * 2} height={BIG * 2} fill="url(#r70-glow)" className="light-drift" />
     </g>
   )
@@ -162,14 +233,28 @@ function NicheRight() {
   return (
     <Niche x={154}>
       <path d="M18 -120C12 -128 14 -140 20 -144H25C31 -140 33 -128 27 -120Z" fill="#e8ddcc" />
-      <path d="M22 -144C20 -156 28 -162 32 -170M23 -144C26 -154 18 -160 16 -168" stroke="#55703f" strokeWidth={0.8} fill="none" />
+      <path
+        d="M22 -144C20 -156 28 -162 32 -170M23 -144C26 -154 18 -160 16 -168"
+        stroke="#55703f"
+        strokeWidth={0.8}
+        fill="none"
+      />
       <rect x={8} y={-98} width={5} height={18} fill="#e8dcc8" />
       <rect x={13} y={-96} width={4} height={16} fill="#8c6a4f" />
       <rect x={17} y={-99} width={6} height={19} fill="#3a3532" />
-      <path d="M47.4 -111.5C48.32 -101.58 45.56 -93.32 47.4 -81.75M50.16 -111.5C52 -99.93 49.24 -91.67 52 -83.4"
-        stroke="#4f6a3a" strokeWidth={0.8} fill="none" />
+      <path
+        d="M47.4 -111.5C48.32 -101.58 45.56 -93.32 47.4 -81.75M50.16 -111.5C52 -99.93 49.24 -91.67 52 -83.4"
+        stroke="#4f6a3a"
+        strokeWidth={0.8}
+        fill="none"
+      />
       <path d="M44.8 -80C40.8 -86 46.8 -92 52.8 -88C58.8 -84 54.8 -80 44.8 -80Z" fill="#cfc2ac" />
-      {[[46.1, -108.5], [46.1, -97.25], [51.85, -105.5], [51.85, -92.5]].map(([cx, cy]) => (
+      {[
+        [46.1, -108.5],
+        [46.1, -97.25],
+        [51.85, -105.5],
+        [51.85, -92.5],
+      ].map(([cx, cy]) => (
         <ellipse key={`${cx}${cy}`} cx={cx} cy={cy} rx={2.6} ry={1.5} fill="#4f6a3a" />
       ))}
       <path d="M12 -40C12 -50 32 -50 32 -40Z" fill="#9a5d3b" />
@@ -245,8 +330,12 @@ function TwentiesFront() {
     <g>
       <ellipse cx={196} cy={80} rx={50} ry={8} fill="#000" opacity={0.18} />
       <rect x={151} y={42} width={90} height={38} rx={2} fill="#d8cab0" />
-      <path d="M151 52C175 50 200 56 241 51M151 63C180 66 205 60 241 64M151 72C170 70 210 75 241 72"
-        stroke="#c5b293" strokeWidth={0.6} fill="none" />
+      <path
+        d="M151 52C175 50 200 56 241 51M151 63C180 66 205 60 241 64M151 72C170 70 210 75 241 72"
+        stroke="#c5b293"
+        strokeWidth={0.6}
+        fill="none"
+      />
       <ellipse cx={196} cy={42} rx={45} ry={6} fill="#e6dcc8" />
       <rect x={176} y={34} width={30} height={4} fill="#2f2b28" />
       <rect x={178} y={30} width={26} height={4} fill="#e8dcc8" />
@@ -263,8 +352,14 @@ const DRAWN: Record<string, { back: () => ReactNode; front: () => ReactNode }> =
 function Photo({ photo }: { photo: NonNullable<Interior['photo']> }) {
   const height = photo.widthCm / photo.aspect
   return (
-    <image href={photo.src} x={-photo.widthCm / 2} y={-photo.floorAt * height} width={photo.widthCm} height={height}
-      preserveAspectRatio="none" />
+    <image
+      href={photo.src}
+      x={-photo.widthCm / 2}
+      y={-photo.floorAt * height}
+      width={photo.widthCm}
+      height={height}
+      preserveAspectRatio="none"
+    />
   )
 }
 

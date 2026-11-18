@@ -42,27 +42,42 @@ export function Footer() {
   ]
 
   const link = ({ label, to, anchor }: Item, className: string): ReactNode =>
-    to ? <Link to={to} anchor={anchor} className={className}>{label}</Link> : <Placeholder className={className}>{label}</Placeholder>
+    to ? (
+      <Link to={to} anchor={anchor} className={className}>
+        {label}
+      </Link>
+    ) : (
+      <Placeholder className={className}>{label}</Placeholder>
+    )
 
   return (
     <footer className="on-dark bg-ink text-paper print:hidden">
       {/* 2 columns on a phone (stacked it was 1.5 screens) */}
       <div className="grid grid-cols-2 gap-x-6 gap-y-12 px-6 pb-12 pt-16 sm:grid-cols-3 sm:gap-12 lg:grid-cols-[minmax(0,1.5fr)_repeat(3,minmax(0,1fr))] lg:gap-10 lg:px-10 lg:pt-20">
-        <form className="col-span-2 max-w-[26rem] sm:col-span-3 lg:col-span-1"
+        <form
+          className="col-span-2 max-w-[26rem] sm:col-span-3 lg:col-span-1"
           onSubmit={(event) => {
             event.preventDefault()
             setSignedUp(true)
-          }}>
+          }}
+        >
           <h2 className="heading text-[2.3rem] text-paper">{t('footer.news')}</h2>
           <p className="mt-2 text-[15px] text-paper/80">{t('footer.news.text')}</p>
           {signedUp ? (
-            <p role="status" className="mt-6 bg-paper/10 px-4 py-3">{t('footer.thanks')}</p>
+            <p role="status" className="mt-6 bg-paper/10 px-4 py-3">
+              {t('footer.thanks')}
+            </p>
           ) : (
             <div className="mt-6 flex items-center gap-3 bg-paper/10 pl-4 pr-3 transition-colors focus-within:bg-paper/15">
               <label className="min-w-0 flex-1">
                 <span className="sr-only">{t('footer.email')}</span>
-                <input type="email" required autoComplete="email" placeholder={t('footer.email')}
-                  className="w-full bg-transparent py-3 text-paper outline-none placeholder:text-paper/65" />
+                <input
+                  type="email"
+                  required
+                  autoComplete="email"
+                  placeholder={t('footer.email')}
+                  className="w-full bg-transparent py-3 text-paper outline-none placeholder:text-paper/65"
+                />
               </label>
               <button type="submit" className="shrink-0 py-3 font-bold">
                 {t('footer.signUp')} <span aria-hidden="true">→</span>

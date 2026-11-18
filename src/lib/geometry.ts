@@ -74,8 +74,10 @@ export interface Cushion {
 export const CORNER_HANDLE = 0.6
 
 export function drawCushion({ x, y, width, height, corners, crown = 0, bulge = 0 }: Cushion) {
-  let [topLeft, topRight, bottomRight, bottomLeft] = typeof corners === 'number' ? [corners, corners, corners, corners] : corners
-  const scaleToFit = (first: number, second: number, room: number) => (first + second > room ? room / (first + second) : 1)
+  let [topLeft, topRight, bottomRight, bottomLeft] =
+    typeof corners === 'number' ? [corners, corners, corners, corners] : corners
+  const scaleToFit = (first: number, second: number, room: number) =>
+    first + second > room ? room / (first + second) : 1
   const top = scaleToFit(topLeft, topRight, width)
   const bottom = scaleToFit(bottomLeft, bottomRight, width)
   const left = scaleToFit(topLeft, bottomLeft, height)
@@ -92,7 +94,9 @@ export function drawCushion({ x, y, width, height, corners, crown = 0, bulge = 0
     `M${x + topLeft},${y}`,
     crown ? `Q${x + width / 2},${y - 2 * crown} ${x1 - topRight},${y}` : `H${x1 - topRight}`,
     `C${x1 - topRight + topRight * handle},${y} ${x1},${y + topRight - topRight * handle} ${x1},${y + topRight}`,
-    bulge ? `Q${x1 + 2 * bulge},${(y + topRight + y1 - bottomRight) / 2} ${x1},${y1 - bottomRight}` : `V${y1 - bottomRight}`,
+    bulge
+      ? `Q${x1 + 2 * bulge},${(y + topRight + y1 - bottomRight) / 2} ${x1},${y1 - bottomRight}`
+      : `V${y1 - bottomRight}`,
     `C${x1},${y1 - bottomRight + bottomRight * handle} ${x1 - bottomRight + bottomRight * handle},${y1} ${x1 - bottomRight},${y1}`,
     `H${x + bottomLeft}`,
     `C${x + bottomLeft - bottomLeft * handle},${y1} ${x},${y1 - bottomLeft + bottomLeft * handle} ${x},${y1 - bottomLeft}`,

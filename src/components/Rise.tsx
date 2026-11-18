@@ -11,12 +11,18 @@ export function Rise({ text, delay = 150, lineBreakClass }: { text: string; dela
       <span aria-hidden="true">
         {text.split('\n').map((line, i) => (
           <Fragment key={i}>
-            {i > 0 && <><br className={lineBreakClass} /> </>}
+            {i > 0 && (
+              <>
+                <br className={lineBreakClass} />{' '}
+              </>
+            )}
             {line.split(' ').map((word, j) => (
               <Fragment key={j}>
                 {j > 0 && ' '}
                 <span className="rise-mask">
-                  <span className="rise-word" style={{ animationDelay: `${delay + wordCount++ * WORD_STAGGER_MS}ms` }}>{word}</span>
+                  <span className="rise-word" style={{ animationDelay: `${delay + wordCount++ * WORD_STAGGER_MS}ms` }}>
+                    {word}
+                  </span>
                 </span>
               </Fragment>
             ))}

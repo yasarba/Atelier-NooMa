@@ -53,7 +53,14 @@ export default function App() {
               <Route path={PATHS.giftCard} element={<GiftCardPage />} />
               <Route path={PATHS.parts} element={<PartsPage />} />
               <Route path={PATHS.part} element={<PartPage />} />
-              <Route path={PATHS.model} element={<Suspense fallback={<ModelLoading />}><ModelPage /></Suspense>} />
+              <Route
+                path={PATHS.model}
+                element={
+                  <Suspense fallback={<ModelLoading />}>
+                    <ModelPage />
+                  </Suspense>
+                }
+              />
               {/* renting is business only, so both addresses show the rent page */}
               <Route path={PATHS.rent} element={<RentPage />} />
               <Route path={PATHS.business} element={<RentPage />} />
@@ -62,9 +69,10 @@ export default function App() {
               <Route path={PATHS.story} element={<StoryPage />} />
               <Route path={PATHS.wishlist} element={<WishlistPage />} />
               <Route path={PATHS.cart} element={<CartPage />} />
-              <Route path={PATHS.checkout} element={
-                <CheckoutPage details={checkoutDetails} onDetails={setCheckoutDetails} />
-              } />
+              <Route
+                path={PATHS.checkout}
+                element={<CheckoutPage details={checkoutDetails} onDetails={setCheckoutDetails} />}
+              />
               <Route path={PATHS.order} element={<OrderPage />} />
               <Route path={PATHS.orders} element={<OrdersPage />} />
               <Route path={PATHS.invoice} element={<InvoicePage />} />
@@ -80,9 +88,14 @@ export default function App() {
 function ModelLoading() {
   const { t } = useI18n()
   return (
-    <main className="grid min-h-[calc(100dvh-var(--header-height))] place-items-center bg-surface px-6" aria-busy="true">
+    <main
+      className="grid min-h-[calc(100dvh-var(--header-height))] place-items-center bg-surface px-6"
+      aria-busy="true"
+    >
       <PageTitle name={t('nav.model')} />
-      <p role="status" className="animate-pulse bg-paper px-4 py-2 text-[14px] font-bold">{t('model.loading')}</p>
+      <p role="status" className="animate-pulse bg-paper px-4 py-2 text-[14px] font-bold">
+        {t('model.loading')}
+      </p>
     </main>
   )
 }

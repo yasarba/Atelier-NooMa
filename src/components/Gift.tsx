@@ -32,7 +32,9 @@ export function GiftCardPage() {
 
         <button type="button" onClick={() => add({ item: 'gift-card', amount })} className="order mt-8">
           <span>{t('price.addToCart')}</span>
-          <span className="arrow" aria-hidden="true">→</span>
+          <span className="arrow" aria-hidden="true">
+            →
+          </span>
         </button>
         <p className="mt-4 text-[15px] text-ink-soft">{t('giftCard.mail')}</p>
       </div>

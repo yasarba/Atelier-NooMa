@@ -29,30 +29,36 @@ export function BasketProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (!items.length) return
     const firstToExpire = Math.min(...items.map((item) => item.heldUntil))
-    const timer = window.setTimeout(() => {
-      setItems((current) => current.filter((item) => item.heldUntil > Date.now()))
-      setExpired(true)
-    }, Math.max(0, firstToExpire - Date.now()))
+    const timer = window.setTimeout(
+      () => {
+        setItems((current) => current.filter((item) => item.heldUntil > Date.now()))
+        setExpired(true)
+      },
+      Math.max(0, firstToExpire - Date.now()),
+    )
     return () => window.clearTimeout(timer)
   }, [items])
 
-  const basket = useMemo<Basket>(() => ({
-    items,
-    expired,
-    isDialogOpen,
-    openDialog: () => setDialogOpen(true),
-    closeDialog: () => setDialogOpen(false),
-    add: (line, { showDialog = true } = {}) => {
-      setItems((current) => [...current, { id: newId(), line, heldUntil: Date.now() + HOLD_MS }])
-      setExpired(false)
-      if (showDialog) setDialogOpen(true)
-    },
-    remove: (ids) => setItems((current) => current.filter((item) => !ids.includes(item.id))),
-    empty: () => {
-      setItems([])
-      setExpired(false)
-    },
-  }), [items, expired, isDialogOpen])
+  const basket = useMemo<Basket>(
+    () => ({
+      items,
+      expired,
+      isDialogOpen,
+      openDialog: () => setDialogOpen(true),
+      closeDialog: () => setDialogOpen(false),
+      add: (line, { showDialog = true } = {}) => {
+        setItems((current) => [...current, { id: newId(), line, heldUntil: Date.now() + HOLD_MS }])
+        setExpired(false)
+        if (showDialog) setDialogOpen(true)
+      },
+      remove: (ids) => setItems((current) => current.filter((item) => !ids.includes(item.id))),
+      empty: () => {
+        setItems([])
+        setExpired(false)
+      },
+    }),
+    [items, expired, isDialogOpen],
+  )
 
   return <BasketContext value={basket}>{children}</BasketContext>
 }

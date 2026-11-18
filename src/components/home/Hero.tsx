@@ -49,18 +49,27 @@ export function Hero({ onRoom }: { onRoom: (room: string) => void }) {
   }, [])
 
   return (
-    <section data-ready={open || undefined} aria-labelledby="hero-title" className="relative h-svh min-h-[36rem] -mt-[calc(4rem+1px)] lg:-mt-[calc(7.5rem+2px)]">
+    <section
+      data-ready={open || undefined}
+      aria-labelledby="hero-title"
+      className="relative h-svh min-h-[36rem] -mt-[calc(4rem+1px)] lg:-mt-[calc(7.5rem+2px)]"
+    >
       {splash && <Splash leaving={open} onGone={() => setSplash(false)} />}
       {/* with the video this looked like shaking */}
       <HeroImage onRoom={onRoom} settle={firstVisit && !video} start={open} portrait={portrait} />
       <div className="pointer-events-none absolute inset-0 flex flex-col justify-between px-6 pb-6 pt-24 lg:flex-row lg:items-end lg:gap-10 lg:px-10 lg:pb-8">
-        <h1 id="hero-title" className="heading text-[clamp(3.2rem,13vw,4.4rem)] lg:whitespace-nowrap lg:text-[min(6.2vw,8rem)] lg:leading-[0.9]">
+        <h1
+          id="hero-title"
+          className="heading text-[clamp(3.2rem,13vw,4.4rem)] lg:whitespace-nowrap lg:text-[min(6.2vw,8rem)] lg:leading-[0.9]"
+        >
           <Rise text={t('hero.title')} lineBreakClass="lg:hidden" />
         </h1>
         <div className="rise-next flex gap-2 sm:max-w-[23rem] lg:mb-2 lg:max-w-none lg:shrink-0">
           <Link to="configurator" config={SOFA} className="order pointer-events-auto lg:w-auto lg:gap-10">
             <span>{t('hero.cta')}</span>
-            <span className="arrow" aria-hidden="true">→</span>
+            <span className="arrow" aria-hidden="true">
+              →
+            </span>
           </Link>
         </div>
       </div>
@@ -70,15 +79,23 @@ export function Hero({ onRoom }: { onRoom: (room: string) => void }) {
 
 function Splash({ leaving, onGone }: { leaving: boolean; onGone: () => void }) {
   return (
-    <div aria-hidden="true" onAnimationEnd={(event) => event.animationName === 'splash-out' && onGone()}
-      className={`fixed inset-0 z-50 grid place-items-center bg-paper ${leaving ? 'splash-out' : ''}`}>
+    <div
+      aria-hidden="true"
+      onAnimationEnd={(event) => event.animationName === 'splash-out' && onGone()}
+      className={`fixed inset-0 z-50 grid place-items-center bg-paper ${leaving ? 'splash-out' : ''}`}
+    >
       <Mark className="splash-mark h-14 text-ink" />
     </div>
   )
 }
 
 // start: splash gone and title up
-function HeroImage({ onRoom, settle, start, portrait }: {
+function HeroImage({
+  onRoom,
+  settle,
+  start,
+  portrait,
+}: {
   onRoom: (room: string) => void
   settle: boolean
   start: boolean
@@ -87,7 +104,12 @@ function HeroImage({ onRoom, settle, start, portrait }: {
   const { t, pick } = useI18n()
   const ref = useRef<HTMLDivElement>(null)
   const [size, setSize] = useState({ width: 0, height: 0 })
-  const [index, setIndex] = useState(() => Math.max(0, INTERIORS.findIndex((option) => option.id === DEFAULT_INTERIOR)))
+  const [index, setIndex] = useState(() =>
+    Math.max(
+      0,
+      INTERIORS.findIndex((option) => option.id === DEFAULT_INTERIOR),
+    ),
+  )
   const [seen, setSeen] = useState(true)
   const [calm] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches)
   const room = INTERIORS[index]
@@ -96,7 +118,9 @@ function HeroImage({ onRoom, settle, start, portrait }: {
   useLayoutEffect(() => {
     const el = ref.current
     if (!el) return
-    const observer = new ResizeObserver(([entry]) => setSize({ width: entry.contentRect.width, height: entry.contentRect.height }))
+    const observer = new ResizeObserver(([entry]) =>
+      setSize({ width: entry.contentRect.width, height: entry.contentRect.height }),
+    )
     observer.observe(el)
     return () => observer.disconnect()
   }, [])
@@ -127,8 +151,12 @@ function HeroImage({ onRoom, settle, start, portrait }: {
       <div ref={ref} data-podium className="absolute inset-0 isolate overflow-hidden bg-wall">
         <div className={`absolute inset-0 ${settle ? 'hero-photo' : ''}`}>
           {viewBox && photo === null && (
-            <svg className="absolute inset-0 h-full w-full" viewBox={`${viewBox.x} ${viewBox.y} ${viewBox.width} ${viewBox.height}`} role="img"
-              aria-label={t('hero.image', { room: pick(room.label).toLowerCase() })}>
+            <svg
+              className="absolute inset-0 h-full w-full"
+              viewBox={`${viewBox.x} ${viewBox.y} ${viewBox.width} ${viewBox.height}`}
+              role="img"
+              aria-label={t('hero.image', { room: pick(room.label).toLowerCase() })}
+            >
               <RoomBack active={room.id} />
               <SofaFront config={SOFA} mode="room" tone={`fab-${SOFA.color}`} />
               <RoomFront active={room.id} />
@@ -138,13 +166,29 @@ function HeroImage({ onRoom, settle, start, portrait }: {
                   <stop offset="1" stopColor="#000" stopOpacity=".28" />
                 </radialGradient>
               </defs>
-              <rect x={viewBox.x} y={viewBox.y} width={viewBox.width} height={viewBox.height} fill="url(#hero-vignette)" pointerEvents="none" />
+              <rect
+                x={viewBox.x}
+                y={viewBox.y}
+                width={viewBox.width}
+                height={viewBox.height}
+                fill="url(#hero-vignette)"
+                pointerEvents="none"
+              />
             </svg>
           )}
           {INTERIORS.map((option) => (
-            <div key={option.id} className="absolute inset-0 transition-opacity duration-1000" style={{ opacity: option.id === room.id ? 1 : 0 }}>
-              <HeroRoom interior={option.id} frame={size} portrait={portrait} play={option.id === room.id && start && seen}
-                roomName={pick(option.label).toLowerCase()} />
+            <div
+              key={option.id}
+              className="absolute inset-0 transition-opacity duration-1000"
+              style={{ opacity: option.id === room.id ? 1 : 0 }}
+            >
+              <HeroRoom
+                interior={option.id}
+                frame={size}
+                portrait={portrait}
+                play={option.id === room.id && start && seen}
+                roomName={pick(option.label).toLowerCase()}
+              />
             </div>
           ))}
           {photo === null && <div className="grain pointer-events-none absolute inset-0" aria-hidden="true" />}
@@ -152,15 +196,30 @@ function HeroImage({ onRoom, settle, start, portrait }: {
       </div>
 
       {INTERIORS.length > 1 && (
-        <div role="group" aria-label={t('hero.interiors')}
-          className="absolute right-4 top-4 z-10 flex items-center gap-1 bg-paper px-2 text-[14px] lg:right-8 lg:top-6 lg:gap-2 lg:text-[15px]">
+        <div
+          role="group"
+          aria-label={t('hero.interiors')}
+          className="absolute right-4 top-4 z-10 flex items-center gap-1 bg-paper px-2 text-[14px] lg:right-8 lg:top-6 lg:gap-2 lg:text-[15px]"
+        >
           {INTERIORS.map((option, i) => (
-            <button key={option.id} type="button" aria-pressed={i === index} onClick={() => setIndex(i)} className="era">
+            <button
+              key={option.id}
+              type="button"
+              aria-pressed={i === index}
+              onClick={() => setIndex(i)}
+              className="era"
+            >
               {pick(option.label)}
               {i === index && (
-                <span aria-hidden="true" className="era-progress"
-                  style={{ animationDuration: `${ROOM_DWELL_MS}ms`, animationPlayState: seen && !calm ? 'running' : 'paused' }}
-                  onAnimationEnd={() => setIndex((current) => (current + 1) % INTERIORS.length)} />
+                <span
+                  aria-hidden="true"
+                  className="era-progress"
+                  style={{
+                    animationDuration: `${ROOM_DWELL_MS}ms`,
+                    animationPlayState: seen && !calm ? 'running' : 'paused',
+                  }}
+                  onAnimationEnd={() => setIndex((current) => (current + 1) % INTERIORS.length)}
+                />
               )}
             </button>
           ))}
@@ -170,7 +229,13 @@ function HeroImage({ onRoom, settle, start, portrait }: {
   )
 }
 
-function HeroRoom({ interior, frame, portrait, play, roomName }: {
+function HeroRoom({
+  interior,
+  frame,
+  portrait,
+  play,
+  roomName,
+}: {
   interior: string
   frame: { width: number; height: number }
   portrait: boolean
@@ -179,7 +244,8 @@ function HeroRoom({ interior, frame, portrait, play, roomName }: {
 }) {
   const { t } = useI18n()
   const video = useVideo(interior, portrait)
-  if (!video) return <RenderedSofa interior={interior} config={SOFA} frame={frame} label={t('hero.image', { room: roomName })} />
+  if (!video)
+    return <RenderedSofa interior={interior} config={SOFA} frame={frame} label={t('hero.image', { room: roomName })} />
   // key: a fresh video when a tablet turns
   return <HeroVideo key={video.h264} video={video} play={play} label={t('hero.video', { room: roomName })} />
 }
@@ -195,8 +261,16 @@ function HeroVideo({ video, play, label }: { video: Video; play: boolean; label:
     else el.pause()
   }, [play])
   return (
-    <video ref={ref} poster={video.poster} muted loop playsInline preload="auto" aria-label={label}
-      className="absolute inset-0 h-full w-full object-cover object-[50%_70%]">
+    <video
+      ref={ref}
+      poster={video.poster}
+      muted
+      loop
+      playsInline
+      preload="auto"
+      aria-label={label}
+      className="absolute inset-0 h-full w-full object-cover object-[50%_70%]"
+    >
       <source src={video.av1} type='video/mp4; codecs="av01.0.08M.10"' />
       <source src={video.h264} type="video/mp4" />
     </video>

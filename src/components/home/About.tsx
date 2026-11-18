@@ -26,12 +26,16 @@ export function About() {
     <section id="about" aria-labelledby="about-title" className="grid bg-surface lg:grid-cols-2">
       <div className="flex flex-col justify-end px-6 py-16 lg:px-12 lg:py-24">
         <div ref={text}>
-          <p className="rise-next text-[15px] text-ink-soft" style={{ animationDelay: '150ms' }}>{t('nav.aboutUs')}</p>
+          <p className="rise-next text-[15px] text-ink-soft" style={{ animationDelay: '150ms' }}>
+            {t('nav.aboutUs')}
+          </p>
           <h2 id="about-title" className="heading mt-3 max-w-[12ch] text-[clamp(2.9rem,5vw,5.4rem)]">
             <Rise text={t('about.title')} delay={250} />
           </h2>
           <p className="rise-next mt-7 max-w-[52ch] text-[1.15rem] leading-relaxed">{t('about.text')}</p>
-          <Link to="story" className="rise-next link mt-9 inline-block text-[15px] font-bold">{t('about.link')} →</Link>
+          <Link to="story" className="rise-next link mt-9 inline-block text-[15px] font-bold">
+            {t('about.link')} →
+          </Link>
         </div>
       </div>
       {/* a clipped element never counts as visible */}
@@ -57,7 +61,9 @@ function PlanDrawing() {
   useLayoutEffect(() => {
     const el = ref.current
     if (!el) return
-    const observer = new ResizeObserver(([entry]) => setSize({ width: entry.contentRect.width, height: entry.contentRect.height }))
+    const observer = new ResizeObserver(([entry]) =>
+      setSize({ width: entry.contentRect.width, height: entry.contentRect.height }),
+    )
     observer.observe(el)
     return () => observer.disconnect()
   }, [])
@@ -65,17 +71,25 @@ function PlanDrawing() {
   const bottom = size.width >= PLAN_PADDING.wideFrom ? PLAN_PADDING.bottomWide : PLAN_PADDING.bottom
   const free = size.height - PLAN_PADDING.top - bottom
   const scale = Math.min(size.width / BOX.width, free / BOX.height)
-  const viewBox = size.width > 0 && free > 0 ? {
-    x: BOX.cx - size.width / scale / 2,
-    y: BOX.cy - (PLAN_PADDING.top + free / 2) / scale,
-    width: size.width / scale,
-    height: size.height / scale,
-  } : null
+  const viewBox =
+    size.width > 0 && free > 0
+      ? {
+          x: BOX.cx - size.width / scale / 2,
+          y: BOX.cy - (PLAN_PADDING.top + free / 2) / scale,
+          width: size.width / scale,
+          height: size.height / scale,
+        }
+      : null
 
   return (
     <div ref={ref} className="absolute inset-0">
       {viewBox && (
-        <svg className="solid absolute inset-0 h-full w-full [--cut:var(--surface)]" viewBox={`${viewBox.x} ${viewBox.y} ${viewBox.width} ${viewBox.height}`} aria-hidden="true" focusable="false">
+        <svg
+          className="solid absolute inset-0 h-full w-full [--cut:var(--surface)]"
+          viewBox={`${viewBox.x} ${viewBox.y} ${viewBox.width} ${viewBox.height}`}
+          aria-hidden="true"
+          focusable="false"
+        >
           <SofaTop config={LOUNGE} />
           <TopDimensions config={LOUNGE} unitsPerPx={1 / scale} widthAndDepthOnly />
         </svg>
@@ -93,7 +107,9 @@ function PlanDrawing() {
           <dt className="text-ink-soft">{t('stage.code')}</dt>
           <dd className="font-bold">{configCode(LOUNGE)}</dd>
           <dt className="text-ink-soft">{t('stage.sizes')}</dt>
-          <dd>{sofaSize.width} × {sofaSize.depth} × {sofaSize.height}</dd>
+          <dd>
+            {sofaSize.width} × {sofaSize.depth} × {sofaSize.height}
+          </dd>
           <dt className="text-ink-soft">{t('about.design')}</dt>
           <dd>QIQOO</dd>
         </dl>

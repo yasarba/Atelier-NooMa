@@ -46,7 +46,14 @@ export const DEFAULT_CONFIG: Config = {
 export const DEFAULT_INTERIOR = 'modern'
 
 // the url keys of a design, also what makes an old link without a page a share link
-export const DESIGN_KEYS = [URL_PARAMS.seats, URL_PARAMS.left, URL_PARAMS.right, URL_PARAMS.stool, URL_PARAMS.material, URL_PARAMS.color]
+export const DESIGN_KEYS = [
+  URL_PARAMS.seats,
+  URL_PARAMS.left,
+  URL_PARAMS.right,
+  URL_PARAMS.stool,
+  URL_PARAMS.material,
+  URL_PARAMS.color,
+]
 
 const END_IN_URL: Record<EndId, string> = { open: 'open', arm: 'armleuning', head: 'hoofdsteun' }
 const END_CODE: Record<EndId, string> = { open: 'O', arm: 'A', head: 'H' }
@@ -55,7 +62,10 @@ export const configCode = (config: Config) =>
   `${END_CODE[config.left]}·${config.seats}·${END_CODE[config.right]}${config.stool ? ' + V' : ''}`
 
 export const isSameModules = (first: Modules, second: Modules) =>
-  first.seats === second.seats && first.left === second.left && first.right === second.right && first.stool === second.stool
+  first.seats === second.seats &&
+  first.left === second.left &&
+  first.right === second.right &&
+  first.stool === second.stool
 
 export interface PageState {
   config: Config
@@ -71,8 +81,14 @@ const endFromUrl = (value: string | null, fallback: EndId) =>
 function lastViewed(): Config | undefined {
   const recent = loadRecent()[0]
   const ends = Object.keys(END_IN_URL)
-  const known = recent && SEATS.some((seat) => seat.id === recent.seats) && ends.includes(recent.left) && ends.includes(recent.right)
-    && typeof recent.stool === 'boolean' && MATERIALS.some((material) => material.id === recent.material) && COLORS.some((color) => color.id === recent.color)
+  const known =
+    recent &&
+    SEATS.some((seat) => seat.id === recent.seats) &&
+    ends.includes(recent.left) &&
+    ends.includes(recent.right) &&
+    typeof recent.stool === 'boolean' &&
+    MATERIALS.some((material) => material.id === recent.material) &&
+    COLORS.some((color) => color.id === recent.color)
   return known ? recent : undefined
 }
 
@@ -84,7 +100,8 @@ export function readState(params: URLSearchParams, fallback: Config): PageState 
       left: endFromUrl(params.get(URL_PARAMS.left), fallback.left),
       right: endFromUrl(params.get(URL_PARAMS.right), fallback.right),
       stool: params.has(URL_PARAMS.stool) ? params.get(URL_PARAMS.stool) === YES : fallback.stool,
-      material: MATERIALS.find((material) => material.slug === params.get(URL_PARAMS.material))?.id ?? fallback.material,
+      material:
+        MATERIALS.find((material) => material.slug === params.get(URL_PARAMS.material))?.id ?? fallback.material,
       color: COLORS.find((color) => color.slug === params.get(URL_PARAMS.color))?.id ?? fallback.color,
     },
     style: STYLES.find((style) => STYLE_IN_URL[style] === params.get(URL_PARAMS.houseStyle)) ?? 'neutral',

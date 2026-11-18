@@ -67,9 +67,16 @@ export function ModelPage() {
               'radial-gradient(75% 65% at 50% 38%, var(--paper) 0%, var(--surface) 58%, color-mix(in srgb, var(--surface) 84%, var(--ink)) 100%)',
           }}
         >
-          <Viewer3D src={variant.src} color={colorInfo.hex} autoRotate={rotate} reset={reset}
+          <Viewer3D
+            src={variant.src}
+            color={colorInfo.hex}
+            autoRotate={rotate}
+            reset={reset}
             label={t('model.image', { shape: variantName.toLowerCase(), color: colorName.toLowerCase() })}
-            loading={t('model.loading')} errorTitle={t('model.error.title')} errorText={t('model.error.text')} />
+            loading={t('model.loading')}
+            errorTitle={t('model.error.title')}
+            errorText={t('model.error.text')}
+          />
         </div>
 
         <div className="pointer-events-none absolute inset-0 flex flex-col justify-between p-3 sm:p-4 lg:p-6">
@@ -83,12 +90,19 @@ export function ModelPage() {
               {t('model.drag')}
             </p>
             <div className="pointer-events-auto flex flex-wrap gap-2">
-              <button type="button" aria-pressed={rotate} onClick={() => setRotate((on) => !on)}
-                className="min-h-10 bg-paper/90 px-3 py-2 text-[13px] font-bold backdrop-blur-sm transition-colors hover:bg-surface aria-pressed:bg-chosen">
+              <button
+                type="button"
+                aria-pressed={rotate}
+                onClick={() => setRotate((on) => !on)}
+                className="min-h-10 bg-paper/90 px-3 py-2 text-[13px] font-bold backdrop-blur-sm transition-colors hover:bg-surface aria-pressed:bg-chosen"
+              >
                 {rotate ? t('model.stop') : t('model.rotate')}
               </button>
-              <button type="button" onClick={() => setReset((count) => count + 1)}
-                className="min-h-10 bg-paper/90 px-3 py-2 text-[13px] font-bold backdrop-blur-sm transition-colors hover:bg-surface">
+              <button
+                type="button"
+                onClick={() => setReset((count) => count + 1)}
+                className="min-h-10 bg-paper/90 px-3 py-2 text-[13px] font-bold backdrop-blur-sm transition-colors hover:bg-surface"
+              >
                 {t('model.reset')}
               </button>
             </div>
@@ -106,7 +120,12 @@ export function ModelPage() {
         <Step name="model-shape" title={t('model.shape')} question={t('model.shape.question')} value={variantName}>
           <div className="grid gap-2.5 sm:grid-cols-3">
             {VARIANTS.map((item) => (
-              <Choice key={item.id} name="model-shape" checked={variantId === item.id} onSelect={() => setVariantId(item.id)}>
+              <Choice
+                key={item.id}
+                name="model-shape"
+                checked={variantId === item.id}
+                onSelect={() => setVariantId(item.id)}
+              >
                 <span className="block min-h-[6.5rem] px-3 py-4">
                   <span className="heading block text-[1.7rem] leading-none">{t(item.label)}</span>
                   <span className="mt-2 block text-[13px] leading-snug text-ink-soft">{t(item.meta)}</span>
@@ -121,7 +140,9 @@ export function ModelPage() {
             {COLORS.map((item) => (
               <Choice key={item.id} name="model-color" checked={color === item.id} onSelect={() => setColor(item.id)}>
                 <Swatch material="basic" color={item.id} className="aspect-[3/4] w-full" />
-                <span className={`mt-2.5 block text-[13px] leading-tight ${color === item.id ? 'font-bold text-ink' : 'text-ink-soft'}`}>
+                <span
+                  className={`mt-2.5 block text-[13px] leading-tight ${color === item.id ? 'font-bold text-ink' : 'text-ink-soft'}`}
+                >
                   {pick(item.label)}
                 </span>
               </Choice>
@@ -130,11 +151,15 @@ export function ModelPage() {
         </Step>
 
         <section className="mt-6 bg-surface px-6 pb-6 pt-5 lg:sticky lg:bottom-0 lg:z-10 lg:mt-auto lg:px-10">
-          <p className="text-[14px] font-bold tabular-nums">{t('model.summary', { shape: variantName, color: colorName })}</p>
+          <p className="text-[14px] font-bold tabular-nums">
+            {t('model.summary', { shape: variantName, color: colorName })}
+          </p>
           <Link to="configurator" config={config} className="order mt-4">
             <span className="flex items-center gap-3">
               {t('model.cta')}
-              <span className="arrow" aria-hidden="true">→</span>
+              <span className="arrow" aria-hidden="true">
+                →
+              </span>
             </span>
           </Link>
           <p className="mt-2.5 text-[13px] text-ink-soft">{t('model.cta.text')}</p>
@@ -159,11 +184,27 @@ const CAMERA_FIT = {
 }
 const CAMERA = { fov: 50, near: 0.1, far: 100, start: [3.4, 1.8, 4.2] as const }
 // floorMargin keeps the camera just above the floor
-const CONTROLS = { damping: 0.06, rotateSpeed: 0.9, minDistance: 3, maxDistance: 4.8, minPolarAngle: 0.95, floorMargin: 0.04, target: [0, 0.55, 0] as const }
+const CONTROLS = {
+  damping: 0.06,
+  rotateSpeed: 0.9,
+  minDistance: 3,
+  maxDistance: 4.8,
+  minPolarAngle: 0.95,
+  floorMargin: 0.04,
+  target: [0, 0.55, 0] as const,
+}
 const ENVIRONMENT = { blur: 0.04, intensity: 0.5 }
 const LIGHTS = {
   sky: { sky: 0xf4f1ea, ground: 0xb3aca2, intensity: 0.6 },
-  key: { color: 0xfff6ec, intensity: 1.6, position: [4.4, 5.6, 4.2] as const, shadowArea: 5, bias: -0.0004, normalBias: 0.02, softness: 4 },
+  key: {
+    color: 0xfff6ec,
+    intensity: 1.6,
+    position: [4.4, 5.6, 4.2] as const,
+    shadowArea: 5,
+    bias: -0.0004,
+    normalBias: 0.02,
+    softness: 4,
+  },
   rim: { color: 0xdfe6ea, intensity: 0.35, position: [-4, 3.5, -3] as const },
 }
 // sharper shadows on big screens, phones get the cheap ones
@@ -455,7 +496,10 @@ function buildRoom() {
   front.receiveShadow = true
   group.add(front)
 
-  const ceiling = new THREE.Mesh(new THREE.PlaneGeometry(ROOM.size, ROOM.size), new THREE.MeshBasicMaterial({ color: '#ece9e3' }))
+  const ceiling = new THREE.Mesh(
+    new THREE.PlaneGeometry(ROOM.size, ROOM.size),
+    new THREE.MeshBasicMaterial({ color: '#ece9e3' }),
+  )
   ceiling.rotation.x = Math.PI / 2
   ceiling.position.y = height
   group.add(ceiling)
@@ -584,7 +628,10 @@ function buildRoom() {
 
   // a window on the back wall, warm daylight
   const paneMaterial = new THREE.MeshStandardMaterial({
-    color: '#f2f2ed', emissive: '#e8eceb', emissiveIntensity: 0.35, roughness: 0.65,
+    color: '#f2f2ed',
+    emissive: '#e8eceb',
+    emissiveIntensity: 0.35,
+    roughness: 0.65,
   })
   const pane = new THREE.Mesh(new THREE.PlaneGeometry(1.4, 1.5), paneMaterial)
   pane.position.set(2.75, 1.55, -4.99)
@@ -616,7 +663,10 @@ function buildRoom() {
 
   // soft curtains at the window
   const curtainMaterial = new THREE.MeshStandardMaterial({
-    color: '#d8d0c5', roughness: 0.96, metalness: 0, side: THREE.DoubleSide,
+    color: '#d8d0c5',
+    roughness: 0.96,
+    metalness: 0,
+    side: THREE.DoubleSide,
   })
   for (const x of [1.83, 3.67]) {
     const geometry = new THREE.PlaneGeometry(0.4, 2.15, 12, 1)
@@ -644,8 +694,10 @@ function buildRoom() {
   pot.position.y = 0.16
   pot.castShadow = true
   plant.add(pot)
-  const soil = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.18, 0.03, 20),
-    new THREE.MeshStandardMaterial({ color: '#3f3228', roughness: 1 }))
+  const soil = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.18, 0.18, 0.03, 20),
+    new THREE.MeshStandardMaterial({ color: '#3f3228', roughness: 1 }),
+  )
   soil.position.y = 0.31
   plant.add(soil)
 
@@ -682,9 +734,24 @@ function buildRoom() {
 
   const branchMaterial = new THREE.MeshStandardMaterial({ color: '#6b5542', roughness: 0.9 })
   const branches = [
-    [[0, 0.66, 0], [0.08, 0.95, 0.02], [-0.1, 1.2, 0.05], [0.12, 1.5, 0]],
-    [[0.03, 0.66, 0.03], [0.2, 0.9, 0], [0.05, 1.15, -0.08], [0.18, 1.35, -0.12]],
-    [[-0.02, 0.66, 0.02], [-0.18, 0.9, 0.05], [0.02, 1.1, 0.12], [-0.08, 1.3, 0.18]],
+    [
+      [0, 0.66, 0],
+      [0.08, 0.95, 0.02],
+      [-0.1, 1.2, 0.05],
+      [0.12, 1.5, 0],
+    ],
+    [
+      [0.03, 0.66, 0.03],
+      [0.2, 0.9, 0],
+      [0.05, 1.15, -0.08],
+      [0.18, 1.35, -0.12],
+    ],
+    [
+      [-0.02, 0.66, 0.02],
+      [-0.18, 0.9, 0.05],
+      [0.02, 1.1, 0.12],
+      [-0.08, 1.3, 0.18],
+    ],
   ]
   for (const points of branches) {
     const curve = new THREE.CatmullRomCurve3(points.map(([x, y, z]) => new THREE.Vector3(x, y, z)))
@@ -788,7 +855,16 @@ function removeRoot(scene: THREE.Scene, root: THREE.Group) {
   })
 }
 
-function Viewer3D({ src, color, autoRotate, reset, label, loading, errorTitle, errorText }: {
+function Viewer3D({
+  src,
+  color,
+  autoRotate,
+  reset,
+  label,
+  loading,
+  errorTitle,
+  errorText,
+}: {
   src: string
   color: string
   autoRotate: boolean
@@ -882,7 +958,12 @@ function Viewer3D({ src, color, autoRotate, reset, label, loading, errorTitle, e
     nextScene.add(roomGroup)
 
     const blobTexture = shadowTexture()
-    const blobMaterial = new THREE.MeshBasicMaterial({ map: blobTexture, transparent: true, opacity: FLOOR_SHADOW.opacity, depthWrite: false })
+    const blobMaterial = new THREE.MeshBasicMaterial({
+      map: blobTexture,
+      transparent: true,
+      opacity: FLOOR_SHADOW.opacity,
+      depthWrite: false,
+    })
     const blob = new THREE.Mesh(new THREE.PlaneGeometry(FLOOR_SHADOW.width, FLOOR_SHADOW.depth), blobMaterial)
     blob.rotation.x = -Math.PI / 2
     blob.position.y = FLOOR_SHADOW.height
