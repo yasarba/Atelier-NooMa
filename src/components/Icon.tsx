@@ -89,13 +89,15 @@ export function BagIcon() {
   )
 }
 
+const MAX_COUNT_SHOWN = 9
+
 // small red counter that sits on the corner of the bag or heart
 export function CountBadge({ count = 0, bump = false }: { count?: number; bump?: boolean }) {
   if (count <= 0) return null
   return (
     <span aria-hidden="true"
       className={`pointer-events-none absolute right-0.5 top-0.5 grid h-[1.1rem] min-w-[1.1rem] place-items-center rounded-full bg-[#b3261e] px-1 text-[10px] font-extrabold leading-none tabular-nums text-white shadow-[0_1px_3px_rgba(31,28,25,0.3)] ${bump ? 'bump' : ''}`}>
-      {count > 9 ? '9+' : count}
+      {count > MAX_COUNT_SHOWN ? `${MAX_COUNT_SHOWN}+` : count}
     </span>
   )
 }

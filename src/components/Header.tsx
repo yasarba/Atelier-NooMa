@@ -19,7 +19,7 @@ import {
 import { Link } from './Link'
 import { SearchInline } from './Search'
 
-type Group = 'kopen' | 'over'
+type Group = 'shop' | 'about'
 // only one open at a time
 type Panel = 'menu' | 'search' | 'lang'
 
@@ -27,6 +27,15 @@ interface NavItem {
   label: string
   to: Page
 }
+
+// the menu group is underlined on these pages
+// the header's height until it has been measured
+const FALLBACK_HEIGHT_PX = 65
+// the menu links come in one after another
+const MENU_ITEM_DELAY_MS = { first: 40, step: 35 }
+
+const SHOP_PAGES: Page[] = ['shop', 'configurator', 'parts', 'sofa', 'collections', 'giftCard']
+const ABOUT_PAGES: Page[] = ['story', 'support']
 
 const LANGS: { code: Lang; label: string; short: string }[] = [
   { code: 'nl', label: 'Nederlands', short: 'NL' },
@@ -47,7 +56,7 @@ function useOnPhoto(home: boolean, ref: RefObject<HTMLElement | null>) {
       return
     }
     const update = () => {
-      const height = ref.current?.offsetHeight ?? 65
+      const height = ref.current?.offsetHeight ?? FALLBACK_HEIGHT_PX
       setOnPhoto(window.scrollY < Math.max(0, window.innerHeight - height))
     }
     update()
@@ -93,46 +102,46 @@ export default function Header({ cartCount, lang, onLang, onBasket }: {
     setGroup(null)
   }
 
-  const current = LANGS.find((l) => l.code === lang) ?? LANGS[0]
+  const current = LANGS.find((language) => language.code === lang) ?? LANGS[0]
   const iconButton = `icon-button relative grid size-10 place-items-center transition-[background-color] sm:size-11 ${transparent ? 'hover:bg-white/15' : 'hover:bg-surface'}`
 
   const groups: { id: Group; label: string; to: Page; active: boolean; items: NavItem[] }[] = [
     {
-      id: 'kopen',
-      label: t('nav.kopen'),
-      to: 'kopen',
-      active: ['kopen', 'kiezen', 'onderdelen', 'bank', 'collecties', 'cadeaubon'].includes(page),
+      id: 'shop',
+      label: t('nav.buy'),
+      to: 'shop',
+      active: SHOP_PAGES.includes(page),
       items: [
-        { label: t('nav.kopen.banken'), to: 'kopen' },
-        { label: t('nav.kopen.samen'), to: 'kiezen' },
-        { label: t('nav.kopen.accessoires'), to: 'onderdelen' },
-        { label: t('nav.collecties'), to: 'collecties' },
-        { label: t('bon.titel'), to: 'cadeaubon' },
+        { label: t('nav.buy.sofas'), to: 'shop' },
+        { label: t('nav.buy.configure'), to: 'configurator' },
+        { label: t('nav.buy.accessories'), to: 'parts' },
+        { label: t('nav.collections'), to: 'collections' },
+        { label: t('giftCard.title'), to: 'giftCard' },
       ],
     },
     {
-      id: 'over',
-      label: t('nav.over'),
-      to: 'verhaal',
-      active: ['verhaal', 'service'].includes(page),
+      id: 'about',
+      label: t('nav.about'),
+      to: 'story',
+      active: ABOUT_PAGES.includes(page),
       items: [
-        { label: t('nav.over'), to: 'verhaal' },
-        { label: t('nav.over.faq'), to: 'service' },
+        { label: t('nav.about'), to: 'story' },
+        { label: t('nav.about.faq'), to: 'support' },
       ],
     },
   ]
 
   const menuItems: NavItem[] = [
-    { label: t('nav.home.kort'), to: 'home' },
-    ...groups.flatMap((g) => g.items),
-    { label: t('balk.zakelijk'), to: 'zakelijk' },
-    { label: t('nav.bestellingen'), to: 'bestellingen' },
+    { label: t('nav.home.short'), to: 'home' },
+    ...groups.flatMap((navGroup) => navGroup.items),
+    { label: t('nav.business'), to: 'business' },
+    { label: t('nav.orders'), to: 'orders' },
     { label: t('nav.contact'), to: 'contact' },
   ]
 
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key !== 'Escape') return
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return
       setOpenPanel(null)
       setGroup(null)
     }
@@ -142,8 +151,8 @@ export default function Header({ cartCount, lang, onLang, onBasket }: {
 
   useEffect(() => {
     if (!group) return
-    const onDown = (e: PointerEvent) => {
-      if (nav.current && !nav.current.contains(e.target as Node)) setGroup(null)
+    const onDown = (event: PointerEvent) => {
+      if (nav.current && !nav.current.contains(event.target as Node)) setGroup(null)
     }
     document.addEventListener('pointerdown', onDown)
     return () => document.removeEventListener('pointerdown', onDown)
@@ -157,22 +166,22 @@ export default function Header({ cartCount, lang, onLang, onBasket }: {
   return (
     <header
       ref={ref}
-      data-foto={transparent || undefined}
-      style={{ viewTransitionName: 'kop' }}
+      data-photo={transparent || undefined}
+      style={{ viewTransitionName: 'header' }}
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
-      className={`kop sticky top-0 z-40 border-b transition-colors duration-300 ${transparent ? 'border-transparent bg-transparent text-white' : 'border-line bg-paper text-ink'}`}
+      className={`site-header sticky top-0 z-40 border-b transition-colors duration-300 ${transparent ? 'border-transparent bg-transparent text-white' : 'border-line bg-paper text-ink'}`}
     >
       {transparent && <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10" style={photoGradient} />}
 
       {/* Slim upper bar */}
-      <div className="kop-content">
+      <div className="site-header-content">
         <div className="mx-auto grid h-16 w-full max-w-[110rem] grid-cols-[1fr_auto_1fr] items-center gap-2 px-3 sm:px-4 lg:px-8">
           <div className="flex min-w-0 items-center gap-1 sm:gap-3 lg:gap-6">
             <button
               type="button"
               className={`${iconButton} lg:hidden`}
-              aria-label={menuOpen ? t('nav.sluiten') : t('nav.menu')}
+              aria-label={menuOpen ? t('nav.close') : t('nav.menu')}
               aria-expanded={menuOpen}
               onClick={() => togglePanel('menu')}
             >
@@ -185,7 +194,7 @@ export default function Header({ cartCount, lang, onLang, onBasket }: {
                 className="flex items-center gap-1 py-2 text-[13px] opacity-80 transition-opacity hover:opacity-100 sm:gap-1.5"
                 aria-haspopup="listbox"
                 aria-expanded={langOpen}
-                aria-label={t('nav.taal')}
+                aria-label={t('nav.language')}
                 onClick={() => togglePanel('lang')}
               >
                 <GlobeIcon className="size-3.5 sm:size-4" />
@@ -197,22 +206,22 @@ export default function Header({ cartCount, lang, onLang, onBasket }: {
               {langOpen && (
                 <>
                   <div className="fixed inset-0 z-40" aria-hidden="true" onClick={() => setOpenPanel(null)} />
-                  <ul role="listbox" aria-label={t('nav.taal')}
+                  <ul role="listbox" aria-label={t('nav.language')}
                     className="nav-drop absolute left-0 top-full z-50 mt-2 w-48 border border-line bg-paper p-1 text-ink shadow-[0_18px_45px_rgba(31,28,25,0.14)]">
-                    {LANGS.map((l) => (
-                      <li key={l.code}>
+                    {LANGS.map((language) => (
+                      <li key={language.code}>
                         <button
                           type="button"
                           role="option"
-                          aria-selected={l.code === lang}
+                          aria-selected={language.code === lang}
                           onClick={() => {
-                            onLang(l.code)
+                            onLang(language.code)
                             setOpenPanel(null)
                           }}
-                          className={`flex w-full items-center gap-3 px-3 py-2.5 text-left text-[14px] transition-colors hover:bg-surface ${l.code === lang ? 'font-bold' : 'text-ink-soft'}`}
+                          className={`flex w-full items-center gap-3 px-3 py-2.5 text-left text-[14px] transition-colors hover:bg-surface ${language.code === lang ? 'font-bold' : 'text-ink-soft'}`}
                         >
-                          <span className="w-6 text-[11px] font-bold tracking-[0.08em] text-ink-soft">{l.short}</span>
-                          {l.label}
+                          <span className="w-6 text-[11px] font-bold tracking-[0.08em] text-ink-soft">{language.short}</span>
+                          {language.label}
                         </button>
                       </li>
                     ))}
@@ -235,24 +244,24 @@ export default function Header({ cartCount, lang, onLang, onBasket }: {
           </div>
 
           <div className={`-mr-1 flex items-center justify-end gap-0.5 lg:mr-0 ${transparent ? 'text-white' : 'text-ink'}`}>
-            <Link to="bestellingen" aria-label={t('nav.bestellingen')}
+            <Link to="orders" aria-label={t('nav.orders')}
               className={`${iconButton} hidden lg:grid`}>
               <UserIcon />
             </Link>
 
-            <button type="button" aria-label={t('nav.zoeken')} aria-expanded={searchOpen}
+            <button type="button" aria-label={t('nav.search')} aria-expanded={searchOpen}
               onClick={() => togglePanel('search')} className={`${iconButton} lg:hidden`}>
               <SearchIcon />
             </button>
 
-            <Link to="verlanglijst"
-              aria-label={wishes.length ? t('wens.link', { count: wishes.length }) : t('wens.titel')}
+            <Link to="wishlist"
+              aria-label={wishes.length ? t('wishlist.link', { count: wishes.length }) : t('wishlist.title')}
               className={iconButton}>
               <HeartIcon />
               <CountBadge key={wishes.length} count={wishes.length} bump />
             </Link>
 
-            <button type="button" onClick={onBasket} aria-label={`${t('nav.mand')} (${cartCount})`} className={iconButton}>
+            <button type="button" onClick={onBasket} aria-label={`${t('nav.cart')} (${cartCount})`} className={iconButton}>
               <BagIcon />
               <CountBadge key={cartCount} count={cartCount} bump />
             </button>
@@ -271,31 +280,31 @@ export default function Header({ cartCount, lang, onLang, onBasket }: {
         <nav aria-label={t('nav.label')}
           className={`mx-auto flex h-14 items-center justify-center gap-8 transition-none xl:gap-12 ${transparent ? 'text-white' : 'text-ink'}`}>
           <Link to="home" aria-current={page === 'home' ? 'page' : undefined} className={navLink}>
-            {t('nav.home.kort')}
+            {t('nav.home.short')}
           </Link>
 
-          {groups.map((g) => {
-            const open = group === g.id
+          {groups.map((navGroup) => {
+            const open = group === navGroup.id
             return (
-              <div key={g.id} className="relative flex h-full items-center"
-                onMouseEnter={() => setGroup(g.id)}>
+              <div key={navGroup.id} className="relative flex h-full items-center"
+                onMouseEnter={() => setGroup(navGroup.id)}>
                 <div className="flex h-full items-center gap-1">
-                  <Link to={g.to} aria-current={g.active ? 'page' : undefined} className={navLink}>
-                    {g.label}
+                  <Link to={navGroup.to} aria-current={navGroup.active ? 'page' : undefined} className={navLink}>
+                    {navGroup.label}
                   </Link>
-                  <button type="button" aria-expanded={open} aria-controls={`nav-${g.id}`}
-                    aria-label={`${g.label} menu`}
-                    onClick={() => setGroup(open ? null : g.id)}
+                  <button type="button" aria-expanded={open} aria-controls={`nav-${navGroup.id}`}
+                    aria-label={`${navGroup.label} menu`}
+                    onClick={() => setGroup(open ? null : navGroup.id)}
                     className="grid size-6 place-items-center">
                     <ChevronIcon className={`size-3.5 transition-transform duration-200 ${open ? 'rotate-180' : ''}`} />
                   </button>
                 </div>
 
                 {open && (
-                  <div id={`nav-${g.id}`}
+                  <div id={`nav-${navGroup.id}`}
                     className="nav-drop absolute left-0 top-full z-50 border border-line bg-paper p-1.5 text-ink shadow-[0_18px_45px_rgba(31,28,25,0.14)]">
                     <ul className="min-w-[13rem]">
-                      {g.items.map((item) => (
+                      {navGroup.items.map((item) => (
                         <li key={item.to}>
                           <Link to={item.to} onClick={() => setGroup(null)}
                             aria-current={page === item.to ? 'page' : undefined}
@@ -311,13 +320,13 @@ export default function Header({ cartCount, lang, onLang, onBasket }: {
             )
           })}
 
-          <Link to="zakelijk" aria-current={page === 'zakelijk' ? 'page' : undefined} className={navLink}>
-            {t('balk.zakelijk')}
+          <Link to="business" aria-current={page === 'business' ? 'page' : undefined} className={navLink}>
+            {t('nav.business')}
           </Link>
 
           <button type="button" aria-expanded={searchOpen} onClick={() => togglePanel('search')}
             className={`${navLink} normal-case tracking-[0.16em]`}>
-            {t('nav.zoeken')}
+            {t('nav.search')}
             <SearchIcon className="size-4 opacity-70" />
           </button>
         </nav>
@@ -342,7 +351,7 @@ export default function Header({ cartCount, lang, onLang, onBasket }: {
                 to={item.to}
                 aria-current={page === item.to ? 'page' : undefined}
                 onClick={() => setOpenPanel(null)}
-                style={{ animationDelay: `${40 + i * 35}ms` }}
+                style={{ animationDelay: `${MENU_ITEM_DELAY_MS.first + i * MENU_ITEM_DELAY_MS.step}ms` }}
                 className="menu-item block border-b border-line py-3 font-display text-[1.6rem] leading-tight transition-colors hover:text-accent aria-[current=page]:text-accent"
               >
                 {item.label}
@@ -350,11 +359,11 @@ export default function Header({ cartCount, lang, onLang, onBasket }: {
             ))}
 
             <div className="mt-5 flex gap-2">
-              {LANGS.map((l) => (
-                <button key={l.code} type="button" aria-pressed={l.code === lang}
-                  onClick={() => onLang(l.code)}
-                  className={`border px-4 py-1.5 text-[13px] transition-colors ${l.code === lang ? 'border-ink bg-ink text-paper' : 'border-line text-ink-soft hover:bg-surface'}`}>
-                  {l.label}
+              {LANGS.map((language) => (
+                <button key={language.code} type="button" aria-pressed={language.code === lang}
+                  onClick={() => onLang(language.code)}
+                  className={`border px-4 py-1.5 text-[13px] transition-colors ${language.code === lang ? 'border-ink bg-ink text-paper' : 'border-line text-ink-soft hover:bg-surface'}`}>
+                  {language.label}
                 </button>
               ))}
             </div>
@@ -383,17 +392,17 @@ function PromoDialog({ open, onClose }: { open: boolean; onClose: () => void }) 
       onClick={(event) => event.target === ref.current && ref.current?.close()}
       className="m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-3xl border-0 bg-paper p-0 text-ink shadow-2xl backdrop:bg-black/60">
       <div className="flex items-center justify-between gap-4 px-4 py-3 sm:px-6">
-        <h2 id="promo-title" className="heading text-2xl">{t('film.titel')}</h2>
-        <button type="button" aria-label={t('nav.sluiten')} onClick={() => ref.current?.close()}
+        <h2 id="promo-title" className="heading text-2xl">{t('film.title')}</h2>
+        <button type="button" aria-label={t('nav.close')} onClick={() => ref.current?.close()}
           className="grid size-11 shrink-0 place-items-center text-2xl leading-none transition-colors hover:bg-surface">
           <span aria-hidden="true">&times;</span>
         </button>
       </div>
       {open && (
-        <video autoPlay muted controls playsInline poster="./renders/modern/video/breed.webp"
+        <video autoPlay muted controls playsInline poster="./renders/modern/video/wide.webp"
           className="block aspect-video w-full bg-black">
-          <source src="./renders/modern/video/breed-av1.mp4" type='video/mp4; codecs="av01.0.08M.10"' />
-          <source src="./renders/modern/video/breed.mp4" type="video/mp4" />
+          <source src="./renders/modern/video/wide-av1.mp4" type='video/mp4; codecs="av01.0.08M.10"' />
+          <source src="./renders/modern/video/wide.mp4" type="video/mp4" />
         </video>
       )}
     </dialog>

@@ -23,23 +23,37 @@ const SMALL = new Set([
   'where', 'when', 'which', 'it',
 ])
 
-// 3 starts with, 2 contains, 1 typo, 0 no
+// how well a typed word fits a word of an entry
+const FIT = { start: 3, inside: 2, typo: 1, none: 0 }
+// shorter typed words only count when a word starts with them
+const MIN_INSIDE_LENGTH = 3
+// a name counts double
+const NAME_WEIGHT = 2
+
+// at 7 letters for two, contact found compact
+const TYPOS_FROM_LENGTH = { one: 4, two: 8 }
+
+function allowedTypos(length: number) {
+  if (length >= TYPOS_FROM_LENGTH.two) return 2
+  if (length >= TYPOS_FROM_LENGTH.one) return 1
+  return 0
+}
+
 // typo only in titles
 function fits(typed: string, word: string, typos: boolean) {
-  if (word.startsWith(typed)) return 3
-  if (typed.length >= 3 && word.includes(typed)) return 2
-  if (!typos) return 0
-  // at 7 contact found compact
-  const max = typed.length >= 8 ? 2 : typed.length >= 4 ? 1 : 0
-  if (!max) return 0
+  if (word.startsWith(typed)) return FIT.start
+  if (typed.length >= MIN_INSIDE_LENGTH && word.includes(typed)) return FIT.inside
+  if (!typos) return FIT.none
+  const max = allowedTypos(typed.length)
+  if (!max) return FIT.none
   // start or end only (grijs found verlanglijst)
   // same first letter or ivoor finds voor
   for (const len of [typed.length - 1, typed.length, typed.length + 1]) {
     for (const piece of [word.slice(0, len), word.slice(-len)]) {
-      if (piece.length === len && piece[0] === typed[0] && edits(typed, piece) <= max) return 1
+      if (piece.length === len && piece[0] === typed[0] && edits(typed, piece) <= max) return FIT.typo
     }
   }
-  return 0
+  return FIT.none
 }
 
 // name counts double and can have a typo
@@ -59,7 +73,7 @@ export function find<T extends Findable>(list: T[], query: string): T[] {
     let found = 0
     let score = 0
     for (const word of typed) {
-      const best = Math.max(0, ...name.map((nameWord) => fits(word, nameWord, true) * 2), ...rest.map((otherWord) => fits(word, otherWord, false)))
+      const best = Math.max(0, ...name.map((nameWord) => fits(word, nameWord, true) * NAME_WEIGHT), ...rest.map((otherWord) => fits(word, otherWord, false)))
       if (best) found++
       score += best
     }

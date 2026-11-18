@@ -15,7 +15,7 @@ export function GiftCard({ amount, className = '' }: { amount: number; className
   )
 }
 
-const folder = ({ item, seats = 2 }: Loose) => (item === 'zitdeel' ? `zit-${seats}` : item)
+const folder = ({ item, seats = 2 }: Loose) => (item === 'seat' ? `seat-${seats}` : item)
 
 // fades the edge so the square never shows
 const EDGE = 'linear-gradient(to right, transparent, #000 6%, #000 94%, transparent), linear-gradient(transparent, #000 6%, #000 94%, transparent)'
@@ -24,10 +24,10 @@ export const fade = { maskImage: EDGE, WebkitMaskImage: EDGE, maskComposite: 'in
 // a swatch when it cant load (file://)
 export function ItemPic({ line, className = '' }: { line: Loose; className?: string }) {
   const [failed, setFailed] = useState('')
-  const material = line.material ?? 'basis'
-  const color = line.color ?? 'ivoor'
+  const material = line.material ?? 'basic'
+  const color = line.color ?? 'ivory'
 
-  if (line.item === 'cadeaubon') {
+  if (line.item === 'gift-card') {
     return (
       <span className={`flex items-center justify-center ${className}`}>
         <GiftCard amount={line.amount ?? 0} className="max-h-full w-[78%]" />
@@ -35,9 +35,9 @@ export function ItemPic({ line, className = '' }: { line: Loose; className?: str
     )
   }
 
-  if (line.item === 'stalen') {
+  if (line.item === 'swatches') {
     return (
-      <span className={`stalen ${className}`} aria-hidden="true">
+      <span className={`swatch-set ${className}`} aria-hidden="true">
         <span>
           {MATERIALS.map((option, i) => (
             <Swatch key={option.id} material={option.id} color={COLORS[(i * 2 + 1) % COLORS.length].id} className="aspect-[3/4] w-full" />
@@ -47,7 +47,7 @@ export function ItemPic({ line, className = '' }: { line: Loose; className?: str
     )
   }
 
-  const src = `./renders/onderdelen/${folder(line)}/${material}/${color}.webp`
+  const src = `./renders/parts/${folder(line)}/${material}/${color}.webp`
   return (
     <span className={`flex items-center justify-center ${className}`}>
       {failed === src ? (

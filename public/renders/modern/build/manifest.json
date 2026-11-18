@@ -1,0 +1,324 @@
+{
+ "wide": {
+  "size": [
+   2560,
+   1440
+  ],
+  "frames": 196,
+  "holds": [
+   35,
+   75,
+   115,
+   155,
+   195
+  ],
+  "clips": 5,
+  "layers": {
+   "basic/wine-red": [
+    947,
+    593,
+    1506,
+    509
+   ],
+   "basic/old-rose": [
+    947,
+    593,
+    1506,
+    509
+   ],
+   "basic/copper": [
+    947,
+    593,
+    1506,
+    509
+   ],
+   "basic/ivory": [
+    947,
+    593,
+    1506,
+    509
+   ],
+   "basic/ink": [
+    947,
+    593,
+    1506,
+    509
+   ],
+   "basic/moss-green": [
+    947,
+    593,
+    1506,
+    509
+   ],
+   "comfort/wine-red": [
+    947,
+    593,
+    1506,
+    509
+   ],
+   "comfort/old-rose": [
+    947,
+    593,
+    1506,
+    509
+   ],
+   "comfort/copper": [
+    947,
+    593,
+    1506,
+    509
+   ],
+   "comfort/ivory": [
+    947,
+    593,
+    1506,
+    509
+   ],
+   "comfort/ink": [
+    947,
+    593,
+    1506,
+    509
+   ],
+   "comfort/moss-green": [
+    947,
+    593,
+    1506,
+    509
+   ],
+   "luxury/wine-red": [
+    947,
+    593,
+    1506,
+    509
+   ],
+   "luxury/old-rose": [
+    947,
+    593,
+    1506,
+    509
+   ],
+   "luxury/copper": [
+    947,
+    593,
+    1506,
+    509
+   ],
+   "luxury/ivory": [
+    947,
+    593,
+    1506,
+    509
+   ],
+   "luxury/ink": [
+    947,
+    593,
+    1506,
+    509
+   ],
+   "luxury/moss-green": [
+    947,
+    593,
+    1506,
+    509
+   ],
+   "exclusive/wine-red": [
+    947,
+    593,
+    1506,
+    509
+   ],
+   "exclusive/old-rose": [
+    947,
+    593,
+    1506,
+    509
+   ],
+   "exclusive/copper": [
+    947,
+    593,
+    1506,
+    509
+   ],
+   "exclusive/ivory": [
+    947,
+    593,
+    1506,
+    509
+   ],
+   "exclusive/ink": [
+    947,
+    593,
+    1506,
+    509
+   ],
+   "exclusive/moss-green": [
+    947,
+    593,
+    1506,
+    509
+   ]
+  }
+ },
+ "narrow": {
+  "size": [
+   1080,
+   1920
+  ],
+  "frames": 196,
+  "holds": [
+   35,
+   75,
+   115,
+   155,
+   195
+  ],
+  "clips": 5,
+  "layers": {
+   "basic/wine-red": [
+    139,
+    512,
+    780,
+    377
+   ],
+   "basic/old-rose": [
+    139,
+    512,
+    780,
+    377
+   ],
+   "basic/copper": [
+    139,
+    512,
+    780,
+    377
+   ],
+   "basic/ivory": [
+    139,
+    512,
+    780,
+    377
+   ],
+   "basic/ink": [
+    139,
+    512,
+    780,
+    377
+   ],
+   "basic/moss-green": [
+    139,
+    512,
+    780,
+    377
+   ],
+   "comfort/wine-red": [
+    139,
+    512,
+    780,
+    377
+   ],
+   "comfort/old-rose": [
+    139,
+    512,
+    780,
+    377
+   ],
+   "comfort/copper": [
+    139,
+    512,
+    780,
+    377
+   ],
+   "comfort/ivory": [
+    139,
+    512,
+    780,
+    377
+   ],
+   "comfort/ink": [
+    139,
+    512,
+    780,
+    377
+   ],
+   "comfort/moss-green": [
+    139,
+    512,
+    780,
+    377
+   ],
+   "luxury/wine-red": [
+    139,
+    512,
+    780,
+    377
+   ],
+   "luxury/old-rose": [
+    139,
+    512,
+    780,
+    377
+   ],
+   "luxury/copper": [
+    139,
+    512,
+    780,
+    377
+   ],
+   "luxury/ivory": [
+    139,
+    512,
+    780,
+    377
+   ],
+   "luxury/ink": [
+    139,
+    512,
+    780,
+    377
+   ],
+   "luxury/moss-green": [
+    139,
+    512,
+    780,
+    377
+   ],
+   "exclusive/wine-red": [
+    139,
+    512,
+    780,
+    377
+   ],
+   "exclusive/old-rose": [
+    139,
+    512,
+    780,
+    377
+   ],
+   "exclusive/copper": [
+    139,
+    512,
+    780,
+    377
+   ],
+   "exclusive/ivory": [
+    139,
+    512,
+    780,
+    377
+   ],
+   "exclusive/ink": [
+    139,
+    512,
+    780,
+    377
+   ],
+   "exclusive/moss-green": [
+    139,
+    512,
+    780,
+    377
+   ]
+  }
+ }
+}

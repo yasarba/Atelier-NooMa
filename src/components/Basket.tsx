@@ -2,11 +2,12 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { COLORS, ENDS, ITEMS, MATERIALS, SEATS, byId } from '../data/sofa'
 import { DEFAULT_INTERIOR } from '../lib/config'
 import { formatSize, measureLoose, measureSofa } from '../lib/geometry'
-import { useI18n } from '../lib/i18n'
+import { useBasket } from '../hooks/useBasket'
+import { useI18n, type Key } from '../lib/i18n'
 import { usePage } from '../lib/route'
 import { isLoose, linePrice, type LineKey } from '../lib/pricing'
 import { basketLines, type BasketItem } from '../lib/shop'
-import type { Config, Line } from '../types'
+import type { ColorId, Config, Line, MaterialId } from '../types'
 import { CrossIcon, HeartIcon } from './Icon'
 import { ItemPic } from './ItemPic'
 import { Link } from './Link'
@@ -15,17 +16,17 @@ import { Thumb } from './SofaFront'
 
 export function useLineDescription() {
   const { t, pick, money } = useI18n()
-  const fabric = (material: string, color: string) =>
-    `${pick(byId(MATERIALS, material as Config['material']).label)} · ${pick(byId(COLORS, color).label).toLowerCase()}`
+  const fabric = (material: MaterialId, color: ColorId) =>
+    `${pick(byId(MATERIALS, material).label)} · ${pick(byId(COLORS, color).label).toLowerCase()}`
   return (line: Line) => {
     if (isLoose(line)) {
-      if (line.item === 'cadeaubon') return { line: `${t('bon.titel')} · ${money(line.amount ?? 0)}`, size: t('bon.mail') }
+      if (line.item === 'gift-card') return { line: `${t('giftCard.title')} · ${money(line.amount ?? 0)}`, size: t('giftCard.mail') }
       const item = byId(ITEMS, line.item)
       const size = measureLoose(line)
-      const name = `${pick(item.label)}${line.item === 'zitdeel' ? ` ${pick(byId(SEATS, line.seats ?? 2).label)}` : ''}`
+      const name = `${pick(item.label)}${line.item === 'seat' ? ` ${pick(byId(SEATS, line.seats ?? 2).label)}` : ''}`
       return {
-        line: item.fabric ? `${name} · ${fabric(line.material ?? 'basis', line.color ?? 'ivoor')}` : name,
-        size: size ? formatSize(size) : t('los.stalen.aantal', { count: MATERIALS.length * COLORS.length }),
+        line: item.fabric ? `${name} · ${fabric(line.material ?? 'basic', line.color ?? 'ivory')}` : name,
+        size: size ? formatSize(size) : t('parts.swatches.count', { count: MATERIALS.length * COLORS.length }),
       }
     }
     const sofaSize = measureSofa(line)
@@ -42,21 +43,24 @@ export function useLineLabel() {
   return (config: Config, key: LineKey) => {
     const material = byId(MATERIALS, config.material)
     return {
-      base: t('regel.base'),
-      seats: t('regel.seats', { zit: pick(byId(SEATS, config.seats).label) }),
-      left: t('regel.left', { deel: pick(byId(ENDS, config.left).label) }),
-      right: t('regel.right', { deel: pick(byId(ENDS, config.right).label) }),
-      stool: t('regel.stool'),
-      fabric: t('regel.fabric', { stof: pick(material.label).toLowerCase(), pct: Math.round((material.factor - 1) * 100) }),
+      base: t('priceLine.base'),
+      seats: t('priceLine.seats', { seats: pick(byId(SEATS, config.seats).label) }),
+      left: t('priceLine.left', { part: pick(byId(ENDS, config.left).label) }),
+      right: t('priceLine.right', { part: pick(byId(ENDS, config.right).label) }),
+      stool: t('priceLine.stool'),
+      fabric: t('priceLine.fabric', { fabric: pick(material.label).toLowerCase(), pct: Math.round((material.factor - 1) * 100) }),
     }[key]
   }
 }
 
-export function SofaPic({ config, aspect = 5 / 2 }: { config: Config; aspect?: number }) {
+// 5 to 2, the shape of a sofa seen from the front
+const SOFA_ASPECT = 2.5
+
+export function SofaPic({ config, aspect = SOFA_ASPECT }: { config: Config; aspect?: number }) {
   return <SofaCutout interior={DEFAULT_INTERIOR} config={config} aspect={aspect} fallback={<Thumb config={config} />} />
 }
 
-export function LinePic({ line, aspect = 5 / 2 }: { line: Line; aspect?: number }) {
+export function LinePic({ line, aspect = SOFA_ASPECT }: { line: Line; aspect?: number }) {
   return isLoose(line) ? <ItemPic line={line} className="h-full w-full" /> : <SofaPic config={line} aspect={aspect} />
 }
 
@@ -76,7 +80,7 @@ export function WishButton({ saved, onToggle, className = '' }: { saved: boolean
   // only bump when u click it, not every saved heart on the list at once
   const [clicked, setClicked] = useState(false)
   return (
-    <button type="button" aria-pressed={saved} aria-label={t('wens.bewaar')} title={t(saved ? 'wens.bewaard' : 'wens.bewaar')}
+    <button type="button" aria-pressed={saved} aria-label={t('wishlist.save')} title={t(saved ? 'wishlist.saved' : 'wishlist.save')}
       onClick={() => {
         setClicked(true)
         onToggle()
@@ -91,10 +95,10 @@ type StepIndex = 0 | 1 | 2 | 3
 
 export function StepBar({ at, onBack }: { at: StepIndex; onBack?: (step: StepIndex) => void }) {
   const { t } = useI18n()
-  const steps = [t('mand.stap.mand'), t('mand.stap.gegevens'), t('mand.stap.betalen'), t('mand.stap.bevestiging')]
+  const steps = [t('cart.step.cart'), t('cart.step.details'), t('cart.step.payment'), t('cart.step.confirmation')]
   return (
     // no 2 by 2 grid on phones, it read like 4 buttons
-    <ol aria-label={t('mand.stappen')} className="flex flex-wrap gap-1 text-[12px] sm:grid sm:grid-cols-4 sm:gap-1.5 sm:text-[12.5px]">
+    <ol aria-label={t('cart.steps')} className="flex flex-wrap gap-1 text-[12px] sm:grid sm:grid-cols-4 sm:gap-1.5 sm:text-[12.5px]">
       {steps.map((step, i) => {
         const look = i === at ? 'bg-accent font-bold text-on-accent' : i < at ? 'bg-chosen text-ink' : 'bg-surface text-ink-soft'
         return (
@@ -130,10 +134,10 @@ export function EmptyBasket({ expired }: { expired: boolean }) {
   return (
     <main className="px-6 pb-24 pt-10 lg:px-10 lg:pt-14">
       <div className="max-w-[40rem]">
-        {expired && <p role="status" className="mb-6 bg-chosen px-4 py-3">{t('mand.verlopen')}</p>}
-        <h1 className="heading text-[2.8rem] lg:text-[3.4rem]">{t('mand.leeg')}</h1>
-        <Link to="kiezen" className="order mt-8 max-w-sm">
-          <span>{t('held.cta')}</span>
+        {expired && <p role="status" className="mb-6 bg-chosen px-4 py-3">{t('cart.expired')}</p>}
+        <h1 className="heading text-[2.8rem] lg:text-[3.4rem]">{t('cart.empty')}</h1>
+        <Link to="configurator" className="order mt-8 max-w-sm">
+          <span>{t('hero.cta')}</span>
           <span className="arrow" aria-hidden="true">→</span>
         </Link>
       </div>
@@ -141,15 +145,17 @@ export function EmptyBasket({ expired }: { expired: boolean }) {
   )
 }
 
-export function CartDialog({ open, items, expired, onClose, onRemove }: {
-  open: boolean
-  items: BasketItem[]
-  expired: boolean
-  onClose: () => void
-  onRemove: (ids: string[]) => void
-}) {
+function dialogTitle(items: BasketItem[]): Key {
+  if (!items.length) return 'cart.empty'
+  if (items.some((item) => isLoose(item.line))) return 'cart.title.parts'
+  if (items.length > 1) return 'cart.title.plural'
+  return 'cart.title'
+}
+
+export function CartDialog() {
   const { t, money, time } = useI18n()
   const page = usePage()
+  const { items, expired, isDialogOpen, closeDialog, remove } = useBasket()
   const describe = useLineDescription()
   const ref = useRef<HTMLDialogElement>(null)
   const viewRef = useRef<HTMLAnchorElement>(null)
@@ -160,18 +166,18 @@ export function CartDialog({ open, items, expired, onClose, onRemove }: {
   useEffect(() => {
     const dialog = ref.current
     if (!dialog) return
-    if (open && !dialog.open) {
+    if (isDialogOpen && !dialog.open) {
       dialog.showModal()
       // react skips autofocus
       viewRef.current?.focus()
     }
     // opened again while it was folding shut
-    if (open) setFolding(false)
-    if (!open && dialog.open) {
+    if (isDialogOpen) setFolding(false)
+    if (!isDialogOpen && dialog.open) {
       if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) dialog.close()
       else setFolding(true)
     }
-  }, [open])
+  }, [isDialogOpen])
 
   // layout effect, so its gone before the page transition takes its picture
   useLayoutEffect(() => {
@@ -182,19 +188,19 @@ export function CartDialog({ open, items, expired, onClose, onRemove }: {
     <dialog ref={ref} aria-labelledby="cart-title"
       onClose={() => {
         setFolding(false)
-        onClose()
+        closeDialog()
       }}
       onCancel={(event) => {
         event.preventDefault()
-        onClose()
+        closeDialog()
       }}
-      onClick={(event) => event.target === ref.current && onClose()}
+      onClick={(event) => event.target === ref.current && closeDialog()}
       onAnimationEnd={(event) => event.target === ref.current && event.animationName === 'fold' && ref.current.close()}
       className={`m-auto max-h-[calc(100dvh-2rem)] w-[min(36rem,calc(100vw-2rem))] bg-paper p-0 text-ink backdrop:bg-ink/55 ${folding ? 'fold' : 'unfold'}`}>
       <div className="p-6 sm:p-9">
-        {expired && <p role="status" className="mb-6 bg-chosen px-4 py-3 text-[15px]">{t('mand.verlopen')}</p>}
+        {expired && <p role="status" className="mb-6 bg-chosen px-4 py-3 text-[15px]">{t('cart.expired')}</p>}
         <h2 id="cart-title" className="heading text-[2.6rem]">
-          {t(!items.length ? 'mand.leeg' : items.some((item) => isLoose(item.line)) ? 'mand.titel.los' : items.length > 1 ? 'mand.titel.meer' : 'mand.titel')}
+          {t(dialogTitle(items))}
         </h2>
 
         {items.length > 0 ? (
@@ -213,7 +219,7 @@ export function CartDialog({ open, items, expired, onClose, onRemove }: {
                       <p className="text-ink-soft">{description.size}</p>
                       <p className="mt-1">{money(linePrice(line) * ids.length)}</p>
                     </div>
-                    <button type="button" onClick={(event) => foldLine(event.currentTarget.closest('li')!, () => onRemove(ids))} aria-label={`${t('mand.weg')}: ${description.line}`}
+                    <button type="button" onClick={(event) => foldLine(event.currentTarget.closest('li')!, () => remove(ids))} aria-label={`${t('cart.remove')}: ${description.line}`}
                       className="-my-2 -mr-2 grid size-11 shrink-0 place-items-center self-start text-ink-soft transition-colors hover:bg-paper hover:text-ink">
                       <CrossIcon />
                     </button>
@@ -222,25 +228,25 @@ export function CartDialog({ open, items, expired, onClose, onRemove }: {
               })}
             </ul>
             <p className="bg-surface px-4 py-3 text-[15px]">
-              {t(items.length > 1 ? 'mand.vast.meer' : 'mand.vast', { tijd: time(held) })}
+              {t(items.length > 1 ? 'cart.held.plural' : 'cart.held', { time: time(held) })}
             </p>
             <div className="mt-5 flex items-baseline justify-between">
               <span className="text-ink-soft">
-                {t('prijs.totaal')} <span className="text-[13px]">{t('prijs.btw')}</span>
+                {t('price.total')} <span className="text-[13px]">{t('price.vat')}</span>
               </span>
               <span className="text-[1.6rem] font-extrabold tabular-nums">{money(total)}</span>
             </div>
-            <Link ref={viewRef} to="mand" className="order mt-6">
-              <span>{t('mand.bekijk')}</span>
+            <Link ref={viewRef} to="cart" className="order mt-6">
+              <span>{t('cart.view')}</span>
               <span className="arrow" aria-hidden="true">→</span>
             </Link>
-            <button type="button" onClick={onClose} className="link mt-4 block text-[15px]">
-              {t('mand.verder')}
+            <button type="button" onClick={closeDialog} className="link mt-4 block text-[15px]">
+              {t('cart.continue')}
             </button>
           </>
         ) : (
-          <Link to="kiezen" onClick={() => page === 'kiezen' && onClose()} className="order mt-6">
-            <span>{t('held.cta')}</span>
+          <Link to="configurator" onClick={() => page === 'configurator' && closeDialog()} className="order mt-6">
+            <span>{t('hero.cta')}</span>
             <span className="arrow" aria-hidden="true">→</span>
           </Link>
         )}

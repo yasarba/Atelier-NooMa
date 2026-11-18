@@ -1,7 +1,7 @@
 import type { CSSProperties } from 'react'
 // ?inline or the mask breaks on file://
-import beeldmerk from '../assets/beeldmerk.png?inline'
-import woordmerk from '../assets/woordmerk.png'
+import markImage from '../assets/mark.png?inline'
+import wordmarkImage from '../assets/wordmark.png'
 
 interface LogoProps {
   className?: string
@@ -17,5 +17,5 @@ function Logo({ src, ratio, className = '', label }: LogoProps & { src: string; 
   )
 }
 
-export const Mark = (props: LogoProps) => <Logo src={beeldmerk} ratio="276 / 317" {...props} />
-export const Wordmark = (props: LogoProps) => <Logo src={woordmerk} ratio="782 / 221" {...props} />
+export const Mark = (props: LogoProps) => <Logo src={markImage} ratio="276 / 317" {...props} />
+export const Wordmark = (props: LogoProps) => <Logo src={wordmarkImage} ratio="782 / 221" {...props} />

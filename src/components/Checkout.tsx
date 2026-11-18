@@ -1,13 +1,16 @@
 import { useEffect, useRef, useState, type Dispatch, type SetStateAction } from 'react'
+import { useBasket } from '../hooks/useBasket'
 import { useI18n, type Key } from '../lib/i18n'
 import { isGift, linePrice } from '../lib/pricing'
+import { useNav } from '../lib/route'
 import {
-  COUNTRIES, POSTCODES, basketLines, deliveryDays, fromIso, isoDay,
+  COUNTRIES, POSTCODES, basketLines, deliveryDays, fromIso, isoDay, nextOrderId, saveOrder,
   type BasketItem, type Country, type Customer, type DayPart, type PayMethod,
 } from '../lib/shop'
 import { EmptyBasket, LinePic, StepBar, useLineDescription } from './Basket'
 import { Field, Option, Select } from './Fields'
 import { Link } from './Link'
+import { PageTitle } from './PageTitle'
 
 export interface CheckoutDetails {
   customer: Customer
@@ -16,29 +19,35 @@ export interface CheckoutDetails {
   method: PayMethod
 }
 
-export const LANDS: Record<Country, Key> = { NL: 'land.nl', BE: 'land.be', LU: 'land.lu' }
+export const LANDS: Record<Country, Key> = { NL: 'country.nl', BE: 'country.be', LU: 'country.lu' }
 
 const EMPTY: Customer = { name: '', email: '', phone: '', street: '', postcode: '', city: '', country: 'NL' }
-// in App so the form survives going back to the mand
-export const noDetails = (): CheckoutDetails => ({ customer: EMPTY, day: '', part: 'ochtend', method: 'ideal' })
-type Outcome = 'geannuleerd' | 'mislukt' | 'verlopen'
+// kept in App so the form survives going back to the cart
+export const noDetails = (): CheckoutDetails => ({ customer: EMPTY, day: '', part: 'morning', method: 'ideal' })
+type Outcome = 'canceled' | 'failed' | 'expired'
+// how long the test payment pretends to talk to the bank
+const TEST_PAYMENT_MS = 1200
 type FieldName = 'name' | 'email' | 'phone' | 'street' | 'postcode' | 'city'
 type Errors = Partial<Record<FieldName, string>>
+const OUTCOME_LABEL: Record<Outcome, Key> = {
+  canceled: 'testPayment.canceled',
+  failed: 'testPayment.failed',
+  expired: 'testPayment.expired',
+}
 const BACK: Record<Outcome, Key> = {
-  geannuleerd: 'test.terug.geannuleerd',
-  mislukt: 'test.terug.mislukt',
-  verlopen: 'test.terug.verlopen',
+  canceled: 'testPayment.back.canceled',
+  failed: 'testPayment.back.failed',
+  expired: 'testPayment.back.expired',
 }
 
-export function Checkout({ items, expired, details, onDetails, onPaid, onBasket }: {
-  items: BasketItem[]
-  expired: boolean
+export function CheckoutPage({ details, onDetails }: {
   details: CheckoutDetails
   onDetails: Dispatch<SetStateAction<CheckoutDetails>>
-  onPaid: (details: CheckoutDetails) => void
-  onBasket: () => void
 }) {
   const { t, money, day: dayName } = useI18n()
+  const basket = useBasket()
+  const { items, expired } = basket
+  const { go } = useNav()
   const [step, setStep] = useState<1 | 2>(1)
   const days = deliveryDays()
   const { customer, part, method } = details
@@ -59,20 +68,20 @@ export function Checkout({ items, expired, details, onDetails, onPaid, onBasket 
   const field = (name: keyof Customer) => ({
     name,
     value: customer[name],
-    onChange: (e: { target: { value: string } }) => {
-      onDetails((d) => ({ ...d, customer: { ...d.customer, [name]: e.target.value } }))
+    onChange: (event: { target: { value: string } }) => {
+      onDetails((current) => ({ ...current, customer: { ...current.customer, [name]: event.target.value } }))
       clearError(name)
     },
   })
   const validate = () => {
     const next: Errors = {}
-    if (!customer.name.trim()) next.name = t('kassa.fout.verplicht')
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(customer.email.trim())) next.email = t('kassa.fout.email')
-    if (!customer.phone.trim()) next.phone = t('kassa.fout.verplicht')
-    if (!customer.street.trim()) next.street = t('kassa.fout.verplicht')
-    if (!customer.postcode.trim()) next.postcode = t('kassa.fout.verplicht')
-    else if (!new RegExp(`^(?:${POSTCODES[country].pattern})$`, 'i').test(customer.postcode.trim())) next.postcode = t('kassa.fout.postcode')
-    if (!customer.city.trim()) next.city = t('kassa.fout.verplicht')
+    if (!customer.name.trim()) next.name = t('checkout.error.required')
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(customer.email.trim())) next.email = t('checkout.error.email')
+    if (!customer.phone.trim()) next.phone = t('checkout.error.required')
+    if (!customer.street.trim()) next.street = t('checkout.error.required')
+    if (!customer.postcode.trim()) next.postcode = t('checkout.error.required')
+    else if (!new RegExp(`^(?:${POSTCODES[country].pattern})$`, 'i').test(customer.postcode.trim())) next.postcode = t('checkout.error.postcode')
+    if (!customer.city.trim()) next.city = t('checkout.error.required')
     setErrors(next)
     return Object.keys(next).length === 0
   }
@@ -81,70 +90,87 @@ export function Checkout({ items, expired, details, onDetails, onPaid, onBasket 
     window.scrollTo({ top: 0 })
   }
 
-  if (!items.length) return <EmptyBasket expired={expired} />
+  // test payment only, mollie comes with laravel
+  const placeOrder = () => {
+    const id = nextOrderId()
+    saveOrder({ id, paidAt: Date.now(), items: items.map((item) => item.line), customer, day, part, method })
+    basket.empty()
+    onDetails(noDetails())
+    go('order', { orderId: id })
+  }
+
+  if (!items.length) {
+    return (
+      <>
+        <PageTitle name={t('cart.checkout')} />
+        <EmptyBasket expired={expired} />
+      </>
+    )
+  }
 
   return (
-    <main className="lg:grid lg:min-h-[calc(100dvh-var(--kop))] lg:grid-cols-[minmax(0,1fr)_30rem] xl:grid-cols-2">
+    <main className="lg:grid lg:min-h-[calc(100dvh-var(--header-height))] lg:grid-cols-[minmax(0,1fr)_30rem] xl:grid-cols-2">
+      <PageTitle name={t('cart.checkout')} />
       <div className="px-6 pb-16 pt-8 lg:px-10 lg:pt-12">
         <div className="max-w-[40rem] lg:ml-auto">
-          <StepBar at={step} onBack={(target) => (target === 0 ? onBasket() : toStep(1))} />
+          <StepBar at={step} onBack={(target) => (target === 0 ? go('cart') : toStep(1))} />
 
           {step === 1 ? (
-            <form noValidate className="mt-10" onSubmit={(e) => {
-              e.preventDefault()
+            <form noValidate className="mt-10" onSubmit={(event) => {
+              event.preventDefault()
               if (validate()) toStep(2)
             }}>
-              <h1 className="heading text-[2.8rem] lg:text-[3.4rem]">{t('kassa.gegevens')}</h1>
+              <h1 className="heading text-[2.8rem] lg:text-[3.4rem]">{t('checkout.details')}</h1>
               <div className="mt-6 grid gap-4 sm:grid-cols-2">
-                <Field label={t('kassa.naam')} autoComplete="name" required className="sm:col-span-2" error={errors.name} {...field('name')} />
-                <Field label={t('kassa.email')} type="email" autoComplete="email" required error={errors.email} {...field('email')} />
-                <Field label={t('kassa.telefoon')} hint={t('kassa.telefoon.uitleg')} type="tel" autoComplete="tel" required error={errors.phone} {...field('phone')} />
+                <Field label={t('checkout.name')} autoComplete="name" required className="sm:col-span-2" error={errors.name} {...field('name')} />
+                <Field label={t('checkout.email')} type="email" autoComplete="email" required error={errors.email} {...field('email')} />
+                <Field label={t('checkout.phone')} hint={t('checkout.phone.help')} type="tel" autoComplete="tel" required error={errors.phone} {...field('phone')} />
               </div>
 
-              <h2 className="heading mt-12 text-[2rem]">{t('kassa.adres')}</h2>
+              <h2 className="heading mt-12 text-[2rem]">{t('checkout.address')}</h2>
               <div className="mt-5 grid gap-4 sm:grid-cols-[10rem_1fr]">
                 {/* country first, the postcode check depends on it */}
-                <Select label={t('kassa.land')} autoComplete="country" className="sm:col-span-2" {...field('country')}>
+                <Select label={t('checkout.country')} autoComplete="country" className="sm:col-span-2" {...field('country')}>
                   {COUNTRIES.map((country) => <option key={country} value={country}>{t(LANDS[country])}</option>)}
                 </Select>
-                <Field label={t('kassa.straat')} autoComplete="street-address" required className="sm:col-span-2" error={errors.street} {...field('street')} />
-                <Field label={t('kassa.postcode')} autoComplete="postal-code" required pattern={POSTCODES[country].pattern}
+                <Field label={t('checkout.street')} autoComplete="street-address" required className="sm:col-span-2" error={errors.street} {...field('street')} />
+                <Field label={t('checkout.postcode')} autoComplete="postal-code" required pattern={POSTCODES[country].pattern}
                   placeholder={POSTCODES[country].example} error={errors.postcode} {...field('postcode')} />
-                <Field label={t('kassa.plaats')} autoComplete="address-level2" required error={errors.city} {...field('city')} />
+                <Field label={t('checkout.city')} autoComplete="address-level2" required error={errors.city} {...field('city')} />
               </div>
 
               {!gifts && (
                 <>
-                  <h2 className="heading mt-12 text-[2rem]">{t('kassa.dag')}</h2>
-                  <div role="radiogroup" aria-label={t('kassa.dag')} className="mt-5 grid grid-cols-2 gap-2 sm:grid-cols-5">
+                  <h2 className="heading mt-12 text-[2rem]">{t('checkout.day')}</h2>
+                  <div role="radiogroup" aria-label={t('checkout.day')} className="mt-5 grid grid-cols-2 gap-2 sm:grid-cols-5">
                     {days.map((date) => (
-                      <Option key={isoDay(date)} name="dag" checked={day === isoDay(date)} onSelect={() => pick({ day: isoDay(date) })}>
+                      <Option key={isoDay(date)} name="day" checked={day === isoDay(date)} onSelect={() => pick({ day: isoDay(date) })}>
                         <span className="block first-letter:uppercase">{dayName(date)}</span>
                       </Option>
                     ))}
                   </div>
-                  <div role="radiogroup" aria-label={t('kassa.dagdeel')} className="mt-2 grid gap-2 sm:grid-cols-2">
-                    {(['ochtend', 'middag'] as const).map((option) => (
-                      <Option key={option} name="dagdeel" checked={part === option} onSelect={() => pick({ part: option })}>
-                        {t(option === 'ochtend' ? 'kassa.ochtend' : 'kassa.middag')}
+                  <div role="radiogroup" aria-label={t('checkout.dayPart')} className="mt-2 grid gap-2 sm:grid-cols-2">
+                    {(['morning', 'afternoon'] as const).map((option) => (
+                      <Option key={option} name="dayPart" checked={part === option} onSelect={() => pick({ part: option })}>
+                        {t(option === 'morning' ? 'checkout.morning' : 'checkout.afternoon')}
                       </Option>
                     ))}
                   </div>
                   <div className="mt-6 bg-surface p-5">
-                    <p className="font-bold">{t('kassa.persoonlijk')}</p>
-                    <p className="mt-1 text-ink-soft">{t('kassa.persoonlijk.tekst')}</p>
+                    <p className="font-bold">{t('checkout.inPerson')}</p>
+                    <p className="mt-1 text-ink-soft">{t('checkout.inPerson.text')}</p>
                   </div>
                 </>
               )}
 
               <button type="submit" className="order mt-10">
-                <span>{t('kassa.verder')}</span>
+                <span>{t('checkout.continue')}</span>
                 <span className="arrow" aria-hidden="true">→</span>
               </button>
             </form>
           ) : (
             <div className="mt-10">
-              <h1 className="heading text-[2.8rem] lg:text-[3.4rem]">{t('mand.stap.betalen')}</h1>
+              <h1 className="heading text-[2.8rem] lg:text-[3.4rem]">{t('cart.step.payment')}</h1>
               {notice && <p role="alert" className="mt-6 bg-chosen px-4 py-3">{t(BACK[notice])}</p>}
               <div className="mt-6 bg-surface p-5 text-[15px]">
                 <p className="font-bold">{customer.name}</p>
@@ -154,26 +180,26 @@ export function Checkout({ items, expired, details, onDetails, onPaid, onBasket 
                 <p className="text-ink-soft">{customer.email}</p>
                 <p className="mt-3">
                   {gifts
-                    ? t('bon.mail')
-                    : t('kassa.bezorgen', { dag: dayName(fromIso(day)), dagdeel: t(part === 'ochtend' ? 'kassa.ochtend.kort' : 'kassa.middag.kort') })}
+                    ? t('giftCard.mail')
+                    : t('checkout.deliverOn', { day: dayName(fromIso(day)), dayPart: t(part === 'morning' ? 'checkout.morning.short' : 'checkout.afternoon.short') })}
                 </p>
-                <button type="button" onClick={() => toStep(1)} className="link mt-3 text-[15px]">{t('kassa.wijzig')}</button>
+                <button type="button" onClick={() => toStep(1)} className="link mt-3 text-[15px]">{t('checkout.change')}</button>
               </div>
 
-              <h2 className="heading mt-12 text-[2rem]">{t('kassa.methode')}</h2>
-              <div role="radiogroup" aria-label={t('kassa.methode')} className="mt-5 grid gap-2 sm:grid-cols-2">
+              <h2 className="heading mt-12 text-[2rem]">{t('checkout.method')}</h2>
+              <div role="radiogroup" aria-label={t('checkout.method')} className="mt-5 grid gap-2 sm:grid-cols-2">
                 {(['ideal', 'creditcard'] as const).map((option) => (
-                  <Option key={option} name="methode" checked={method === option} onSelect={() => pick({ method: option })}>
-                    <span className="block">{t(option === 'ideal' ? 'kassa.ideal' : 'kassa.creditcard')}</span>
-                    <span className="block text-[14px] font-normal text-ink-soft">{t(option === 'ideal' ? 'kassa.ideal.tekst' : 'kassa.creditcard.tekst')}</span>
+                  <Option key={option} name="method" checked={method === option} onSelect={() => pick({ method: option })}>
+                    <span className="block">{t(option === 'ideal' ? 'checkout.ideal' : 'checkout.creditCard')}</span>
+                    <span className="block text-[14px] font-normal text-ink-soft">{t(option === 'ideal' ? 'checkout.ideal.text' : 'checkout.creditCard.text')}</span>
                   </Option>
                 ))}
               </div>
 
               <div className="mt-4 flex flex-wrap items-center gap-2 text-[12px] font-bold">
-                <span className="border border-line bg-surface px-3 py-1.5">{t('kassa.ideal')}</span>
-                <span className="border border-line bg-surface px-3 py-1.5">{t('kassa.trust.veilig')}</span>
-                <span className="bg-chosen px-3 py-1.5 text-accent">{t('kassa.test.titel')}</span>
+                <span className="border border-line bg-surface px-3 py-1.5">{t('checkout.ideal')}</span>
+                <span className="border border-line bg-surface px-3 py-1.5">{t('checkout.trust.secure')}</span>
+                <span className="bg-chosen px-3 py-1.5 text-accent">{t('checkout.test.title')}</span>
               </div>
 
               <button type="button" onClick={() => {
@@ -181,20 +207,20 @@ export function Checkout({ items, expired, details, onDetails, onPaid, onBasket 
                 setTesting(true)
               }} disabled={testing} aria-busy={testing} className="order mt-10">
                 <span className="flex items-center gap-3">
-                  {t('kassa.betaal')}
+                  {t('checkout.pay')}
                   <span className="arrow" aria-hidden="true">→</span>
                 </span>
                 <span className="order-price">{money(total)}</span>
               </button>
 
               <div role="status" className="mt-4 bg-chosen px-4 py-3 text-[13px] leading-snug">
-                <span className="font-bold">{t('kassa.test.titel')}</span> {t('kassa.test')}
+                <span className="font-bold">{t('checkout.test.title')}</span> {t('checkout.test')}
               </div>
 
               <p className="mt-3 text-[13px] text-ink-soft">
-                <Link to="service" anchor="privacy" className="link">{t('voet.privacy')}</Link>
+                <Link to="support" anchor="privacy" className="link">{t('footer.privacy')}</Link>
                 <span aria-hidden="true"> · </span>
-                <Link to="service" anchor="voorwaarden" className="link">{t('voet.voorwaarden')}</Link>
+                <Link to="support" anchor="terms" className="link">{t('footer.terms')}</Link>
               </p>
             </div>
           )}
@@ -204,7 +230,7 @@ export function Checkout({ items, expired, details, onDetails, onPaid, onBasket 
       <OrderAside items={items} total={total} />
 
       <TestPayment open={testing} total={total} method={method}
-        onPaid={() => onPaid({ customer, day, part, method })}
+        onPaid={placeOrder}
         onStop={(outcome) => {
           setTesting(false)
           setNotice(outcome)
@@ -218,9 +244,9 @@ function OrderAside({ items, total }: { items: BasketItem[]; total: number }) {
   const describe = useLineDescription()
   const held = Math.min(...items.map((item) => item.heldUntil))
   return (
-    <aside aria-labelledby="overzicht-titel" className="bg-surface px-6 py-10 lg:px-10 lg:py-12">
+    <aside aria-labelledby="overview-title" className="bg-surface px-6 py-10 lg:px-10 lg:py-12">
       <div className="lg:sticky lg:top-28 lg:max-w-[28rem]">
-        <h2 id="overzicht-titel" className="heading text-[2rem]">{t('kassa.overzicht')}</h2>
+        <h2 id="overview-title" className="heading text-[2rem]">{t('checkout.overview')}</h2>
         <ul className="mt-5 grid gap-2">
           {basketLines(items).map(({ line, ids }) => {
             const description = describe(line)
@@ -239,11 +265,11 @@ function OrderAside({ items, total }: { items: BasketItem[]; total: number }) {
           })}
         </ul>
         <p className="mt-2 bg-paper px-4 py-3 text-[14px]">
-          {t(items.length > 1 ? 'mand.vast.meer' : 'mand.vast', { tijd: time(held) })}
+          {t(items.length > 1 ? 'cart.held.plural' : 'cart.held', { time: time(held) })}
         </p>
         <p className="mt-5 flex items-baseline justify-between">
           <span className="text-ink-soft">
-            {t('prijs.totaal')} <span className="text-[13px]">{t('prijs.btw')}</span>
+            {t('price.total')} <span className="text-[13px]">{t('price.vat')}</span>
           </span>
           <span className="text-[1.6rem] font-extrabold tabular-nums">{money(total)}</span>
         </p>
@@ -280,35 +306,35 @@ function TestPayment({ open, total, method, onPaid, onStop }: {
 
   const pay = () => {
     setBusy(true)
-    payTimer.current = window.setTimeout(onPaid, 1200)
+    payTimer.current = window.setTimeout(onPaid, TEST_PAYMENT_MS)
   }
 
   return (
-    <dialog ref={ref} aria-labelledby="test-titel"
+    <dialog ref={ref} aria-labelledby="test-payment-title"
       onCancel={(event) => {
         event.preventDefault()
-        if (!busy) onStop('geannuleerd')
+        if (!busy) onStop('canceled')
       }}
       className="on-dark m-auto w-[min(30rem,calc(100vw-2rem))] bg-ink p-0 text-paper backdrop:bg-ink/70">
       <div className="p-6 sm:p-9">
-        <p className="text-[14px] text-paper/75">{t(method === 'ideal' ? 'kassa.ideal' : 'kassa.creditcard')}</p>
-        <h2 id="test-titel" className="heading mt-1 text-[2.6rem] text-paper">{t('test.titel')}</h2>
+        <p className="text-[14px] text-paper/75">{t(method === 'ideal' ? 'checkout.ideal' : 'checkout.creditCard')}</p>
+        <h2 id="test-payment-title" className="heading mt-1 text-[2.6rem] text-paper">{t('testPayment.title')}</h2>
         <p className="mt-4 text-[2rem] font-extrabold tabular-nums">{money(total)}</p>
         {busy ? (
-          <p role="status" aria-live="polite" className="mt-8 bg-paper/10 px-4 py-4 font-bold">{t('test.bezig')}</p>
+          <p role="status" aria-live="polite" className="mt-8 bg-paper/10 px-4 py-4 font-bold">{t('testPayment.busy')}</p>
         ) : (
           <>
-            <p className="mt-8 font-bold">{t('test.vraag')}</p>
+            <p className="mt-8 font-bold">{t('testPayment.question')}</p>
             <div className="mt-4 grid gap-2">
               <button type="button" onClick={pay} className="flex min-h-14 items-center justify-between bg-paper px-5 font-bold text-ink">
-                {t('test.betaald')}
+                {t('testPayment.paid')}
                 <span aria-hidden="true">→</span>
               </button>
               <div className="grid gap-2 sm:grid-cols-3">
-                {(['geannuleerd', 'mislukt', 'verlopen'] as const).map((outcome) => (
+                {(['canceled', 'failed', 'expired'] as const).map((outcome) => (
                   <button key={outcome} type="button" onClick={() => onStop(outcome)}
                     className="min-h-12 bg-paper/10 px-3 text-[15px] transition-colors hover:bg-paper/20">
-                    {t(outcome === 'geannuleerd' ? 'test.geannuleerd' : outcome === 'mislukt' ? 'test.mislukt' : 'test.verlopen')}
+                    {t(OUTCOME_LABEL[outcome])}
                   </button>
                 ))}
               </div>

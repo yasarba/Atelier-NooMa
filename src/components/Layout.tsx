@@ -1,47 +1,37 @@
 import type { ReactNode } from 'react'
-import { usePage } from '../lib/route'
-import type { BasketItem } from '../lib/shop'
-import type { Lang } from '../types'
+import { useBasket } from '../hooks/useBasket'
+import { usePage, usePageState, type Page } from '../lib/route'
 import { CartDialog } from './Basket'
 import Header from './Header'
 import { Footer } from './home/Footer'
 
 // these pages bring their own entrance, the rest fade in
-const NO_FADE = ['home', 'kiezen', 'kopen', 'verhaal', 'onderdelen']
+const PAGES_WITH_OWN_ENTRANCE: Page[] = ['home', 'configurator', 'shop', 'story', 'parts']
 // the shop pages have their own footer (or none)
-const NO_FOOTER = ['home', 'kiezen', 'onderdeel', 'afrekenen']
+const PAGES_WITHOUT_FOOTER: Page[] = ['home', 'configurator', 'part', 'checkout']
 
-export default function Layout({ children, lang, onLang, cartCount, items, expired, basketOpen, onOpenBasket, onCloseBasket, onRemove }: {
-  children: ReactNode
-  lang: Lang
-  onLang: (lang: Lang) => void
-  cartCount: number
-  items: BasketItem[]
-  expired: boolean
-  basketOpen: boolean
-  onOpenBasket: () => void
-  onCloseBasket: () => void
-  onRemove: (ids: string[]) => void
-}) {
+export default function Layout({ children }: { children: ReactNode }) {
   const page = usePage()
+  const { lang, update } = usePageState()
+  const basket = useBasket()
 
-  // the bag button scrolls the bag page to the top instead of opening the dialog
-  const onBasket = () => {
-    if (page === 'mand') window.scrollTo({ top: 0 })
-    else onOpenBasket()
+  // the bag button scrolls the cart page to the top instead of opening the dialog
+  const openBasket = () => {
+    if (page === 'cart') window.scrollTo({ top: 0 })
+    else basket.openDialog()
   }
 
   return (
     <>
-      <Header cartCount={cartCount} lang={lang} onLang={onLang} onBasket={onBasket} />
+      <Header cartCount={basket.items.length} lang={lang} onLang={(newLang) => update({ lang: newLang })}
+        onBasket={openBasket} />
 
-      <div key={page} className={NO_FADE.includes(page) ? 'contents' : 'page-in'}>
+      <div key={page} className={PAGES_WITH_OWN_ENTRANCE.includes(page) ? 'contents' : 'page-in'}>
         {children}
-        {!NO_FOOTER.includes(page) && <Footer />}
+        {!PAGES_WITHOUT_FOOTER.includes(page) && <Footer />}
       </div>
 
-      <CartDialog open={basketOpen} items={items} expired={expired}
-        onClose={onCloseBasket} onRemove={onRemove} />
+      <CartDialog />
     </>
   )
 }

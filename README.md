@@ -13,7 +13,7 @@ npm install
 npm run dev
 ```
 
-homepage op `/`, configurator op `/#/kiezen`, alle opstellingen op `/#/kopen`, huren op `/#/huren`, klantenservice op `/#/service`, mand op `/#/mand`, bestellingen op `/#/bestellingen`, zakelijk op `/#/zakelijk`, ons verhaal op `/#/verhaal`, verlanglijst op `/#/verlanglijst`, onderdelen en accessoires op `/#/onderdelen`. de routing is react router (`HashRouter`), alle adressen staan in `src/lib/route.ts`. oude links (`/#kiezen`, `?zit=2#kiezen`) worden bij het openen omgezet.
+homepage op `/`, configurator op `/#/kiezen`, alle opstellingen op `/#/kopen`, huren op `/#/huren`, klantenservice op `/#/service`, mand op `/#/mand`, bestellingen op `/#/bestellingen`, zakelijk op `/#/zakelijk`, ons verhaal op `/#/verhaal`, verlanglijst op `/#/verlanglijst`, onderdelen en accessoires op `/#/onderdelen`. de routing is react router (`HashRouter`), alle adressen staan in `src/lib/route.ts`: engelse namen in de code, nederlandse woorden in de url. oude links (`/#kiezen`, `?zit=2#kiezen`) worden bij het openen omgezet.
 
 bestellen is in de react-app nog nep: er wordt niet echt betaald, je kiest zelf of de testbetaling lukt. de formulieren (zakelijk, huren, klantenservice) versturen ook nog niks. de mand, bestellingen, laatst bekeken en de verlanglijst staan alleen in je browser (localStorage). de laravel-api heeft wel endpoints voor checkout en serviceaanvragen, maar deze app roept die niet aan. `/api/site` wordt bij het opstarten gebruikt voor een deel van de productdata.
 
@@ -62,8 +62,8 @@ bestellen is in de react-app nog nep: er wordt niet echt betaald, je kiest zelf 
 | getekende interieurs | `src/components/Rooms.tsx` |
 | homepage | `src/components/home/` |
 | renders van de bank, de kamer, de opstellingen, de losse onderdelen en de stofstalen | `public/renders/`, op de site via `src/components/Render.tsx` |
-| video bovenaan de homepage (breed en smal, h264 en av1) | `public/renders/modern/video/`, staat in `manifest.json`. bij reduced motion blijft de render staan |
-| opbouw op de homepage: de bank bouwt zich stap voor stap op, 1 scroll is 1 stap, met de stof aan het eind | `src/components/home/BuildUp.tsx` (stappen, scrollen, tekst), `src/components/home/BuildRender.tsx` (speelt per stap een korte video af, de scherpe foto en de stof erover). per stap een mp4 heen (`heen-<n>.mp4`) en terug (`terug-<n>.mp4`), plus scherpe foto's en stoffen, in `public/renders/modern/bouw/`. bij reduced motion alleen de foto's, zonder renders (1 file versie) de tekening |
+| video bovenaan de homepage (wide en narrow, h264 en av1) | `public/renders/modern/video/`, staat in `manifest.json`. bij reduced motion blijft de render staan |
+| opbouw op de homepage: de bank bouwt zich stap voor stap op, 1 scroll is 1 stap, met de stof aan het eind | `src/components/home/BuildUp.tsx` (stappen, scrollen, tekst), `src/components/home/BuildRender.tsx` (speelt per stap een korte video af, de scherpe foto en de stof erover). per stap een mp4 heen (`forward-<n>.mp4`) en terug (`back-<n>.mp4`), plus scherpe foto's en stoffen, in `public/renders/modern/build/`. bij reduced motion alleen de foto's, zonder renders (1 file versie) de tekening |
 
 ## afspraken
 

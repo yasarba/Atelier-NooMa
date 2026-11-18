@@ -5,11 +5,12 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { COLORS, byId } from '../data/sofa'
 import { useI18n, type Key } from '../lib/i18n'
-import type { Config } from '../types'
+import type { ColorId, Config } from '../types'
 import { Choice, Step, Swatch } from './Configurator'
 import { Link } from './Link'
+import { PageTitle } from './PageTitle'
 
-type VariantId = 'basis' | 'voet' | 'compleet'
+type VariantId = 'sofa' | 'withStool' | 'complete'
 
 interface Variant {
   id: VariantId
@@ -21,43 +22,44 @@ interface Variant {
 
 const VARIANTS: Variant[] = [
   {
-    id: 'basis',
-    src: './models/bank.glb',
-    label: 'model.basis',
-    meta: 'model.basis.meta',
+    id: 'sofa',
+    src: './models/sofa.glb',
+    label: 'model.sofa',
+    meta: 'model.sofa.meta',
     config: { seats: 2, left: 'arm', right: 'arm', stool: false },
   },
   {
-    id: 'voet',
-    src: './models/bank-voetenbank.glb',
-    label: 'model.voet',
-    meta: 'model.voet.meta',
+    id: 'withStool',
+    src: './models/sofa-stool.glb',
+    label: 'model.withStool',
+    meta: 'model.withStool.meta',
     config: { seats: 2, left: 'arm', right: 'arm', stool: true },
   },
   {
-    id: 'compleet',
-    src: './models/bank-compleet.glb',
-    label: 'model.compleet',
-    meta: 'model.compleet.meta',
+    id: 'complete',
+    src: './models/sofa-complete.glb',
+    label: 'model.complete',
+    meta: 'model.complete.meta',
     config: { seats: 2, left: 'head', right: 'arm', stool: true },
   },
 ]
 
 export function ModelPage() {
   const { t, pick } = useI18n()
-  const [variantId, setVariantId] = useState<VariantId>('basis')
-  const [color, setColor] = useState('koper')
+  const [variantId, setVariantId] = useState<VariantId>('sofa')
+  const [color, setColor] = useState<ColorId>('copper')
   const [rotate, setRotate] = useState(() => !window.matchMedia('(prefers-reduced-motion: reduce)').matches)
   const [reset, setReset] = useState(0)
   const variant = VARIANTS.find((item) => item.id === variantId) ?? VARIANTS[0]
   const colorInfo = byId(COLORS, color)
   const colorName = pick(colorInfo.label)
   const variantName = t(variant.label)
-  const config: Config = { ...variant.config, material: 'basis', color }
+  const config: Config = { ...variant.config, material: 'basic', color }
 
   return (
-    <main className="lg:grid lg:min-h-[calc(100dvh-var(--kop))] lg:grid-cols-[minmax(0,1fr)_minmax(24rem,31rem)]">
-      <div className="sticky top-(--kop) z-20 h-[50svh] min-h-[21rem] bg-surface transition-[top] duration-300 motion-reduce:transition-none lg:h-[calc(100svh-var(--kop))]">
+    <main className="lg:grid lg:min-h-[calc(100dvh-var(--header-height))] lg:grid-cols-[minmax(0,1fr)_minmax(24rem,31rem)]">
+      <PageTitle name={t('nav.model')} />
+      <div className="sticky top-(--header-height) z-20 h-[50svh] min-h-[21rem] bg-surface transition-[top] duration-300 motion-reduce:transition-none lg:h-[calc(100svh-var(--header-height))]">
         <div
           className="absolute inset-0"
           style={{
@@ -66,8 +68,8 @@ export function ModelPage() {
           }}
         >
           <Viewer3D src={variant.src} color={colorInfo.hex} autoRotate={rotate} reset={reset}
-            label={t('model.beeld', { vorm: variantName.toLowerCase(), kleur: colorName.toLowerCase() })}
-            loading={t('model.laden')} errorTitle={t('model.fout.titel')} errorText={t('model.fout.tekst')} />
+            label={t('model.image', { shape: variantName.toLowerCase(), color: colorName.toLowerCase() })}
+            loading={t('model.loading')} errorTitle={t('model.error.title')} errorText={t('model.error.text')} />
         </div>
 
         <div className="pointer-events-none absolute inset-0 flex flex-col justify-between p-3 sm:p-4 lg:p-6">
@@ -78,14 +80,14 @@ export function ModelPage() {
           </div>
           <div className="flex flex-wrap items-end justify-between gap-2">
             <p className="pointer-events-auto max-w-[27rem] bg-paper/85 px-3 py-2 text-[12px] leading-snug text-ink-soft backdrop-blur-sm">
-              {t('model.sleep')}
+              {t('model.drag')}
             </p>
             <div className="pointer-events-auto flex flex-wrap gap-2">
               <button type="button" aria-pressed={rotate} onClick={() => setRotate((on) => !on)}
                 className="min-h-10 bg-paper/90 px-3 py-2 text-[13px] font-bold backdrop-blur-sm transition-colors hover:bg-surface aria-pressed:bg-chosen">
-                {rotate ? t('model.stop') : t('model.draaien')}
+                {rotate ? t('model.stop') : t('model.rotate')}
               </button>
-              <button type="button" onClick={() => setReset((n) => n + 1)}
+              <button type="button" onClick={() => setReset((count) => count + 1)}
                 className="min-h-10 bg-paper/90 px-3 py-2 text-[13px] font-bold backdrop-blur-sm transition-colors hover:bg-surface">
                 {t('model.reset')}
               </button>
@@ -97,14 +99,14 @@ export function ModelPage() {
       <div className="flex flex-col">
         <section className="px-6 pb-2 pt-9 lg:px-10 lg:pt-12">
           <p className="text-[14px] text-ink-soft">{t('model.eyebrow')}</p>
-          <h1 className="heading mt-1 text-[clamp(3.2rem,7vw,4.8rem)]">{t('model.titel')}</h1>
+          <h1 className="heading mt-1 text-[clamp(3.2rem,7vw,4.8rem)]">{t('model.title')}</h1>
           <p className="mt-5 max-w-[42ch] text-[1.18rem] leading-snug">{t('model.lead')}</p>
         </section>
 
-        <Step name="3d-vorm" title={t('model.vorm')} question={t('model.vorm.vraag')} value={variantName}>
+        <Step name="model-shape" title={t('model.shape')} question={t('model.shape.question')} value={variantName}>
           <div className="grid gap-2.5 sm:grid-cols-3">
             {VARIANTS.map((item) => (
-              <Choice key={item.id} name="3d-vorm" checked={variantId === item.id} onSelect={() => setVariantId(item.id)}>
+              <Choice key={item.id} name="model-shape" checked={variantId === item.id} onSelect={() => setVariantId(item.id)}>
                 <span className="block min-h-[6.5rem] px-3 py-4">
                   <span className="heading block text-[1.7rem] leading-none">{t(item.label)}</span>
                   <span className="mt-2 block text-[13px] leading-snug text-ink-soft">{t(item.meta)}</span>
@@ -114,11 +116,11 @@ export function ModelPage() {
           </div>
         </Step>
 
-        <Step name="3d-kleur" title={t('stap.kleur')} question={t('model.kleur.vraag')} value={colorName}>
+        <Step name="model-color" title={t('step.color')} question={t('model.color.question')} value={colorName}>
           <div className="grid grid-cols-3 gap-x-2.5 gap-y-6 sm:grid-cols-6 lg:gap-x-4">
             {COLORS.map((item) => (
-              <Choice key={item.id} name="3d-kleur" checked={color === item.id} onSelect={() => setColor(item.id)}>
-                <Swatch material="basis" color={item.id} className="aspect-[3/4] w-full" />
+              <Choice key={item.id} name="model-color" checked={color === item.id} onSelect={() => setColor(item.id)}>
+                <Swatch material="basic" color={item.id} className="aspect-[3/4] w-full" />
                 <span className={`mt-2.5 block text-[13px] leading-tight ${color === item.id ? 'font-bold text-ink' : 'text-ink-soft'}`}>
                   {pick(item.label)}
                 </span>
@@ -128,19 +130,49 @@ export function ModelPage() {
         </Step>
 
         <section className="mt-6 bg-surface px-6 pb-6 pt-5 lg:sticky lg:bottom-0 lg:z-10 lg:mt-auto lg:px-10">
-          <p className="text-[14px] font-bold tabular-nums">{t('model.samenvatting', { vorm: variantName, kleur: colorName })}</p>
-          <Link to="kiezen" config={config} className="order mt-4">
+          <p className="text-[14px] font-bold tabular-nums">{t('model.summary', { shape: variantName, color: colorName })}</p>
+          <Link to="configurator" config={config} className="order mt-4">
             <span className="flex items-center gap-3">
               {t('model.cta')}
               <span className="arrow" aria-hidden="true">→</span>
             </span>
           </Link>
-          <p className="mt-2.5 text-[13px] text-ink-soft">{t('model.cta.tekst')}</p>
+          <p className="mt-2.5 text-[13px] text-ink-soft">{t('model.cta.text')}</p>
         </section>
       </div>
     </main>
   )
 }
+
+// in metres. every sofa model is scaled to this width, so the three variants match
+const MODEL_WIDTH = 3
+// the camera fits the sofa from the front left, a bit above, looking slightly past its middle
+const CAMERA_FIT = {
+  minDistance: 4,
+  maxDistance: 4.7,
+  margin: 1.15,
+  direction: [-0.966, 0.26, 0] as const,
+  lookPast: [1.5, 0.3, 0] as const,
+  closest: 3,
+  zoomIn: 0.78,
+  zoomOut: 1.1,
+}
+const CAMERA = { fov: 50, near: 0.1, far: 100, start: [3.4, 1.8, 4.2] as const }
+// floorMargin keeps the camera just above the floor
+const CONTROLS = { damping: 0.06, rotateSpeed: 0.9, minDistance: 3, maxDistance: 4.8, minPolarAngle: 0.95, floorMargin: 0.04, target: [0, 0.55, 0] as const }
+const ENVIRONMENT = { blur: 0.04, intensity: 0.5 }
+const LIGHTS = {
+  sky: { sky: 0xf4f1ea, ground: 0xb3aca2, intensity: 0.6 },
+  key: { color: 0xfff6ec, intensity: 1.6, position: [4.4, 5.6, 4.2] as const, shadowArea: 5, bias: -0.0004, normalBias: 0.02, softness: 4 },
+  rim: { color: 0xdfe6ea, intensity: 0.35, position: [-4, 3.5, -3] as const },
+}
+// sharper shadows on big screens, phones get the cheap ones
+const SHADOW_MAP = { phone: 1024, desktop: 2048 }
+// the soft dark patch under the sofa
+const FLOOR_SHADOW = { width: 5.2, depth: 4.2, height: 0.022, opacity: 0.38 }
+// the room is 10 by 10 m, the walls stand 5 m from the middle
+const ROOM = { size: 10, wallHeight: 3.6, floorSize: 30 }
+const WALL = ROOM.size / 2
 
 const models = new Map<string, Promise<THREE.Group>>()
 const loader = new GLTFLoader()
@@ -161,7 +193,8 @@ function loadModel(src: string) {
 function prepare(root: THREE.Group) {
   const box = new THREE.Box3().setFromObject(root)
   const size = box.getSize(new THREE.Vector3())
-  root.scale.setScalar(3 / Math.max(size.x, size.z, 0.001))
+  // the tiny minimum only guards against an empty model
+  root.scale.setScalar(MODEL_WIDTH / Math.max(size.x, size.z, 0.001))
 
   root.traverse((object) => {
     const mesh = object as THREE.Mesh
@@ -228,17 +261,17 @@ function cloneFabric(root: THREE.Group, hex: string) {
 function frameModel(root: THREE.Object3D, camera: THREE.PerspectiveCamera, controls: OrbitControls) {
   const box = new THREE.Box3().setFromObject(root)
   const sphere = box.getBoundingSphere(new THREE.Sphere())
-  const vFov = (camera.fov * Math.PI) / 180
+  const vFov = THREE.MathUtils.degToRad(camera.fov)
   const hFov = 2 * Math.atan(Math.tan(vFov / 2) * camera.aspect)
   const fit = sphere.radius / Math.sin(Math.min(vFov, hFov) / 2)
-  const distance = Math.max(4, Math.min(4.7, fit * 1.15))
-  const direction = new THREE.Vector3(-0.966, 0.26, 0).normalize()
-  const target = sphere.center.clone().add(new THREE.Vector3(1.5, 0.3, 0))
+  const distance = Math.max(CAMERA_FIT.minDistance, Math.min(CAMERA_FIT.maxDistance, fit * CAMERA_FIT.margin))
+  const direction = new THREE.Vector3(...CAMERA_FIT.direction).normalize()
+  const target = sphere.center.clone().add(new THREE.Vector3(...CAMERA_FIT.lookPast))
 
   camera.position.copy(target).addScaledVector(direction, distance)
   controls.target.copy(target)
-  controls.minDistance = Math.max(3, distance * 0.78)
-  controls.maxDistance = distance * 1.1
+  controls.minDistance = Math.max(CAMERA_FIT.closest, distance * CAMERA_FIT.zoomIn)
+  controls.maxDistance = distance * CAMERA_FIT.zoomOut
   controls.update()
   controls.saveState()
 }
@@ -387,41 +420,42 @@ function disposeGroup(group: THREE.Object3D) {
 }
 
 // a complete living room: oak floor, rug, wall decor, window, television, storage, plants and side table
+// the positions and sizes below are where each piece stands, in metres, like the points of a drawing
 function buildRoom() {
   const group = new THREE.Group()
-  const height = 3.6
+  const height = ROOM.wallHeight
 
   const floorMaterial = new THREE.MeshStandardMaterial({ map: woodTexture(), roughness: 0.88, metalness: 0 })
-  const floor = new THREE.Mesh(new THREE.PlaneGeometry(30, 30), floorMaterial)
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(ROOM.floorSize, ROOM.floorSize), floorMaterial)
   floor.rotation.x = -Math.PI / 2
   floor.receiveShadow = true
   group.add(floor)
 
   const wallMaterial = new THREE.MeshStandardMaterial({ color: '#c9c2b8', roughness: 1, metalness: 0 })
-  const back = new THREE.Mesh(new THREE.PlaneGeometry(10, height), wallMaterial)
-  back.position.set(0, height / 2, -5)
+  const back = new THREE.Mesh(new THREE.PlaneGeometry(ROOM.size, height), wallMaterial)
+  back.position.set(0, height / 2, -WALL)
   back.receiveShadow = true
   group.add(back)
 
-  const left = new THREE.Mesh(new THREE.PlaneGeometry(10, height), wallMaterial)
+  const left = new THREE.Mesh(new THREE.PlaneGeometry(ROOM.size, height), wallMaterial)
   left.rotation.y = Math.PI / 2
-  left.position.set(-5, height / 2, 0)
+  left.position.set(-WALL, height / 2, 0)
   left.receiveShadow = true
   group.add(left)
 
-  const right = new THREE.Mesh(new THREE.PlaneGeometry(10, height), wallMaterial)
+  const right = new THREE.Mesh(new THREE.PlaneGeometry(ROOM.size, height), wallMaterial)
   right.rotation.y = -Math.PI / 2
-  right.position.set(5, height / 2, 0)
+  right.position.set(WALL, height / 2, 0)
   right.receiveShadow = true
   group.add(right)
 
-  const front = new THREE.Mesh(new THREE.PlaneGeometry(10, height), wallMaterial)
+  const front = new THREE.Mesh(new THREE.PlaneGeometry(ROOM.size, height), wallMaterial)
   front.rotation.y = Math.PI
-  front.position.set(0, height / 2, 5)
+  front.position.set(0, height / 2, WALL)
   front.receiveShadow = true
   group.add(front)
 
-  const ceiling = new THREE.Mesh(new THREE.PlaneGeometry(10, 10), new THREE.MeshBasicMaterial({ color: '#ece9e3' }))
+  const ceiling = new THREE.Mesh(new THREE.PlaneGeometry(ROOM.size, ROOM.size), new THREE.MeshBasicMaterial({ color: '#ece9e3' }))
   ceiling.rotation.x = Math.PI / 2
   ceiling.position.y = height
   group.add(ceiling)
@@ -437,9 +471,9 @@ function buildRoom() {
   }
   wainscot(6.06, -1.97, -4.985)
   wainscot(2.46, 3.77, -4.985)
-  wainscot(10, -4.985, 0, Math.PI / 2)
-  wainscot(10, 4.985, 0, -Math.PI / 2)
-  wainscot(10, 0, 4.985, Math.PI)
+  wainscot(ROOM.size, -4.985, 0, Math.PI / 2)
+  wainscot(ROOM.size, 4.985, 0, -Math.PI / 2)
+  wainscot(ROOM.size, 0, 4.985, Math.PI)
 
   const trimMaterial = new THREE.MeshStandardMaterial({ color: '#e4dfd6', roughness: 0.85 })
   const trimBox = (width: number, depth: number, x: number, y: number, z: number) => {
@@ -453,17 +487,17 @@ function buildRoom() {
     group.add(mesh)
   }
 
-  baseboard(10, 0.035, 0, -4.98)
-  baseboard(0.035, 10, -4.98, 0)
-  baseboard(0.035, 10, 4.98, 0)
-  baseboard(10, 0.035, 0, 4.98)
+  baseboard(ROOM.size, 0.035, 0, -4.98)
+  baseboard(0.035, ROOM.size, -4.98, 0)
+  baseboard(0.035, ROOM.size, 4.98, 0)
+  baseboard(ROOM.size, 0.035, 0, 4.98)
 
   // chair rail, interrupted by the window on the back wall
   trimBox(6.1, 0.03, -1.95, 1.06, -4.985)
   trimBox(2.5, 0.03, 3.75, 1.06, -4.985)
-  trimBox(0.03, 10, -4.985, 1.06, 0)
-  trimBox(0.03, 10, 4.985, 1.06, 0)
-  trimBox(10, 0.03, 0, 1.06, 4.985)
+  trimBox(0.03, ROOM.size, -4.985, 1.06, 0)
+  trimBox(0.03, ROOM.size, 4.985, 1.06, 0)
+  trimBox(ROOM.size, 0.03, 0, 1.06, 4.985)
 
   const rugMaterial = new THREE.MeshStandardMaterial({ color: '#a9a199', roughness: 1 })
   const rug = new THREE.Mesh(new THREE.ShapeGeometry(roundedRect(4.9, 3.5, 0.28)), rugMaterial)
@@ -685,17 +719,17 @@ function buildRoom() {
   }
   const bookColors = ['#7a4b3b', '#d2bd9c', '#59634d', '#a16b4b', '#dbd0bc']
   const shelfBooks = [
-    { x: -0.48, y: 0.4, w: 0.11, h: 0.36, color: 0 },
-    { x: -0.35, y: 0.38, w: 0.13, h: 0.32, color: 1 },
-    { x: -0.2, y: 0.42, w: 0.12, h: 0.4, color: 2 },
-    { x: 0.28, y: 0.92, w: 0.12, h: 0.42, color: 3 },
-    { x: 0.42, y: 0.9, w: 0.13, h: 0.38, color: 4 },
-    { x: -0.45, y: 1.45, w: 0.13, h: 0.38, color: 4 },
-    { x: -0.3, y: 1.43, w: 0.12, h: 0.34, color: 0 },
+    { x: -0.48, y: 0.4, width: 0.11, height: 0.36, color: 0 },
+    { x: -0.35, y: 0.38, width: 0.13, height: 0.32, color: 1 },
+    { x: -0.2, y: 0.42, width: 0.12, height: 0.4, color: 2 },
+    { x: 0.28, y: 0.92, width: 0.12, height: 0.42, color: 3 },
+    { x: 0.42, y: 0.9, width: 0.13, height: 0.38, color: 4 },
+    { x: -0.45, y: 1.45, width: 0.13, height: 0.38, color: 4 },
+    { x: -0.3, y: 1.43, width: 0.12, height: 0.34, color: 0 },
   ]
-  for (const { x, y, w, h, color } of shelfBooks) {
+  for (const { x, y, width, height, color } of shelfBooks) {
     const book = new THREE.Mesh(
-      new THREE.BoxGeometry(w, h, 0.22),
+      new THREE.BoxGeometry(width, height, 0.22),
       new THREE.MeshStandardMaterial({ color: bookColors[color], roughness: 0.9 }),
     )
     book.position.set(x, y, 0.01)
@@ -799,58 +833,59 @@ function Viewer3D({ src, color, autoRotate, reset, label, loading, errorTitle, e
     element.appendChild(renderer.domElement)
 
     const nextScene = new THREE.Scene()
-    const nextCamera = new THREE.PerspectiveCamera(50, 1, 0.1, 100)
-    nextCamera.position.set(3.4, 1.8, 4.2)
+    const nextCamera = new THREE.PerspectiveCamera(CAMERA.fov, 1, CAMERA.near, CAMERA.far)
+    nextCamera.position.set(...CAMERA.start)
 
     const nextControls = new OrbitControls(nextCamera, renderer.domElement)
     nextControls.enableDamping = true
-    nextControls.dampingFactor = 0.06
+    nextControls.dampingFactor = CONTROLS.damping
     nextControls.enablePan = false
-    nextControls.autoRotateSpeed = 0.9
-    nextControls.minDistance = 3
-    nextControls.maxDistance = 4.8
-    nextControls.minPolarAngle = 0.95
-    nextControls.maxPolarAngle = Math.PI / 2 - 0.04
-    nextControls.target.set(0, 0.55, 0)
+    nextControls.autoRotateSpeed = CONTROLS.rotateSpeed
+    nextControls.minDistance = CONTROLS.minDistance
+    nextControls.maxDistance = CONTROLS.maxDistance
+    nextControls.minPolarAngle = CONTROLS.minPolarAngle
+    nextControls.maxPolarAngle = Math.PI / 2 - CONTROLS.floorMargin
+    nextControls.target.set(...CONTROLS.target)
     nextControls.update()
     nextControls.saveState()
 
     const pmrem = new THREE.PMREMGenerator(renderer)
     const room = new RoomEnvironment()
-    const environment = pmrem.fromScene(room, 0.04)
+    const environment = pmrem.fromScene(room, ENVIRONMENT.blur)
     nextScene.environment = environment.texture
-    nextScene.environmentIntensity = 0.5
+    nextScene.environmentIntensity = ENVIRONMENT.intensity
     room.dispose()
     pmrem.dispose()
 
-    const hemisphere = new THREE.HemisphereLight(0xf4f1ea, 0xb3aca2, 0.6)
+    const hemisphere = new THREE.HemisphereLight(LIGHTS.sky.sky, LIGHTS.sky.ground, LIGHTS.sky.intensity)
     nextScene.add(hemisphere)
 
-    const key = new THREE.DirectionalLight(0xfff6ec, 1.6)
-    key.position.set(4.4, 5.6, 4.2)
+    const key = new THREE.DirectionalLight(LIGHTS.key.color, LIGHTS.key.intensity)
+    key.position.set(...LIGHTS.key.position)
     key.castShadow = true
-    key.shadow.mapSize.set(window.matchMedia('(max-width: 64rem)').matches ? 1024 : 2048, window.matchMedia('(max-width: 64rem)').matches ? 1024 : 2048)
-    key.shadow.camera.left = -5
-    key.shadow.camera.right = 5
-    key.shadow.camera.top = 5
-    key.shadow.camera.bottom = -5
-    key.shadow.bias = -0.0004
-    key.shadow.normalBias = 0.02
-    key.shadow.radius = 4
+    const shadowMapSize = window.matchMedia('(max-width: 64rem)').matches ? SHADOW_MAP.phone : SHADOW_MAP.desktop
+    key.shadow.mapSize.set(shadowMapSize, shadowMapSize)
+    key.shadow.camera.left = -LIGHTS.key.shadowArea
+    key.shadow.camera.right = LIGHTS.key.shadowArea
+    key.shadow.camera.top = LIGHTS.key.shadowArea
+    key.shadow.camera.bottom = -LIGHTS.key.shadowArea
+    key.shadow.bias = LIGHTS.key.bias
+    key.shadow.normalBias = LIGHTS.key.normalBias
+    key.shadow.radius = LIGHTS.key.softness
     nextScene.add(key)
 
-    const rim = new THREE.DirectionalLight(0xdfe6ea, 0.35)
-    rim.position.set(-4, 3.5, -3)
+    const rim = new THREE.DirectionalLight(LIGHTS.rim.color, LIGHTS.rim.intensity)
+    rim.position.set(...LIGHTS.rim.position)
     nextScene.add(rim)
 
     const roomGroup = buildRoom()
     nextScene.add(roomGroup)
 
     const blobTexture = shadowTexture()
-    const blobMaterial = new THREE.MeshBasicMaterial({ map: blobTexture, transparent: true, opacity: 0.38, depthWrite: false })
-    const blob = new THREE.Mesh(new THREE.PlaneGeometry(5.2, 4.2), blobMaterial)
+    const blobMaterial = new THREE.MeshBasicMaterial({ map: blobTexture, transparent: true, opacity: FLOOR_SHADOW.opacity, depthWrite: false })
+    const blob = new THREE.Mesh(new THREE.PlaneGeometry(FLOOR_SHADOW.width, FLOOR_SHADOW.depth), blobMaterial)
     blob.rotation.x = -Math.PI / 2
-    blob.position.y = 0.022
+    blob.position.y = FLOOR_SHADOW.height
     nextScene.add(blob)
 
     scene.current = nextScene

@@ -11,24 +11,27 @@ import { Link } from '../Link'
 import { Rise } from '../Rise'
 import { SofaTop } from '../SofaTop'
 
-const LOUNGE: Config = { ...byId(PRESETS, 'lounge').modules, material: 'basis', color: 'ink' }
+const LOUNGE: Config = { ...byId(PRESETS, 'lounge').modules, material: 'basic', color: 'ink' }
+
+// the drawing starts once a third of it is on screen
+const SHEET_REVEAL_AT = 0.3
 
 export function About() {
   const { t } = useI18n()
   const text = useReveal<HTMLDivElement>()
-  const sheet = useReveal<HTMLDivElement>(0.3)
+  const sheet = useReveal<HTMLDivElement>(SHEET_REVEAL_AT)
 
   return (
     // sand like on verhaal (black ran into the footer)
-    <section id="over-ons" aria-labelledby="over-titel" className="grid bg-surface lg:grid-cols-2">
+    <section id="about" aria-labelledby="about-title" className="grid bg-surface lg:grid-cols-2">
       <div className="flex flex-col justify-end px-6 py-16 lg:px-12 lg:py-24">
         <div ref={text}>
-          <p className="rise-next text-[15px] text-ink-soft" style={{ animationDelay: '150ms' }}>{t('nav.overons')}</p>
-          <h2 id="over-titel" className="heading mt-3 max-w-[12ch] text-[clamp(2.9rem,5vw,5.4rem)]">
-            <Rise text={t('over.titel')} delay={250} />
+          <p className="rise-next text-[15px] text-ink-soft" style={{ animationDelay: '150ms' }}>{t('nav.aboutUs')}</p>
+          <h2 id="about-title" className="heading mt-3 max-w-[12ch] text-[clamp(2.9rem,5vw,5.4rem)]">
+            <Rise text={t('about.title')} delay={250} />
           </h2>
-          <p className="rise-next mt-7 max-w-[52ch] text-[1.15rem] leading-relaxed">{t('over.tekst')}</p>
-          <Link to="verhaal" className="rise-next link mt-9 inline-block text-[15px] font-bold">{t('over.link')} →</Link>
+          <p className="rise-next mt-7 max-w-[52ch] text-[1.15rem] leading-relaxed">{t('about.text')}</p>
+          <Link to="story" className="rise-next link mt-9 inline-block text-[15px] font-bold">{t('about.link')} →</Link>
         </div>
       </div>
       {/* a clipped element never counts as visible */}
@@ -42,6 +45,8 @@ export function About() {
 }
 
 export const BOX = { cx: 6, cy: -22, width: 400, height: 270 }
+// px around the drawing, with room under it for the title block from the sm breakpoint
+const PLAN_PADDING = { top: 24, bottom: 24, bottomWide: 150, wideFrom: 640 }
 
 function PlanDrawing() {
   const { t, pick } = useI18n()
@@ -57,12 +62,12 @@ function PlanDrawing() {
     return () => observer.disconnect()
   }, [])
 
-  const bottom = size.width >= 640 ? 150 : 24
-  const free = size.height - 24 - bottom
+  const bottom = size.width >= PLAN_PADDING.wideFrom ? PLAN_PADDING.bottomWide : PLAN_PADDING.bottom
+  const free = size.height - PLAN_PADDING.top - bottom
   const scale = Math.min(size.width / BOX.width, free / BOX.height)
   const viewBox = size.width > 0 && free > 0 ? {
     x: BOX.cx - size.width / scale / 2,
-    y: BOX.cy - (24 + free / 2) / scale,
+    y: BOX.cy - (PLAN_PADDING.top + free / 2) / scale,
     width: size.width / scale,
     height: size.height / scale,
   } : null
@@ -79,17 +84,17 @@ function PlanDrawing() {
         <div className="flex items-center gap-2 bg-ink px-3 py-2 text-paper">
           <Mark className="h-5" />
           <span className="font-bold">Atelier NooMaa</span>
-          <span className="ml-auto text-paper/75">{t('podium.blad')} 2/2</span>
+          <span className="ml-auto text-paper/75">{t('stage.sheet')} 2/2</span>
         </div>
-        <p className="px-3 pt-2 font-bold">{t('over.blad')}</p>
+        <p className="px-3 pt-2 font-bold">{t('about.sheet')}</p>
         <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-0.5 px-3 pb-2 pt-1 tabular-nums">
           <dt className="text-ink-soft">{pick(PRODUCT_NAME)}</dt>
-          <dd>{t('podium.bovenaanzicht')}</dd>
-          <dt className="text-ink-soft">{t('podium.code')}</dt>
+          <dd>{t('stage.topView')}</dd>
+          <dt className="text-ink-soft">{t('stage.code')}</dt>
           <dd className="font-bold">{configCode(LOUNGE)}</dd>
-          <dt className="text-ink-soft">{t('podium.maten')}</dt>
+          <dt className="text-ink-soft">{t('stage.sizes')}</dt>
           <dd>{sofaSize.width} × {sofaSize.depth} × {sofaSize.height}</dd>
-          <dt className="text-ink-soft">{t('over.ontwerp')}</dt>
+          <dt className="text-ink-soft">{t('about.design')}</dt>
           <dd>QIQOO</dd>
         </dl>
       </div>

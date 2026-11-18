@@ -1,5 +1,8 @@
 import { Fragment } from 'react'
 
+// each word starts this much later than the one before
+const WORD_STAGGER_MS = 90
+
 export function Rise({ text, delay = 150, lineBreakClass }: { text: string; delay?: number; lineBreakClass?: string }) {
   let wordCount = 0
   return (
@@ -13,7 +16,7 @@ export function Rise({ text, delay = 150, lineBreakClass }: { text: string; dela
               <Fragment key={j}>
                 {j > 0 && ' '}
                 <span className="rise-mask">
-                  <span className="rise-word" style={{ animationDelay: `${delay + wordCount++ * 90}ms` }}>{word}</span>
+                  <span className="rise-word" style={{ animationDelay: `${delay + wordCount++ * WORD_STAGGER_MS}ms` }}>{word}</span>
                 </span>
               </Fragment>
             ))}

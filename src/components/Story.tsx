@@ -4,11 +4,12 @@ import { useArrived } from '../lib/useArrived'
 import { useReveal } from '../lib/useReveal'
 import type { Config } from '../types'
 import { Mark } from './Brand'
+import { PageTitle } from './PageTitle'
 import { RoomArch } from './Render'
 import { Rise } from './Rise'
 
 // 2 seats, a 3 seater is too wide for a standing arch
-const ROOM: Config = { seats: 2, left: 'arm', right: 'arm', stool: true, material: 'comfort', color: 'ivoor' }
+const ROOM: Config = { seats: 2, left: 'arm', right: 'arm', stool: true, material: 'comfort', color: 'ivory' }
 
 export function StoryPage() {
   const { t, pick } = useI18n()
@@ -19,14 +20,15 @@ export function StoryPage() {
 
   return (
     <main>
-      <section aria-labelledby="verhaal-titel"
+      <PageTitle name={t('story.title')} />
+      <section aria-labelledby="story-title"
         className="grid gap-10 px-6 pb-16 pt-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.8fr)] lg:items-end lg:gap-16 lg:px-10 lg:pb-24 lg:pt-14">
-        <div data-klaar={arrived || undefined}>
-          <h1 id="verhaal-titel" className="heading text-[clamp(3.6rem,11vw,8rem)]"><Rise text={t('verhaal.titel')} /></h1>
-          <p className="rise-next mt-6 max-w-[34ch] text-[1.25rem] leading-snug lg:text-[1.45rem]">{t('verhaal.lead')}</p>
+        <div data-ready={arrived || undefined}>
+          <h1 id="story-title" className="heading text-[clamp(3.6rem,11vw,8rem)]"><Rise text={t('story.title')} /></h1>
+          <p className="rise-next mt-6 max-w-[34ch] text-[1.25rem] leading-snug lg:text-[1.45rem]">{t('story.lead')}</p>
         </div>
         {/* screen height minus header and padding */}
-        <RoomArch config={ROOM} label={t('verhaal.beeld', { naam: pick(PRODUCT_NAME) })}
+        <RoomArch config={ROOM} label={t('story.image', { name: pick(PRODUCT_NAME) })}
           className="aspect-[4/5] w-full lg:aspect-auto lg:h-[calc(100svh-10.5rem)] lg:min-h-[28rem]" />
       </section>
 
@@ -42,23 +44,23 @@ export function StoryPage() {
         {/* the quote has its own trigger, on a phone its a long way under her name */}
         <div className="flex flex-col justify-center px-6 pb-16 pt-10 lg:px-12 lg:py-24">
           <div ref={maker}>
-            <p className="rise-next text-[15px] text-ink-soft" style={{ animationDelay: '150ms' }}>{t('verhaal.rol')}</p>
+            <p className="rise-next text-[15px] text-ink-soft" style={{ animationDelay: '150ms' }}>{t('story.role')}</p>
             {/* each word is one block, so it never breaks at the hyphen */}
             <h2 id="annemarie" className="heading mt-3 text-[clamp(2.5rem,4.8vw,5rem)]">
               <Rise text="Annemarie Hogeboom-Schop" delay={250} />
             </h2>
-            <p className="rise-next mt-7 max-w-[50ch] text-[1.15rem] leading-relaxed">{t('verhaal.annemarie')}</p>
+            <p className="rise-next mt-7 max-w-[50ch] text-[1.15rem] leading-relaxed">{t('story.annemarie')}</p>
           </div>
           <blockquote ref={quote} className="mt-12">
             <p className="heading max-w-[18ch] text-[clamp(2.1rem,3.4vw,3.4rem)] leading-[1.02]">
-              <Rise text={`“${t('verhaal.citaat')}”`} />
+              <Rise text={`“${t('story.quote')}”`} />
             </p>
           </blockquote>
         </div>
       </section>
 
-      <section aria-labelledby="werk-titel" className="px-6 py-16 lg:px-10 lg:py-24">
-        <h2 ref={work} id="werk-titel" className="heading text-[clamp(2.7rem,4.6vw,4.8rem)]"><Rise text={t('werk.titel')} /></h2>
+      <section aria-labelledby="work-title" className="px-6 py-16 lg:px-10 lg:py-24">
+        <h2 ref={work} id="work-title" className="heading text-[clamp(2.7rem,4.6vw,4.8rem)]"><Rise text={t('work.title')} /></h2>
         <div className="mt-10 grid gap-3 lg:mt-14 lg:grid-cols-12">
           <Photo className="arch aspect-[4/5] w-4/5 lg:col-span-4 lg:w-auto" />
           <Photo className="aspect-[3/2] lg:col-span-8 lg:aspect-auto" />

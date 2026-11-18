@@ -1,11 +1,37 @@
 import { useSyncExternalStore } from 'react'
-import { COLORS, MATERIALS } from '../data/sofa'
+import { COLORS, MATERIALS, SEATS, byId } from '../data/sofa'
 import type { Config, EndId, Lang, Modules } from '../types'
 import { loadRecent } from './shop'
 
-export type HouseStyle = 'neutraal' | 'roest' | 'blauw' | 'olijf' | 'wijnrood' | 'rustig' | 'koper'
+export type HouseStyle = 'neutral' | 'rust' | 'blue' | 'olive' | 'burgundy' | 'calm' | 'copper'
 
-const STYLES: HouseStyle[] = ['neutraal', 'roest', 'blauw', 'olijf', 'wijnrood', 'rustig', 'koper']
+// the code uses english names, these are the dutch words visitors see in the url
+export const URL_PARAMS = {
+  seats: 'zit',
+  left: 'links',
+  right: 'rechts',
+  stool: 'voetenbank',
+  material: 'stof',
+  color: 'kleur',
+  houseStyle: 'huisstijl',
+  language: 'taal',
+  address: 'aanspreek',
+  rent: 'huur',
+}
+const YES = 'ja'
+const NO = 'nee'
+
+const STYLE_IN_URL: Record<HouseStyle, string> = {
+  neutral: 'neutraal',
+  rust: 'roest',
+  blue: 'blauw',
+  olive: 'olijf',
+  burgundy: 'wijnrood',
+  calm: 'rustig',
+  copper: 'koper',
+}
+const STYLES = Object.keys(STYLE_IN_URL) as HouseStyle[]
+
 export type Address = 'je' | 'u'
 
 export const DEFAULT_CONFIG: Config = {
@@ -13,16 +39,16 @@ export const DEFAULT_CONFIG: Config = {
   left: 'arm',
   right: 'arm',
   stool: false,
-  material: 'basis',
+  material: 'basic',
   color: 'ink',
 }
 
-export const DEFAULT_INTERIOR = 'jaren2020' // modern
+export const DEFAULT_INTERIOR = 'modern'
 
 // the url keys of a design, also what makes an old link without a page a share link
-export const DESIGN_KEYS = ['zit', 'links', 'rechts', 'voetenbank', 'stof', 'kleur']
+export const DESIGN_KEYS = [URL_PARAMS.seats, URL_PARAMS.left, URL_PARAMS.right, URL_PARAMS.stool, URL_PARAMS.material, URL_PARAMS.color]
 
-const END_PARAM: Record<EndId, string> = { open: 'open', arm: 'armleuning', head: 'hoofdsteun' }
+const END_IN_URL: Record<EndId, string> = { open: 'open', arm: 'armleuning', head: 'hoofdsteun' }
 const END_CODE: Record<EndId, string> = { open: 'O', arm: 'A', head: 'H' }
 
 export const configCode = (config: Config) =>
@@ -38,57 +64,52 @@ export interface PageState {
   address: Address
 }
 
-const endFromParam = (value: string | null, fallback: EndId) =>
-  (Object.keys(END_PARAM) as EndId[]).find((id) => END_PARAM[id] === value) ?? fallback
+const endFromUrl = (value: string | null, fallback: EndId) =>
+  (Object.keys(END_IN_URL) as EndId[]).find((id) => END_IN_URL[id] === value) ?? fallback
 
 // the last design on screen, if we still sell all of it
 function lastViewed(): Config | undefined {
   const recent = loadRecent()[0]
-  const ends = Object.keys(END_PARAM)
-  const known = recent && (recent.seats === 2 || recent.seats === 3) && ends.includes(recent.left) && ends.includes(recent.right)
+  const ends = Object.keys(END_IN_URL)
+  const known = recent && SEATS.some((seat) => seat.id === recent.seats) && ends.includes(recent.left) && ends.includes(recent.right)
     && typeof recent.stool === 'boolean' && MATERIALS.some((material) => material.id === recent.material) && COLORS.some((color) => color.id === recent.color)
   return known ? recent : undefined
 }
-
-const SEAT_COUNTS = [2, 3] as const
 
 // a link without a design opens the one they had
 export function readState(params: URLSearchParams, fallback: Config): PageState {
   return {
     config: {
-      seats: SEAT_COUNTS.find((count) => String(count) === params.get('zit')) ?? fallback.seats,
-      left: endFromParam(params.get('links'), fallback.left),
-      right: endFromParam(params.get('rechts'), fallback.right),
-      stool: params.has('voetenbank') ? params.get('voetenbank') === 'ja' : fallback.stool,
-      material: MATERIALS.find((material) => material.id === params.get('stof'))?.id ?? fallback.material,
-      color: COLORS.find((color) => color.id === params.get('kleur'))?.id ?? fallback.color,
+      seats: SEATS.find((seat) => String(seat.id) === params.get(URL_PARAMS.seats))?.id ?? fallback.seats,
+      left: endFromUrl(params.get(URL_PARAMS.left), fallback.left),
+      right: endFromUrl(params.get(URL_PARAMS.right), fallback.right),
+      stool: params.has(URL_PARAMS.stool) ? params.get(URL_PARAMS.stool) === YES : fallback.stool,
+      material: MATERIALS.find((material) => material.slug === params.get(URL_PARAMS.material))?.id ?? fallback.material,
+      color: COLORS.find((color) => color.slug === params.get(URL_PARAMS.color))?.id ?? fallback.color,
     },
-    style: STYLES.find((style) => style === params.get('huisstijl')) ?? 'neutraal',
-    lang: params.get('taal') === 'en' ? 'en' : 'nl',
+    style: STYLES.find((style) => STYLE_IN_URL[style] === params.get(URL_PARAMS.houseStyle)) ?? 'neutral',
+    lang: params.get(URL_PARAMS.language) === 'en' ? 'en' : 'nl',
     // u until the customer says je is fine
-    address: params.get('aanspreek') === 'je' ? 'je' : 'u',
+    address: params.get(URL_PARAMS.address) === 'je' ? 'je' : 'u',
   }
 }
 
-export const isRenting = (params: URLSearchParams) => params.has('huur')
+export const isRenting = (params: URLSearchParams) => params.has(URL_PARAMS.rent)
 
 export function writeState({ config, style, lang, address }: PageState, withChoices = true, rent = false) {
-  const params = new URLSearchParams(
-    withChoices
-      ? {
-          zit: String(config.seats),
-          links: END_PARAM[config.left],
-          rechts: END_PARAM[config.right],
-          voetenbank: config.stool ? 'ja' : 'nee',
-          stof: config.material,
-          kleur: config.color,
-        }
-      : {},
-  )
-  if (style !== 'neutraal') params.set('huisstijl', style)
-  if (lang !== 'nl') params.set('taal', lang)
-  if (address !== 'u') params.set('aanspreek', address)
-  if (rent) params.set('huur', '1')
+  const params = new URLSearchParams()
+  if (withChoices) {
+    params.set(URL_PARAMS.seats, String(config.seats))
+    params.set(URL_PARAMS.left, END_IN_URL[config.left])
+    params.set(URL_PARAMS.right, END_IN_URL[config.right])
+    params.set(URL_PARAMS.stool, config.stool ? YES : NO)
+    params.set(URL_PARAMS.material, byId(MATERIALS, config.material).slug)
+    params.set(URL_PARAMS.color, byId(COLORS, config.color).slug)
+  }
+  if (style !== 'neutral') params.set(URL_PARAMS.houseStyle, STYLE_IN_URL[style])
+  if (lang !== 'nl') params.set(URL_PARAMS.language, lang)
+  if (address !== 'u') params.set(URL_PARAMS.address, address)
+  if (rent) params.set(URL_PARAMS.rent, '1')
   const query = params.toString()
   return query ? `?${query}` : ''
 }

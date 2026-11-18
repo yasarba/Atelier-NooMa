@@ -1,11 +1,11 @@
 import boucle from '../assets/textures/boucle.png'
-import katoen from '../assets/textures/katoen.png'
-import velours from '../assets/textures/velours.png'
-import wolmix from '../assets/textures/wolmix.png'
+import cotton from '../assets/textures/cotton.png'
+import velvet from '../assets/textures/velvet.png'
+import woolBlend from '../assets/textures/wool-blend.png'
 import { fabricTones } from '../lib/color'
 import type { Texture } from '../types'
 
-const TEXTURES: Record<Texture, string> = { weave: katoen, melange: wolmix, boucle, velvet: velours }
+const TEXTURES: Record<Texture, string> = { weave: cotton, melange: woolBlend, boucle, velvet }
 
 export function FabricTones({ id, hex }: { id: string; hex: string }) {
   const t = fabricTones(hex)

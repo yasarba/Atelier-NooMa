@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { useI18n } from '../lib/i18n'
+import { usePage } from '../lib/route'
 import { isoDay } from '../lib/shop'
 import { Field, Select } from './Fields'
 import { Link } from './Link'
+import { PageTitle } from './PageTitle'
 
 interface Request {
   company: string
@@ -16,9 +18,11 @@ interface Request {
 
 const EMPTY: Request = { company: '', sector: '', name: '', email: '', phone: '', town: '', from: '' }
 
-// Huren is zakelijk: geen producten, alleen bedrijfsgegevens.
+// renting is business only, so this asks for company details and no products
 export function RentPage() {
-  const { t, lang } = useI18n()
+  const { t } = useI18n()
+  // the business address shows this page too, with its own title
+  const title = usePage() === 'business' ? t('nav.business') : t('nav.rent')
   const [request, setRequest] = useState<Request>(EMPTY)
   const [sent, setSent] = useState(false)
   const thanks = useRef<HTMLDivElement>(null)
@@ -44,55 +48,53 @@ export function RentPage() {
 
   return (
     <main className="px-6 pb-20 pt-10 lg:px-10 lg:pt-14">
+      <PageTitle name={title} />
       <div className="mx-auto max-w-[46rem]">
-        <h1 className="heading text-[2.8rem] lg:text-[4rem]">{t('huur.titel')}</h1>
+        <h1 className="heading text-[2.8rem] lg:text-[4rem]">{t('rent.title')}</h1>
         <p className="mt-4 inline-flex border border-accent/40 bg-surface px-4 py-2 text-sm font-bold text-accent">
-          {lang === 'en' ? 'Business rental only · Hotels · Hospitality · Companies' : 'Alleen zakelijke verhuur · Hotels · Horeca · Bedrijven'}
+          {t('rent.businessOnly')}
         </p>
 
         {sent ? (
           <div ref={thanks} tabIndex={-1} className="mt-10 bg-chosen p-6 outline-none">
-            <h2 className="heading text-[2.2rem]">{t('zak.dank')}</h2>
-            <p className="mt-2">{t('zak.dank.tekst', { email: request.email })}</p>
+            <h2 className="heading text-[2.2rem]">{t('business.thanks')}</h2>
+            <p className="mt-2">{t('business.thanks.text', { email: request.email })}</p>
           </div>
         ) : (
           <>
-            <p className="mt-5 max-w-[46ch] text-[1.2rem] leading-snug">{t('zak.huren.tekst')}</p>
+            <p className="mt-5 max-w-[46ch] text-[1.2rem] leading-snug">{t('business.rent.text')}</p>
             <p className="mt-3 max-w-[58ch] text-ink-soft">
-              {lang === 'en'
-                ? 'Tell us about your space, quantity and timing; we will put together a personal proposal and get in touch.'
-                : 'Vertel ons over uw ruimte, het aantal banken en uw planning; dan maken we een persoonlijk voorstel en nemen we contact met u op.'}
+              {t('rent.proposal')}
             </p>
 
             <form className="mt-10" onSubmit={send}>
-              <h2 className="heading text-[2rem]">{t('kassa.gegevens')}</h2>
+              <h2 className="heading text-[2rem]">{t('checkout.details')}</h2>
               <div className="mt-5 grid gap-4 sm:grid-cols-2">
-                <Field label={t('zak.bedrijf')} autoComplete="organization" required className="sm:col-span-2" {...field('company')} />
-                <Select label={t('zak.soort')} required name="sector" value={request.sector}
-                  onChange={(e) => setRequest((r) => ({ ...r, sector: e.target.value }))}>
-                  <option value="">{lang === 'en' ? 'Choose your organisation type' : 'Kies uw soort organisatie'}</option>
-                  <option value="hotel">{lang === 'en' ? 'Hotel' : 'Hotel'}</option>
-                  <option value="horeca">{lang === 'en' ? 'Hospitality (restaurant or café)' : 'Horeca (restaurant of café)'}</option>
-                  <option value="bedrijf">{lang === 'en' ? 'Other business' : 'Ander bedrijf'}</option>
+                <Field label={t('business.company')} autoComplete="organization" required className="sm:col-span-2" {...field('company')} />
+                <Select label={t('business.type')} required {...field('sector')}>
+                  <option value="">{t('rent.sector.choose')}</option>
+                  <option value="hotel">{t('rent.sector.hotel')}</option>
+                  <option value="hospitality">{t('rent.sector.hospitality')}</option>
+                  <option value="other">{t('rent.sector.other')}</option>
                 </Select>
-                <Field label={t('kassa.naam')} autoComplete="name" required className="sm:col-span-2" {...field('name')} />
-                <Field label={t('kassa.email')} type="email" autoComplete="email" required {...field('email')} />
-                <Field label={t('kassa.telefoon')} hint={t('zak.optioneel')} type="tel" autoComplete="tel" {...field('phone')} />
-                <Field label={t('zak.plaats')} autoComplete="address-level2" required {...field('town')} />
-                <Field label={t('zak.vanaf')} type="date" min={today} required {...field('from')} />
+                <Field label={t('checkout.name')} autoComplete="name" required className="sm:col-span-2" {...field('name')} />
+                <Field label={t('checkout.email')} type="email" autoComplete="email" required {...field('email')} />
+                <Field label={t('checkout.phone')} hint={t('business.optional')} type="tel" autoComplete="tel" {...field('phone')} />
+                <Field label={t('business.place')} autoComplete="address-level2" required {...field('town')} />
+                <Field label={t('business.from')} type="date" min={today} required {...field('from')} />
               </div>
 
               <button type="submit" className="order mt-10">
                 <span className="flex items-center gap-3">
-                  {t('huur.versturen')}
+                  {t('rent.send')}
                   <span className="arrow" aria-hidden="true">→</span>
                 </span>
               </button>
-              <p className="mt-3 text-[13px] leading-snug text-ink-soft">{t('huur.privacy')}</p>
+              <p className="mt-3 text-[13px] leading-snug text-ink-soft">{t('rent.privacy')}</p>
               <p className="mt-2 text-[13px] text-ink-soft">
-                <Link to="service" anchor="privacy" className="link">{t('voet.privacy')}</Link>
+                <Link to="support" anchor="privacy" className="link">{t('footer.privacy')}</Link>
                 <span aria-hidden="true"> · </span>
-                <Link to="service" anchor="voorwaarden" className="link">{t('voet.voorwaarden')}</Link>
+                <Link to="support" anchor="terms" className="link">{t('footer.terms')}</Link>
               </p>
             </form>
           </>

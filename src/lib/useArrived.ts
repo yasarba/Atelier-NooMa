@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react'
 import { pageTransition } from './route'
 
-// waits for melodrama and the page transition (2.5s max)
+const MAX_WAIT_MS = 2500
+
+// waits for melodrama and the page transition
 export function useArrived(also = true) {
   const [fonts, setFonts] = useState(() => document.fonts.check('500 1em Melodrama'))
   const [settled, setSettled] = useState(false)
@@ -11,7 +13,7 @@ export function useArrived(also = true) {
     let live = true
     pageTransition().finally(() => live && setSettled(true))
     document.fonts.load('500 1em Melodrama').finally(() => live && setFonts(true))
-    const timer = window.setTimeout(() => setLate(true), 2500)
+    const timer = window.setTimeout(() => setLate(true), MAX_WAIT_MS)
     return () => {
       live = false
       window.clearTimeout(timer)

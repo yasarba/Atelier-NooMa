@@ -6,6 +6,24 @@
   "rules": {
     "react-hooks/rules-of-hooks": "error",
     "react-hooks/exhaustive-deps": "warn",
-    "eslint/id-length": ["warn", { "exceptions": ["i", "j", "t", "u", "x", "y", "z", "T", "_"] }]
-  }
+    "eslint/id-length": ["warn", { "exceptions": ["i", "j", "t", "u", "x", "y", "z", "T", "_"] }],
+    // a number in the code gets a name that says what it is, see CODEREGELS.md
+    "eslint/no-magic-numbers": ["warn", {
+      "ignore": [-1, 0, 1, 2, 100],
+      "ignoreArrayIndexes": true,
+      "ignoreDefaultValues": true,
+      "ignoreNumericLiteralTypes": true,
+      "ignoreTypeIndexes": true,
+      "ignoreEnums": true,
+      "detectObjects": false
+    }]
+  },
+  "overrides": [
+    {
+      // drawings, the 3d room and the product data: their numbers are shapes, positions and product values.
+      // where a number means something it still has a name in a group at the top of the file
+      "files": ["**/Model3D.tsx", "**/Rooms.tsx", "**/FabricDefs.tsx", "**/lib/parts.ts", "**/SofaTop.tsx", "**/data/sofa.ts"],
+      "rules": { "eslint/no-magic-numbers": "off" }
+    }
+  ]
 }

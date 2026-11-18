@@ -29,11 +29,14 @@ function fitViewBox(view: View, width: number, height: number, pad: { top: numbe
   return { x: box.cx - viewWidth / 2, y: box.cy - (pad.top + free / 2) / scale, width: viewWidth, height: viewHeight, scale }
 }
 
+// px around the drawing, more at the bottom when the title block sits there.
+// side: the dim numbers are px not cm, the box cant fit them on a phone
+const DRAWING_PADDING = { top: 24, bottom: 24, aboveTitleBlock: 180, side: 20 }
+
 function padding(view: View) {
   if (view === 'room') return { top: 0, bottom: 0, side: 0 }
   const titleBlock = window.matchMedia('(min-width: 768px)').matches
-  // side: the dim numbers are px not cm, the box cant fit them on a phone
-  return { top: 24, bottom: titleBlock ? 180 : 24, side: 20 }
+  return { top: DRAWING_PADDING.top, bottom: titleBlock ? DRAWING_PADDING.aboveTitleBlock : DRAWING_PADDING.bottom, side: DRAWING_PADDING.side }
 }
 
 export function Stage({ config, room = DEFAULT_INTERIOR }: { config: Config; room?: string }) {
@@ -59,20 +62,20 @@ export function Stage({ config, room = DEFAULT_INTERIOR }: { config: Config; roo
   const photo = useRender(activeRoom)
   const material = byId(MATERIALS, config.material)
 
-  const description = t('bank.beschrijving', {
-    naam: pick(PRODUCT_NAME),
-    zit: pick(byId(SEATS, config.seats).label),
-    links: pick(byId(ENDS, config.left).label).toLowerCase(),
-    rechts: pick(byId(ENDS, config.right).label).toLowerCase(),
-    voetenbank: config.stool ? t('bank.met') : t('bank.zonder'),
-    stof: `${pick(material.label)}, ${pick(material.fabric).toLowerCase()}`,
-    kleur: pick(byId(COLORS, config.color).label).toLowerCase(),
+  const description = t('sofa.description', {
+    name: pick(PRODUCT_NAME),
+    seats: pick(byId(SEATS, config.seats).label),
+    left: pick(byId(ENDS, config.left).label).toLowerCase(),
+    right: pick(byId(ENDS, config.right).label).toLowerCase(),
+    stool: config.stool ? t('sofa.withStool') : t('sofa.withoutStool'),
+    fabric: `${pick(material.label)}, ${pick(material.fabric).toLowerCase()}`,
+    color: pick(byId(COLORS, config.color).label).toLowerCase(),
   })
 
   const views: [View, string, string][] = [
-    ['room', t('podium.interieur'), t('podium.interieur')],
-    ['drawing', t('podium.tekening'), t('podium.tekening')],
-    ['top', t('podium.boven'), t('podium.boven.kort')],
+    ['room', t('stage.interior'), t('stage.interior')],
+    ['drawing', t('stage.drawing'), t('stage.drawing')],
+    ['top', t('stage.top'), t('stage.top.short')],
   ]
 
   return (
@@ -126,7 +129,7 @@ export function Stage({ config, room = DEFAULT_INTERIOR }: { config: Config; roo
 
       <div className="flex h-14 shrink-0 items-center gap-3 bg-paper px-4 text-[14px] lg:px-8 lg:text-[15px]">
         {view === 'room' ? INTERIORS.length > 1 && (
-          <div role="group" aria-label={t('podium.interieurs')} className="flex items-center gap-1 lg:gap-2">
+          <div role="group" aria-label={t('stage.interiors')} className="flex items-center gap-1 lg:gap-2">
             {INTERIORS.map((room, i) => (
               <button key={room.id} type="button" aria-pressed={i === interior}
                 onClick={() => setInterior(i)} className="switch whitespace-nowrap">
@@ -135,10 +138,10 @@ export function Stage({ config, room = DEFAULT_INTERIOR }: { config: Config; roo
             ))}
           </div>
         ) : (
-          <p className="text-ink-soft">{t('podium.maten')}</p>
+          <p className="text-ink-soft">{t('stage.sizes')}</p>
         )}
 
-        <div role="group" aria-label={t('podium.weergave')} className="ml-auto flex items-center gap-1 lg:gap-2">
+        <div role="group" aria-label={t('stage.view')} className="ml-auto flex items-center gap-1 lg:gap-2">
           {views.map(([id, label, short]) => (
             <button key={id} type="button" aria-pressed={view === id} onClick={() => setView(id)} className="switch whitespace-nowrap">
               <span className="max-sm:hidden">{label}</span>
@@ -163,23 +166,23 @@ function TitleBlock({ config, view }: { config: Config; view: View }) {
         <Mark className="h-5" />
         <span className="font-bold">Atelier NooMaa</span>
         <span className="ml-auto text-paper/75">
-          {t('podium.blad')} {view === 'drawing' ? 1 : 2}/2
+          {t('stage.sheet')} {view === 'drawing' ? 1 : 2}/2
         </span>
       </div>
       <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-0.5 px-3 py-2 tabular-nums">
         <dt className="text-ink-soft">{pick(PRODUCT_NAME)}</dt>
-        <dd>{view === 'drawing' ? t('podium.vooraanzicht') : t('podium.bovenaanzicht')}</dd>
-        <dt className="text-ink-soft">{t('podium.code')}</dt>
+        <dd>{view === 'drawing' ? t('stage.frontView') : t('stage.topView')}</dd>
+        <dt className="text-ink-soft">{t('stage.code')}</dt>
         <dd className="font-bold">{configCode(config)}</dd>
-        <dt className="text-ink-soft">{t('podium.maten')}</dt>
+        <dt className="text-ink-soft">{t('stage.sizes')}</dt>
         <dd>
           {size.width} × {size.depth} × {size.height}
         </dd>
-        <dt className="text-ink-soft">{t('stap.stof')}</dt>
+        <dt className="text-ink-soft">{t('step.fabric')}</dt>
         <dd>
           {pick(material.label)} · {pick(material.fabric).toLowerCase()} · {pick(byId(COLORS, config.color).label).toLowerCase()}
         </dd>
-        <dt className="text-ink-soft">{t('podium.datum')}</dt>
+        <dt className="text-ink-soft">{t('stage.date')}</dt>
         <dd>{today}</dd>
       </dl>
     </div>

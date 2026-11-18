@@ -24,11 +24,11 @@ export const SIZES = {
 
 // null for the swatch set
 export function measureLoose({ item, seats = 2 }: Loose): number[] | null {
-  if (item === 'armleuning') return [SIZES.armWidth, SIZES.depth, SIZES.armTop]
-  if (item === 'hoofdsteun') return [SIZES.headWidth, SIZES.depth, SIZES.headTop]
-  if (item === 'zitdeel') return [seats * SIZES.seatWidth, SIZES.depth]
-  if (item === 'voetenbank') return [SIZES.stool.width, SIZES.stool.depth, SIZES.stool.height]
-  if (item === 'sierkussen') return [SIZES.pillow.width, SIZES.pillow.height]
+  if (item === 'armrest') return [SIZES.armWidth, SIZES.depth, SIZES.armTop]
+  if (item === 'headrest') return [SIZES.headWidth, SIZES.depth, SIZES.headTop]
+  if (item === 'seat') return [seats * SIZES.seatWidth, SIZES.depth]
+  if (item === 'footstool') return [SIZES.stool.width, SIZES.stool.depth, SIZES.stool.height]
+  if (item === 'cushion') return [SIZES.pillow.width, SIZES.pillow.height]
   return null
 }
 
@@ -57,16 +57,24 @@ export function measureSofa(config: Config) {
 // top left, top right, bottom right, bottom left
 export type Corners = [number, number, number, number]
 
-export function drawCushion(
-  x: number,
-  y: number,
-  width: number,
-  height: number,
-  radius: number | Corners,
-  crown = 0,
-  bulge = 0,
-) {
-  let [topLeft, topRight, bottomRight, bottomLeft] = typeof radius === 'number' ? [radius, radius, radius, radius] : radius
+export interface Cushion {
+  x: number
+  y: number
+  width: number
+  height: number
+  // one radius for every corner, or each one
+  corners: number | Corners
+  // how far the top edge bows up
+  crown?: number
+  // how far the sides bow out
+  bulge?: number
+}
+
+// bezier handle length for a round corner, a bit fuller than a circle (0.55)
+export const CORNER_HANDLE = 0.6
+
+export function drawCushion({ x, y, width, height, corners, crown = 0, bulge = 0 }: Cushion) {
+  let [topLeft, topRight, bottomRight, bottomLeft] = typeof corners === 'number' ? [corners, corners, corners, corners] : corners
   const scaleToFit = (first: number, second: number, room: number) => (first + second > room ? room / (first + second) : 1)
   const top = scaleToFit(topLeft, topRight, width)
   const bottom = scaleToFit(bottomLeft, bottomRight, width)
@@ -77,8 +85,7 @@ export function drawCushion(
   bottomRight *= Math.min(bottom, right)
   bottomLeft *= Math.min(bottom, left)
 
-  // bit fuller than a circle (0.55)
-  const handle = 0.6
+  const handle = CORNER_HANDLE
   const x1 = x + width
   const y1 = y + height
   return [

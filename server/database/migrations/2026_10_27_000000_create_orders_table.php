@@ -10,9 +10,9 @@ return new class extends Migration
     {
         Schema::create('orders', function (Blueprint $table) {
             $table->id();
-            $table->uuid('public_id')->unique(); // dit staat in de url, niet het gewone id
+            $table->uuid('public_id')->unique(); // this one goes in the url, never the plain id
             $table->string('mollie_payment_id')->nullable()->index();
-            $table->string('status')->default('open'); // open, paid, failed, canceled, expired, bedrag_afwijking
+            $table->string('status')->default('open'); // open, paid, failed, canceled, expired, amount_mismatch
             $table->json('config');
             $table->unsignedInteger('amount_cents');
             $table->timestamp('paid_at')->nullable();

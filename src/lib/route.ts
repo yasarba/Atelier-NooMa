@@ -1,39 +1,39 @@
 import { useMemo } from 'react'
 import { flushSync } from 'react-dom'
 import { generatePath, matchPath, useLocation, useNavigate, useSearchParams } from 'react-router'
-import type { Config } from '../types'
+import { CATALOG, COLORS, ITEMS, MATERIALS, SEATS, byId } from '../data/sofa'
+import type { Config, Loose } from '../types'
 import { DESIGN_KEYS, isRenting, readState, useRememberedDesign, writeState, type PageState } from './config'
 
-export type Page = 'home' | 'kiezen' | 'kopen' | 'bank' | 'huren' | 'service' | 'contact' | 'mand' | 'afrekenen'
-  | 'bestelling' | 'bestellingen' | 'factuur' | 'zakelijk' | 'verhaal' | 'verlanglijst' | 'onderdelen' | 'onderdeel'
-  | '3d' | 'collecties' | 'cadeaubon' | 'onbekend'
-
-// the only place the shape of each url lives
-export const PATHS: Record<Page, string> = {
+// every page and its url, the only place the shape of a url lives
+// names are english for the code, the urls stay dutch because visitors see those
+export const PATHS = {
   home: '/',
-  kiezen: '/kiezen',
-  kopen: '/kopen',
-  bank: '/bank/:item?',
-  huren: '/huren',
-  service: '/service',
+  configurator: '/kiezen',
+  shop: '/kopen',
+  sofa: '/bank/:sofa?',
+  collections: '/collecties',
+  giftCard: '/cadeaubon',
+  parts: '/onderdelen',
+  // armleuning/luxe/ivoor/3, the part and the fabric and size it starts in
+  part: '/onderdeel/*',
+  model: '/3d',
+  rent: '/huren',
+  business: '/zakelijk',
+  support: '/service',
   contact: '/contact',
-  mand: '/mand',
-  afrekenen: '/afrekenen',
-  bestelling: '/bestelling/:order?',
-  bestellingen: '/bestellingen',
-  factuur: '/factuur/:order?',
-  zakelijk: '/zakelijk',
-  verhaal: '/verhaal',
-  verlanglijst: '/verlanglijst',
-  onderdelen: '/onderdelen',
-  // armleuning/luxe/ivoor, so the rest of the path
-  onderdeel: '/onderdeel/*',
-  '3d': '/3d',
-  collecties: '/collecties',
-  cadeaubon: '/cadeaubon',
+  story: '/verhaal',
+  wishlist: '/verlanglijst',
+  cart: '/mand',
+  checkout: '/afrekenen',
+  order: '/bestelling/:orderId?',
+  orders: '/bestellingen',
+  invoice: '/factuur/:orderId?',
   // last because it matches everything
-  onbekend: '*',
+  notFound: '*',
 }
+
+export type Page = keyof typeof PATHS
 
 const PAGES = Object.keys(PATHS) as Page[]
 
@@ -41,28 +41,30 @@ export interface GoOptions {
   // id of an element to scroll to
   anchor?: string
   config?: Partial<Config>
-  order?: string
-  // which part on #/onderdeel/armleuning
-  item?: string
-  // opened from huren
+  orderId?: string
+  sofaId?: string
+  // the part page opens on this part, fabric and size
+  line?: Loose
+  // the configurator was opened from the rent page
   rent?: boolean
 }
 
 function pageOf(pathname: string): Page {
-  return PAGES.find((page) => matchPath(PATHS[page], pathname)) ?? 'onbekend'
+  return PAGES.find((page) => matchPath(PATHS[page], pathname)) ?? 'notFound'
 }
 
 // links from before react router: ?design#kiezen, ?design without a hash, #bestelling/NM-1042
-function routerPath({ hash, search }: { hash: string; search: string }) {
+function routerPathOf({ hash, search }: { hash: string; search: string }) {
   if (hash.startsWith('#/')) return hash.slice(1)
 
   const oldPath = `/${hash.slice(1)}`
+  const oldPage = pageOf(oldPath)
   // #stoffen was an anchor on the homepage
-  const isOldPage = !['home', 'onbekend'].includes(pageOf(oldPath))
+  const isOldPage = oldPage !== 'home' && oldPage !== 'notFound'
   const isOldShareLink = !hash && DESIGN_KEYS.some((key) => new URLSearchParams(search).has(key))
 
   if (isOldPage) return `${oldPath}${search}`
-  if (isOldShareLink) return `/kiezen${search}`
+  if (isOldShareLink) return `${PATHS.configurator}${search}`
   return `/${search}`
 }
 
@@ -70,7 +72,7 @@ export function upgradeOldLink() {
   const { pathname, search, hash } = window.location
   if (hash.startsWith('#/') && !search) return
   try {
-    window.history.replaceState(null, '', `${pathname}#${routerPath({ hash, search })}`)
+    window.history.replaceState(null, '', `${pathname}#${routerPathOf({ hash, search })}`)
   } catch {
     // file:// can block this
   }
@@ -78,9 +80,10 @@ export function upgradeOldLink() {
 
 // for code that runs before the router, old links included
 export function readPage(location: { hash: string; search: string }) {
-  return pageOf(routerPath(location).split('?')[0])
+  return pageOf(routerPathOf(location).split('?')[0])
 }
 
+// the header and the layout sit outside the routes, so they ask the url which page is open
 export function usePage() {
   return pageOf(useLocation().pathname)
 }
@@ -91,20 +94,40 @@ export function usePageState() {
   const page = usePage()
   const remembered = useRememberedDesign()
   const state = useMemo(() => readState(params, remembered), [params, remembered])
-  const renting = page === 'kiezen' && isRenting(params)
+  const onConfigurator = page === 'configurator'
+  const renting = onConfigurator && isRenting(params)
 
   const update = (patch: Partial<PageState>) => {
-    setParams(writeState({ ...state, ...patch }, page === 'kiezen', renting), { replace: true })
+    setParams(writeState({ ...state, ...patch }, onConfigurator, renting), { replace: true })
   }
 
   return { ...state, renting, update }
 }
 
-function pathFor(to: Page, { order, item }: GoOptions) {
-  if (to === 'bestelling' || to === 'factuur') return generatePath(PATHS[to], { order })
-  if (to === 'bank') return generatePath(PATHS[to], { item })
-  if (to === 'onderdeel') return generatePath(PATHS[to], { '*': item ?? '' })
-  return PATHS[to]
+// the url says armleuning/luxe/ivoor, the code armrest/luxury/ivory
+export function partUrl(line: Loose) {
+  const words = [
+    ITEMS.find((item) => item.id === line.item)?.slug ?? line.item,
+    line.material && byId(MATERIALS, line.material).slug,
+    line.color && byId(COLORS, line.color).slug,
+    line.seats,
+  ]
+  return words.filter((word) => word !== undefined).join('/')
+}
+
+export function readPartUrl(path: string) {
+  const [item, material, color, seats] = path.split('/')
+  return {
+    item: ITEMS.find((option) => option.slug === item),
+    material: MATERIALS.find((option) => option.slug === material)?.id,
+    color: COLORS.find((option) => option.slug === color)?.id,
+    seats: SEATS.find((option) => String(option.id) === seats)?.id,
+  }
+}
+
+function pathFor(page: Page, { orderId, sofaId, line }: GoOptions) {
+  const sofa = sofaId && byId(CATALOG, sofaId).slug
+  return generatePath(PATHS[page], { orderId, sofa, '*': line ? partUrl(line) : '' })
 }
 
 export function useNav() {
@@ -114,15 +137,15 @@ export function useNav() {
   const state = usePageState()
 
   // house style, language and je/u go along to every page, the design only to the configurator
-  const target = (to: Page, options: GoOptions = {}) => {
-    const toConfigurator = to === 'kiezen'
+  const linkTarget = (to: Page, options: GoOptions = {}) => {
+    const toConfigurator = to === 'configurator'
     const config = { ...state.config, ...options.config }
     const search = writeState({ ...state, config }, toConfigurator, toConfigurator && !!options.rent)
     return { pathname: pathFor(to, options), search }
   }
 
   const go = (to: Page, options: GoOptions = {}) => {
-    const next = target(to, options)
+    const next = linkTarget(to, options)
     const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
     if (next.pathname === location.pathname && next.search === location.search) {
@@ -150,7 +173,7 @@ export function useNav() {
     trackTransition(transition.finished)
   }
 
-  return { page, go, target }
+  return { go, linkTarget }
 }
 
 function scrollTo(anchor: string | undefined, smooth: boolean) {

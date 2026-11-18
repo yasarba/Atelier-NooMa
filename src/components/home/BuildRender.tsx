@@ -2,27 +2,27 @@ import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from 're
 import type { Config } from '../../types'
 
 type Box = [number, number, number, number]
-type Way = 'heen' | 'terug'
+type Way = 'forward' | 'back'
 
 export interface Build {
   // px of the frames (fabric boxes too)
   size: [number, number]
   // last frame of each step
   holds: number[]
-  lagen: Record<string, Box>
-  // per step heen-<n>.mp4, and terug-<n>.mp4 is the same one backwards
+  layers: Record<string, Box>
+  // per step forward-<n>.mp4, and back-<n>.mp4 is the same one backwards
   clips?: number
   dir: string
 }
 
-const DIR = './renders/modern/bouw'
+const DIR = './renders/modern/build'
 // sofa spot in the frame (0 to 1)
-const FOCUS = { breed: [0.6, 0.5], smal: [0.5, 0.4] }
+const FOCUS = { wide: { x: 0.6, y: 0.5 }, narrow: { x: 0.5, y: 0.4 } }
 // seconds before a stop that the text comes in
 const LEAD = 0.2
-// ms, keep in step with .bouw-scherp
+// ms, keep in step with .build-sharp
 const FADE = 300
-const WAYS: Way[] = ['heen', 'terug']
+const WAYS: Way[] = ['forward', 'back']
 
 let loading: Promise<Record<string, Build> | null> | undefined
 let loaded: Record<string, Build> | null | undefined
@@ -33,7 +33,7 @@ function loadBuilds() {
     .then((response) => (response.ok ? (response.json() as Promise<Record<string, Build>>) : null))
     .catch(() => null)
     .then((builds) => {
-      for (const [formaat, build] of Object.entries(builds ?? {})) build.dir = `${DIR}/${formaat}`
+      for (const [format, build] of Object.entries(builds ?? {})) build.dir = `${DIR}/${format}`
       return (loaded = builds)
     })
   return loading
@@ -50,17 +50,17 @@ export function useBuild(portrait: boolean): Build | null | undefined {
     }
   }, [])
   if (builds === undefined) return undefined
-  return builds?.[portrait ? 'smal' : 'breed'] ?? null
+  return builds?.[portrait ? 'narrow' : 'wide'] ?? null
 }
 
 // like object-fit cover but around focus
-function coverFrame(frameWidth: number, frameHeight: number, imageWidth: number, imageHeight: number, [focusX, focusY]: number[]) {
+function coverFrame(frameWidth: number, frameHeight: number, imageWidth: number, imageHeight: number, focus: { x: number; y: number }) {
   const scale = Math.max(frameWidth / imageWidth, frameHeight / imageHeight)
   const width = imageWidth * scale
   const height = imageHeight * scale
   return {
-    x: Math.min(0, Math.max(frameWidth - width, frameWidth / 2 - focusX * width)),
-    y: Math.min(0, Math.max(frameHeight - height, frameHeight / 2 - focusY * height)),
+    x: Math.min(0, Math.max(frameWidth - width, frameWidth / 2 - focus.x * width)),
+    y: Math.min(0, Math.max(frameHeight - height, frameHeight / 2 - focus.y * height)),
     width,
     height,
   }
@@ -81,13 +81,13 @@ export function BuildRender({ build, portrait, target, wake, moving, onStop, cal
   label: string
 }) {
   const ref = useRef<HTMLDivElement>(null)
-  const videos = useRef<Record<Way, (HTMLVideoElement | null)[]>>({ heen: [], terug: [] })
+  const videos = useRef<Record<Way, (HTMLVideoElement | null)[]>>({ forward: [], back: [] })
   // the room before the first step, then one per stop
   const stills = useRef<(HTMLImageElement | null)[]>([])
   const [size, setSize] = useState({ width: 0, height: 0 })
   const [near, setNear] = useState(false)
   const [dressed, setDressed] = useState(false)
-  const focus = FOCUS[portrait ? 'smal' : 'breed']
+  const focus = FOCUS[portrait ? 'narrow' : 'wide']
   const clips = calm ? 0 : build.clips ?? 0
 
   useLayoutEffect(() => {
@@ -139,18 +139,18 @@ export function BuildRender({ build, portrait, target, wake, moving, onStop, cal
     // fades in over the rest, the old ones go once its covered
     const still = (step: number | null) => {
       const on = step === null ? undefined : stills.current[step + 1] ?? undefined
-      if (on && !on.hasAttribute('data-aan')) {
+      if (on && !on.hasAttribute('data-on')) {
         on.style.zIndex = String(++topLayer)
-        on.setAttribute('data-aan', '')
+        on.setAttribute('data-on', '')
       }
-      const off = () => stills.current.forEach((img) => img !== on && img?.removeAttribute('data-aan'))
+      const off = () => stills.current.forEach((img) => img !== on && img?.removeAttribute('data-on'))
       clearTimeout(timer)
       if (on) timer = window.setTimeout(off, FADE)
       else off()
     }
     // only the clips next to u get a source, every loaded video keeps a decoder busy
     const prepare = () => {
-      const keep = [clip('heen', at + 1), clip('terug', at)]
+      const keep = [clip('forward', at + 1), clip('back', at)]
       for (const way of WAYS) {
         videos.current[way].forEach((video, index) => {
           if (!video || video === shown) return
@@ -192,7 +192,7 @@ export function BuildRender({ build, portrait, target, wake, moving, onStop, cal
       const goal = place(target.current)
       if (goal === at) return rest()
       const down = goal > at
-      const video = Math.abs(goal - at) === 1 ? (down ? clip('heen', at + 1) : clip('terug', at)) : undefined
+      const video = Math.abs(goal - at) === 1 ? (down ? clip('forward', at + 1) : clip('back', at)) : undefined
       if (!video?.src) return jump(goal)
       busy = true
       resting = null
@@ -201,8 +201,8 @@ export function BuildRender({ build, portrait, target, wake, moving, onStop, cal
       setDressed(false)
       video.play().then(() => {
         if (stop.signal.aborted) return
-        shown?.removeAttribute('data-aan')
-        video.setAttribute('data-aan', '')
+        shown?.removeAttribute('data-on')
+        video.setAttribute('data-on', '')
         shown = video
         still(null)
         const tick = () => {
@@ -255,7 +255,7 @@ export function BuildRender({ build, portrait, target, wake, moving, onStop, cal
           if (!video) continue
           video.pause()
           video.removeAttribute('src')
-          video.removeAttribute('data-aan')
+          video.removeAttribute('data-on')
           video.load()
         }
       }
@@ -271,13 +271,13 @@ export function BuildRender({ build, portrait, target, wake, moving, onStop, cal
         <div className="absolute inset-0" style={frame ? { left: frame.x, top: frame.y, width: frame.width, height: frame.height } : undefined}>
           {WAYS.map((way) => Array.from({ length: clips }, (_, index) => (
             <video key={`${way}-${index}`} ref={(el) => { videos.current[way][index] = el }} muted playsInline preload="auto"
-              disablePictureInPicture aria-hidden="true" className="bouw-clip absolute inset-0 h-full w-full" />
+              disablePictureInPicture aria-hidden="true" className="build-clip absolute inset-0 h-full w-full" />
           )))}
           {/* own stacking, the z-index of the stills keeps going up */}
           <div className="absolute inset-0 isolate">
-            {['begin', ...build.holds.map((_, i) => `scherp/${i + 1}`)].map((name, i) => (
+            {['start', ...build.holds.map((_, i) => `sharp/${i + 1}`)].map((name, i) => (
               <img key={name} ref={(el) => { stills.current[i] = el }} src={`${build.dir}/${name}.webp`} alt="" decoding="async"
-                draggable={false} className="bouw-scherp absolute inset-0 h-full w-full select-none" />
+                draggable={false} className="build-sharp absolute inset-0 h-full w-full select-none" />
             ))}
           </div>
           <Fabric build={build} config={config} on={dressed} />
@@ -296,7 +296,7 @@ function Fabric({ build, config, on }: {
   const [stack, setStack] = useState<string[]>([])
 
   useEffect(() => {
-    if (!build.lagen[key]) return
+    if (!build.layers[key]) return
     let live = true
     const img = new Image()
     img.onload = () => live && setStack((layers) => [...layers.filter((layer) => layer !== key).slice(-1), key])
@@ -308,9 +308,9 @@ function Fabric({ build, config, on }: {
 
   const [imageWidth, imageHeight] = build.size
   return (
-    <div aria-hidden="true" data-aan={on || undefined} className="bouw-stof absolute inset-0">
+    <div aria-hidden="true" data-on={on || undefined} className="build-fabric absolute inset-0">
       {stack.map((layer) => {
-        const box = build.lagen[layer]
+        const box = build.layers[layer]
         return box && (
           <img key={layer} src={`${build.dir}/${layer}.webp`} alt="" draggable={false} className="absolute block max-w-none select-none"
             style={{ left: `${(box[0] / imageWidth) * 100}%`, top: `${(box[1] / imageHeight) * 100}%`, width: `${(box[2] / imageWidth) * 100}%` }} />

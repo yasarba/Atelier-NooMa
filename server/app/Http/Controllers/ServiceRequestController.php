@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\ServiceRequest;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 
 class ServiceRequestController extends Controller
 {
@@ -24,7 +25,7 @@ class ServiceRequestController extends Controller
             'subject' => 'Onderhoudsaanvraag',
         ]);
 
-        return response()->json(['message' => 'Uw onderhoudsaanvraag is ontvangen.'], 201);
+        return response()->json(['message' => 'Uw onderhoudsaanvraag is ontvangen.'], Response::HTTP_CREATED);
     }
 
     public function support(Request $request): JsonResponse
@@ -43,6 +44,6 @@ class ServiceRequestController extends Controller
             'product' => null,
         ]);
 
-        return response()->json(['message' => 'Uw bericht is ontvangen.'], 201);
+        return response()->json(['message' => 'Uw bericht is ontvangen.'], Response::HTTP_CREATED);
     }
 }

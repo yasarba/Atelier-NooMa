@@ -8,6 +8,9 @@ import { WishButton, useLineDescription } from './Basket'
 import { Link } from './Link'
 import { ShareButton } from './Share'
 
+// ease out: quick start, gentle stop
+const EASE_OUT_POWER = 3
+
 export function useTweened(target: number, ms = 450) {
   const [value, setValue] = useState(target)
   const current = useRef(target)
@@ -23,7 +26,7 @@ export function useTweened(target: number, ms = 450) {
     let frame = 0
     const step = (now: number) => {
       const progress = Math.min(1, (now - start) / ms)
-      current.current = from + (target - from) * (1 - (1 - progress) ** 3)
+      current.current = from + (target - from) * (1 - (1 - progress) ** EASE_OUT_POWER)
       setValue(current.current)
       if (progress < 1) frame = requestAnimationFrame(step)
     }
@@ -68,12 +71,12 @@ function OrderButton({ config, onAdd, renting }: { config: Config; onAdd: () => 
       <PriceChange value={value} className="-top-6 right-1" />
       <button type="button" onClick={renting ? renting.onRent : onAdd} className="order">
         <span className="flex items-center gap-3">
-          {t(renting ? 'huur.dit' : 'prijs.mand')}
+          {t(renting ? 'rent.thisDesign' : 'price.addToCart')}
           <span className="arrow" aria-hidden="true">→</span>
         </span>
         <span>
           <span className="order-price">{money(shown)}</span>
-          {renting && <span className="ml-1.5 text-[13px] font-normal">{t('huur.permaand')}</span>}
+          {renting && <span className="ml-1.5 text-[13px] font-normal">{t('rent.perMonth')}</span>}
         </span>
       </button>
     </div>
@@ -85,11 +88,11 @@ export function Summary({ config, onAdd, renting }: { config: Config; onAdd: () 
   const description = useLineDescription()(config)
   const wishes = useWishes()
   return (
-    <section aria-label={t('prijs.jouwbank')}
+    <section aria-label={t('price.yourSofa')}
       className="bg-surface px-6 pb-6 pt-4 lg:sticky lg:bottom-0 lg:z-10 lg:px-10">
       <div className="mb-3 flex items-baseline justify-between gap-4 text-[14px]">
         <p className="min-w-0 tabular-nums">
-          <span className="font-bold">{t('prijs.jouwbank')}</span>
+          <span className="font-bold">{t('price.yourSofa')}</span>
           <span className="text-ink-soft"> · {description.line}</span>
           <span className="block text-ink-soft">{description.size}</span>
         </p>
@@ -106,14 +109,14 @@ export function Summary({ config, onAdd, renting }: { config: Config; onAdd: () 
         {renting ? (
           <>
             <p className="text-ink-soft">
-              {t('prijs.btw')} · {t('huur.totaal', { prijs: money(monthlyPrice(config, rentShare(renting.months)) * renting.months), count: renting.months })}
+              {t('price.vat')} · {t('rent.total', { price: money(monthlyPrice(config, rentShare(renting.months)) * renting.months), count: renting.months })}
             </p>
-            <button type="button" onClick={onAdd} className="link">{t('prijs.kopen', { prijs: money(totalPrice(config)) })}</button>
+            <button type="button" onClick={onAdd} className="link">{t('price.buyInstead', { price: money(totalPrice(config)) })}</button>
           </>
         ) : (
           <>
-            <p className="text-ink-soft">{t('prijs.btw')} · {t('feit.levering.kort')}</p>
-            <Link to="huren" className="link">{t('prijs.huren', { prijs: money(monthlyPrice(config, Math.min(...RENT.map((option) => option.share)))) })}</Link>
+            <p className="text-ink-soft">{t('price.vat')} · {t('fact.delivery.short')}</p>
+            <Link to="rent" className="link">{t('price.rentInstead', { price: money(monthlyPrice(config, Math.min(...RENT.map((option) => option.share)))) })}</Link>
           </>
         )}
       </div>

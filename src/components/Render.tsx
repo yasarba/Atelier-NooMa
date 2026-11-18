@@ -8,9 +8,9 @@ type Box = [number, number, number, number]
 interface Manifest {
   size: [number, number]
   bg: string
-  schaduw: Record<string, Box>
-  lagen: Record<string, Box>
-  // breed and smal, without extension
+  shadows: Record<string, Box>
+  layers: Record<string, Box>
+  // wide and narrow, without extension
   video?: Record<string, string>
 }
 
@@ -20,7 +20,8 @@ export interface Video {
   h264: string
 }
 
-const RENDERED: Record<string, string> = { jaren2020: 'modern' }
+// interiors with a folder of renders, the others show the drawing
+const RENDERED = ['modern']
 
 const cache = new Map<string, Promise<Manifest | null>>()
 // so coming back has the render on frame 1
@@ -44,7 +45,7 @@ function loadManifest(room: string) {
 
 // undefined while loading, null when this interior has no renders
 export function useRender(interior: string) {
-  const room = RENDERED[interior]
+  const room = RENDERED.includes(interior) ? interior : null
   const [state, setState] = useState<{ room: string; manifest: Manifest | null } | null>(() =>
     room && done.has(room) ? { room, manifest: done.get(room) ?? null } : null)
   useEffect(() => {
@@ -62,9 +63,9 @@ export function useRender(interior: string) {
 // null without a video or with reduced motion
 export function useVideo(interior: string, portrait: boolean): Video | null {
   const manifest = useRender(interior)
-  const file = manifest?.video?.[portrait ? 'smal' : 'breed']
+  const file = manifest?.video?.[portrait ? 'narrow' : 'wide']
   if (!file || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return null
-  const base = `./renders/${RENDERED[interior]}/${file}`
+  const base = `./renders/${interior}/${file}`
   return { poster: `${base}.webp`, av1: `${base}-av1.mp4`, h264: `${base}.mp4` }
 }
 
@@ -129,23 +130,23 @@ function Layer({ src, box, size, className = '' }: { src: string; box: Box; size
 function layersBackToFront(config: Config) {
   const seats = config.seats
   return [
-    config.left !== 'open' && `links-${config.left}-${seats}`,
-    config.right !== 'open' && `rechts-${config.right}-${seats}`,
-    `onderstel-${seats}`,
-    `zit-${seats}`,
-    config.stool && 'voetenbank',
+    config.left !== 'open' && `left-${config.left}-${seats}`,
+    config.right !== 'open' && `right-${config.right}-${seats}`,
+    `base-${seats}`,
+    `seat-${seats}`,
+    config.stool && 'stool',
   ].filter((layer): layer is string => Boolean(layer))
 }
 
 function pieces(interior: string, manifest: Manifest, config: Config) {
-  const dir = `./renders/${RENDERED[interior]}`
+  const dir = `./renders/${interior}`
   const fabric = `${config.material}/${config.color}`
   const shadow = `${config.seats}-${config.left}-${config.right}-${config.stool ? 1 : 0}`
   return {
     bg: `${dir}/${manifest.bg}`,
-    shadow: manifest.schaduw[shadow] ? { src: `${dir}/schaduw/${shadow}.webp`, box: manifest.schaduw[shadow] } : null,
+    shadow: manifest.shadows[shadow] ? { src: `${dir}/shadows/${shadow}.webp`, box: manifest.shadows[shadow] } : null,
     parts: layersBackToFront(config).flatMap((layer) => {
-      const box = manifest.lagen[`${fabric}/${layer}`]
+      const box = manifest.layers[`${fabric}/${layer}`]
       return box ? [{ key: layer, src: `${dir}/${fabric}/${layer}.webp`, box }] : []
     }),
   }
@@ -156,15 +157,15 @@ function files(interior: string, manifest: Manifest, config: Config) {
   return [bg, ...(shadow ? [shadow.src] : []), ...parts.map((part) => part.src)]
 }
 
-// sofa spot in the render (0 to 1)
-const FOCUS: [number, number] = [0.44, 0.7]
+// where the sofa sits in the render, 0 to 1 from the top left
+const FOCUS = { x: 0.44, y: 0.7 }
 
 export function RenderedSofa({ interior, config, frame, label, focus = FOCUS }: {
   interior: string
   config: Config
   frame: { width: number; height: number }
   label: string
-  focus?: [number, number]
+  focus?: { x: number; y: number }
 }) {
   const manifest = useRender(interior)
   const shown = useLoadedConfig(interior, manifest, config)
@@ -175,8 +176,8 @@ export function RenderedSofa({ interior, config, frame, label, focus = FOCUS }: 
   const scale = Math.max(frame.width / imageWidth, frame.height / imageHeight)
   const width = imageWidth * scale
   const height = imageHeight * scale
-  const left = Math.min(0, Math.max(frame.width - width, frame.width / 2 - focus[0] * width))
-  const top = Math.min(0, Math.max(frame.height - height, frame.height / 2 - focus[1] * height))
+  const left = Math.min(0, Math.max(frame.width - width, frame.width / 2 - focus.x * width))
+  const top = Math.min(0, Math.max(frame.height - height, frame.height / 2 - focus.y * height))
 
   return (
     <div className="render" role="img" aria-label={label} style={{ left, top, width, height }}>
@@ -192,10 +193,10 @@ export function SofaCutout({ interior, config, aspect, fallback }: { interior: s
   // the drawing only when there are no renders, never while they load
   if (manifest === null) return <>{fallback}</>
   if (!manifest) return null
-  const dir = `./renders/${RENDERED[interior]}`
+  const dir = `./renders/${interior}`
   const fabric = `${config.material}/${config.color}`
-  const parts = layersBackToFront(config).filter((layer) => manifest.lagen[`${fabric}/${layer}`])
-  const boxes = parts.map((layer) => manifest.lagen[`${fabric}/${layer}`])
+  const parts = layersBackToFront(config).filter((layer) => manifest.layers[`${fabric}/${layer}`])
+  const boxes = parts.map((layer) => manifest.layers[`${fabric}/${layer}`])
   const x0 = Math.min(...boxes.map((box) => box[0]))
   const y0 = Math.min(...boxes.map((box) => box[1]))
   const width = Math.max(...boxes.map((box) => box[0] + box[2])) - x0

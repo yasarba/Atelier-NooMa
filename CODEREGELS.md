@@ -40,10 +40,21 @@ dit houden we aan in alle code, de site en de server. doel: iemand die het proje
 - regels korter dan ongeveer 120 tekens.
 - geen dode code. ongebruikte state, exports en bestanden gaan weg. niks uitcommenten voor later, git onthoudt het.
 
+## getallen
+
+- geen magic numbers. een getal in de code krijgt een naam die zegt wat het is: `WISHLIST_LIMIT = 30`, niet een losse `30` midden in een regel.
+- zet de eenheid in de naam als die er is: `SERVER_WAIT_MS`, `FALLBACK_HEIGHT_PX`. tijd gaat via `lib/time.ts` (`MINUTE_MS`, `DAY_MS`).
+- getallen die bij elkaar horen staan samen in 1 object bovenaan het bestand: `const PRICE_BANDS = { lowUnder: 2500, midUpTo: 3500 }`.
+- staat een getal op 2 plekken, dan is het 1 constante, of je rekent het uit een andere uit. hangt het af van iets in een ander bestand (de css, een tekst), zeg dat in 1 comment.
+- een functie met veel getallen als argument krijgt een object met namen: `drawCushion({ x, y, width, height, corners })`, niet `drawCushion(0.5, -79, 88, 39, [10, 10, 3, 3], 0, 0.3)`.
+- los mag: 0, 1, 2, -1 en 100 (procenten, centen). http-codes via de constante van het framework: `Response::HTTP_CREATED`, niet `201`.
+- uitzondering: tekeningen, de 3d-kamer en de productdata in `data/sofa.ts`. daar zijn getallen vormen, posities en productwaarden, zoals de punten van een tekening. ook daar krijgt een getal dat iets betekent of vaker voorkomt een naam in een groep bovenaan.
+- `npm run lint` controleert het (`no-magic-numbers`). welke bestanden een uitzondering zijn en waarom staat in `.oxlintrc.json`.
+
 ## comments
 
 - engels, kort, lowercase.
-- weinig comments. alleen als het iets toevoegt: waarom iets zo is, een valkuil, een raar getal.
+- weinig comments. alleen als het iets toevoegt: waarom iets zo is, een valkuil, waarom een getal deze waarde heeft als de naam dat niet zegt.
 - kort, maar iemand die het project niet kent moet de reden snappen. `// own trigger` is te kort, `// the quote has its own trigger, on a phone its a long way under her name` zegt waarom.
 - nooit wat de code al zegt. heeft code een comment nodig om uit te leggen wat het doet, geef het een betere naam of splits het.
 - geen banners, geen jsdoc op props.
@@ -64,7 +75,7 @@ dit houden we aan in alle code, de site en de server. doel: iemand die het proje
 
 - iedereen werkt in vs code.
 - voor elke commit: `npm run check` en `npm run lint` zonder errors, in `server/` ook `./vendor/bin/pint`.
-- tools vangen niet alles (werkwoorden, geneste `? :`), dus lees je eigen diff na.
+- tools vangen niet alles (werkwoorden, geneste `? :`, een getal dat wel een naam heeft maar een slechte), dus lees je eigen diff na.
 
 ## bestaande code
 

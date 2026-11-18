@@ -11,7 +11,7 @@ export function ShareButton({ config }: { config: Config }) {
   const [open, setOpen] = useState(false)
   return (
     <>
-      <button type="button" onClick={() => setOpen(true)} aria-haspopup="dialog" aria-label={t('prijs.deel')} title={t('prijs.deel')}
+      <button type="button" onClick={() => setOpen(true)} aria-haspopup="dialog" aria-label={t('price.share')} title={t('price.share')}
         className="-my-2.5 grid size-11 shrink-0 place-items-center transition-colors hover:text-accent">
         <ShareIcon />
       </button>
@@ -19,6 +19,9 @@ export function ShareButton({ config }: { config: Config }) {
     </>
   )
 }
+
+// the share options come in one after another
+const ITEM_DELAY_MS = { first: 140, step: 50 }
 
 const row = 'flex w-full items-center justify-between gap-4 px-5 py-4 text-left text-[17px] font-bold transition-colors hover:bg-chosen'
 
@@ -33,7 +36,7 @@ function ShareDialog({ open, config, onClose }: { open: boolean; config: Config;
   const [copied, setCopied] = useState(false)
   // the url is only right once the design is in it, so its read on open
   const [url, setUrl] = useState('')
-  const text = t('deel.tekst', { bank: pick(PRODUCT_NAME) })
+  const text = t('share.text', { sofa: pick(PRODUCT_NAME) })
   const apps = typeof navigator.share === 'function'
   const enc = encodeURIComponent
 
@@ -62,7 +65,7 @@ function ShareDialog({ open, config, onClose }: { open: boolean; config: Config;
       await navigator.clipboard.writeText(url)
       setCopied(true)
     } catch {
-      window.prompt(t('deel.kopieer'), url)
+      window.prompt(t('share.copy'), url)
     }
   }
 
@@ -77,13 +80,13 @@ function ShareDialog({ open, config, onClose }: { open: boolean; config: Config;
 
   const links = [
     { label: 'WhatsApp', href: `https://wa.me/?text=${enc(`${text}\n${url}`)}`, away: true },
-    { label: t('deel.mail'), href: `mailto:?subject=${enc(text)}&body=${enc(`${description.line}\n${url}`)}`, away: false },
+    { label: t('share.mail'), href: `mailto:?subject=${enc(text)}&body=${enc(`${description.line}\n${url}`)}`, away: false },
     { label: 'Facebook', href: `https://www.facebook.com/sharer/sharer.php?u=${enc(url)}`, away: true },
   ]
-  const delay = (i: number) => ({ animationDelay: `${140 + i * 50}ms` })
+  const delay = (i: number) => ({ animationDelay: `${ITEM_DELAY_MS.first + i * ITEM_DELAY_MS.step}ms` })
 
   return (
-    <dialog ref={ref} aria-labelledby="deel-titel"
+    <dialog ref={ref} aria-labelledby="share-title"
       onClose={() => {
         setFolding(false)
         onClose()
@@ -97,8 +100,8 @@ function ShareDialog({ open, config, onClose }: { open: boolean; config: Config;
       className={`m-auto max-h-[calc(100dvh-2rem)] w-[min(30rem,calc(100vw-2rem))] bg-paper p-0 text-ink backdrop:bg-ink/55 ${folding ? 'fold' : 'unfold'}`}>
       <div className="p-6 sm:p-8">
         <div className="flex items-start justify-between gap-4">
-          <h2 id="deel-titel" className="heading text-[2.4rem] leading-none">{t('prijs.deel')}</h2>
-          <button type="button" onClick={onClose} aria-label={t('nav.sluiten')}
+          <h2 id="share-title" className="heading text-[2.4rem] leading-none">{t('price.share')}</h2>
+          <button type="button" onClick={onClose} aria-label={t('nav.close')}
             className="-mr-2.5 -mt-2 grid size-11 shrink-0 place-items-center transition-colors hover:bg-surface">
             <CrossIcon />
           </button>
@@ -127,14 +130,14 @@ function ShareDialog({ open, config, onClose }: { open: boolean; config: Config;
           {apps && (
             <li className="menu-item" style={delay(links.length)}>
               <button type="button" onClick={share} className={`${row} bg-surface`}>
-                {t('deel.apps')}
+                {t('share.apps')}
                 <span aria-hidden="true">→</span>
               </button>
             </li>
           )}
           <li className="menu-item" style={delay(links.length + 1)}>
             <button type="button" onClick={copy} className={`${row} ${copied ? 'bg-chosen' : 'bg-surface'}`}>
-              <span aria-live="polite">{copied ? t('prijs.gekopieerd') : t('deel.kopieer')}</span>
+              <span aria-live="polite">{copied ? t('price.copied') : t('share.copy')}</span>
               {copied && <TickIcon />}
             </button>
           </li>

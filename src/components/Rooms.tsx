@@ -256,8 +256,8 @@ function TwentiesFront() {
 }
 
 const DRAWN: Record<string, { back: () => ReactNode; front: () => ReactNode }> = {
-  jaren70: { back: Seventies, front: SeventiesFront },
-  jaren2020: { back: Twenties, front: TwentiesFront },
+  classic: { back: Seventies, front: SeventiesFront },
+  modern: { back: Twenties, front: TwentiesFront },
 }
 
 function Photo({ photo }: { photo: NonNullable<Interior['photo']> }) {

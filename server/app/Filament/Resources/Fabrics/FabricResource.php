@@ -39,7 +39,8 @@ class FabricResource extends Resource
     public static function form(Schema $schema): Schema
     {
         return $schema->columns(3)->components([
-            TextInput::make('key')->label('Sleutel')->disabled()->helperText('Renders en links op de site hangen hieraan'),
+            TextInput::make('key')->label('Sleutel')->disabled()->helperText('De renders hangen hieraan'),
+            TextInput::make('slug')->label('In de link')->disabled()->helperText('Dit woord staat in de link naar een bank'),
             TextInput::make('number')->label('Nummer')->required()->maxLength(5),
             TextInput::make('factor')->label('Prijsfactor')->numeric()->minValue(1)->step(0.05)->required()->helperText('Over de beklede delen, niet het onderstel'),
             Fields::text('name', 'Naam'),

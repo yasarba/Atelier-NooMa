@@ -12,32 +12,32 @@ export function Footer() {
 
   const columns: { title: string; items: Item[] }[] = [
     {
-      title: t('nav.ontdekken'),
+      title: t('nav.discover'),
       items: [
-        { label: pick(PRODUCT_NAME), to: 'kiezen' },
-        { label: t('voet.opstellingen'), to: 'kopen' },
-        { label: t('nav.model'), to: '3d' },
-        { label: t('balk.zakelijk'), to: 'zakelijk' },
-        { label: t('nav.onderdelen'), to: 'onderdelen' },
-        { label: t('voet.stoffen'), to: 'home', anchor: 'stoffen' },
-        { label: t('nav.overons'), to: 'verhaal' },
+        { label: pick(PRODUCT_NAME), to: 'configurator' },
+        { label: t('footer.layouts'), to: 'shop' },
+        { label: t('nav.model'), to: 'model' },
+        { label: t('nav.business'), to: 'business' },
+        { label: t('nav.parts'), to: 'parts' },
+        { label: t('footer.fabrics'), to: 'home', anchor: 'fabrics' },
+        { label: t('nav.aboutUs'), to: 'story' },
       ],
     },
     {
-      title: t('voet.service'),
+      title: t('footer.service'),
       items: [
-        { label: t('voet.levering'), to: 'service', anchor: 'levering' },
-        { label: t('vertrouwen.garantie'), to: 'service', anchor: 'garantie' },
-        { label: t('serv.onderhoud.kort'), to: 'service', anchor: 'onderhoud' },
-        { label: t('vertrouwen.faq'), to: 'service', anchor: 'vragen' },
-        { label: t('best.lijst'), to: 'bestellingen' },
-        { label: t('voet.contact'), to: 'contact' },
+        { label: t('footer.delivery'), to: 'support', anchor: 'delivery' },
+        { label: t('trust.warranty'), to: 'support', anchor: 'warranty' },
+        { label: t('support.care.short'), to: 'support', anchor: 'care' },
+        { label: t('trust.faq'), to: 'support', anchor: 'questions' },
+        { label: t('order.list'), to: 'orders' },
+        { label: t('footer.contact'), to: 'contact' },
       ],
     },
     {
-      title: t('balk.zakelijk'),
+      title: t('nav.business'),
       // one link (all 4 opened the same page)
-      items: [{ label: t('zak.versturen'), to: 'zakelijk' }],
+      items: [{ label: t('business.send'), to: 'business' }],
     },
   ]
 
@@ -53,19 +53,19 @@ export function Footer() {
             event.preventDefault()
             setSignedUp(true)
           }}>
-          <h2 className="heading text-[2.3rem] text-paper">{t('voet.nieuws')}</h2>
-          <p className="mt-2 text-[15px] text-paper/80">{t('voet.nieuws.tekst')}</p>
+          <h2 className="heading text-[2.3rem] text-paper">{t('footer.news')}</h2>
+          <p className="mt-2 text-[15px] text-paper/80">{t('footer.news.text')}</p>
           {signedUp ? (
-            <p role="status" className="mt-6 bg-paper/10 px-4 py-3">{t('voet.dank')}</p>
+            <p role="status" className="mt-6 bg-paper/10 px-4 py-3">{t('footer.thanks')}</p>
           ) : (
             <div className="mt-6 flex items-center gap-3 bg-paper/10 pl-4 pr-3 transition-colors focus-within:bg-paper/15">
               <label className="min-w-0 flex-1">
-                <span className="sr-only">{t('voet.email')}</span>
-                <input type="email" required autoComplete="email" placeholder={t('voet.email')}
+                <span className="sr-only">{t('footer.email')}</span>
+                <input type="email" required autoComplete="email" placeholder={t('footer.email')}
                   className="w-full bg-transparent py-3 text-paper outline-none placeholder:text-paper/65" />
               </label>
               <button type="submit" className="shrink-0 py-3 font-bold">
-                {t('voet.aanmelden')} <span aria-hidden="true">→</span>
+                {t('footer.signUp')} <span aria-hidden="true">→</span>
               </button>
             </div>
           )}
@@ -85,11 +85,11 @@ export function Footer() {
 
       <div className="flex flex-wrap items-center gap-x-6 gap-y-2 px-6 pb-8 pt-7 text-[13px] text-paper/75 lg:px-10">
         <span>© 2026 Atelier NooMaa, by QIQOO</span>
-        <span>{t('voet.btw')}</span>
+        <span>{t('footer.vat')}</span>
         <span className="flex gap-5 sm:ml-auto">
-          {link({ label: t('voet.privacy'), to: 'service', anchor: 'privacy' }, 'underline-offset-4 hover:underline')}
-          {link({ label: t('voet.voorwaarden'), to: 'service', anchor: 'voorwaarden' }, 'underline-offset-4 hover:underline')}
-          {link({ label: t('voet.cookies') }, 'underline-offset-4 hover:underline')}
+          {link({ label: t('footer.privacy'), to: 'support', anchor: 'privacy' }, 'underline-offset-4 hover:underline')}
+          {link({ label: t('footer.terms'), to: 'support', anchor: 'terms' }, 'underline-offset-4 hover:underline')}
+          {link({ label: t('footer.cookies') }, 'underline-offset-4 hover:underline')}
         </span>
       </div>
     </footer>

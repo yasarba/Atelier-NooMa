@@ -18,13 +18,13 @@ class DatabaseSeeder extends Seeder
 
         foreach ($d['materials'] as $i => $m) {
             Fabric::create([
-                'key' => $m['id'], 'number' => $m['no'], 'name' => $m['label'], 'fabric' => $m['fabric'],
+                'key' => $m['id'], 'slug' => $m['slug'], 'number' => $m['no'], 'name' => $m['label'], 'fabric' => $m['fabric'],
                 'factor' => $m['factor'], 'texture' => $m['texture'], 'care' => $m['care'], 'sort_order' => $i,
             ]);
         }
 
         foreach ($d['colors'] as $i => $c) {
-            Color::create(['key' => $c['id'], 'name' => $c['label'], 'hex' => $c['hex'], 'sort_order' => $i]);
+            Color::create(['key' => $c['id'], 'slug' => $c['slug'], 'name' => $c['label'], 'hex' => $c['hex'], 'sort_order' => $i]);
         }
 
         $order = 0;

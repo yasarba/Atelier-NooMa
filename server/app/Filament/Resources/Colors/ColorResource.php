@@ -40,7 +40,8 @@ class ColorResource extends Resource
     public static function form(Schema $schema): Schema
     {
         return $schema->columns(3)->components([
-            TextInput::make('key')->label('Sleutel')->disabled()->helperText('Renders en links op de site hangen hieraan'),
+            TextInput::make('key')->label('Sleutel')->disabled()->helperText('De renders hangen hieraan'),
+            TextInput::make('slug')->label('In de link')->disabled()->helperText('Dit woord staat in de link naar een bank'),
             ColorPicker::make('hex')->label('Kleur in de tekening')->required(),
             TextInput::make('sort_order')->label('Volgorde')->integer()->default(0),
             Fields::text('name', 'Naam'),

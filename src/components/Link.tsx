@@ -5,9 +5,9 @@ import { useNav, type GoOptions, type Page } from '../lib/route'
 type Props = Omit<ComponentPropsWithRef<'a'>, 'href'> & GoOptions & { to: Page }
 
 // not react routers own link: this one carries language and house style along
-export function Link({ to, anchor, config, order, item, rent, onClick, ...rest }: Props) {
-  const { go, target } = useNav()
-  const options = { anchor, config, order, item, rent }
+export function Link({ to, anchor, config, orderId, sofaId, line, rent, onClick, ...rest }: Props) {
+  const { go, linkTarget } = useNav()
+  const options = { anchor, config, orderId, sofaId, line, rent }
 
   const click = (event: MouseEvent<HTMLAnchorElement>) => {
     onClick?.(event)
@@ -17,7 +17,7 @@ export function Link({ to, anchor, config, order, item, rent, onClick, ...rest }
     go(to, options)
   }
 
-  return <RouterLink to={target(to, options)} onClick={click} {...rest} />
+  return <RouterLink to={linkTarget(to, options)} onClick={click} {...rest} />
 }
 
 // looks like a link for a page that doesnt exist yet

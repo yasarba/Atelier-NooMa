@@ -1,31 +1,35 @@
 import { useEffect, useState, type ReactNode } from 'react'
+import { useParams } from 'react-router'
 import { PRODUCT_NAME } from '../data/sofa'
+import { useBasket } from '../hooks/useBasket'
 import { useI18n, type Key } from '../lib/i18n'
 import { isGift, isLoose, linePrice, priceLines, totalPrice, vatOf } from '../lib/pricing'
 import { rearrange } from '../lib/rearrange'
+import type { GoOptions, Page } from '../lib/route'
+import { MINUTE_MS } from '../lib/time'
 import {
-  STATUSES, findOrder, fromIso, loadOrders, loadRecent, orderStatus, orderTotal, useWishes,
+  STATUSES, findOrder, fromIso, loadOrders, loadRecent, orderDigits, orderStatus, orderTotal, useWishes,
   type Country, type Order, type Status,
 } from '../lib/shop'
-import type { Config, Line, Loose } from '../types'
+import type { Config, Loose } from '../types'
 import { LinePic, SofaArch, WishButton, useLineDescription, useLineLabel } from './Basket'
 import { ItemPic } from './ItemPic'
-import { partPath } from './Parts'
 import { Mark } from './Brand'
 import { LANDS } from './Checkout'
 import { Link, Placeholder } from './Link'
+import { PageTitle } from './PageTitle'
 
 const STATUS_KEY: Record<Status, Key> = {
-  betaald: 'status.betaald',
-  klaargezet: 'status.klaargezet',
-  onderweg: 'status.onderweg',
-  bezorgd: 'status.bezorgd',
+  paid: 'status.paid',
+  ready: 'status.ready',
+  inTransit: 'status.inTransit',
+  delivered: 'status.delivered',
 }
 
 function useMinuteClock() {
   const [now, setNow] = useState(() => Date.now())
   useEffect(() => {
-    const timer = window.setInterval(() => setNow(Date.now()), 60_000)
+    const timer = window.setInterval(() => setNow(Date.now()), MINUTE_MS)
     return () => window.clearInterval(timer)
   }, [])
   return now
@@ -33,7 +37,7 @@ function useMinuteClock() {
 
 function usePaymentMethodName() {
   const { t } = useI18n()
-  return (order: Order) => t(order.method === 'ideal' ? 'kassa.ideal' : 'kassa.creditcard')
+  return (order: Order) => t(order.method === 'ideal' ? 'checkout.ideal' : 'checkout.creditCard')
 }
 
 function CountryLine({ country }: { country?: Country }) {
@@ -51,8 +55,8 @@ function Unknown() {
   const { t } = useI18n()
   return (
     <main className="px-6 pb-24 pt-10 lg:px-10 lg:pt-14">
-      <h1 className="heading max-w-[18ch] text-[2.8rem] lg:text-[3.4rem]">{t('best.onbekend')}</h1>
-      <Link to="bestellingen" className="link mt-6 inline-block">{t('best.lijst')}</Link>
+      <h1 className="heading max-w-[18ch] text-[2.8rem] lg:text-[3.4rem]">{t('order.unknown')}</h1>
+      <Link to="orders" className="link mt-6 inline-block">{t('order.list')}</Link>
     </main>
   )
 }
@@ -74,75 +78,86 @@ function StatusArches({ status }: { status: Status }) {
   )
 }
 
-export function OrderStatus({ id }: { id: string | null }) {
+export function OrderPage() {
   const { t, money, day, date, time } = useI18n()
+  const { orderId = null } = useParams()
   const describe = useLineDescription()
   const method = usePaymentMethodName()
   const now = useMinuteClock()
-  const [order] = useState(() => findOrder(id))
-  if (!order) return <Unknown />
+  const order = findOrder(orderId)
+  const title = t('order.number', { number: orderId ?? '' })
+
+  if (!order) {
+    return (
+      <>
+        <PageTitle name={title} />
+        <Unknown />
+      </>
+    )
+  }
 
   const status = orderStatus(order, now)
   const total = orderTotal(order)
-  const slot = t(order.part === 'ochtend' ? 'kassa.ochtend' : 'kassa.middag').toLowerCase()
+  const slot = t(order.part === 'morning' ? 'checkout.morning' : 'checkout.afternoon').toLowerCase()
   const sofas = order.items.every((line) => !isLoose(line))
   const gifts = order.items.every(isGift)
 
   return (
     <main className="lg:grid lg:grid-cols-[minmax(0,1fr)_30rem] xl:grid-cols-2">
+      <PageTitle name={title} />
       <div className="px-6 pb-16 pt-10 lg:px-10 lg:pt-14">
         <div className="max-w-[40rem] lg:ml-auto">
-          <p className="text-[15px] text-ink-soft">{t('best.nummer', { nr: order.id })}</p>
-          <h1 className="heading mt-2 text-[2.8rem] lg:text-[4rem]">{t(!sofas ? 'best.titel.los' : order.items.length > 1 ? 'best.titel.meer' : 'best.titel')}</h1>
-          <p className="mt-4 text-[1.2rem] text-ink-soft">{t('best.dank')}</p>
-          <p className="mt-4 bg-chosen px-4 py-3 text-[13px] leading-snug">{t('best.test')}</p>
+          <p className="text-[15px] text-ink-soft">{t('order.number', { number: order.id })}</p>
+          <h1 className="heading mt-2 text-[2.8rem] lg:text-[4rem]">{t(!sofas ? 'order.title.parts' : order.items.length > 1 ? 'order.title.plural' : 'order.title')}</h1>
+          <p className="mt-4 text-[1.2rem] text-ink-soft">{t('order.thanks')}</p>
+          <p className="mt-4 bg-chosen px-4 py-3 text-[13px] leading-snug">{t('order.test')}</p>
 
           <dl className="mt-10 bg-surface px-4 py-2 text-[15px]">
             <div className="grid grid-cols-[7rem_1fr] gap-4 py-2">
-              <dt className="font-bold">{t('best.betaling')}</dt>
+              <dt className="font-bold">{t('order.payment')}</dt>
               <dd className="text-ink-soft">
-                {t('best.betaling.tekst', { bedrag: money(total), methode: method(order), datum: `${date(order.paidAt)}, ${time(order.paidAt)}` })}
+                {t('order.payment.text', { amount: money(total), method: method(order), date: `${date(order.paidAt)}, ${time(order.paidAt)}` })}
               </dd>
             </div>
             <div className="grid grid-cols-[7rem_1fr] gap-4 py-2">
-              <dt className="font-bold">{t('best.factuur')}</dt>
+              <dt className="font-bold">{t('order.invoice')}</dt>
               <dd>
-                <Link to="factuur" order={order.id} className="link">{t('best.factuur.link')}</Link>
+                <Link to="invoice" orderId={order.id} className="link">{t('order.invoice.link')}</Link>
               </dd>
             </div>
           </dl>
 
           {gifts ? (
-            <p className="mt-10 bg-surface p-6">{t('bon.mail.lang')}</p>
+            <p className="mt-10 bg-surface p-6">{t('giftCard.mail.long')}</p>
           ) : (
             <>
-              <section aria-labelledby="waar-titel" className="mt-14">
-                <h2 id="waar-titel" className="heading text-[2.2rem]">{t(sofas ? 'best.waar' : 'best.waar.los')}</h2>
+              <section aria-labelledby="where-title" className="mt-14">
+                <h2 id="where-title" className="heading text-[2.2rem]">{t(sofas ? 'order.where' : 'order.where.parts')}</h2>
                 <div className="mt-6">
                   <StatusArches status={status} />
                 </div>
                 <p className="mt-5">
-                  {status === 'bezorgd'
-                    ? t('best.bezorgd', { dag: day(fromIso(order.day)) })
-                    : t('best.verwacht', { dag: day(fromIso(order.day)), dagdeel: slot })}
+                  {status === 'delivered'
+                    ? t('order.delivered', { day: day(fromIso(order.day)) })
+                    : t('order.expected', { day: day(fromIso(order.day)), dayPart: slot })}
                 </p>
-                {status === 'onderweg' && <Placeholder className="link mt-3 inline-block">{t('best.volgen')}</Placeholder>}
+                {status === 'inTransit' && <Placeholder className="link mt-3 inline-block">{t('order.track')}</Placeholder>}
               </section>
 
               <section className="mt-10 bg-surface p-6">
-                <h2 className="heading text-[1.9rem]">{t('kassa.persoonlijk')}</h2>
-                <p className="mt-2">{t('kassa.persoonlijk.tekst')}</p>
+                <h2 className="heading text-[1.9rem]">{t('checkout.inPerson')}</h2>
+                <p className="mt-2">{t('checkout.inPerson.text')}</p>
               </section>
             </>
           )}
 
-          <Link to="bestellingen" className="link mt-10 inline-block">{t('best.lijst')}</Link>
+          <Link to="orders" className="link mt-10 inline-block">{t('order.list')}</Link>
         </div>
       </div>
 
-      <aside aria-labelledby="bestelling-titel" className="bg-surface px-6 py-10 lg:px-10 lg:py-14">
+      <aside aria-labelledby="order-summary-title" className="bg-surface px-6 py-10 lg:px-10 lg:py-14">
         <div className="lg:max-w-[28rem]">
-          <h2 id="bestelling-titel" className="heading text-[2rem]">{t('kassa.overzicht')}</h2>
+          <h2 id="order-summary-title" className="heading text-[2rem]">{t('checkout.overview')}</h2>
           <ul className="mt-5 grid gap-6">
             {order.items.map((line, i) => {
               const description = describe(line)
@@ -163,11 +178,11 @@ export function OrderStatus({ id }: { id: string | null }) {
             })}
           </ul>
           <p className="mt-6 flex items-baseline justify-between bg-paper px-4 py-3">
-            <span className="font-bold">{t('prijs.totaal')} <span className="text-[13px] font-normal text-ink-soft">{t('prijs.btw')}</span></span>
+            <span className="font-bold">{t('price.total')} <span className="text-[13px] font-normal text-ink-soft">{t('price.vat')}</span></span>
             <span className="font-extrabold tabular-nums">{money(total)}</span>
           </p>
           <div className="mt-8 text-[15px]">
-            <p className="font-bold">{t('kassa.adres')}</p>
+            <p className="font-bold">{t('checkout.address')}</p>
             <p className="mt-1 text-ink-soft">
               {order.customer.name}
               <br />
@@ -190,7 +205,7 @@ function DesignCard({ config, children }: { config: Config; children?: ReactNode
   const describe = useLineDescription()
   return (
     <li>
-      <Link to="kiezen" config={config} className="group block">
+      <Link to="configurator" config={config} className="group block">
         <SofaArch config={config} />
         <span className="mt-3 block text-[14px] font-bold">{describe(config).line}</span>
         <span className="block text-[14px] tabular-nums text-ink-soft">{pick(PRODUCT_NAME)} · {money(totalPrice(config))}</span>
@@ -200,7 +215,7 @@ function DesignCard({ config, children }: { config: Config; children?: ReactNode
   )
 }
 
-export function Orders() {
+export function OrdersPage() {
   const { t, money, date } = useI18n()
   const describe = useLineDescription()
   const now = useMinuteClock()
@@ -209,7 +224,8 @@ export function Orders() {
 
   return (
     <main className="px-6 pb-24 pt-10 lg:px-10 lg:pt-14">
-      <h1 className="heading text-[2.8rem] lg:text-[4rem]">{t('best.lijst')}</h1>
+      <PageTitle name={t('order.list')} />
+      <h1 className="heading text-[2.8rem] lg:text-[4rem]">{t('order.list')}</h1>
 
       {orders.length ? (
         <ul className="mt-8 grid gap-3">
@@ -222,28 +238,28 @@ export function Orders() {
                 <p className="text-[14px] text-ink-soft">{order.id} · {date(order.paidAt)}</p>
                 <p className="font-bold">{order.items.map((item) => describe(item).line).join(', ')}</p>
               </div>
-              <p className="font-bold sm:w-32">{t(order.items.every(isGift) ? 'bon.status' : STATUS_KEY[orderStatus(order, now)])}</p>
+              <p className="font-bold sm:w-32">{t(order.items.every(isGift) ? 'giftCard.status' : STATUS_KEY[orderStatus(order, now)])}</p>
               <p className="font-bold tabular-nums sm:w-24 sm:text-right">{money(orderTotal(order))}</p>
               <p className="flex gap-5 text-[15px]">
-                <Link to="bestelling" order={order.id} className="link">{t('lijst.bekijken')}</Link>
-                <Link to="factuur" order={order.id} className="link">{t('best.factuur')}</Link>
+                <Link to="order" orderId={order.id} className="link">{t('orders.view')}</Link>
+                <Link to="invoice" orderId={order.id} className="link">{t('order.invoice')}</Link>
               </p>
             </li>
           ))}
         </ul>
       ) : (
         <div className="mt-8 max-w-[40rem] bg-surface p-6">
-          <p>{t('lijst.leeg')}</p>
-          <Link to="kiezen" className="order mt-5">
-            <span>{t('held.cta')}</span>
+          <p>{t('orders.empty')}</p>
+          <Link to="configurator" className="order mt-5">
+            <span>{t('hero.cta')}</span>
             <span className="arrow" aria-hidden="true">→</span>
           </Link>
         </div>
       )}
 
       {recent.length > 0 && (
-        <section aria-labelledby="laatst-titel" className="mt-20">
-          <h2 id="laatst-titel" className="heading text-[2.4rem]">{t('lijst.laatst')}</h2>
+        <section aria-labelledby="recent-title" className="mt-20">
+          <h2 id="recent-title" className="heading text-[2.4rem]">{t('orders.recent')}</h2>
           <ul className="mt-6 grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 lg:grid-cols-5">
             {recent.map((config, i) => <DesignCard key={i} config={config} />)}
           </ul>
@@ -256,9 +272,11 @@ export function Orders() {
 export function PartCard({ line, children }: { line: Loose; children?: ReactNode }) {
   const { money } = useI18n()
   const describe = useLineDescription()
+  // gift cards have their own page, the rest open on their part page
+  const target: GoOptions & { to: Page } = isGift(line) ? { to: 'giftCard' } : { to: 'part', line }
   return (
     <li className="flex flex-col">
-      <Link to={isGift(line) ? 'cadeaubon' : 'onderdeel'} item={isGift(line) ? undefined : partPath(line)} className="group block">
+      <Link {...target} className="group block">
         <span className="arch relative block aspect-[4/5] overflow-hidden bg-surface">
           <span className="absolute inset-x-[8%] bottom-[8%] top-[22%]">
             <ItemPic line={line} className="h-full w-full" />
@@ -272,19 +290,21 @@ export function PartCard({ line, children }: { line: Loose; children?: ReactNode
   )
 }
 
-export function Wishlist({ onAdd }: { onAdd: (line: Line) => void }) {
+export function WishlistPage() {
   const { t } = useI18n()
+  const { add } = useBasket()
   const { wishes, toggle } = useWishes()
 
   return (
     <main className="px-6 pb-24 pt-10 lg:px-10 lg:pt-14">
-      <h1 className="heading text-[2.8rem] lg:text-[4rem]">{t('wens.titel')}</h1>
+      <PageTitle name={t('wishlist.title')} />
+      <h1 className="heading text-[2.8rem] lg:text-[4rem]">{t('wishlist.title')}</h1>
       {wishes.length ? (
-        <ul data-lijst className="mt-8 grid grid-cols-2 gap-x-4 gap-y-10 sm:grid-cols-3 lg:grid-cols-4 lg:gap-x-8">
+        <ul data-list className="mt-8 grid grid-cols-2 gap-x-4 gap-y-10 sm:grid-cols-3 lg:grid-cols-4 lg:gap-x-8">
           {wishes.map((wish) => {
             const actions = (
               <div className="mt-2 flex items-center justify-between gap-4 text-[14px]">
-                <button type="button" onClick={() => onAdd(wish)} className="link font-bold">{t('prijs.mand')}</button>
+                <button type="button" onClick={() => add(wish)} className="link font-bold">{t('price.addToCart')}</button>
                 <WishButton saved onToggle={() => rearrange(() => toggle(wish))} className="-my-2.5 -mr-3" />
               </div>
             )
@@ -295,31 +315,42 @@ export function Wishlist({ onAdd }: { onAdd: (line: Line) => void }) {
         </ul>
       ) : (
         <div className="mt-8 max-w-[40rem] bg-surface p-6">
-          <p>{t('wens.leeg')}</p>
-          <Link to="kopen" className="link mt-3 inline-block font-bold">{t('shop.titel')} →</Link>
+          <p>{t('wishlist.empty')}</p>
+          <Link to="shop" className="link mt-3 inline-block font-bold">{t('shop.title')} →</Link>
         </div>
       )}
     </main>
   )
 }
 
-export function Invoice({ id }: { id: string | null }) {
+export function InvoicePage() {
   const { t, pick, cents, date } = useI18n()
+  const { orderId = null } = useParams()
   const describe = useLineDescription()
   const label = useLineLabel()
   const method = usePaymentMethodName()
-  const [order] = useState(() => findOrder(id))
-  if (!order) return <Unknown />
+  const order = findOrder(orderId)
+  const title = `${t('order.invoice')} ${orderId ?? ''}`
+
+  if (!order) {
+    return (
+      <>
+        <PageTitle name={title} />
+        <Unknown />
+      </>
+    )
+  }
 
   const total = orderTotal(order)
   const excl = total - vatOf(order.items)
 
   return (
     <main className="px-6 pb-24 pt-10 lg:px-10 lg:pt-14 print:p-0">
+      <PageTitle name={title} />
       <div className="mx-auto max-w-[46rem]">
         <p className="flex flex-wrap gap-6 print:hidden">
-          <button type="button" onClick={() => window.print()} className="link">{t('fact.print')}</button>
-          <Link to="bestelling" order={order.id} className="link">{t('fact.terug')}</Link>
+          <button type="button" onClick={() => window.print()} className="link">{t('invoice.print')}</button>
+          <Link to="order" orderId={order.id} className="link">{t('invoice.back')}</Link>
         </p>
 
         <article className="mt-6 bg-surface p-6 sm:p-10 print:mt-0 print:bg-transparent print:p-0">
@@ -328,19 +359,19 @@ export function Invoice({ id }: { id: string | null }) {
               <Mark className="h-9" />
               Atelier NooMaa
             </p>
-            <h1 className="heading text-[2.8rem]">{t('best.factuur')}</h1>
+            <h1 className="heading text-[2.8rem]">{t('order.invoice')}</h1>
           </header>
-          <p className="mt-6 bg-chosen px-4 py-2 text-[14px]">{t('fact.voorbeeld')}</p>
+          <p className="mt-6 bg-chosen px-4 py-2 text-[14px]">{t('invoice.example')}</p>
 
           <dl className="mt-8 grid gap-6 text-[15px] sm:grid-cols-2">
             <div>
-              <dt className="font-bold">{t('fact.nummer')}</dt>
-              <dd className="tabular-nums">{new Date(order.paidAt).getFullYear()}-{order.id.slice(3)}</dd>
-              <dt className="mt-3 font-bold">{t('podium.datum')}</dt>
+              <dt className="font-bold">{t('invoice.number')}</dt>
+              <dd className="tabular-nums">{new Date(order.paidAt).getFullYear()}-{orderDigits(order.id)}</dd>
+              <dt className="mt-3 font-bold">{t('stage.date')}</dt>
               <dd>{date(order.paidAt)}</dd>
             </div>
             <div>
-              <dt className="font-bold">{t('fact.aan')}</dt>
+              <dt className="font-bold">{t('invoice.to')}</dt>
               <dd>
                 {order.customer.name}
                 <br />
@@ -362,7 +393,7 @@ export function Invoice({ id }: { id: string | null }) {
                     <span>{describe(line).line}</span>
                     <span>{cents(linePrice(line))}</span>
                   </p>
-                  {isGift(line) && <p className="mt-1 text-[15px] text-ink-soft">{t('bon.btw')}</p>}
+                  {isGift(line) && <p className="mt-1 text-[15px] text-ink-soft">{t('giftCard.vat')}</p>}
                 </>
               ) : (
                 <>
@@ -382,19 +413,19 @@ export function Invoice({ id }: { id: string | null }) {
 
           <dl className="mt-8 bg-paper px-4 py-3 text-[15px] tabular-nums print:px-0">
             <div className="flex justify-between gap-4 py-1">
-              <dt className="text-ink-soft">{t('fact.excl')}</dt>
+              <dt className="text-ink-soft">{t('invoice.excl')}</dt>
               <dd>{cents(excl)}</dd>
             </div>
             <div className="flex justify-between gap-4 py-1">
-              <dt className="text-ink-soft">{t('fact.btw')}</dt>
+              <dt className="text-ink-soft">{t('invoice.vat')}</dt>
               <dd>{cents(total - excl)}</dd>
             </div>
             <div className="flex justify-between gap-4 py-1 font-bold">
-              <dt>{t('fact.incl')}</dt>
+              <dt>{t('invoice.incl')}</dt>
               <dd>{cents(total)}</dd>
             </div>
           </dl>
-          <p className="mt-6 text-[14px] text-ink-soft">{t('fact.betaald', { methode: method(order), datum: date(order.paidAt) })}</p>
+          <p className="mt-6 text-[14px] text-ink-soft">{t('invoice.paid', { method: method(order), date: date(order.paidAt) })}</p>
         </article>
       </div>
     </main>

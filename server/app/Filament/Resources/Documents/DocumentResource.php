@@ -20,6 +20,9 @@ use Illuminate\Support\Facades\Storage;
 
 class DocumentResource extends Resource
 {
+    // 10 mb, filament counts in kb
+    private const MAX_UPLOAD_KB = 10240;
+
     protected static ?string $model = Document::class;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedFolder;
@@ -38,7 +41,7 @@ class DocumentResource extends Resource
                 ->directory('documents')
                 ->visibility('private')
                 ->acceptedFileTypes(['application/pdf', 'image/jpeg', 'image/png'])
-                ->maxSize(10240)
+                ->maxSize(self::MAX_UPLOAD_KB)
                 ->storeFileNamesIn('original_name')
                 ->helperText('PDF, JPG of PNG, tot 10 MB')
                 ->required(),
