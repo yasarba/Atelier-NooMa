@@ -4,8 +4,8 @@
 // hier staat alleen nog de formula bovenop de onderdelen (0 = uit)
 return [
     'formula' => [
-        'per_cm_breedte'    => 0,
-        'opslag_percentage' => 0, // alleen positief
-        'levering'          => 0,
+        'width_per_cm'    => 0,
+        'saved_percentage' => 0, // alleen positief
+        'delivery'          => 0,
     ],
 ];

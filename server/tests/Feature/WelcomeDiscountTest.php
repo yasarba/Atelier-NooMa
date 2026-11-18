@@ -82,7 +82,7 @@ class WelcomeDiscountTest extends TestCase
 
     public function test_merchandise_subtotal_excludes_delivery(): void
     {
-        config(['prijzen.formula.levering' => 25]);
+        config(['prices.formula.delivery' => 25]);
         $prices = Prices::fromDatabase();
         $calculation = (new PriceCalculation($prices))->calculate($this->validRequest()['config']);
 
@@ -106,9 +106,9 @@ class WelcomeDiscountTest extends TestCase
     public function test_price_calculation_applies_width_markup_and_delivery_in_cents(): void
     {
         config([
-            'prijzen.formula.per_cm_breedte' => 1.25,
-            'prijzen.formula.opslag_percentage' => 10,
-            'prijzen.formula.levering' => 3.5,
+            'prices.formula.width_per_cm' => 1.25,
+            'prices.formula.saved_percentage' => 10,
+            'prices.formula.delivery' => 3.5,
         ]);
         $prices = Prices::fromDatabase();
         $calculation = (new PriceCalculation($prices))->calculate($this->validRequest()['config']);
@@ -116,7 +116,7 @@ class WelcomeDiscountTest extends TestCase
         $this->assertSame(215875, $calculation['subtotaal_cent']);
         $this->assertSame(216225, $calculation['totaal_cent']);
         $this->assertSame(
-            ['naam' => 'Levering', 'cent' => 350],
+            ['naam' => 'delivery', 'cent' => 350],
             collect($calculation['regels'])->last()
         );
     }

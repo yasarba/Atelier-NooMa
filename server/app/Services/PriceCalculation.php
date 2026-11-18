@@ -21,7 +21,7 @@ class PriceCalculation
      *     materials: array<string, array{naam: string, factor_basis_points: int}>,
      *     colors: array<string, string>,
      *     maten_cm: array{seat: int, arm: int, head: int},
-     *     formula: array{per_cm_breedte_cents: int, opslag_basis_points: int, levering_cents: int}
+     *     formula: array{width_per_cm_cents: int, opslag_basis_points: int, delivery_cents: int}
      * }  $prices
      */
     public function __construct(private array $prices) {}
@@ -168,10 +168,10 @@ class PriceCalculation
             + ($options['left'] === 'open' ? 0 : $sizes[$options['left']])
             + ($options['right'] === 'open' ? 0 : $sizes[$options['right']]);
 
-        if ($formula['per_cm_breedte_cents'] > 0) {
+        if ($formula['width_per_cm_cents'] > 0) {
             $parts[] = [
                 'naam' => "Breedte {$width} cm",
-                'cent' => $width * $formula['per_cm_breedte_cents'],
+                'cent' => $width * $formula['width_per_cm_cents'],
             ];
         }
 
@@ -183,9 +183,9 @@ class PriceCalculation
             ];
         }
 
-        $deliveryCents = max(0, $formula['levering_cents']);
+        $deliveryCents = max(0, $formula['delivery_cents']);
         if ($deliveryCents > 0) {
-            $parts[] = ['naam' => 'Levering', 'cent' => $deliveryCents];
+            $parts[] = ['naam' => 'delivery', 'cent' => $deliveryCents];
         }
 
         return [$parts, $deliveryCents];

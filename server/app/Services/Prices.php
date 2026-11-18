@@ -19,7 +19,7 @@ class Prices
      *     materials: array<string, array{naam: string, factor_basis_points: int}>,
      *     colors: array<string, string>,
      *     maten_cm: array{seat: int, arm: int, head: int},
-     *     formula: array{per_cm_breedte_cents: int, opslag_basis_points: int, levering_cents: int}
+     *     formula: array{width_per_cm_cents: int, opslag_basis_points: int, delivery_cents: int}
      * }
      */
     public static function fromDatabase(): array
@@ -27,7 +27,7 @@ class Prices
         $modules = Module::all();
         $ends = $modules->where('kind', 'end');
         $seat = $modules->where('kind', 'seats')->first();
-        $formula = config('prijzen.formula');
+        $formula = config('prices.formula');
 
         $basePriceCents = (int) $modules->firstWhere('kind', 'base')?->price_cents;
         $stoolPriceCents = (int) $modules->firstWhere('kind', 'stool')?->price_cents;
@@ -60,9 +60,9 @@ class Prices
             'head' => (int) $ends->firstWhere('code', 'head')?->width_cm,
         ];
         $priceFormula = [
-            'per_cm_breedte_cents' => self::euroToCents($formula['per_cm_breedte'] ?? 0),
-            'opslag_basis_points' => (int) round((float) ($formula['opslag_percentage'] ?? 0) * 100),
-            'levering_cents' => self::euroToCents($formula['levering'] ?? 0),
+            'width_per_cm_cents' => self::euroToCents($formula['width_per_cm'] ?? 0),
+            'opslag_basis_points' => (int) round((float) ($formula['saved_percentage'] ?? 0) * 100),
+            'delivery_cents' => self::euroToCents($formula['delivery'] ?? 0),
         ];
 
         return [

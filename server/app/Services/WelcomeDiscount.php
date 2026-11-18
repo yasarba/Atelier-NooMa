@@ -37,7 +37,7 @@ class WelcomeDiscount
             ->exists();
 
         if ($heeftBetaaldeBestelling) {
-            $this->reject('De WelcomeDiscount geldt alleen voor je eerste betaalde bestelling.');
+            $this->reject('De welokomskorting geldt alleen voor je eerste betaalde bestelling.');
         }
 
         return [
